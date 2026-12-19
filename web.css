@@ -30,3 +30,36 @@ body #capture details{margin:9px 0}
  .animalPaper .fact,.animalPaper section,.animalPaper svg{break-inside:avoid}
  .animalPaper .columns{display:grid;grid-template-columns:1fr 1fr}
 }
+.central main,.central .bar{max-width:1540px}
+.desk{display:grid;grid-template-columns:220px minmax(0,1fr);gap:30px;align-items:start}
+.desk aside{position:sticky;top:95px;background:#161b21;border:1px solid var(--line);border-radius:18px;padding:20px 12px}
+.desk aside>small{display:block;font-size:11px;color:var(--muted);letter-spacing:2px;margin:0 12px 14px}
+.desk nav,.asideFoot{display:grid;gap:6px}
+.asideFoot{border-top:1px solid var(--line);margin-top:32px;padding-top:16px}
+.asideFoot a{color:var(--g);padding:10px;text-decoration:none;font-weight:bold;text-align:center;font-size:14px}
+.desk nav button,.asideFoot button{display:flex;align-items:center;justify-content:flex-start;gap:12px;font-size:15px;font-weight:600;background:transparent;border:1px solid transparent;padding:12px 10px;text-align:left;min-height:46px;border-radius:10px}
+.desk nav button svg{width:19px;height:19px}
+.desk nav button[aria-current=page]{background:#362b19;border-color:#5f451f;color:var(--g)}
+.desk nav button:hover,.asideFoot button:hover{background:#272f38}
+.deskMain{min-width:0}
+.deskTop,.deskStatus{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.deskTop h1{margin:4px 0 0;font-size:clamp(24px,3vw,34px)}
+.deskTop .gold{font-weight:bold;letter-spacing:1px}
+.deskStatus{flex-wrap:wrap;color:var(--muted);font-size:13px;margin:14px 0 18px}
+#deskSaved{color:var(--green)}
+.desk .kpis .panel{background:#12171c;border:0;border-left:3px solid var(--green);border-radius:9px;padding:16px}
+.desk .kpis .panel:first-child{border-color:var(--g)}
+.desk .kpis small{color:var(--muted)}
+.desk .kpis b{margin-top:6px;font-size:clamp(19px,2vw,29px)}
+.desk [hidden]{display:none!important}
+@media(max-width:1000px){
+ .desk{display:block}.desk aside{position:static;margin-bottom:16px;padding:6px 10px}
+ .desk nav{display:flex;overflow:auto}.desk nav button{width:auto;white-space:nowrap;font-size:14px;gap:6px}
+ .desk aside>small{display:none}.asideFoot{display:flex;justify-content:space-between;align-items:center;padding:0;margin:4px 0 0}
+ .asideFoot button{width:auto;min-height:36px;font-size:14px;padding:5px 10px}
+}
+@media print{
+ #app:has(.animalPaper)>:not(#study):is(.desk){display:block!important}
+ .desk:has(.animalPaper) aside,.desk:has(.animalPaper) .deskMain>:not(#desk-overview){display:none!important}
+ .desk:has(.animalPaper) #desk-overview{display:block!important}
+}

@@ -1,30 +1,39 @@
 'use strict'
-let central=location.hash==='#central'||location.hash!=='#curral'&&/\/central(?:\.html)?\/?$/.test(location.pathname), authKey='rp.auth.1', endpoint='/rest/v1/rp_curral_pacotes'
+const nativeCentral=!!window.__TAURI__?.core?.invoke
+let central=nativeCentral||location.hash==='#central'||location.hash!=='#curral'&&/\/central(?:\.html)?\/?$/.test(location.pathname), authKey='rp.auth.1', endpoint='/rest/v1/rp_curral_pacotes'
 let profile=JSON.parse(localStorage.getItem(authKey)||'null'),activeBase='',sending=false,packages=[],installEvent
 const userId=()=>profile?.user.id
 const fieldHome=home
-let alternate=central?'<a href="#curral">Abrir Curral</a>':'<a href="#central">Abrir Central</a>'
+let alternate=nativeCentral?'':central?'<a href="./index.html">Abrir Curral</a>':'<a href="./central.html">Abrir Central</a>'
 function updateMode(){
  document.body.classList.toggle('central',central)
  document.title=central?'REPROGEN Central':'REPROGEN Curral'
  document.querySelector('.brand small').textContent=central?'CENTRAL':'CURRAL'
  home=central?dashboard:fieldHome
- alternate=central?'<a href="#curral">Abrir Curral</a>':'<a href="#central">Abrir Central</a>'
+ alternate=nativeCentral?'':central?'<a href="./index.html">Abrir Curral</a>':'<a href="./central.html">Abrir Central</a>'
 }
 updateMode()
 addEventListener('hashchange',()=>{
  if(!leave()){history.replaceState(null,'',central?'#central':'#curral');return}
- central=location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
+ central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+if(!nativeCentral&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
-function install(){if(installEvent){installEvent.prompt();installEvent=null}else alert('No Chrome do Android, abra o menu ⋮ e escolha Instalar aplicativo ou Adicionar à tela inicial. Use o endereço do Curral.')}
+function installButton(){
+ if(nativeCentral||window.matchMedia?.('(display-mode: standalone)').matches)return ''
+ return btn(central?'Instalar Central':'Instalar Curral','install()')
+}
+function install(){
+ if(central&&!location.pathname.includes('central')){location.href='./central.html';return}
+ if(installEvent){installEvent.prompt();installEvent=null}
+ else alert(central?'No computador, abra a Central no Edge ou Chrome e escolha a opção de instalar este site como aplicativo no menu do navegador.':'No Chrome do Android, abra o menu ⋮ e escolha Instalar aplicativo ou Adicionar à tela inicial.')
+}
 addEventListener('storage',e=>{if(e.key===authKey&&JSON.parse(e.newValue||'null')?.user.id!==userId()){dirty=false;location.reload()}})
 function message(m){if($('cloudMessage'))$('cloudMessage').textContent=m}
 function login(create=false){
  $('head').innerHTML='<div class="sync">'+alternate+'</div>'
- $('app').innerHTML='<section class="login"><div class="panel"><div class="symbol">'+icon('lock')+'</div><small class="gold">REPROGEN &nbsp; / &nbsp; '+(central?'CENTRAL':'CURRAL')+'</small><h1>'+(create?'Criar conta':central?'Acessar a Central':'Entrar no Curral')+'</h1><p>'+(central?'Acompanhe os manejos enviados do campo.':'Registre manejos e consulte animais no curral.')+'</p><form id="access"><label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="seu@email.com"></label><label>Senha<input type="password" id="pass" required minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="'+(create?'new':'current')+'-password"></label><button class="primary">'+(create?'Cadastrar':'Entrar')+'</button><div class="notice" id="cloudMessage" role="status"></div></form><div class="sync">'+btn(create?'Já tenho conta':'Criar conta','login('+!create+')')+(central?'':btn('Instalar Curral','install()'))+'</div><p>Use a mesma conta no Curral e na Central. Entre apenas em um dispositivo de confiança. Dados locais permanecem no aparelho após sair.</p></div></section>'
+ $('app').innerHTML='<section class="login"><div class="panel"><div class="symbol">'+icon('lock')+'</div><small class="gold">REPROGEN &nbsp; / &nbsp; '+(central?'CENTRAL':'CURRAL')+'</small><h1>'+(create?'Criar conta':central?'Acessar a Central':'Entrar no Curral')+'</h1><p>'+(central?'Acompanhe os manejos enviados do campo.':'Registre manejos e consulte animais no curral.')+'</p><form id="access"><label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="seu@email.com"></label><label>Senha<input type="password" id="pass" required minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="'+(create?'new':'current')+'-password"></label><button class="primary">'+(create?'Cadastrar':'Entrar')+'</button><div class="notice" id="cloudMessage" role="status"></div></form><div class="sync">'+btn(create?'Já tenho conta':'Criar conta','login('+!create+')')+installButton()+'</div><p>Use a mesma conta no Curral e na Central. Entre apenas em um dispositivo de confiança. Dados locais permanecem no aparelho após sair.</p></div></section>'
  $('access').onsubmit=async e=>{
  e.preventDefault();let b=e.target.querySelector('button');b.disabled=true;message('Conectando…')
  try{
@@ -42,12 +51,20 @@ function request(path,data,token){
  return fetch(RP.url+path,{method:data?'POST':'GET',headers,body:data?JSON.stringify(data):undefined,cache:'no-store',signal:AbortSignal.timeout(30000)})
 }
 function logout(){
+ deskVersion++;reviewVersion++;inspected=null;packages=[]
  const token=profile.access_token
  localStorage.removeItem(authKey)
  request('/auth/v1/logout?scope=local',{},token).catch(()=>{}).finally(()=>location.reload())
  profile=null;login()
 }
-async function cloud(query='',body,target=endpoint){
+let refreshing=null
+async function currentSession(){
+ const uid=userId()
+ if(refreshing)return refreshing
+ refreshing=refreshLogin()
+ try{const a=await refreshing;if(uid!==userId()||uid!==a.user.id)throw Error();return a}finally{refreshing=null}
+}
+async function refreshLogin(){
  let a=JSON.parse(localStorage.getItem(authKey)||'null')
  if(!a||a.user.id!==userId())throw Error()
  if(a.expires_at*1000<Date.now()+60000){
@@ -57,7 +74,12 @@ async function cloud(query='',body,target=endpoint){
  if(localStorage.getItem(authKey)!==JSON.stringify(a)||updated.user.id!==userId())throw Error()
  a=profile=updated;localStorage.setItem(authKey,JSON.stringify(a))
  }
+ return a
+}
+async function cloud(query='',body,target=endpoint){
+ const a=await currentSession()
  const r=await request(target+query,body,a.access_token)
+ if(userId()!==a.user.id)throw Error()
  if(body&&r.status===409&&(await cloud('?select=envio&envio=eq.'+body.envio)).length)return
  if(!r.ok)throw Error()
  if(!body)return r.json()
@@ -78,18 +100,76 @@ addEventListener('online',()=>sendPending())
 function account(){
  show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?'<div class="sync">'+alternate+'</div>':toolsBar()+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
 }
+let deskVersion=0,deskPage='overview'
+function deskShelf(){return JSON.parse(localStorage.getItem(storeKey+'.deskShelf')||'[]')}
+async function deskData(slot,data){
+ const owner=userId()
+ if(!owner)throw Error()
+ if(nativeCentral){
+ const value=await window.__TAURI__.core.invoke('central_cache',{owner,slot,payload:data?JSON.stringify(data):null})
+ if(owner!==userId())throw Error()
+ return value?JSON.parse(value):null
+ }
+ return new Promise((resolve,reject)=>{
+ const req=indexedDB.open('rp-desk',1)
+ req.onupgradeneeded=()=>req.result.createObjectStore('cache')
+ req.onerror=reject
+ req.onsuccess=()=>{
+ const db=req.result,tx=db.transaction('cache',data?'readwrite':'readonly'),o=tx.objectStore('cache')
+ const job=data?o.put(data,[owner,slot]):o.get([owner,slot])
+ tx.oncomplete=()=>{db.close();if(owner===userId())resolve(job.result);else reject()}
+ tx.onabort=()=>{db.close();reject()}
+ }
+ })
+}
+const areas=[['overview','Visão geral','home'],['farms','Fazendas','list'],['find','Consultar animal','find'],['sessions','Manejos do Curral','clip'],['import','Importar','go']]
+function deskNav(name){
+ deskPage=name
+ for(const [k] of areas){
+ const item=$('nav-'+k)
+ if(item)item.setAttribute('aria-current',name===k?'page':'false')
+ }
+ for(const section of ['overview','farms','sessions','import']){
+ const panel=$('desk-'+section)
+ if(panel)panel.hidden=section!==(name==='find'?'overview':name)
+ }
+ $('deskTitle').textContent=areas.find(a=>a[0]===name)[1]
+ window.scrollTo(0,0)
+ if(name==='find'&&$('animalSearch')){$('animalSearch').focus();$('animalSearch').scrollIntoView({block:'center'})}
+}
 async function dashboard(){
+ const id=++deskVersion,owner=userId()
  packages=[];loadedSessions=false;inspected=null;reviewVersion++
- show('home','<div class="sync">'+alternate+btn('Atualizar','dashboard()')+'</div><div class="hero">'+scene()+'<div class="cap gold">REPROGEN CENTRAL</div><h1>Visão do rebanho</h1></div><section class="panel"><h2>Rebanhos da conta</h2><div id="herds">Buscando fazendas…</div></section><div id="study"></div><details class="panel"><summary>Importar rebanho para o Curral</summary><p>Selecione o JSON Reprogen com 72 colunas. A nova versão fica na sua conta. Depois, no Curral, abra Minhas fazendas e selecione a propriedade.</p><input id="herdFile" type="file" accept=".json"><button onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></details><h2>Sessões enviadas pelo Curral</h2><div id="report" class="panel">Buscando sessões…</div>')
+ const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+'</button>').join('')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><section id="desk-overview"><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><h2>Importar rebanho</h2><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ deskNav('overview')
+ listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
+ let result=[],batch,stamp,stored=false,live=false
  try{
- listHerds()
- let result=[],batch
- do{batch=await cloud('?tipo=eq.sessao&select=dados&order=criado.desc,envio.desc&limit=100&offset='+result.length);result.push(...batch.map(p=>p.dados))}while(batch.length===100)
- if(!$('report'))return
- packages=result;loadedSessions=true;if(inspected&&inspected.focus!=null)animalReport(inspected.focus,false)
+ if(navigator.onLine===false)throw Error()
+ do{
+ batch=await cloud('?tipo=eq.sessao&select=dados&order=criado.desc,envio.desc&limit=100&offset='+result.length)
+ result.push(...batch.map(p=>p.dados))
+ }while(batch.length===100)
+ if(id!==deskVersion||userId()!==owner||!central)return
+ stamp=new Date().toISOString();live=true
+ try{await deskData('sessions',{result,stamp});stored=true}catch{}
+ }catch{
+ if(id!==deskVersion||userId()!==owner)return
+ const saved=await deskData('sessions').catch(()=>null)
+ if(saved){result=saved.result;stamp=saved.stamp;stored=true}
+ }
+ if(!central||id!==deskVersion||owner!==userId()||!$('report'))return
+ if(!stamp){
+ $('deskTime').textContent='Sessões indisponíveis'
+ $('report').textContent='Conecte-se e toque em Atualizar para baixar as sessões.'
+ return
+ }
+ $('deskTime').textContent=(live?'Sessões atualizadas':'Cópia local das sessões')+' · '+new Date(stamp).toLocaleString('pt-BR')+(stored?'':' · sem cópia offline')
+ packages=result;loadedSessions=true
+ if(inspected&&inspected.focus!=null)animalReport(inspected.focus,false)
  $('report').innerHTML='<div class="columns"><label>Fazenda<select id="farmFilter" onchange="renderReport()"><option value="">Todas</option>'+[...new Set(packages.map(s=>s.farm))].map(v=>option(v,v)).join('')+'</select></label><label>Brinco, RFID ou lote<input type="search" id="term" oninput="renderReport()" placeholder="Buscar nos lançamentos"></label></div><div id="totals"></div>'
  if(inspected)syncReportFarm(inspected.h.fazenda);else renderReport()
- }catch{if($('report'))$('report').textContent='Não foi possível obter as sessões. Verifique a rede e atualize.'}
 }
 function syncReportFarm(name){
  const dropdown=$('farmFilter')
@@ -201,9 +281,10 @@ function chooseFarm(){
 }
 function farmShelf(){return JSON.parse(localStorage.getItem(storeKey+'.farms')||'[]')}
 async function listHerds(){
- const id=++loadNumber,owner=userId(),local=farmShelf()
+ const id=++loadNumber,owner=userId(),local=central?deskShelf():farmShelf()
  let online=false,result=[]
  try{
+ if(navigator.onLine===false)throw Error()
  result=await cloud('?select=envio,fazenda,animais,criado&order=fazenda.asc',undefined,'/rest/v1/rp_curral_fazendas')
  online=true
  }catch{}
@@ -212,10 +293,14 @@ async function listHerds(){
  $('herds').innerHTML=(online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
  (herdOptions.map((h,i)=>{
  const cached=local.find(x=>x.envio===h.envio)
- const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(central?'Ver painel e consultar':cached?'No aparelho':'Baixar e abrir')+'</p></span>'+icon('go')
+ const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(central?(cached?'Disponível offline':'Abrir e baixar'):cached?'No aparelho':'Baixar e abrir')+'</p></span>'+icon('go')
  return btn(label,(central?'inspectFarm(':'selectHerd(')+i+')','item')
  }).join('')||'<p>Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.</p>')
- if(central&&herdOptions.length===1)inspectFarm(0)
+ if(central){
+ const preferred=herdOptions.findIndex(h=>h.fazenda===localStorage.getItem(storeKey+'.deskChoice'))
+ if(herdOptions.length)await inspectFarm(preferred<0?0:preferred)
+ else if($('study'))$('study').innerHTML='<p>Selecione Importar para adicionar a primeira fazenda ou atualize com internet.</p>'
+ }
 }
 async function selectHerd(i){
  const owner=userId(),h=herdOptions[i],activeSession=allSessions().find(x=>!x.end)
@@ -250,12 +335,27 @@ async function inspectFarm(i){
  inspected=null
  root.innerHTML='<p>Carregando cadastro…</p>'
  try{
- let packet=await herdCache(null,h.fazenda).catch(()=>null)
+ const slot='farm/'+h.fazenda
+ let packet=await deskData(slot).catch(()=>null)
+ if(packet?.envio!==h.envio)packet=await herdCache(null,h.fazenda).catch(()=>null)
  if(packet?.envio!==h.envio)[packet]=await cloud('?tipo=eq.rebanho&select=envio,dados&envio=eq.'+h.envio)
  if(!packet||packet.envio!==h.envio||validateHerd(packet.dados)!==h.fazenda)throw Error()
  if(!central||userId()!==owner||version!==reviewVersion||root!==$('study'))return
+ let stored=false
+ try{
+ await deskData(slot,packet)
+ if(userId()!==owner||version!==reviewVersion)return
+ localStorage.setItem(storeKey+'.deskShelf',JSON.stringify([...deskShelf().filter(x=>x.fazenda!==h.fazenda),h]))
+ localStorage.setItem(storeKey+'.deskChoice',h.fazenda)
+ stored=true
+ }catch{}
+ if(!central||userId()!==owner||version!==reviewVersion||root!==$('study'))return
  inspected={h,animals:packet.dados[1],focus:null}
  herdDashboard()
+ if($('deskFarm'))$('deskFarm').textContent=h.fazenda
+ if($('deskSaved'))$('deskSaved').textContent=stored?'Rebanho salvo neste dispositivo':'Rebanho sem cópia offline'
+ if(deskPage==='farms')deskNav('overview')
+ 
  }catch{if(version===reviewVersion)root.innerHTML='<p>Não foi possível abrir o cadastro. Verifique a conexão e selecione a fazenda novamente.</p>'}
 }
 function herdDashboard(){
@@ -265,7 +365,7 @@ function herdDashboard(){
  const values=[...new Set(animals.map(r=>value(r,k)))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
  return '<label>'+label+'<select id="db'+k+'" onchange="filterHerd()">'+option('','Todos')+values.map(v=>option(v,v)).join('')+'</select></label>'
  }).join('')
- $('study').innerHTML='<section class="panel"><small class="gold">CADASTRO IMPORTADO · '+new Date(h.criado).toLocaleDateString('pt-BR')+'</small><h2>'+esc(h.fazenda)+'</h2><div class="dbfilters">'+menus+'</div><label class="sp">Pesagens válidas no cadastro<select id="measurements" onchange="filterHerd()"><option value="">Todas</option><option value="2">Com evolução · 2 ou mais datas</option><option value="1">Uma data · precisa de outra pesagem</option><option value="0">Sem peso válido com data</option></select></label><div class="sync"><b>Indicadores do cadastro</b>'+btn('Limpar filtros','herdDashboard()')+'</div><div id="herdStats"></div><h2>Consulta individual</h2><label>Brinco, nome ou RFID<input type="search" id="animalSearch" placeholder="Digite a identificação" oninput="searchHerd()"></label><div id="herdList"></div><div id="animalFile"></div></section>'
+ $('study').innerHTML='<section class="panel"><small class="gold">CADASTRO IMPORTADO · '+new Date(h.criado).toLocaleDateString('pt-BR')+'</small><h2>'+esc(h.fazenda)+'</h2><div class="dbfilters">'+menus+'</div><label class="sp">Pesagens válidas no cadastro<select id="measurements" onchange="filterHerd()"><option value="">Todas</option><option value="2">Com evolução · 2 ou mais datas</option><option value="1">Uma data · precisa de outra pesagem</option><option value="0">Sem peso válido com data</option></select></label><div class="sync"><b>Indicadores do cadastro</b>'+btn('Limpar filtros','herdDashboard()')+'</div><div id="herdStats"></div><h2 id="searchTitle">Consulta individual</h2><label>Brinco, nome ou RFID<input type="search" id="animalSearch" placeholder="Digite a identificação" oninput="searchHerd()"></label><div id="herdList"></div><div id="animalFile"></div></section>'
  if($('farmFilter')&&$('totals'))syncReportFarm(h.fazenda)
  filterHerd()
 }
@@ -327,7 +427,7 @@ function historyFor(r,events){
  for(const {s,z} of events)add(s.date,z.values['Peso (kg)'],'Curral')
  return [...daily.values()].sort((a,b)=>a.d-b.d)
 }
-function performance(points){
+function weightPerformance(points){
  const valid=points.filter(p=>!p.conflict),last=valid.at(-1),prev=valid.at(-2)
  let out='<h3>Evolução do peso</h3>'
  if(!points.length)return out+'<p>Sem pesagens válidas com data.</p>'
@@ -345,7 +445,7 @@ function animalReport(i,scroll=true){
  inspected.focus=i
  const events=packages.filter(s=>s.base&&s.farm===r[0]).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||key(z.rfid)===key(r[4]))).map(z=>({s,z}))).sort((a,b)=>a.s.date.localeCompare(b.s.date))
  const facts=keys=>keys.filter(k=>r[k]!=null&&r[k]!=='').map(k=>fact(cols[k],r[k])).join('')
- file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],r[21]].filter(Boolean).join(' · '))+'</p><div class="columns"><div>'+facts([4,10,27,28,59,61,65,67,69,71])+'</div><div>'+performance(historyFor(r,events))+'</div></div><h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
+ file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],r[21]].filter(Boolean).join(' · '))+'</p><div class="columns"><div>'+facts([4,10,27,28,59,61,65,67,69,71])+'</div><div>'+weightPerformance(historyFor(r,events))+'</div></div><h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
  [['Cadastro e genealogia',0,48],['Pesagens',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(([t,a,b])=>'<details><summary>'+t+'</summary>'+facts(Array.from({length:b-a},(_,j)=>a+j))+'</details>').join('')+'<p>Cadastro importado em '+new Date(inspected.h.criado).toLocaleDateString('pt-BR')+' e lançamentos recebidos. O gráfico liga apenas as medições disponíveis.</p></article>'
  if(scroll)file.scrollIntoView({block:'start'})
 }

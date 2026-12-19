@@ -10,3 +10,8 @@ privado/
 __pycache__/
 dist/estoque*
 dist/chao*
+!src-tauri/tauri.conf.json
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/
+desktop-dist/

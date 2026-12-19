@@ -41,3 +41,23 @@ Busque o brinco ou RFID e escolha o animal para ver a ficha e imprimir. A curva 
 No Curral, os campos repetidos podem ser recolhidos. Confira os valores do grupo antes de salvar o próximo animal.
 
 Execute também `node teste-central.cjs` para verificar o painel e o cálculo de desempenho.
+
+## Central no computador
+
+Abra https://reprogen-curral.sinpri-irituia.chatgpt.site/central.html no Edge ou Chrome e use Instalar Central. O Curral continua com instalação separada. Entre pela primeira vez com internet e selecione cada fazenda em Fazendas. Confira a indicação de cópia salva. As sessões são baixadas ao abrir ou atualizar a Central. Em caso de falha de rede, a tela indica a data da última cópia. Reabra com a sessão mantida para consultar offline. Use Atualizar ao voltar à rede. Os registros de campo continuam no Curral.
+
+A versão web usa IndexedDB. O aplicativo Tauri usa SQLite para as cópias da Central, em central.sqlite3 no diretório de dados locais do aplicativo. Cada instalação tem armazenamento próprio. São cópias locais sem criptografia adicional, não são backups. Use um perfil pessoal do sistema em máquina protegida. Sair encerra o acesso pela interface e preserva as cópias. A exclusão dos dados do navegador pode remover as cópias locais. O relatório individual pode ser impresso pelo navegador.
+
+### Preparação do Windows
+
+Em Windows x64 com Rust MSVC, ferramentas de compilação C++, WebView2, Python e Node, execute na raiz:
+
+```sh
+python -m pip install pillow
+python build.py
+node teste-desktop.cjs
+python desktop.py
+npx --yes @tauri-apps/cli@2 build --bundles nsis
+```
+
+O instalador de teste é gerado em src-tauri/target/release/bundle/nsis. Não há assinatura digital configurada. Use dados fictícios para homologar instalação, consulta sem rede, troca de conta, impressão e remoção. O empacotamento copia apenas arquivos estáticos de uma lista explícita. Nunca coloque dados da fazenda em desktop-dist.

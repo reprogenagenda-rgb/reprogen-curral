@@ -1,0 +1,27 @@
+name: Central Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['src-tauri/**', 'dist/**', 'desktop.py', '.github/workflows/central-windows.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python build.py
+      - run: node teste-central.cjs
+      - run: node teste-entrada.cjs
+      - run: node teste-nuvem.cjs
+      - run: node teste-desktop.cjs
+      - run: python -m pip install pillow
+      - run: python desktop.py
+      - run: npx --yes @tauri-apps/cli@2 build --bundles nsis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Reprogen-Central-Windows-x64
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

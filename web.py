@@ -9,4 +9,4 @@ html=html.replace("(locationIsLocal()?", "(true?").replace("Os lançamentos fica
 html=html.replace("show('home','<div", "show('home',toolsBar()+'<div")
 assert "envio:crypto" in html and "sendPending()" in html
 p.joinpath('index.html').write_text(html)
-p.joinpath('central.html').write_text(html.replace('<small>CURRAL</small>','<small>CENTRAL</small>').replace('<title>REPROGEN Curral</title>','<title>REPROGEN Central</title>').replace('<link rel="manifest" href="manifest.webmanifest">',''))
+p.joinpath('central.html').write_text(html.replace('<small>CURRAL</small>','<small>CENTRAL</small>').replace('<title>REPROGEN Curral</title>','<title>REPROGEN Central</title>').replace('href="manifest.webmanifest"','href="central.webmanifest"'))
