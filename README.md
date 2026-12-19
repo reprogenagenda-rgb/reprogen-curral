@@ -8,7 +8,7 @@ Versão piloto. O exemplo contém oito animais fictícios. Use a mesma conta nos
 2. Teste Só consultar com o brinco A001. Para lançar, escolha Iniciar manejo e selecione as atividades.
 3. Encerre a sessão e confira o contador de envios. Se faltar rede, abra o Curral ao reconectar e use Sincronizar.
 4. Na Central, atualize a lista. Filtre por fazenda, brinco ou lote e abra uma sessão para ver detalhes e baixar JSON. Os indicadores contam lançamentos, inclusive simulações. O percentual considera somente DG com resultado conclusivo.
-5. Para carregar outra base, use Importar rebanho na Central. No Curral, abra Conta e baixe a última versão. Encerre o manejo antes da troca.
+5. Para carregar outra base, use Importar rebanho na Central. No Curral, abra Minhas fazendas, selecione a propriedade e baixe sua versão mais recente. Cada rebanho tem uma cópia local e um histórico próprio. Use nomes diferentes por propriedade. Encerre o manejo antes da troca.
 
 O histórico local e o último rebanho baixado permanecem no aparelho ao sair. Evite abas simultâneas durante a coleta. A Central recebe pacotes fechados por conta. O histórico de lançamentos ainda não altera o cadastro de origem. A demonstração separada dist/demo.html de cadastro de lotes e animais é local e não sincroniza.
 

@@ -1,4 +1,4 @@
-const prefix='rp-curral-',version=prefix+'1-2'
+const prefix='rp-curral-',version=prefix+'1-3'
 const files=['index.html','central.html','config.js','nuvem.js','manifest.webmanifest','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==version).map(k=>caches.delete(k)))).then(()=>self.clients.claim())))

@@ -15,8 +15,9 @@ const profile={user:{id:'abc'},access_token:'mock',expires_at:9999999999}
 storage.set('rp.auth.1',JSON.stringify(profile))
 async function test(){
  await run('profile=JSON.parse(localStorage.getItem(authKey));boot()')
+ assert.match(el('app').innerHTML,/Minhas fazendas/);await run('selectHerd(-1)')
  assert.match(el('app').innerHTML,/Iniciar manejo/)
- run('sessions=[{end:true,envio:crypto.randomUUID(),farm:"Teste",ops:["DG"],records:[{id:"A1",values:{Resultado:"1 · Prenhe"},issues:[]}]}]')
+ run('put([{end:true,envio:crypto.randomUUID(),farm:"Teste",ops:["DG"],records:[{id:"A1",values:{Resultado:"1 · Prenhe"},issues:[]}]}])')
  ctx.fetch=async()=>({ok:false,status:500})
  await run('sendPending()')
  assert.equal(run('queue().length'),1)
@@ -25,6 +26,11 @@ async function test(){
  assert.equal(run('queue().length'),0)
  run('packages=sessions;renderReport()')
  assert.match(el('totals').innerHTML,/100%/)
+ run(`var other=JSON.parse(JSON.stringify(db));other[1].forEach(r=>r[0]='Teste B');activate({envio:'b',dados:other})`)
+ assert.equal(run('sessions.length'),0)
+ run(`put([{farm:'Teste B',base:'b',end:true,envio:'b2',records:[]}]);activate({envio:'',dados:db})`)
+ assert.equal(run('sessions.length'),1);assert.equal(run('allSessions().length'),2);assert.equal(run('queue().length'),1)
+ run(`activate({envio:'b',dados:other})`);assert.equal(run('sessions[0].farm'),'Teste B')
  console.log('OK · login, importação, duplicidade, fila, reenvio e DG em ambiente simulado')
 }
 test().catch(e=>{console.error(e.message);process.exitCode=1})

@@ -9,12 +9,13 @@ Deno.serve(async req=>{
  const route=path+url.search
  const post=req.method==='POST'
  const headers:Record<string,string>={'Content-Type':'application/json',apikey:Deno.env.get('SUPABASE_ANON_KEY')!}
- if(path===table||route==='/auth/v1/logout?scope=local'){
+ const farms=route==='/rest/v1/rp_curral_fazendas?select=envio,fazenda,animais,criado&order=fazenda.asc'
+ if(farms||path===table||route==='/auth/v1/logout?scope=local'){
  const auth=req.headers.get('Authorization')
  if(!auth?.startsWith('Bearer '))return reply(401)
  headers.Authorization=auth
- if(path===table){
- if(post?!!url.search:req.method!=='GET'||!/^\?(tipo=eq.sessao&select=dados&order=criado\.desc,envio\.desc&limit=100&offset=\d+|select=envio&envio=eq\.[a-f0-9-]{36}|tipo=eq\.rebanho&select=envio,dados&order=criado.desc&limit=1)$/.test(url.search))return reply(400)
+ if(farms){if(req.method!=='GET')return reply(405)}else if(path===table){
+ if(post?!!url.search:req.method!=='GET'||!/^\?(tipo=eq.sessao&select=dados&order=criado\.desc,envio\.desc&limit=100&offset=\d+|select=envio&envio=eq\.[a-f0-9-]{36}|tipo=eq\.rebanho&select=envio,dados&order=criado\.desc&limit=1|tipo=eq\.rebanho&select=envio,dados&envio=eq\.[a-f0-9-]{36})$/.test(url.search))return reply(400)
  }else if(!post)return reply(405)
  }else if(!post||!['/auth/v1/signup','/auth/v1/token?grant_type=password','/auth/v1/token?grant_type=refresh_token'].includes(route))return reply(404)
  try{

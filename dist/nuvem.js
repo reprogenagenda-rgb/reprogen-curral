@@ -47,7 +47,7 @@ function logout(){
  request('/auth/v1/logout?scope=local',{},token).catch(()=>{}).finally(()=>location.reload())
  profile=null;login()
 }
-async function cloud(query='',body){
+async function cloud(query='',body,target=endpoint){
  let a=JSON.parse(localStorage.getItem(authKey)||'null')
  if(!a||a.user.id!==userId())throw Error()
  if(a.expires_at*1000<Date.now()+60000){
@@ -57,13 +57,13 @@ async function cloud(query='',body){
  if(localStorage.getItem(authKey)!==JSON.stringify(a)||updated.user.id!==userId())throw Error()
  a=profile=updated;localStorage.setItem(authKey,JSON.stringify(a))
  }
- const r=await request(endpoint+query,body,a.access_token)
+ const r=await request(target+query,body,a.access_token)
  if(body&&r.status===409&&(await cloud('?select=envio&envio=eq.'+body.envio)).length)return
  if(!r.ok)throw Error()
  if(!body)return r.json()
 }
-function queue(){return sessions.filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
-function toolsBar(){return '<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
+function queue(){return allSessions().filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
+function toolsBar(){return btn('Minhas fazendas','chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return
  sending=true
@@ -76,11 +76,12 @@ async function sendPending(){
 }
 addEventListener('online',()=>sendPending())
 function account(){
- show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?'<div class="sync">'+alternate+'</div>':toolsBar()+btn('Baixar último rebanho da Central','downloadHerd()')+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
+ show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?'<div class="sync">'+alternate+'</div>':toolsBar()+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
 }
 async function dashboard(){
- show('home','<div class="sync">'+alternate+btn('Atualizar','dashboard()')+'</div><div class="hero">'+scene()+'<div class="cap gold">REPROGEN CENTRAL</div><h1>Manejos de campo</h1></div><details class="panel"><summary>Importar rebanho para o Curral</summary><p>Selecione o JSON Reprogen com 72 colunas. A nova versão fica na sua conta. Depois, no Curral, abra Conta e baixe o último rebanho.</p><input id="herdFile" type="file" accept=".json"><button onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></details><div id="report" class="panel">Buscando sessões…</div>')
+ show('home','<div class="sync">'+alternate+btn('Atualizar','dashboard()')+'</div><div class="hero">'+scene()+'<div class="cap gold">REPROGEN CENTRAL</div><h1>Manejos de campo</h1></div><section class="panel"><h2>Rebanhos da conta</h2><div id="herds">Buscando fazendas…</div></section><details class="panel"><summary>Importar rebanho para o Curral</summary><p>Selecione o JSON Reprogen com 72 colunas. A nova versão fica na sua conta. Depois, no Curral, abra Minhas fazendas e selecione a propriedade.</p><input id="herdFile" type="file" accept=".json"><button onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></details><div id="report" class="panel">Buscando sessões…</div>')
  try{
+ listHerds()
  let result=[],batch
  do{batch=await cloud('?tipo=eq.sessao&select=dados&order=criado.desc,envio.desc&limit=100&offset='+result.length);result.push(...batch.map(p=>p.dados))}while(batch.length===100)
  if(!$('report'))return
@@ -110,12 +111,24 @@ function saveSession(i){let a=document.createElement('a');a.download='Reprogen_'
 async function boot(){
  if(!profile)return login()
  storeKey='rp.curral.'+userId()
- sessions=JSON.parse(localStorage.getItem(storeKey)||'[]');legacy=[]
+ legacy=[]
  const startingMode=central
- if(!central)try{const cache=await herdCache();if(cache)activate(cache)}catch{if(sessions[0]&&!sessions[0].end&&sessions[0].base){alert('Base indisponível. Reabra o aplicativo.');return}}
+ if(!central){
+ const current=allSessions().find(s=>!s.end)
+ const selected=current?(current.base?current.farm:''):localStorage.getItem(storeKey+'.selected')
+ try{
+ const cache=selected===''?null:await herdCache(null,selected)||await herdCache()
+ if(!profile||central)return
+ if(cache&&(!selected||cache.dados[1][0][0]===selected)&&(!current||cache.envio===current.base))activate(cache)
+ else if(selected===null||selected===undefined){
+   if(navigator.onLine){chooseFarm();sendPending();return}
+   else activate({envio:'',dados:db})
+ }else if(selected){chooseFarm();return}
+ else activate({envio:'',dados:db})
+ }catch{if(current?.base||selected||navigator.onLine){chooseFarm();return}activate({envio:'',dados:db})}
+ }
  if(profile&&startingMode===central){home();sendPending()}
 }
-boot()
 function validateHerd(input){
  const [header,animals]=input,seen=new Set(),farm=animals[0][0]
  if(!Array.isArray(animals)||typeof farm!=='string'||!farm.trim()||farm.length>180||JSON.stringify(header)!==JSON.stringify(cols))throw Error()
@@ -129,8 +142,8 @@ function validateHerd(input){
  }
  return farm
 }
-function herdCache(data){
- const owner=userId()
+function herdCache(data,farm){
+ const owner=farm?[userId(),farm]:userId()
  return new Promise((resolve,reject)=>{
  const req=indexedDB.open('curral-1',1)
  req.onupgradeneeded=()=>req.result.createObjectStore('bases')
@@ -145,7 +158,9 @@ function herdCache(data){
 }
 function activate(packet){
  validateHerd(packet.dados)
+ filters={};selection=[];matches=[];active=null;draft={};dirty=false
  activeBase=packet.envio;rows=packet.dados[1];counts={};lookup=Object.create(null)
+ sessions=allSessions().filter(inFarm)
  rows.forEach((r,j)=>{
  lookup[key(r[8])]=j;if(r[4])lookup[key(r[4])]=j
  Object.keys(catalog).forEach(k=>{const name=value(r,k),c=counts[k]||(counts[k]=Object.create(null));c[name]=(c[name]||0)+1})
@@ -157,17 +172,68 @@ async function uploadHerd(){
  catch{return message('Confira o arquivo JSON, as 72 colunas, a fazenda e se há brincos ou RFIDs repetidos.')}
  if(!confirm('Enviar '+dados[1].length+' animais de '+fazenda+' para a conta '+profile.user.email+'?'))return
  message('Enviando…')
- try{await cloud('',{tipo:'rebanho',fazenda,dados,envio:crypto.randomUUID()});message('Rebanho salvo. Baixe a versão no Curral em Conta.')}
+ try{await cloud('',{tipo:'rebanho',fazenda,dados,envio:crypto.randomUUID()});message('Rebanho salvo. No Curral, abra Minhas fazendas.');listHerds()}
  catch{message('Falha ao enviar. Confira a conexão e o tamanho do arquivo.')}
 }
-async function downloadHerd(){
- if(sessions.length&&!sessions[0].end)return message('Encerre o manejo antes de trocar a base.')
- message('Buscando…')
+function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
+function inFarm(s){return activeBase?!!s.base&&s.farm===rows[0][0]:!s.base}
+put=function(data){
  try{
- const [p]=await cloud('?tipo=eq.rebanho&select=envio,dados&order=criado.desc&limit=1')
- if(!p)return message('Importe primeiro o JSON na Central.')
- const farm=validateHerd(p.dados)
- if(page!=='account'||!confirm('Usar '+farm+' com '+p.dados[1].length+' animais neste aparelho?'))return message('Download cancelado.')
- await herdCache(p);location.reload()
- }catch{message('Não foi possível baixar. Confira a rede e o espaço local.')}
+ const others=allSessions().filter(s=>!inFarm(s))
+ if(others.some(s=>!s.end))throw Error()
+ localStorage.setItem(storeKey,JSON.stringify([...data,...others]))
+ sessions=data;return true
+ }catch{alert('Falha ao gravar. Confira o espaço disponível e se há manejo aberto em outra aba.');return false}
 }
+let herdOptions=[],loadNumber=0
+function chooseFarm(){
+ if(!leave())return
+ show('farms',pageHeading('Minhas fazendas','Escolha o rebanho para consultar ou iniciar o manejo.')+
+ '<section class="panel"><div id="herds">Buscando fazendas…</div><div id="cloudMessage" class="notice" role="status"></div></section>'+
+ '<div class="sync">'+btn('Atualizar','chooseFarm()')+alternate+'</div>'+btn('Usar demonstração · 8 animais','selectHerd(-1)')+btn('Minha conta','account()'))
+ listHerds()
+}
+function farmShelf(){return JSON.parse(localStorage.getItem(storeKey+'.farms')||'[]')}
+async function listHerds(){
+ const id=++loadNumber,owner=userId(),local=farmShelf()
+ let online=false,result=[]
+ try{
+ result=await cloud('?select=envio,fazenda,animais,criado&order=fazenda.asc',undefined,'/rest/v1/rp_curral_fazendas')
+ online=true
+ }catch{}
+ if(id!==loadNumber||owner!==userId()||!$('herds'))return
+ herdOptions=online?result:local
+ $('herds').innerHTML=(online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
+ (herdOptions.map((h,i)=>{
+ const cached=local.find(x=>x.envio===h.envio)
+ const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(cached?'No aparelho':central?'Abrir no Curral':'Baixar e abrir')+'</p></span>'+icon('go')
+ return btn(label,'selectHerd('+i+')','item')
+ }).join('')||'<p>Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.</p>')
+}
+async function selectHerd(i){
+ const owner=userId(),h=herdOptions[i],activeSession=allSessions().find(x=>!x.end)
+ if(i!==-1&&!h)return
+ if(activeSession&&(activeSession.base||'')!==(h?.envio||''))return alert('Encerre o manejo em '+activeSession.farm+' antes de trocar o rebanho.')
+ const id=++loadNumber,root=$('herds')
+ try{
+ root.textContent='Abrindo rebanho…'
+ let p={envio:'',dados:db}
+ if(h){
+ try{p=await herdCache(null,h.fazenda)}catch{p=null}
+ if(p?.envio!==h.envio){
+ root.textContent='Baixando '+h.fazenda+'…'
+ ;[p]=await cloud('?tipo=eq.rebanho&select=envio,dados&envio=eq.'+h.envio)
+ }
+ if(!p||p.envio!==h.envio||validateHerd(p.dados)!==h.fazenda||p.dados[1].length!==h.animais)throw Error()
+ if(userId()!==owner||id!==loadNumber||root!==$('herds'))return
+ await herdCache(p,h.fazenda)
+ localStorage.setItem(storeKey+'.farms',JSON.stringify([...farmShelf().filter(x=>x.fazenda!==h.fazenda),h]))
+ }
+ if(userId()!==owner||id!==loadNumber||root!==$('herds'))return
+ localStorage.setItem(storeKey+'.selected',h?.fazenda||'')
+ activate(p)
+ if(central)location.hash='#curral'
+ else home()
+ }catch{root.innerHTML='<p>Falha ao abrir a base. Confira a rede e o espaço no aparelho.</p>'+btn('Tentar novamente','listHerds()')}
+}
+boot()
