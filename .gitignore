@@ -1,0 +1,12 @@
+privado/
+*.xlsx
+*.xls
+*.csv
+*.json
+!exemplo.json
+*.tar
+*.zip
+.env*
+__pycache__/
+dist/estoque*
+dist/chao*
