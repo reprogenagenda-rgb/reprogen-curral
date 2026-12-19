@@ -85,7 +85,7 @@ async function cloud(query='',body,target=endpoint){
  if(!body)return r.json()
 }
 function queue(){return allSessions().filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
-function toolsBar(){return btn('Minhas fazendas','chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
+function toolsBar(){return btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return
  sending=true
@@ -122,7 +122,7 @@ async function deskData(slot,data){
  }
  })
 }
-const areas=[['overview','Visão geral','home'],['farms','Fazendas','list'],['find','Consultar animal','find'],['sessions','Manejos do Curral','clip'],['import','Importar','go']]
+const areas=[['overview','Visão geral','home'],['farms','Fazendas','farm'],['find','Consultar animal','find'],['sessions','Manejos do Curral','clip'],['import','Importar','up']]
 function deskNav(name){
  deskPage=name
  for(const [k] of areas){
@@ -187,7 +187,7 @@ function renderReport(){
  if(dg.startsWith('1'))p++
  if(dg.startsWith('0'))v++
  if(r.issues.length)issues++
- return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+esc(r.issues.join(' · '))+'</div>'
+ return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+'</div>'
  }).join('')
  return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+'</details>'
  }).join('')

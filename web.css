@@ -63,3 +63,26 @@ body #capture details{margin:9px 0}
  .desk:has(.animalPaper) aside,.desk:has(.animalPaper) .deskMain>:not(#desk-overview){display:none!important}
  .desk:has(.animalPaper) #desk-overview{display:block!important}
 }
+/* Acabamento visual · dez/2026 (somente aparência) */
+@media(max-width:1000px){
+ .desk nav{gap:6px;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 0;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+ .desk nav::-webkit-scrollbar{display:none}
+ .desk nav button{flex:none;scroll-snap-align:start}
+}
+#totals .kpis .panel:first-child{border-color:#7d8894}
+#totals .kpis .panel:nth-child(2){border-color:var(--green)}
+#totals .kpis .panel:nth-child(3){border-color:var(--g)}
+#totals .kpis .panel:nth-child(4){border-color:#ff8f7a}
+.meter{height:12px;border-radius:8px;margin:12px 0 22px}
+#study label.sp{max-width:440px}
+#herdList>p{margin:14px 0 4px;font-size:13px}
+.dataList{padding-right:4px;margin-bottom:12px}
+.kpis small{letter-spacing:1.2px}
+.desk aside nav button svg{opacity:.85}
+.desk nav button[aria-current=page] svg{opacity:1}
+.login .panel{box-shadow:0 18px 40px -24px #000}
+.dbfilters>label{display:flex;flex-direction:column;justify-content:space-between}
+.dataList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.dataList>.panel{margin:0}
+@media(max-width:690px){#report .columns{row-gap:12px}}
+.issue{margin-top:10px;padding:8px 10px;border-radius:8px;background:#2a1d1b;color:#ffb4a6;font-size:13px}
