@@ -18,7 +18,74 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-if(!nativeCentral&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+const appVersion='1.7', windowsBuild=0
+let available=false, checking=false, updateStatus='', buildRun=''
+function updatePanel(){
+ return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?'Atualizar agora':'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
+}
+function updateText(text){
+ updateStatus=text
+ const panel=$('appUpdate')
+ if(panel)panel.outerHTML=updatePanel()
+}
+function describeWorker(worker){
+ if(!worker)return
+ const channel=new MessageChannel()
+ channel.port1.onmessage=e=>{
+  channel.port1.close()
+  available=e.data!==appVersion
+  updateText(available?'Nova versão disponível':'Atualizado')
+ }
+ worker.postMessage('version',[channel.port2])
+}
+async function checkApp(){
+ if(checking)return
+ if(!navigator.onLine)return updateText('Sem internet')
+ checking=true
+ updateText('Verificando…')
+ try{
+  if(nativeCentral){
+   const response=await fetch('https://api.github.com/repos/reprogenagenda-rgb/reprogen-curral/actions/workflows/central-windows.yml/runs?branch=main&status=success&event=push&per_page=1',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+   if(!response.ok)throw Error()
+   const run=(await response.json()).workflow_runs[0]
+   if(!Number.isSafeInteger(run.id)||!Number.isSafeInteger(run.run_number))throw Error()
+   buildRun=String(run.id)
+   available=run.run_number>windowsBuild
+   updateText(available?'Atualização disponível · Baixe o instalador em Artifacts':'Atualizado')
+  }else{
+   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+   await reg.update()
+   if(reg.installing){
+    const worker=reg.installing
+    updateText('Baixando atualização…')
+    worker.addEventListener('statechange',()=>{
+     if(worker.state==='activated')describeWorker(worker)
+     if(worker.state==='redundant')updateText('Falha no download. Tente novamente.')
+    })
+   }else describeWorker(reg.active)
+  }
+ }catch{updateText('Não foi possível verificar. Tente novamente.')}
+ finally{checking=false}
+}
+async function appUpdateAction(){
+ if(!available)return checkApp()
+ if(sending||dirty||profile&&(allSessions().some(s=>!s.end)||queue().length)){
+  updateText('Conclua e sincronize os manejos no Curral antes de atualizar.')
+  return
+ }
+ if(nativeCentral){
+  try{await window.__TAURI__.core.invoke('open_update',{run:buildRun})}
+  catch{updateText('Não foi possível abrir o GitHub.')}
+ }else if(confirm('Reabrir o aplicativo com a nova versão? Os dados salvos serão mantidos.'))location.reload()
+}
+if(!nativeCentral&&navigator.serviceWorker){
+ navigator.serviceWorker.addEventListener('controllerchange',()=>describeWorker(navigator.serviceWorker.controller))
+}
+if(nativeCentral||navigator.serviceWorker){
+ addEventListener('online',checkApp)
+ checkApp()
+}
+
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
 function installButton(){
  if(nativeCentral||window.matchMedia?.('(display-mode: standalone)').matches)return ''
@@ -33,7 +100,7 @@ addEventListener('storage',e=>{if(e.key===authKey&&JSON.parse(e.newValue||'null'
 function message(m){if($('cloudMessage'))$('cloudMessage').textContent=m}
 function login(create=false){
  $('head').innerHTML='<div class="sync">'+alternate+'</div>'
- $('app').innerHTML='<section class="login"><div class="panel"><div class="symbol">'+icon('lock')+'</div><small class="gold">REPROGEN &nbsp; / &nbsp; '+(central?'CENTRAL':'CURRAL')+'</small><h1>'+(create?'Criar conta':central?'Acessar a Central':'Entrar no Curral')+'</h1><p>'+(central?'Acompanhe os manejos enviados do campo.':'Registre manejos e consulte animais no curral.')+'</p><form id="access"><label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="seu@email.com"></label><label>Senha<input type="password" id="pass" required minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="'+(create?'new':'current')+'-password"></label><button class="primary">'+(create?'Cadastrar':'Entrar')+'</button><div class="notice" id="cloudMessage" role="status"></div></form><div class="sync">'+btn(create?'Já tenho conta':'Criar conta','login('+!create+')')+installButton()+'</div><p>Use a mesma conta no Curral e na Central. Entre apenas em um dispositivo de confiança. Dados locais permanecem no aparelho após sair.</p></div></section>'
+ $('app').innerHTML='<section class="login"><div class="panel"><div class="symbol">'+icon('lock')+'</div><small class="gold">REPROGEN &nbsp; / &nbsp; '+(central?'CENTRAL':'CURRAL')+'</small><h1>'+(create?'Criar conta':central?'Acessar a Central':'Entrar no Curral')+'</h1><p>'+(central?'Acompanhe os manejos enviados do campo.':'Registre manejos e consulte animais no curral.')+'</p><form id="access"><label>E-mail<input id="email" type="email" required autocomplete="username" placeholder="seu@email.com"></label><label>Senha<input type="password" id="pass" required minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="'+(create?'new':'current')+'-password"></label><button class="primary">'+(create?'Cadastrar':'Entrar')+'</button><div class="notice" id="cloudMessage" role="status"></div></form><div class="sync">'+btn(create?'Já tenho conta':'Criar conta','login('+!create+')')+installButton()+'</div><p>Use a mesma conta no Curral e na Central. Entre apenas em um dispositivo de confiança. Dados locais permanecem no aparelho após sair.</p>'+updatePanel()+'</div></section>'
  $('access').onsubmit=async e=>{
  e.preventDefault();let b=e.target.querySelector('button');b.disabled=true;message('Conectando…')
  try{
@@ -85,7 +152,7 @@ async function cloud(query='',body,target=endpoint){
  if(!body)return r.json()
 }
 function queue(){return allSessions().filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
-function toolsBar(){return btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
+function toolsBar(){return updatePanel()+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return
  sending=true
@@ -141,7 +208,7 @@ async function dashboard(){
  const id=++deskVersion,owner=userId()
  packages=[];loadedSessions=false;inspected=null;reviewVersion++
  const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+'</button>').join('')
- show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><section id="desk-overview"><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><h2>Importar rebanho</h2><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div>'+updatePanel()+'<section id="desk-overview"><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><h2>Importar rebanho</h2><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
  deskNav('overview')
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
  let result=[],batch,stamp,stored=false,live=false
@@ -274,7 +341,7 @@ put=function(data){
 let herdOptions=[],loadNumber=0
 function chooseFarm(){
  if(!leave())return
- show('farms',pageHeading('Minhas fazendas','Escolha o rebanho para consultar ou iniciar o manejo.')+
+ show('farms',pageHeading('Minhas fazendas','Escolha o rebanho para consultar ou iniciar o manejo.')+updatePanel()+
  '<section class="panel"><div id="herds">Buscando fazendas…</div><div id="cloudMessage" class="notice" role="status"></div></section>'+
  '<div class="sync">'+btn('Atualizar','chooseFarm()')+alternate+'</div>'+btn('Usar demonstração · 8 animais','selectHerd(-1)')+btn('Minha conta','account()'))
  listHerds()
