@@ -1,6 +1,6 @@
 # REPROGEN Curral e Central
 
-[Abrir Curral](https://reprogen-curral.sinpri-irituia.chatgpt.site/) · [Abrir Central](https://reprogen-curral.sinpri-irituia.chatgpt.site/central.html)
+[Abrir Curral](https://reprogen-curral.sinpri-irituia.chatgpt.site/) · [Abrir Central](https://reprogen-curral.sinpri-irituia.chatgpt.site/#central)
 
 Versão piloto. O exemplo contém oito animais fictícios. Use a mesma conta nos dois ambientes, em dispositivos de confiança. A primeira entrada exige internet. Se o cadastro solicitar confirmação, confira o e-mail e retorne à tela de entrada.
 

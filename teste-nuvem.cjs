@@ -4,7 +4,7 @@ const [json,code]=html.split('application/json">')[1].split('</script><script>')
 const nodes={},el=id=>nodes[id]??={value:'',textContent:'',innerHTML:''}
 el('db').textContent=json
 const storage=new Map()
-const ctx=vm.createContext({crypto:require('node:crypto'),document:{getElementById:el},window:{scrollTo(){}},location:{pathname:'/'},navigator:{onLine:true},addEventListener(){},AbortSignal,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}})
+const ctx=vm.createContext({crypto:require('node:crypto'),document:{getElementById:el,body:{classList:{toggle(){}}},querySelector:el},window:{scrollTo(){}},location:{pathname:'/'},navigator:{onLine:true},addEventListener(){},AbortSignal,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}})
 const run=s=>vm.runInContext(s,ctx)
 run(code.split('</script>')[0])
 ctx.window=ctx;ctx.scrollTo=()=>{};for(let f of ['config','nuvem'])run(fs.readFileSync('dist/'+f+'.js','utf8'))

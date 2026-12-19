@@ -1,9 +1,22 @@
 'use strict'
-const central=/\/central(?:\.html)?\/?$/.test(location.pathname), authKey='rp.auth.1', endpoint='/rest/v1/rp_curral_pacotes'
+let central=location.hash==='#central'||location.hash!=='#curral'&&/\/central(?:\.html)?\/?$/.test(location.pathname), authKey='rp.auth.1', endpoint='/rest/v1/rp_curral_pacotes'
 let profile=JSON.parse(localStorage.getItem(authKey)||'null'),activeBase='',sending=false,packages=[],installEvent
 const userId=()=>profile?.user.id
-const alternate=central?'<a href="./index.html">Abrir Curral</a>':'<a href="./central.html">Abrir Central</a>'
-if(central){document.body.classList.add('central');home=dashboard}
+const fieldHome=home
+let alternate=central?'<a href="#curral">Abrir Curral</a>':'<a href="#central">Abrir Central</a>'
+function updateMode(){
+ document.body.classList.toggle('central',central)
+ document.title=central?'REPROGEN Central':'REPROGEN Curral'
+ document.querySelector('.brand small').textContent=central?'CENTRAL':'CURRAL'
+ home=central?dashboard:fieldHome
+ alternate=central?'<a href="#curral">Abrir Curral</a>':'<a href="#central">Abrir Central</a>'
+}
+updateMode()
+addEventListener('hashchange',()=>{
+ if(!leave()){history.replaceState(null,'',central?'#central':'#curral');return}
+ central=location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
+ updateMode();boot()
+})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e})
 function install(){if(installEvent){installEvent.prompt();installEvent=null}else alert('No Chrome do Android, abra o menu ⋮ e escolha Instalar aplicativo ou Adicionar à tela inicial. Use o endereço do Curral.')}
@@ -98,8 +111,9 @@ async function boot(){
  if(!profile)return login()
  storeKey='rp.curral.'+userId()
  sessions=JSON.parse(localStorage.getItem(storeKey)||'[]');legacy=[]
+ const startingMode=central
  if(!central)try{const cache=await herdCache();if(cache)activate(cache)}catch{if(sessions[0]&&!sessions[0].end&&sessions[0].base){alert('Base indisponível. Reabra o aplicativo.');return}}
- home();sendPending()
+ if(profile&&startingMode===central){home();sendPending()}
 }
 boot()
 function validateHerd(input){
