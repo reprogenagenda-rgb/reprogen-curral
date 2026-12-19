@@ -31,3 +31,13 @@ Abra http://localhost:8000/ para o teste. O teste de nuvem simula o transporte. 
 O JSON segue exemplo.json com 72 cabeçalhos na mesma ordem e uma lista de linhas. Preserve brinco e RFID como texto, únicos por arquivo. Use uma propriedade por arquivo. Converta planilhas antes da importação. Nunca envie dados reais ou chaves de serviço ao repositório.
 
 Para gerar uma cópia local autônoma com dados privados, execute `python3 build.py privado/base.json`. O arquivo privado/REPROGEN.html contém dados completos e deve permanecer em local protegido.
+
+## Consulta e acompanhamento
+
+Na Central, escolha uma fazenda. O painel de cadastro mostra a versão importada e permite filtrar sexo, lote de IA, localidade, último DG e disponibilidade de pesagens. O painel de sessões tem filtros próprios. O último DG importado não comprova a situação atual.
+
+Busque o brinco ou RFID e escolha o animal para ver a ficha e imprimir. A curva usa peso inicial, desmama, penúltimo e último pesos com datas válidas e os pesos das sessões sincronizadas da mesma fazenda com identificação compatível. Datas com valores divergentes ficam fora do cálculo. O ganho médio diário considera o intervalo entre as duas últimas medições válidas. O histórico pressupõe brincos únicos e estáveis por fazenda. Abra as seções adicionais que deseja incluir antes de imprimir.
+
+No Curral, os campos repetidos podem ser recolhidos. Confira os valores do grupo antes de salvar o próximo animal.
+
+Execute também `node teste-central.cjs` para verificar o painel e o cálculo de desempenho.

@@ -54,7 +54,7 @@ function renderList(){var s=page==='work'?sessions[0]:null;
 function openRow(j,typed){
  var r=rows[j];active=j;if(!typed){$('q').value=r[8];window.scrollTo(0,0)}
  var title='<div class="panel"><small class="gold">'+esc(value(r,21))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p>';
- var card=title+[4,10,28,59,61,65,67,69,51].filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+'</div>';
+ var card=title+(page==='work'?'<p>'+esc([r[59],r[65],r[51]?r[51]+' kg':''].filter(Boolean).join(' · '))+'</p>':'')+'<details><summary>Identificação e histórico</summary>'+[4,10,28,59,61,65,67,69,51].filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+'</details></div>';
  if(page==='read'){
  $('result').innerHTML=card+[['Cadastro e genealogia',0,48],['Pesagens e medições',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(function(g){return '<details><summary>'+g[0]+'</summary>'+cols.slice(g[1],g[2]).map(function(c,k){return fact(c,r[k+g[1]])}).join('')+'</details>'}).join('')+btn('Consultar outro animal','clearQ()')
  }else if(page==='work'){form(j,card)}
@@ -65,7 +65,7 @@ function localDay(){
 function setup(){
  if(sessions.length&&!sessions[0].end)return work();
  filters={};selection=[];
- show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.')+'<div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+x+'</button>'}).join('')+'</div><div class="panel"><h3>Grupo de animais</h3><div class="grid">'+filterFields([21,59,1,65])+'</div><p id="expected" class="sp"></p></div><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome"></label></div><div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
+ show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.')+'<div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+x+'</button>'}).join('')+'</div><details open><summary>Grupo de animais</summary><div class="grid">'+filterFields([21,59,1,65])+'</div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome"></label></div></details><div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
 }
 function toggle(j){var idx=selection.indexOf(j);
  if(idx<0&&(j===2||j===3)&&selection.indexOf(5-j)>=0)toggle(5-j);
@@ -80,7 +80,7 @@ function start(){
 function previous(s,j){return s.records.filter(function(z){return z.id===rows[j][8]})[0]}
 function work(msg){
  var s=sessions[0];if(!s||s.end)return home();
- dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta</small>'+btn('Resumo','summary(0)','back')+'</div>'+pageHeading(s.ops.join(' + '),s.team+' · '+s.date.split('-').reverse().join('/')+' · '+s.records.length+' registrados')+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg)$('q').focus()
+ dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta</small>'+btn('Resumo','summary(0)','back')+'</div>'+'<details><summary>'+esc(s.ops.join(' + '))+' · '+s.records.length+' registrados</summary>'+fact('Fazenda',s.farm)+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+Object.keys(s.filters).map(function(k){return fact(catalog[k],s.filters[k])}).join('')+'</details>'+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg)$('q').focus()
 }
 function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(x)].forEach(function(k){if(names.indexOf(k)<0)names.push(k)})});return names.concat(['Porteira','Observação'])}
 function form(j,card){
@@ -90,11 +90,17 @@ function form(j,card){
  if(r[1]==='MACHO'&&s.ops.some(function(x){return ['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto'].indexOf(x)>=0}))alerts.push('Macho identificado em manejo reprodutivo de fêmeas.')
  if(r[6])alerts.push('Advertência do cadastro · '+r[6])
  var last=s.records[s.records.length-1]
- $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()"><div class="panel grid">'+fieldNames(s).map(function(k,n){
+ var groups=[[],[],[]],missing=false,labels=[]
+ fieldNames(s).forEach(function(k,n){
  var fixed=['Touro','Inseminador','Partida','Protocolo','Vacina','Vermífugo','Dose da vacina','Dose do vermífugo'].indexOf(k)>=0;
  var v=rec?rec.values[k]||'':fixed&&last?last.values[k]||'':'',id='id="v'+n+'"',numeric=k.indexOf('(kg)')>=0||k==='ECC'
- return '<label class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'')+'>')+'</label>'
- }).join('')+'</div><p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
+ var group=fixed?0:['Porteira','Observação'].indexOf(k)>=0?2:1
+ if(fixed&&!v)missing=true
+ if(fixed&&v)labels.push(k+' · '+v)
+ groups[group].push('<label class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'')+'>')+'</label>')
+ })
+ function block(i,label,opened){return groups[i].length?'<details '+(opened?'open':'')+'><summary>'+esc(label)+'</summary><div class="grid">'+groups[i].join('')+'</div></details>':''}
+ $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()">'+block(0,labels.length?labels.join(' • '):'Dados do grupo',missing||!!rec)+block(1,'Lançamento do animal',true)+block(2,'Porteira e observação',!!(rec&&(rec.values.Porteira||rec.values.Observação)))+'<p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
 }
 function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;

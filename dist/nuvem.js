@@ -79,16 +79,22 @@ function account(){
  show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?'<div class="sync">'+alternate+'</div>':toolsBar()+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
 }
 async function dashboard(){
- show('home','<div class="sync">'+alternate+btn('Atualizar','dashboard()')+'</div><div class="hero">'+scene()+'<div class="cap gold">REPROGEN CENTRAL</div><h1>Manejos de campo</h1></div><section class="panel"><h2>Rebanhos da conta</h2><div id="herds">Buscando fazendas…</div></section><details class="panel"><summary>Importar rebanho para o Curral</summary><p>Selecione o JSON Reprogen com 72 colunas. A nova versão fica na sua conta. Depois, no Curral, abra Minhas fazendas e selecione a propriedade.</p><input id="herdFile" type="file" accept=".json"><button onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></details><div id="report" class="panel">Buscando sessões…</div>')
+ packages=[];loadedSessions=false;inspected=null;reviewVersion++
+ show('home','<div class="sync">'+alternate+btn('Atualizar','dashboard()')+'</div><div class="hero">'+scene()+'<div class="cap gold">REPROGEN CENTRAL</div><h1>Visão do rebanho</h1></div><section class="panel"><h2>Rebanhos da conta</h2><div id="herds">Buscando fazendas…</div></section><div id="study"></div><details class="panel"><summary>Importar rebanho para o Curral</summary><p>Selecione o JSON Reprogen com 72 colunas. A nova versão fica na sua conta. Depois, no Curral, abra Minhas fazendas e selecione a propriedade.</p><input id="herdFile" type="file" accept=".json"><button onclick="uploadHerd()">Validar e importar</button><div id="cloudMessage" class="notice"></div></details><h2>Sessões enviadas pelo Curral</h2><div id="report" class="panel">Buscando sessões…</div>')
  try{
  listHerds()
  let result=[],batch
  do{batch=await cloud('?tipo=eq.sessao&select=dados&order=criado.desc,envio.desc&limit=100&offset='+result.length);result.push(...batch.map(p=>p.dados))}while(batch.length===100)
  if(!$('report'))return
- packages=result
+ packages=result;loadedSessions=true;if(inspected&&inspected.focus!=null)animalReport(inspected.focus,false)
  $('report').innerHTML='<div class="columns"><label>Fazenda<select id="farmFilter" onchange="renderReport()"><option value="">Todas</option>'+[...new Set(packages.map(s=>s.farm))].map(v=>option(v,v)).join('')+'</select></label><label>Brinco, RFID ou lote<input type="search" id="term" oninput="renderReport()" placeholder="Buscar nos lançamentos"></label></div><div id="totals"></div>'
- renderReport()
+ if(inspected)syncReportFarm(inspected.h.fazenda);else renderReport()
  }catch{if($('report'))$('report').textContent='Não foi possível obter as sessões. Verifique a rede e atualize.'}
+}
+function syncReportFarm(name){
+ const dropdown=$('farmFilter')
+ if(dropdown.options&&![...dropdown.options].some(o=>o.value===name))dropdown.add(new Option(name,name))
+ dropdown.value=name;renderReport()
 }
 function renderReport(){
  let farm=$('farmFilter').value,q=key($('term').value),n=0,p=0,v=0,issues=0
@@ -206,9 +212,10 @@ async function listHerds(){
  $('herds').innerHTML=(online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
  (herdOptions.map((h,i)=>{
  const cached=local.find(x=>x.envio===h.envio)
- const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(cached?'No aparelho':central?'Abrir no Curral':'Baixar e abrir')+'</p></span>'+icon('go')
- return btn(label,'selectHerd('+i+')','item')
+ const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(central?'Ver painel e consultar':cached?'No aparelho':'Baixar e abrir')+'</p></span>'+icon('go')
+ return btn(label,(central?'inspectFarm(':'selectHerd(')+i+')','item')
  }).join('')||'<p>Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.</p>')
+ if(central&&herdOptions.length===1)inspectFarm(0)
 }
 async function selectHerd(i){
  const owner=userId(),h=herdOptions[i],activeSession=allSessions().find(x=>!x.end)
@@ -235,5 +242,111 @@ async function selectHerd(i){
  if(central)location.hash='#curral'
  else home()
  }catch{root.innerHTML='<p>Falha ao abrir a base. Confira a rede e o espaço no aparelho.</p>'+btn('Tentar novamente','listHerds()')}
+}
+let inspected=null,reviewVersion=0,loadedSessions=false
+async function inspectFarm(i){
+ const h=herdOptions[i],version=++reviewVersion,owner=userId(),root=$('study')
+ if(!root||!h)return
+ inspected=null
+ root.innerHTML='<p>Carregando cadastro…</p>'
+ try{
+ let packet=await herdCache(null,h.fazenda).catch(()=>null)
+ if(packet?.envio!==h.envio)[packet]=await cloud('?tipo=eq.rebanho&select=envio,dados&envio=eq.'+h.envio)
+ if(!packet||packet.envio!==h.envio||validateHerd(packet.dados)!==h.fazenda)throw Error()
+ if(!central||userId()!==owner||version!==reviewVersion||root!==$('study'))return
+ inspected={h,animals:packet.dados[1],focus:null}
+ herdDashboard()
+ }catch{if(version===reviewVersion)root.innerHTML='<p>Não foi possível abrir o cadastro. Verifique a conexão e selecione a fazenda novamente.</p>'}
+}
+function herdDashboard(){
+ const {h,animals}=inspected
+ if(!inspected.weightClass)inspected.weightClass=animals.map(r=>Math.min(2,historyFor(r,[]).filter(p=>!p.conflict).length))
+ const menus=[[21,'Localidade'],[59,'Lote de IA'],[1,'Sexo'],[65,'Último DG']].map(([k,label])=>{
+ const values=[...new Set(animals.map(r=>value(r,k)))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
+ return '<label>'+label+'<select id="db'+k+'" onchange="filterHerd()">'+option('','Todos')+values.map(v=>option(v,v)).join('')+'</select></label>'
+ }).join('')
+ $('study').innerHTML='<section class="panel"><small class="gold">CADASTRO IMPORTADO · '+new Date(h.criado).toLocaleDateString('pt-BR')+'</small><h2>'+esc(h.fazenda)+'</h2><div class="dbfilters">'+menus+'</div><label class="sp">Pesagens válidas no cadastro<select id="measurements" onchange="filterHerd()"><option value="">Todas</option><option value="2">Com evolução · 2 ou mais datas</option><option value="1">Uma data · precisa de outra pesagem</option><option value="0">Sem peso válido com data</option></select></label><div class="sync"><b>Indicadores do cadastro</b>'+btn('Limpar filtros','herdDashboard()')+'</div><div id="herdStats"></div><h2>Consulta individual</h2><label>Brinco, nome ou RFID<input type="search" id="animalSearch" placeholder="Digite a identificação" oninput="searchHerd()"></label><div id="herdList"></div><div id="animalFile"></div></section>'
+ if($('farmFilter')&&$('totals'))syncReportFarm(h.fazenda)
+ filterHerd()
+}
+function countField(arr,k){
+ const out=new Map()
+ for(const r of arr){const x=value(r,k);out.set(x,(out.get(x)||0)+1)}
+ return [...out].sort((a,b)=>b[1]-a[1])
+}
+function bars(arr,k,title){
+ const values=countField(arr,k).slice(0,5)
+ return '<section class="groupBars"><h3>'+title+'</h3>'+values.map(([name,n],idx)=>'<button onclick="pickBar('+k+','+idx+')"><span>'+esc(name)+'</span><strong>'+num(n)+'</strong><i style="width:'+100*n/values[0][1]+'%"></i></button>').join('')+'</section>'
+}
+function pickBar(k,idx){$('db'+k).value=countField(inspected.filtered,k)[idx][0];filterHerd()}
+function filterHerd(){
+ const model=inspected,selected=[1,21,59,65].map(k=>[k,$('db'+k).value])
+ model.focus=null;$('animalFile').innerHTML=''
+ const howMany=$('measurements').value
+ const arr=model.filtered=model.animals.filter((r,i)=>(!howMany||String(model.weightClass[i])===howMany)&&selected.every(([k,v])=>!v||String(value(r,k))===v))
+ const weights=arr.map(r=>weightNumber(r[51])).filter(Boolean)
+ const m=weights.length?(weights.reduce((a,b)=>a+b,0)/weights.length).toLocaleString('pt-BR',{maximumFractionDigits:1})+' kg':'—'
+ $('herdStats').innerHTML='<div class="kpis">'+[['Animais',num(arr.length)],['Fêmeas',num(arr.filter(r=>r[1]==='FÊMEA').length)],['Machos',num(arr.filter(r=>r[1]==='MACHO').length)],['Peso médio¹',m]].map(([t,v])=>'<div class="panel"><small>'+t+'</small><b>'+v+'</b></div>').join('')+'</div><p>¹ Último peso disponível de '+num(weights.length)+' animais. As datas podem variar.</p><div class="columns">'+bars(arr,65,'Último diagnóstico registrado')+bars(arr,21,'Maiores grupos por localidade')+'</div><p>Toque em uma barra para filtrar. O último DG pode ser anterior à última cobertura.</p>'
+ searchHerd()
+}
+function searchHerd(){
+ const model=inspected,q=key($('animalSearch').value),arr=model.filtered
+ model.focus=null;$('animalFile').innerHTML=''
+ const matches=arr.filter(r=>!q||[8,4,38].some(k=>key(r[k]).includes(q)))
+ const exact=q&&matches.find(r=>key(r[8])===q||key(r[4])===q)
+ if(exact)matches.unshift(...matches.splice(matches.indexOf(exact),1))
+ model.matches=matches
+ model.limit=12
+ drawAnimals()
+ if(exact)animalReport(0,false)
+}
+function drawAnimals(){
+ const {matches,limit}=inspected
+ $('herdList').innerHTML='<p>'+num(matches.length)+' encontrados</p><div class="animalRows">'+matches.slice(0,limit).map((r,i)=>btn('<strong>'+esc(r[8])+'</strong><span>'+esc([r[38],r[1],r[14],r[21]].filter(Boolean).join(' · '))+'</span>'+icon('go'),'animalReport('+i+')','item')).join('')+'</div>'+(matches.length>limit?btn('Mostrar mais','inspected.limit+=24;drawAnimals()'):'')
+}
+function weightNumber(n){
+ const w=Number(String(n).replace(',','.'))
+ return Number.isFinite(w)&&w>0?w:null
+}
+function dayStamp(v){
+ const str=String(v||'').trim(),iso=str.includes('/')?str.split('/').reverse().join('-'):str
+ if(!/^\d{4}-\d\d-\d\d$/.test(iso))return null
+ const d=Date.parse(iso+'T00:00:00Z')
+ return Number.isFinite(d)&&new Date(d).toISOString().slice(0,10)===iso?d:null
+}
+function brDay(d){return new Date(d).toISOString().slice(0,10).split('-').reverse().join('/')}
+function historyFor(r,events){
+ const daily=new Map()
+ function add(date,w,label){
+ const d=dayStamp(date),kg=weightNumber(w)
+ if(d==null||!kg)return
+ const prev=daily.get(d)
+ daily.set(d,{d,kg,label,conflict:!!prev&&(prev.conflict||prev.kg!==kg)})
+ }
+ for(const k of [48,19,52,50])add(r[k],r[k+1],cols[k+1])
+ for(const {s,z} of events)add(s.date,z.values['Peso (kg)'],'Curral')
+ return [...daily.values()].sort((a,b)=>a.d-b.d)
+}
+function performance(points){
+ const valid=points.filter(p=>!p.conflict),last=valid.at(-1),prev=valid.at(-2)
+ let out='<h3>Evolução do peso</h3>'
+ if(!points.length)return out+'<p>Sem pesagens válidas com data.</p>'
+ if(prev){
+ const gap=(last.d-prev.d)/86400000,delta=last.kg-prev.kg
+ const lo=Math.min(...valid.map(p=>p.kg)),hi=Math.max(...valid.map(p=>p.kg))
+ const coords=valid.map(p=>[40+500*(p.d-valid[0].d)/(last.d-valid[0].d),135-105*(p.kg-lo)/(hi-lo||1)])
+ out+=fact('Ganho médio diário · últimos '+gap+' dias',(delta/gap).toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' kg/dia')+
+ '<svg class="curve" viewBox="0 0 580 178" role="img" aria-label="Peso em kg por data"><path d="M40 30H540M40 82H540M40 135H540" stroke="currentColor" opacity=".2"/><polyline fill="none" stroke="currentColor" stroke-width="3" points="'+coords.map(p=>p.join(',')).join(' ')+'"/>'+coords.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="currentColor"><title>'+brDay(valid[i].d)+' · '+valid[i].kg+' kg</title></circle>').join('')+'<g fill="currentColor" font-size="15"><text x="40" y="168">'+brDay(valid[0].d)+'</text><text x="540" y="168" text-anchor="end">'+brDay(last.d)+'</text><text x="40" y="'+(coords[0][1]-10)+'">'+valid[0].kg+' kg</text><text x="540" text-anchor="end" y="'+(coords.at(-1)[1]-10)+'">'+last.kg+' kg</text></g></svg>'
+ }else out+='<p>São necessárias duas datas com pesos válidos para calcular a evolução.</p>'
+ return out+points.map(p=>fact(brDay(p.d)+' · '+p.label,p.conflict?'Pesos divergentes · conferir':p.kg.toLocaleString('pt-BR')+' kg')).join('')
+}
+function animalReport(i,scroll=true){
+ const r=inspected.matches[i],file=$('animalFile')
+ inspected.focus=i
+ const events=packages.filter(s=>s.base&&s.farm===r[0]).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||key(z.rfid)===key(r[4]))).map(z=>({s,z}))).sort((a,b)=>a.s.date.localeCompare(b.s.date))
+ const facts=keys=>keys.filter(k=>r[k]!=null&&r[k]!=='').map(k=>fact(cols[k],r[k])).join('')
+ file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],r[21]].filter(Boolean).join(' · '))+'</p><div class="columns"><div>'+facts([4,10,27,28,59,61,65,67,69,71])+'</div><div>'+performance(historyFor(r,events))+'</div></div><h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
+ [['Cadastro e genealogia',0,48],['Pesagens',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(([t,a,b])=>'<details><summary>'+t+'</summary>'+facts(Array.from({length:b-a},(_,j)=>a+j))+'</details>').join('')+'<p>Cadastro importado em '+new Date(inspected.h.criado).toLocaleDateString('pt-BR')+' e lançamentos recebidos. O gráfico liga apenas as medições disponíveis.</p></article>'
+ if(scroll)file.scrollIntoView({block:'start'})
 }
 boot()

@@ -1,2 +1,32 @@
 .login{max-width:450px;margin:5vh auto}.login h1{font-size:30px;margin:8px 0}.login .symbol{margin-bottom:18px}.login form{display:grid;gap:15px;margin-top:20px}.login .panel{padding:24px}.login a,.link{color:var(--g);text-decoration:none;font-weight:600}.login .back{font-size:13px}.sync{font-size:13px;margin:12px 0;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.sync button{width:auto;font-size:13px;min-height:39px;padding:8px}.sync a,.switch{color:var(--g);text-decoration:none;font-weight:700}.login .notice{overflow-wrap:anywhere}#cloudMessage:empty{display:none}.central main,.central .bar{max-width:1180px}.central .login{margin-top:5vh}.central .columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.kpis .panel{margin:0}.kpis b{font-size:28px;display:block}.central h2{margin:14px 0}.central .panel{min-width:0}.central details{overflow-wrap:anywhere}.central .item{display:block}.meter{margin:10px 0;display:flex;overflow:hidden;height:10px;border-radius:6px;background:var(--line)}.meter span{background:var(--green)}.meter i{background:var(--g)}.central .bar .line{gap:4px}.central .bar button{padding:6px 9px}.central input[type=file]{font-size:13px}.dataList{max-height:52vh;overflow:auto}.central .hero p{margin-top:8px}.central .hero{padding:20px}.central .hero svg{width:35%}
 @media(max-width:690px){.central .columns{grid-template-columns:1fr;gap:0}.kpis{grid-template-columns:1fr 1fr}.kpis b{font-size:23px}.central .hero svg{display:none}.central .panel{margin:8px 0}.login{margin-top:1vh}.bar button{padding:6px 9px}.brand small{letter-spacing:2px}}
+body details>summary{cursor:pointer;overflow-wrap:anywhere;line-height:1.45;font-weight:700}
+body details[open]>summary{color:var(--g)}
+body #capture details{margin:9px 0}
+#capture details:not([open]),#app>details:not([open]){padding:14px}
+.central .dbfilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dbfilters label,.dbfilters select{min-width:0;max-width:100%}
+.groupBars{background:#12171c;padding:14px 16px;border-radius:14px;margin:12px 0}
+.groupBars button{position:relative;border:0;background:none;display:flex;justify-content:space-between;gap:10px;padding:10px 0 13px;margin:0;text-align:left;font-size:14px;font-weight:400;overflow-wrap:anywhere}
+.groupBars button i{position:absolute;bottom:3px;left:0;height:4px;background:var(--green);border-radius:5px}
+.groupBars:nth-child(2) button i{background:var(--g)}
+.groupBars button:hover,.animalRows button:hover{color:var(--g)}
+.central #herds .item,.central .animalRows .item{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:12px}
+.central .animalRows .item{font-size:14px;border-radius:0;border:0;border-bottom:1px solid var(--line);background:none;padding:10px;margin:0}
+.animalRows span{flex:1;color:var(--muted);font-weight:400}
+.animalRows{max-height:260px;overflow:auto;margin:10px 0 20px}
+#animalFile,#animalSearch{scroll-margin-top:100px}
+.animalPaper{border-top:2px solid var(--g);margin-top:18px;overflow-wrap:anywhere}
+.animalPaper .curve{width:100%;height:auto;color:var(--green);margin:12px 0}
+.animalPaper section{padding:10px 0}
+@media(max-width:800px){.central .dbfilters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ @page{margin:14mm}
+ body.central:has(.animalPaper){background:white;color:black;color-scheme:light;font-size:10pt}
+ body.central:has(.animalPaper) header,#app:has(.animalPaper)>:not(#study),#study:has(.animalPaper)>.panel>:not(#animalFile),.animalPaper .sync,.animalPaper details:not([open]){display:none!important}
+ .central:has(.animalPaper) main,#study>.panel,.animalPaper{padding:0;margin:0;border:0;background:white}
+ .animalPaper *{color:black!important;background:white!important;box-shadow:none!important}
+ .animalPaper .curve{max-height:54mm}
+ .animalPaper .fact,.animalPaper section,.animalPaper svg{break-inside:avoid}
+ .animalPaper .columns{display:grid;grid-template-columns:1fr 1fr}
+}
