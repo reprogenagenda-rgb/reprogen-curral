@@ -4,10 +4,10 @@ const [json,code]=html.split('application/json">')[1].split('</script><script>')
 const nodes={},el=id=>nodes[id]??={value:'',textContent:'',innerHTML:'',firstChild:{},setAttribute(){},focus(){}}
 el('db').textContent=json
 let writes=0,saved
-const ctx=vm.createContext({document:{getElementById:el},window:{scrollTo(){}},confirm(){return true},localStorage:{getItem(k){if(k.includes('sessoes'))return saved},setItem(k,v){writes++;saved=v}}})
+const ctx=vm.createContext({toolsBar:()=>'',sendPending:()=>{},activeBase:null,crypto:require('node:crypto'),document:{getElementById:el},window:{scrollTo(){}},confirm(){return true},localStorage:{getItem(k){if(k.includes('sessoes'))return saved},setItem(k,v){writes++;saved=v}}})
 const run=s=>vm.runInContext(s,ctx)
 Object.defineProperty(ctx,"top",{value:ctx,configurable:false})
-run(code.split('</script>')[0])
+run(code.split('</script>')[0]+';home()')
 assert.match(el('app').innerHTML,/Só consultar/);assert.equal(run('rows.length'),8)
 function consult(){
 const before=writes;run('readOnly()')

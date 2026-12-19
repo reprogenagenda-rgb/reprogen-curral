@@ -40,7 +40,7 @@ function inside(r,f){return Object.keys(f).every(function(k){return !f[k]||value
 function applyFilters(){Object.keys(catalog).forEach(function(k){if($('f'+k))filters[k]=$('f'+k).value});if(page==='setup')preview();else search()}
 function searchBox(){return '<div class="search">'+icon('find')+'<input id="q" placeholder="Brinco ou RFID" aria-label="Brinco ou RFID" autocomplete="off" autocapitalize="characters" oninput="search()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();this.blur()}"><button aria-label="Limpar" onclick="clearQ()">×</button></div>'}
 function clearQ(){if(!leave())return;$('q').value='';search();window.scrollTo(0,0);$('q').focus()}
-function readOnly(){if(!leave())return;filters={};show('read','<div class="line mint">'+icon('lock')+'<b>Somente leitura</b></div><h2>Consultar rebanho</h2><p>' + rows[0][0] + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([21,59,1,65])+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
+function readOnly(){if(!leave())return;filters={};show('read','<div class="line mint">'+icon('lock')+'<b>Somente leitura</b></div><h2>Consultar rebanho</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([21,59,1,65])+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
 function search(){
  if(page==='work'&&$('q').value)$('feedback').textContent='';var q=key($('q').value),j=lookup[q],s=page==='work'?sessions[0]:null;
  if(dirty){$('q').value=rows[active][8];return}
@@ -80,7 +80,7 @@ function start(){
 function previous(s,j){return s.records.filter(function(z){return z.id===rows[j][8]})[0]}
 function work(msg){
  var s=sessions[0];if(!s||s.end)return home();
- dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta · Simulação</small>'+btn('Resumo','summary(0)','back')+'</div>'+pageHeading(s.ops.join(' + '),s.team+' · '+s.date.split('-').reverse().join('/')+' · '+s.records.length+' registrados')+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg)$('q').focus()
+ dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta</small>'+btn('Resumo','summary(0)','back')+'</div>'+pageHeading(s.ops.join(' + '),s.team+' · '+s.date.split('-').reverse().join('/')+' · '+s.records.length+' registrados')+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg)$('q').focus()
 }
 function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(x)].forEach(function(k){if(names.indexOf(k)<0)names.push(k)})});return names.concat(['Porteira','Observação'])}
 function form(j,card){
@@ -125,7 +125,7 @@ function summary(i){
  '<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(z.id,z.issues.join(', ')):btn(esc(z.id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(z.id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(z.id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));next[0].end=new Date().toISOString();if(put(next))summary(0)}}
-function backup(i){var s=sessions[i],a=document.createElement('a');a.download='Simulacao_Reprogen_Curral_'+s.date+'_'+s.start.replace(/\D/g,'')+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
+function backup(i){var s=sessions[i],a=document.createElement('a');a.download='Reprogen_Curral_'+s.date+'_'+s.start.replace(/\D/g,'')+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
 window.onbeforeunload=function(e){if(dirty){e.preventDefault();e.returnValue=''}}
 if(typeof location!=='undefined'&&location.hash==='#consulta')readOnly()
 else home()

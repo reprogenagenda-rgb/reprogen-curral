@@ -1,34 +1,33 @@
-# REPROGEN Curral
+# REPROGEN Curral e Central
 
-Protótipo de campo para Android e desktop. O exemplo usa oito animais fictícios. O aplicativo guarda os lançamentos no navegador do aparelho.
+[Abrir Curral](https://reprogen-curral.sinpri-irituia.chatgpt.site/) · [Abrir Central](https://reprogen-curral.sinpri-irituia.chatgpt.site/central.html)
 
-## Teste rápido
+Versão piloto. O exemplo contém oito animais fictícios. Use a mesma conta nos dois ambientes, em dispositivos de confiança. A primeira entrada exige internet. Se o cadastro solicitar confirmação, confira o e-mail e retorne à tela de entrada.
 
-1. Baixe o ZIP do repositório em **Code → Download ZIP** e extraia os arquivos.
-2. Abra `dist/index.html` no Chrome. Para testar a consulta sem gravar, selecione **Só consultar** e busque o brinco **A001**.
-3. Volte ao início e escolha **Iniciar manejo**. Combine DG, pesagem e ECC. Preencha a equipe e inicie a sessão.
-4. No resumo, confira as pendências e baixe o malote JSON antes de limpar os dados do navegador.
+1. No Android, abra o Curral no Chrome e selecione Instalar Curral ou use o menu do navegador.
+2. Teste Só consultar com o brinco A001. Para lançar, escolha Iniciar manejo e selecione as atividades.
+3. Encerre a sessão e confira o contador de envios. Se faltar rede, abra o Curral ao reconectar e use Sincronizar.
+4. Na Central, atualize a lista. Filtre por fazenda, brinco ou lote e abra uma sessão para ver detalhes e baixar JSON. Os indicadores contam lançamentos, inclusive simulações. O percentual considera somente DG com resultado conclusivo.
+5. Para carregar outra base, use Importar rebanho na Central. No Curral, abra Conta e baixe a última versão. Encerre o manejo antes da troca.
 
-O cadastro de lotes em `dist/demo.html` é uma demonstração independente. A entrada e a consulta usam a base gerada na compilação. Não há sincronização com o MultBovinos ou o Supabase nesta versão.
+O histórico local e o último rebanho baixado permanecem no aparelho ao sair. Evite abas simultâneas durante a coleta. A Central recebe pacotes fechados por conta. O histórico de lançamentos ainda não altera o cadastro de origem. A demonstração separada dist/demo.html de cadastro de lotes e animais é local e não sincroniza.
 
 ## Desenvolvimento
 
-Use Python 3.9 ou superior e Node.js 18 ou superior. Execute na raiz do projeto.
+Use Node 20+ e Python 3. Execute na raiz do repositório.
 
 ```sh
 python3 build.py
 node teste-entrada.cjs
+node teste-nuvem.cjs
 node teste.cjs
+python3 -m http.server 8000 --directory dist
 ```
 
-Edite os arquivos de entrada na raiz. O gerador incorpora a marca, o código e a base em um HTML. O cadastro experimental utiliza também `dist/campo.js`.
+Abra http://localhost:8000/ para o teste. O teste de nuvem simula o transporte. Para uma instância própria, aplique a migração em supabase/migrations e publique a função curral-api com verificação de JWT no destino via Auth e PostgREST. Use a opção --no-verify-jwt no gateway para permitir o login. Configure dist/config.js com a URL da função, configure o redirecionamento de e-mail no Supabase e incremente a versão do cache em dist/sw.js após mudanças. A publicação web inclui index.html, central.html, config.js, nuvem.js, manifest.webmanifest, sw.js e os dois ícones PNG.
 
-## Base local
+## Importação privada
 
-Para usar outra base, siga a estrutura de `exemplo.json` com os mesmos 72 cabeçalhos na mesma ordem e uma lista de linhas. Preserve o brinco e o RFID como texto. Use apenas uma propriedade por arquivo.
+O JSON segue exemplo.json com 72 cabeçalhos na mesma ordem e uma lista de linhas. Preserve brinco e RFID como texto, únicos por arquivo. Use uma propriedade por arquivo. Converta planilhas antes da importação. Nunca envie dados reais ou chaves de serviço ao repositório.
 
-```sh
-python3 build.py privado/base.json
-```
-
-A saída `privado/REPROGEN.html` contém os dados completos. Guarde-a em ambiente autorizado. Não envie arquivos de propriedades, credenciais ou malotes ao GitHub. A pasta privado está no .gitignore. O relatório Excel original precisa ser convertido para esse formato antes da geração.
+Para gerar uma cópia local autônoma com dados privados, execute `python3 build.py privado/base.json`. O arquivo privado/REPROGEN.html contém dados completos e deve permanecer em local protegido.

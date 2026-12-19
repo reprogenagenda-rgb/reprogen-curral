@@ -26,3 +26,6 @@ dest=base/('privado/REPROGEN.html' if private else 'dist/index.html')
 dest.parent.mkdir(exist_ok=True)
 html=read('entrada.html').replace('MARCA',read('marca.svg')).replace('LOGICA',code).replace('DADOS',json.dumps([cols,rows],ensure_ascii=False).replace('<',r'\u003c'),1)
 dest.write_text(html,encoding='utf-8')
+if not private:
+    import subprocess
+    subprocess.run([sys.executable,'web.py'],cwd=base,check=True)
