@@ -76,3 +76,62 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
  #print112 td{padding:5px;border:1px solid #ccc;overflow-wrap:anywhere}
  #print112 tr{break-inside:avoid}
 }
+.central .desk .updates{background:none;border:0;margin:0 0 16px;padding:0}
+.central .desk .updates>summary{width:fit-content;font-size:13px;color:#a7b2bc;padding:4px 0;min-height:24px}
+.central .desk .ind b{font-variant-numeric:tabular-nums}
+.central #deskFarm{font-size:12px}
+.central #desk-import details,.central .desk .plot112 details{padding:12px}
+.central .desk .kpis{display:grid;grid-template-columns:repeat(2,1fr)}
+.central #study>.panel,.central #lotWeight>.panel{padding:22px}
+#farmPick select{width:100%}
+.central .desk .rr{line-height:1.35}
+.central .vertical .rr>strong{margin:auto auto 0}
+#chart-lot details summary{color:#ffb632}
+.central .desk .item span{white-space:normal}
+@media(min-width:1200px){
+ .central .desk{grid-template-columns:196px minmax(0,1fr)}
+ .central .desk nav button{font-size:14px;padding:9px 4px}
+ .central #app{padding-inline:2%}
+ .central .desk .kpis,.ind{grid-template-columns:repeat(4,1fr)}
+ .pickers{grid-template-columns:repeat(6,1fr)}
+ .board{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:20px}
+ .board .plot112:not(.active){display:none}
+ .topics{display:flex;gap:2px;flex-wrap:wrap}
+ .central .topics button{font-size:14px;border:0;border-radius:0;background:none;padding:10px 7px;width:auto}
+ .central .topics button[aria-pressed=true]{color:#ffb632;border-bottom:2px solid}
+ .board .plot112{margin-top:4px}
+ #detail112{margin-top:0;max-height:85vh;overflow:auto;position:sticky;top:80px;padding:14px}
+ #detail112 .ind{grid-template-columns:1fr 1fr;gap:6px}
+ #detail112 .ind>*{padding:10px}
+ #detail112 .ind b{font-size:24px}
+ #detail112 .columns,.central #detail112 .animal112{grid-template-columns:1fr 1fr}
+ #detail112 .animal112 span:last-child{grid-column:1/-1}
+ .central .vertical .rr,.central .vertical .rr strong{font-size:12px}
+ .central .drill #chip112 button{width:auto}
+}
+@media(max-width:699px){
+ .central #app{padding:12px}
+ .central .desk nav{overflow-x:auto}
+ .central .desk aside{padding:2px}
+ #farmPick{order:3;flex-basis:100%}
+ .central .deskTop>button{width:auto}
+ .pickers{grid-template-columns:1fr 1fr;gap:6px}
+ .ind,.central .desk .kpis{gap:8px}
+ .ind>*,.plot112,#detail112,.central #study>.panel,.central #lotWeight>.panel,.central #detail112 .ind>*,.central .desk .kpis .panel{padding:12px;border-radius:12px}
+ .central .desk .ind b,.central .desk .kpis b{font-size:clamp(23px,7.6vw,38px)}
+ .ind span,.central .desk .legend,.central .desk .rr,.central .desk .animal112{font-size:14px}
+ .ind small{font-size:12px}
+ .central .desk .rr{grid-template-columns:38% 1fr 25%;gap:6px}
+ .donut{flex-direction:column;gap:6px}
+ .donut>div{width:70%}
+ .donut section{width:100%}
+ .central .animal112{grid-template-columns:1fr 1fr}
+ .central .animal112 span:last-child{grid-column:1/-1}
+ .central .desk .legend b{max-width:50%}
+ .central #lotWeight>.panel{margin-inline:0}
+ .central .desk .dbfilters,.central .desk .columns{grid-template-columns:1fr}
+ .central .desk .item{flex-wrap:wrap}
+ .central .desk .item span{flex-basis:80%}
+ .central .desk .sync{flex-wrap:wrap}
+ .central .desk .pesoControls{flex-wrap:wrap}
+}
