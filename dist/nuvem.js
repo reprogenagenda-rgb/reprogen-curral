@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.10', windowsBuild=0
+const appVersion='1.11', windowsBuild=0
 let available=false, checking=false, updateStatus='', buildRun=''
 function updatePanel(){
  return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?'Atualizar agora':'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
@@ -203,6 +203,7 @@ function deskNav(name){
  if(panel)panel.hidden=section!==(name==='find'?'overview':name)
  }
  $('deskTitle').textContent=areas.find(a=>a[0]===name)[1]
+ if($('repro')){$('repro').hidden=name==='find';if(name==='overview'&&inspected)reproPanel()}
  window.scrollTo(0,0)
  if(name==='import')showQueue()
  if(name==='find'&&$('animalSearch')){$('animalSearch').focus();$('animalSearch').scrollIntoView({block:'center'})}
@@ -211,7 +212,7 @@ async function dashboard(){
  const id=++deskVersion,owner=userId()
  packages=[];loadedSessions=false;inspected=null;reviewVersion++
  const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+'</button>').join('')
- show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div>'+updatePanel()+'<section id="desk-overview"><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><h2>Importar rebanho</h2><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div>'+updatePanel()+'<section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><h2>Importar rebanho</h2><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
  deskNav('overview')
  showQueue();if(herdReview&&herdReview.owner===owner)drawReview()
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
@@ -238,7 +239,7 @@ async function dashboard(){
  }
  $('deskTime').textContent=(live?'Sessões atualizadas':'Cópia local das sessões')+' · '+new Date(stamp).toLocaleString('pt-BR')+(stored?'':' · sem cópia offline')
  packages=result;loadedSessions=true
- if(inspected){const tag=inspected.matches?.[inspected.focus]?.[8];indexWeights(inspected);filterHerd();if(tag){const i=inspected.matches.findIndex(r=>r[8]===tag);if(i>=0)animalReport(i,false)}}
+ if(inspected){const tag=inspected.matches?.[inspected.focus]?.[8];indexWeights(inspected);filterHerd();reproPanel();if(tag){const i=inspected.matches.findIndex(r=>r[8]===tag);if(i>=0)animalReport(i,false)}}
  $('report').innerHTML='<div class="columns"><label>Fazenda<select id="farmFilter" onchange="renderReport()"><option value="">Todas</option>'+[...new Set(packages.map(s=>s.farm))].map(v=>option(v,v)).join('')+'</select></label><label>Brinco, RFID ou lote<input type="search" id="term" oninput="renderReport()" placeholder="Buscar nos lançamentos"></label></div><div id="totals"></div>'
  if(inspected)syncReportFarm(inspected.h.fazenda);else renderReport()
 }
@@ -577,6 +578,7 @@ async function inspectFarm(i){
  const h=herdOptions[i],version=++reviewVersion,owner=userId(),root=$('study')
  if(!root||!h)return
  inspected=null
+ if($('repro'))$('repro').innerHTML=''
  root.innerHTML='<p>Carregando cadastro…</p>'
  try{
  const slot='farm/'+h.fazenda
@@ -612,6 +614,7 @@ function herdDashboard(){
  $('study').innerHTML='<section class="panel"><small class="gold">CADASTRO IMPORTADO · '+new Date(h.criado).toLocaleDateString('pt-BR')+'</small><h2>'+esc(h.fazenda)+'</h2><div class="dbfilters">'+menus+'</div><label class="sp">Pesagens válidas · cadastro e Curral<select id="measurements" onchange="filterHerd()"><option value="">Todas</option><option value="2">Com evolução · 2 ou mais datas</option><option value="1">Uma data · precisa de outra pesagem</option><option value="0">Sem peso válido com data</option></select></label><div class="sync"><b>Indicadores do cadastro</b>'+btn('Limpar filtros','herdDashboard()')+'</div><div id="herdStats"></div><div id="lotWeight"></div><h2 id="searchTitle">Consulta individual</h2><label>Brinco, nome ou RFID<input type="search" id="animalSearch" placeholder="Digite a identificação" oninput="searchHerd()"></label><div id="herdList"></div><div id="animalFile"></div></section>'
  if($('farmFilter')&&$('totals'))syncReportFarm(h.fazenda)
  filterHerd()
+ reproPanel()
 }
 function countField(arr,k){
  const out=new Map()
@@ -803,4 +806,286 @@ function animalReport(i,scroll=true){
  [['Cadastro e genealogia',0,48],['Pesagens',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(([t,a,b])=>'<details><summary>'+t+'</summary>'+facts(Array.from({length:b-a},(_,j)=>a+j))+'</details>').join('')+'<p>Cadastro importado em '+new Date(inspected.h.criado).toLocaleDateString('pt-BR')+' e lançamentos recebidos. O gráfico liga apenas as medições disponíveis.</p></article>'
  if(scroll)file.scrollIntoView({block:'start'})
 }
+/* Painel reprodutivo · Direção A (Noite e Ouro) · cadastro importado + manejos do Curral */
+const rpState={lot42:'',lot59:'',season:null}
+const rpColor={prenhe:'#74e0bf',vazia:'#ff6b6b',descarte:'#b48cff',aguarda:'#ffb632',parida:'#5ab8ff',sem:'#5b6572'}
+const rpName={prenhe:'Prenhes',vazia:'Vazias',descarte:'Vazias para descarte',aguarda:'Aguardando DG',parida:'Paridas sem nova cobertura',sem:'Sem cobertura nem DG'}
+const rpLines=['#ffb632','#5ab8ff','#b48cff','#74e0bf'],rpTxt='#f5f6f7',rpMut='#b0b9c4',rpGrid='#2a3139',rpBg='#12171c'
+let rpTimer=null,rpLastWidth=0,rpFarm=''
+function rpPct(a,b){return b>0?100*a/b:0}
+function rpFmt(v,d=1){return v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function rpPlain(v){return key(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function dgClass(v){
+ const s=rpPlain(v)
+ if(!s)return ''
+ if(/^0\s*D\b|DESCART/.test(s))return 'descarte'
+ if(/^1\b|PRENH|POSITIV|GESTA/.test(s))return 'prenhe'
+ if(/^0\b|VAZI|NEGATIV/.test(s))return 'vazia'
+ return 'pendente'
+}
+function rpSeason(d){
+ if(d==null||!Number.isFinite(d)||d<0)return ''
+ const t=new Date(d),y=t.getUTCFullYear(),s=t.getUTCMonth()>=6?y:y-1
+ return s+'/'+String(s+1).slice(2)
+}
+function rpLot(r){return r[59]||reproductiveLot(r)||'Sem lote'}
+function rpWindow(season){const y=+season.slice(0,4);return [Date.UTC(y,6,1),Date.UTC(y+1,6,1)-1]}
+function rpCurral(m){
+ const byId=new Map()
+ for(const s of packages){
+  if(!s.base||s.farm!==m.h.fazenda||dayStamp(s.date)==null)continue
+  for(const z of s.records||[]){const k=key(z.id);if(!byId.has(k))byId.set(k,[]);byId.get(k).push({s,z})}
+ }
+ return byId
+}
+// Histórico reprodutivo de uma fêmea: coberturas/IATF, DG e partos do cadastro e do Curral.
+function rpEvents(r,curral){
+ const services=[],dgs=new Map(),births=[]
+ const cob=dayStamp(r[61]),parto=dayStamp(r[69])
+ if(cob!=null)services.push({d:cob,lote:r[59]||'',touro:''})
+ if(parto!=null)births.push(parto)
+ for(const [res,date] of [[62,64],[65,67]]){
+  const c=dgClass(r[res]),d=dayStamp(r[date])
+  if(c&&d!=null)dgs.set(d,{d,c})
+ }
+ if(dgClass(r[65])&&dayStamp(r[67])==null){
+  // Último DG sem data: tratado como a informação mais recente do cadastro.
+  const known=[cob,dayStamp(r[64]),parto].filter(d=>d!=null)
+  const d=(known.length?Math.max(...known):0)+1
+  dgs.set(d,{d,c:dgClass(r[65]),nodate:true})
+ }
+ for(const {s,z} of (curral.get(key(r[8]))||[]).filter(({z})=>!z.rfid||!r[4]||key(z.rfid)===key(r[4]))){
+  const d=dayStamp(s.date),v=z.values||{},ops=s.ops||[]
+  if(ops.includes('IATF'))services.push({d,lote:z.loteIA||r[59]||'',touro:String(v.Touro||'').trim()})
+  if(ops.some(o=>String(o).startsWith('DG'))&&v.Resultado){const c=dgClass(v.Resultado);if(c)dgs.set(d,{d,c})}
+  if(ops.includes('Parto'))births.push(d)
+ }
+ services.sort((a,b)=>a.d-b.d)
+ return {r,services,list:[...dgs.values()].sort((a,b)=>a.d-b.d),births}
+}
+// Situação da fêmea na data de corte (fim da estação ou hoje). O registro mais novo vale.
+function rpStatus(e,cut=Infinity){
+ const services=e.services.filter(x=>x.d<=cut),list=e.list.filter(x=>x.d<=cut),births=e.births.filter(d=>d<=cut)
+ const lastSvc=services.length?services.at(-1).d:-Infinity,lastDG=list.at(-1)
+ let state=services.length?'aguarda':'sem',confirm=null
+ if(lastDG&&lastDG.d>lastSvc){
+  state=lastDG.c==='pendente'?'aguarda':lastDG.c
+  if(state==='prenhe')for(let i=list.length-1;i>=0&&list[i].d>lastSvc&&(list[i].c==='prenhe'||list[i].c==='pendente');i--)if(list[i].c==='prenhe')confirm=list[i]
+ }
+ if(births.length&&Math.max(...births)>Math.max(lastSvc,lastDG?lastDG.d:-Infinity))state='parida'
+ // Rodadas: cada cobertura com o primeiro DG conclusivo depois dela. O 1º DG do cadastro vale
+ // sem a data da cobertura. Cobertura nova depois de vazia indica rodada(s) vazia(s) sem DG no
+ // cadastro (uma a cada ~40 dias), e IATF seguida de outra IATF sem DG conta como vazia.
+ const outcomes=[],gap=40*864e5
+ let si=0,prev=null,prevD=null,round=0,season=null
+ const push=(d,ok,sv,inferred,nodate)=>{
+  const s=nodate?season:rpSeason(d)
+  if(s!==season){season=s;round=0}
+  outcomes.push({d,ok,nodate:!!nodate,inferred,round:++round,lot:sv?.lote||rpLot(e.r),touro:sv?.touro||''})
+ }
+ for(const g of list){
+  if(g.c==='pendente')continue
+  const used=[]
+  while(si<services.length&&services[si].d<g.d)used.push(services[si++])
+  if(used.length||prev===null||(prev!=='prenhe'&&g.c==='prenhe')){
+   if(used.length&&prevD!=null&&prev!=='prenhe'&&rpSeason(used[0].d)===rpSeason(prevD)){
+    const k=Math.min(4,Math.round((used[0].d-prevD)/gap))
+    for(let i=1;i<=k;i++)push(prevD+i*gap,false,null,true)
+   }
+   for(const sv of used.slice(0,-1))push(sv.d+31*864e5,false,sv,true)
+   push(g.d,g.c==='prenhe',used.at(-1),false,g.nodate)
+  }
+  prev=g.c
+  if(!g.nodate)prevD=g.d
+ }
+ return {r:e.r,state,confirm,outcomes}
+}
+function rpModel(m,f=rpState){
+ const curral=rpCurral(m)
+ const ev=m.animals.filter(r=>rpPlain(r[1]).startsWith('F')).map(r=>rpEvents(r,curral))
+ const seasons=new Set()
+ for(const e of ev){for(const x of e.services)seasons.add(rpSeason(x.d));for(const g of e.list)if(!g.nodate)seasons.add(rpSeason(g.d))}
+ const R={seasons:[...seasons].filter(Boolean).sort().reverse(),count:{prenhe:0,vazia:0,descarte:0,aguarda:0,parida:0,sem:0}}
+ const season=f.season==null?R.seasons[0]||'':f.season
+ R.season=season
+ const sel=ev.filter(e=>(!f.lot42||value(e.r,42)===f.lot42)&&(!f.lot59||value(e.r,59)===f.lot59))
+ // Estação: fêmeas com cobertura ou DG entre julho e junho, avaliadas no fim da estação.
+ const [start,end]=season?rpWindow(season):[-Infinity,Infinity],cut=Math.min(end,Date.now())
+ const inside=d=>d>=start&&d<=end
+ const cur=sel.filter(e=>!season||e.services.some(x=>inside(x.d))||e.list.some(g=>!g.nodate&&inside(g.d))).map(e=>rpStatus(e,cut))
+ R.fem=cur.length
+ for(const a of cur)R.count[a.state]++
+ const c=R.count
+ R.exposed=c.prenhe+c.vazia+c.descarte+c.aguarda
+ R.prenhez=rpPct(c.prenhe,R.exposed)
+ // Rodadas da seleção (1ª, 2ª, 3ª, 4ª ou mais) e prenhez acumulada pela rodada da prenhez vigente.
+ const outs=cur.flatMap(a=>a.outcomes).filter(o=>season?!o.nodate&&inside(o.d):true)
+ R.services=outs.length;R.preg=outs.filter(o=>o.ok).length;R.conc=rpPct(R.preg,R.services)
+ R.inferred=outs.filter(o=>o.inferred).length
+ const rk=o=>Math.min(o.round,4)-1,top=outs.length?Math.max(...outs.map(rk))+1:0
+ R.rounds=Array.from({length:top},(_,i)=>i===3?'4ª rodada +':(i+1)+'ª rodada')
+ const byRound=R.rounds.map(()=>0)
+ R.noDate=0
+ for(const a of cur)if(a.state==='prenhe'){
+  const o=a.outcomes.filter(o=>o.ok&&(!season||!o.nodate&&inside(o.d))).at(-1)
+  if(o)byRound[rk(o)]++;else R.noDate++
+ }
+ let acc=0
+ R.cum=R.rounds.map((lab,i)=>{acc+=byRound[i];return {lab,n:byRound[i],v:rpPct(acc,R.exposed)}})
+ const months=R.rounds
+ const lots=new Map(),bulls=new Map()
+ for(const o of outs){
+  const k=rk(o)
+  if(k>=0){
+   if(!lots.has(o.lot))lots.set(o.lot,{name:o.lot,n:0,r:months.map(()=>({n:0,ok:0}))})
+   const L=lots.get(o.lot);L.n++;L.r[k].n++;if(o.ok)L.r[k].ok++
+  }
+  if(o.touro){
+   const t=key(o.touro)
+   if(!bulls.has(t))bulls.set(t,{name:o.touro,n:0,ok:0})
+   const B=bulls.get(t);B.n++;if(o.ok)B.ok++
+  }
+ }
+ R.lots=[...lots.values()].sort((x,y)=>y.n-x.n)
+ R.bulls=[...bulls.values()]
+ R.bullAvg=rpPct(R.bulls.reduce((s,b)=>s+b.ok,0),R.bulls.reduce((s,b)=>s+b.n,0))
+ return R
+}
+function rpText(x,y,s,o={}){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'"'+(o.a?' text-anchor="'+o.a+'"':'')+' font-size="'+(o.fs||12)+'"'+(o.fw?' font-weight="'+o.fw+'"':'')+' fill="'+(o.c||rpMut)+'"'+(o.halo?' stroke="'+rpBg+'" stroke-width="4" paint-order="stroke"':'')+'>'+esc(s)+'</text>'}
+function rpCut(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+'…':t}
+function rpDonut(R){
+ const parts=['prenhe','aguarda','vazia','descarte'].map(k=>({k,n:R.count[k]}))
+ const pt=(r,a)=>{const t=(a-90)*Math.PI/180;return [105+r*Math.cos(t),105+r*Math.sin(t)]}
+ let a0=0,svg='<svg viewBox="0 0 210 210" role="img" aria-label="Situação das fêmeas expostas">'
+ if(!R.exposed)svg+='<circle cx="105" cy="105" r="83" fill="none" stroke="'+rpGrid+'" stroke-width="36"/>'
+ for(const p of parts){
+  if(!p.n)continue
+  let a1=a0+360*p.n/R.exposed;if(a1-a0>=359.99)a1=a0+359.99
+  const L=a1-a0>180?1:0,[x0,y0]=pt(101,a0),[x1,y1]=pt(101,a1),[x2,y2]=pt(65,a1),[x3,y3]=pt(65,a0)
+  svg+='<path d="M'+x0.toFixed(2)+' '+y0.toFixed(2)+'A101 101 0 '+L+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)+'L'+x2.toFixed(2)+' '+y2.toFixed(2)+'A65 65 0 '+L+' 0 '+x3.toFixed(2)+' '+y3.toFixed(2)+'Z" fill="'+rpColor[p.k]+'" stroke="'+rpBg+'" stroke-width="2"><title>'+esc(rpName[p.k]+': '+num(p.n))+'</title></path>'
+  a0=a1
+ }
+ svg+=rpText(105,111,R.exposed?rpFmt(R.prenhez)+'%':'—',{a:'middle',fs:31,fw:700,c:rpTxt})+rpText(105,133,'taxa de prenhez',{a:'middle',fs:12})+'</svg>'
+ const row=(k,n,base)=>'<div class="rpLeg"><i style="background:'+rpColor[k]+'"></i><span>'+rpName[k]+'</span><b>'+num(n)+'</b><em>'+(base?rpFmt(rpPct(n,base))+'%':'')+'</em></div>'
+ const outside=(R.count.parida||R.count.sem)?'<p class="rpOut">Não entram na taxa · '+[R.count.parida?num(R.count.parida)+' paridas sem nova cobertura':'',R.count.sem?num(R.count.sem)+' sem cobertura nem DG':''].filter(Boolean).join(' · ')+'</p>':''
+ return '<div class="rpDonut"><div class="rpDn">'+svg+'</div><div class="rpDl">'+parts.map(p=>row(p.k,p.n,R.exposed)).join('')+outside+'</div></div>'
+}
+function rpCumChart(R,W){
+ if(!R.cum.length)return '<p class="rpEmpty">Sem rodada com DG nesta seleção.</p>'
+ const H=262,left=40,top=28,bot=214,n=R.cum.length,xa=left+34,xb=W-30
+ const Y=v=>bot-v*(bot-top)/100,xs=R.cum.map((_,i)=>n===1?(xa+xb)/2:xa+(xb-xa)*i/(n-1))
+ const every=Math.ceil(n/Math.max(1,Math.floor((xb-xa)/58)))
+ let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Taxa de prenhez acumulada">'
+ for(let i=0;i<=100;i+=25)o+='<line x1="'+left+'" x2="'+(W-6)+'" y1="'+Y(i)+'" y2="'+Y(i)+'" stroke="'+rpGrid+'"/>'+rpText(left-8,Y(i)+4,i+'%',{a:'end'})
+ const line=R.cum.map((p,i)=>xs[i].toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')
+ if(n>1)o+='<polygon points="'+xs[0].toFixed(1)+','+Y(0)+' '+line+' '+xs[n-1].toFixed(1)+','+Y(0)+'" fill="rgba(255,182,50,.13)"/><polyline points="'+line+'" fill="none" stroke="'+rpColor.aguarda+'" stroke-width="3" stroke-linejoin="round"/>'
+ R.cum.forEach((p,i)=>{
+  const show=i===n-1||(n-1-i)%every===0
+  o+='<circle cx="'+xs[i].toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(show?6:4)+'" fill="'+rpColor.aguarda+'" stroke="'+rpBg+'" stroke-width="2.5"><title>'+esc(p.lab+' · +'+num(p.n)+' prenhes · '+rpFmt(p.v)+'%')+'</title></circle>'
+  if(show)o+=rpText(xs[i],Y(p.v)-13,rpFmt(p.v)+'%',{a:'middle',fs:14,fw:700,c:rpTxt,halo:1})+rpText(xs[i],bot+22,p.lab,{a:'middle',fs:12,fw:600})
+  if(show&&i&&n<=8)o+=rpText(xs[i],bot-9,'+'+rpFmt(p.v-R.cum[i-1].v)+' p.p.',{a:'middle',fs:11,fw:600})
+ })
+ return o+'</svg>'
+}
+function rpLotChart(R,W){
+ const rl=R.rounds,lots=R.lots.slice(0,4)
+ if(!rl.length)return '<p class="rpEmpty">Sem rodada com DG nesta seleção. Lance IATF e DG no Curral ou importe o cadastro com as datas de DG.</p>'
+ const H=262,top=24,bot=212,nameW=W<480?92:118,x0=62,x1=Math.max(x0+60,W-nameW-16)
+ const xs=rl.map((_,i)=>rl.length===1?(x0+x1)/2:x0+(x1-x0)*i/(rl.length-1))
+ const vals=[R.conc]
+ for(const L of lots)for(const c of L.r)if(c.n)vals.push(rpPct(c.ok,c.n))
+ let lo=Math.max(0,Math.floor(Math.min(...vals)/10)*10-10),hi=Math.min(100,Math.ceil(Math.max(...vals)/10)*10+10)
+ if(hi-lo<30){hi=Math.min(100,lo+30);lo=Math.max(0,hi-30)}
+ const step=hi-lo>50?20:10,Y=v=>bot-(v-lo)*(bot-top)/(hi-lo)
+ const every=Math.ceil(rl.length/Math.max(1,Math.floor((x1-x0)/54)))
+ let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Evolução da taxa de concepção por lote">'
+ for(let i=lo;i<=hi;i+=step)o+='<line x1="'+(x0-22)+'" x2="'+(W-6)+'" y1="'+Y(i).toFixed(1)+'" y2="'+Y(i).toFixed(1)+'" stroke="'+rpGrid+'"/>'+rpText(x0-28,Y(i)+4,i+'%',{a:'end'})
+ rl.forEach((lab,i)=>{if(i===rl.length-1||(rl.length-1-i)%every===0)o+=rpText(xs[i],bot+22,lab,{a:'middle',fs:12,fw:600})})
+ o+='<line x1="'+(x0-22)+'" x2="'+(W-6)+'" y1="'+Y(R.conc).toFixed(1)+'" y2="'+Y(R.conc).toFixed(1)+'" stroke="'+rpMut+'" stroke-width="1.5" stroke-dasharray="5 4"/>'
+ const ends=[],labs=new Map()
+ lots.forEach((L,li)=>{
+  const col=rpLines[li],p=[]
+  L.r.forEach((c,j)=>{if(c.n)p.push([xs[j],Y(rpPct(c.ok,c.n)),rpPct(c.ok,c.n),c,j])})
+  if(p.length>1)o+='<polyline points="'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+  for(const [x,y,v,c,j] of p){
+   o+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5" fill="'+col+'" stroke="'+rpBg+'" stroke-width="2"><title>'+esc(L.name+' · '+num(c.ok)+'/'+num(c.n)+' · '+rpFmt(v)+'%')+'</title></circle>'
+   if(rl.length<=6){if(!labs.has(j))labs.set(j,[]);labs.get(j).push({y,t:rpFmt(v,0)+'%',c:col})}
+  }
+  if(p.length)ends.push({y:p.at(-1)[1],t:rpCut(L.name,W<480?11:15),c:col})
+ })
+ for(const [j,L] of labs){
+  L.sort((a,b)=>a.y-b.y)
+  let prev=-99
+  L.forEach((l,i)=>{const y=i===0?l.y-11:Math.max(l.y+19,prev+14);prev=y;o+=rpText(xs[j],y,l.t,{a:'middle',fw:700,c:l.c,halo:1})})
+ }
+ ends.sort((a,b)=>a.y-b.y)
+ let prev=-99
+ for(const e of ends){const y=Math.max(e.y+4,prev+16);prev=y;o+=rpText(x1+14,y,e.t,{fs:12.5,fw:700,c:e.c,halo:1})}
+ return o+'</svg>'
+}
+function rpBullChart(R,W){
+ const b=R.bulls.slice().sort((x,y)=>rpPct(y.ok,y.n)-rpPct(x.ok,x.n)||y.n-x.n).slice(0,10)
+ if(!b.length)return '<p class="rpEmpty">O cadastro não traz o touro usado. Lance a IATF no Curral informando o touro e, depois, o DG para ver a concepção de cada um.</p>'
+ const lw=W<420?104:140,x0=lw,x1=W-62,mx=Math.max(...b.map(x=>rpPct(x.ok,x.n)))
+ const dom=Math.min(100,Math.max(60,Math.ceil(mx/10)*10)),H=14+b.length*40+24,X=v=>x0+(x1-x0)*v/dom
+ let o='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Taxa de concepção por touro com linha de média">'
+ b.forEach((t,i)=>{
+  const y=14+i*40,v=rpPct(t.ok,t.n),c=v>=R.bullAvg?'#5ab8ff':'#ff6b6b'
+  o+=rpText(0,y+13,rpCut(t.name,W<420?12:17),{fs:14,fw:700,c:rpTxt})+rpText(0,y+29,num(t.ok)+'/'+num(t.n)+' IATF',{fs:11})+
+  '<rect x="'+x0+'" y="'+(y+4)+'" width="'+(x1-x0)+'" height="18" rx="4" fill="#1d242b"/><rect x="'+x0+'" y="'+(y+4)+'" width="'+Math.max(0,X(v)-x0).toFixed(1)+'" height="18" rx="4" fill="'+c+'"/>'+
+  rpText(W-2,y+18,rpFmt(v)+'%',{a:'end',fs:14,fw:700,c:rpTxt})
+ })
+ const xa=X(R.bullAvg),yb=14+b.length*40
+ o+='<line x1="'+xa.toFixed(1)+'" x2="'+xa.toFixed(1)+'" y1="8" y2="'+(yb-8)+'" stroke="'+rpColor.aguarda+'" stroke-width="1.5" stroke-dasharray="4 4"/>'+rpText(xa,yb+9,'média '+rpFmt(R.bullAvg)+'%',{a:'middle',fs:11,fw:600,c:rpColor.aguarda})
+ return o+'</svg>'
+}
+function rpWidth(id){const w=$(id)?.clientWidth||0;return Math.max(300,Math.min(760,w||560))}
+function rpPick(){
+ rpState.lot42=$('rp42').value;rpState.lot59=$('rp59').value;rpState.season=$('rpSeason').value
+ reproPanel()
+}
+function reproPanel(){
+ const root=$('repro')
+ if(!root)return
+ const m=inspected
+ if(!m?.animals){root.innerHTML='';return}
+ if(rpFarm!==m.h.fazenda){Object.assign(rpState,{lot42:'',lot59:'',season:null});rpFarm=m.h.fazenda}
+ const choices=(k,label,state)=>{
+  const vals=[...new Set(m.animals.filter(r=>rpPlain(r[1]).startsWith('F')).map(r=>value(r,k)))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
+  if(!vals.includes(rpState[state]))rpState[state]=''
+  return vals.length>1?'<select id="rp'+k+'" onchange="rpPick()" aria-label="'+label+'">'+option('',label+': todos',rpState[state])+vals.map(v=>option(v,v,rpState[state])).join('')+'</select>':'<input type="hidden" id="rp'+k+'" value="">'
+ }
+ const lotMenus=choices(42,'Lote reprodutivo','lot42')+choices(59,'Lote de IA','lot59')
+ let R=rpModel(m)
+ if(rpState.season&&!R.seasons.includes(rpState.season)){rpState.season=null;R=rpModel(m)}
+ const seasonMenu=R.seasons.length?'<select id="rpSeason" onchange="rpPick()" aria-label="Estação">'+R.seasons.map(s=>option(s,'Estação '+s,R.season)).join('')+option('','Todas as estações · situação atual',R.season)+'</select>':'<input type="hidden" id="rpSeason" value="">'
+ const c=R.count,current=!R.season||rpWindow(R.season)[1]>=Date.now()
+ const sub=[m.h.fazenda,rpState.lot42,rpState.lot59,R.season?'Estação '+R.season+(current?' · até hoje':' · resultado no fim da estação'):'Situação atual',num(R.fem)+' fêmeas',loadedSessions?'cadastro + Curral':'sessões do Curral ainda não carregadas'].filter(Boolean).join(' · ')
+ const kpi=(t,v,s,hl)=>'<div class="rpKpi'+(hl?' hl':'')+'"><span>'+t+'</span><b>'+v+'</b><small>'+s+'</small></div>'
+ const kpis=kpi('Fêmeas expostas',num(R.exposed),'com cobertura, IATF ou DG vigente')+
+ kpi('Taxa de prenhez',R.exposed?rpFmt(R.prenhez)+'%':'—',num(c.prenhe)+' prenhes ÷ '+num(R.exposed)+' expostas',1)+
+ kpi('Concepção',R.services?rpFmt(R.conc)+'%':'—',R.services?num(R.preg)+' prenhes ÷ '+num(R.services)+' rodadas com DG':'sem rodada com DG')+
+ kpi('Aguardando DG',num(c.aguarda),'inseminadas sem DG conclusivo depois')+
+ kpi('Vazias',num(c.vazia+c.descarte),num(c.vazia)+' vazias · '+num(c.descarte)+' para descarte')
+ if(!R.fem){
+  root.innerHTML='<section class="rp"><div class="rpHead"><div><small class="rpKicker">PAINEL REPRODUTIVO</small><h2>Situação reprodutiva das fêmeas</h2><p class="rpSub">'+esc(sub)+'</p></div><div class="rpFilters">'+lotMenus+seasonMenu+'</div></div><p class="rpEmpty">Nenhuma fêmea nesta seleção.</p></section>'
+  return
+ }
+ const notes=[]
+ if(R.noDate)notes.push(num(R.noDate)+' prenhe(s) sem rodada identificada entram na taxa, mas não no gráfico.')
+ if(c.aguarda)notes.push(num(c.aguarda)+' aguardando DG ainda não contam como prenhes.')
+ root.innerHTML='<section class="rp" aria-label="Painel reprodutivo">'+
+ '<div class="rpHead"><div><small class="rpKicker">PAINEL REPRODUTIVO</small><h2>Situação reprodutiva das fêmeas</h2><p class="rpSub">'+esc(sub)+'</p></div><div class="rpFilters">'+lotMenus+seasonMenu+'</div></div>'+
+ '<div class="rpKpis">'+kpis+'</div>'+
+ '<div class="rpRow"><section class="rpCard narrow"><h3>Situação das fêmeas</h3><p class="rpHint">Cada fêmea contada uma vez · vale o registro mais recente (cadastro ou Curral)'+(current?'':' até o fim da estação')+'</p>'+rpDonut(R)+'</section>'+
+ '<section class="rpCard wide"><h3>Taxa de prenhez acumulada</h3><p class="rpHint">Prenhes ÷ expostas após cada rodada, com o ganho de cada uma</p><div class="rpChart" id="rpCum">'+rpCumChart(R,rpWidth('rpCum'))+'</div><p class="rpNote">'+esc(notes.join(' '))+'</p></section></div>'+
+ '<div class="rpRow"><section class="rpCard"><h3>Evolução da taxa de concepção por lote</h3><p class="rpHint">Prenhes ÷ rodadas com DG, em cada rodada · tracejado = média '+(R.services?rpFmt(R.conc)+'%':'—')+'</p><div class="rpChart" id="rpLots">'+rpLotChart(R,rpWidth('rpLots'))+'</div><p class="rpNote">'+esc([R.lots.length>4?'Mostrando os 4 lotes com mais DG; use o filtro de lote para ver os demais.':'',R.inferred?num(R.inferred)+' rodada(s) vazia(s) deduzidas de nova cobertura sem DG no cadastro.':''].filter(Boolean).join(' '))+'</p></section>'+
+ '<section class="rpCard"><div class="rpCardHead"><div><h3>Concepção por touro</h3><p class="rpHint">IATF lançadas no Curral · azul na média ou acima, vermelho abaixo</p></div><div class="rpKey"><span><i style="background:#5ab8ff"></i>≥ média</span><span><i style="background:#ff6b6b"></i>&lt; média</span></div></div><div class="rpChart" id="rpBulls">'+rpBullChart(R,rpWidth('rpBulls'))+'</div><p class="rpNote">'+(R.bulls.length>10?'Mostrando os 10 touros com maior concepção.':'')+'</p></section></div>'+
+ '<details class="rpFoot"><summary>Como os números são calculados</summary><p>Prenhez = fêmeas prenhes ÷ fêmeas expostas (com cobertura, IATF ou DG vigente). Concepção = prenhes ÷ rodadas com DG conclusivo. O 1º DG do cadastro é a 1ª rodada; quando o cadastro não traz os DG intermediários, cada nova cobertura depois de uma vazia conta como rodada vazia (uma a cada ~40 dias), e IATF seguida de outra IATF sem DG também. DG vazio ou SDG conta como aguardando, nunca como vazia. DG 0D = vazia para descarte. Paridas depois do último DG e fêmeas sem cobertura ficam fora da estação. O cadastro guarda só a última cobertura e o primeiro e o último DG; os manejos do Curral completam o histórico.</p></details></section>'
+ if($('rpCum')?.clientWidth){
+  $('rpCum').innerHTML=rpCumChart(R,rpWidth('rpCum'));$('rpLots').innerHTML=rpLotChart(R,rpWidth('rpLots'));$('rpBulls').innerHTML=rpBullChart(R,rpWidth('rpBulls'))
+ }
+ rpLastWidth=window.innerWidth||0
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',()=>{if(!inspected||Math.abs((window.innerWidth||0)-rpLastWidth)<40)return;clearTimeout(rpTimer);rpTimer=setTimeout(reproPanel,200)})
 boot()

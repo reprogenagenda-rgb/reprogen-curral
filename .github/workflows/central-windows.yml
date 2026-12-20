@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python build.py
       - run: node teste-central.cjs
+      - run: node teste-painel.cjs
       - run: node teste-entrada.cjs
       - run: node teste-nuvem.cjs
       - run: node teste-desktop.cjs

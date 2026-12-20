@@ -42,6 +42,8 @@ No Curral, os campos repetidos podem ser recolhidos. Confira os valores do grupo
 
 Execute também `node teste-central.cjs` para verificar o painel e o cálculo de desempenho.
 
+Na Visão geral, o painel reprodutivo mostra a situação das fêmeas por estação (julho a junho), a taxa de prenhez acumulada por rodada, a concepção por lote e por touro. Ele combina o cadastro importado com o IATF e o DG lançados no Curral; o registro mais recente vale. O cadastro guarda só a última cobertura e o primeiro e o último DG; por isso, uma nova cobertura depois de uma vazia conta como rodada vazia. O touro aparece quando a IATF é lançada no Curral. Execute `node teste-painel.cjs` para verificar esses cálculos.
+
 ## Central no computador
 
 Abra https://reprogen-curral.sinpri-irituia.chatgpt.site/central.html no Edge ou Chrome e use Instalar Central. O Curral continua com instalação separada. Entre pela primeira vez com internet e selecione cada fazenda em Fazendas. Confira a indicação de cópia salva. As sessões são baixadas ao abrir ou atualizar a Central. Em caso de falha de rede, a tela indica a data da última cópia. Reabra com a sessão mantida para consultar offline. Use Atualizar ao voltar à rede. Os registros de campo continuam no Curral.
