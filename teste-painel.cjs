@@ -24,3 +24,10 @@ assert.equal(run('rpModel(sample).a.at(-1).bull'),'SET APART')
 ctx.book={'IATF 16.12.26':[...Array(8),['Nº','Nº da Fêmea','DG','','','3º manejo','Touro','Inseminador'],[1,'001B',0,'','','','SET APART','Teste']]}
 assert.equal(run("parseIATF(book,'2026-12-20').entries[0].id"),'001B')
 assert.equal(run("parseIATF(book,'2026-12-20').entries[0].bull"),'SET APART')
+assert.equal(run("normalizarLote(names[0],'','26','','D I - ROT. 1').ret"),'Duro I')
+assert.equal(run("rpModel(sample,{bull:'SET APART'}).a.length"),1)
+run("packages=[{farm:'A',base:'b',ops:['IATF'],date:'2026-11-05',records:[{id:'X1',time:'2026-11-06T12:00:00Z',values:{Touro:'B'}}]}]")
+assert.equal(run("rpModel(sample).a.find(e=>e.id==='X1').bull"),'B')
+ctx.sample.sheets[1].updated='2026-12-01T12:00:00Z'
+assert.equal(run("rpModel(sample).a.find(e=>e.id==='X1').bull"),'A')
+assert.equal(run("rpModel(sample).a.filter(e=>e.id==='X1').length"),1)

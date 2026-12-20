@@ -135,3 +135,9 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
  .central .desk .sync{flex-wrap:wrap}
  .central .desk .pesoControls{flex-wrap:wrap}
 }
+.central #iatfBox{margin-top:24px}
+.central .desk #desk-import .columns button{font-size:16px}
+.central #detail112 .chip{width:auto;display:block}
+.central .desk .dbfilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:699px){.central .desk .dbfilters{grid-template-columns:1fr 1fr}}
+@media print{.central #perfBody{display:none!important}}
