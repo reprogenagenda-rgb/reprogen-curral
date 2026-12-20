@@ -59,3 +59,20 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
  .central .desk nav button{white-space:nowrap;flex:none;font-size:14px;padding:9px}
  .desk nav svg{display:none}
 }
+.central button.chip{color:#ffb632;font-size:15px;padding:10px;border-radius:20px;margin:0 10px 10px 0}
+.central .animal112{display:grid;grid-template-columns:1fr 1.2fr 1.6fr 1fr 1fr;gap:10px;text-align:left;border:0;border-radius:0;background:none;border-bottom:1px solid #333b45;font-size:15px;padding:15px 0;width:100%}
+.central .animal112 b{color:#ffb632}
+#detail112 .ind b{font-size:32px}
+#detail112 small{color:#b5bdc6}
+#detail112 .legend{font-size:14px}
+#detail112 input,#detail112 select{margin-top:10px;width:100%}
+@media(max-width:1199px){
+ #repro:not(.drill) #detail112,.drill>.pickers,.drill>.ind,.drill>.board>div:first-child,.drill>p,.drill #chip112{display:none}
+}
+@media print{
+ body:has(#print112)>:not(#print112){display:none!important}
+ #print112{color:black;background:white;font-size:10pt}
+ #print112 table{width:100%;border-collapse:collapse}
+ #print112 td{padding:5px;border:1px solid #ccc;overflow-wrap:anywhere}
+ #print112 tr{break-inside:avoid}
+}

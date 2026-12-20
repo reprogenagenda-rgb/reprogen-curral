@@ -945,7 +945,7 @@ function reproPanel(){
  }
  return `<article class="plot112" id="chart-${k}" style="--mean:${mean==null?-10:100*mean}%"><h2>${title}</h2>${k==='status'?'':`<p>Com DG · média ${mean==null?'—':r.all.display} &nbsp; <span style="color:#5ab8ff">● Na média ou acima</span> &nbsp; <span style="color:#ff6b6b">● Abaixo</span></p>`}${body}</article>`
  }
- $('repro').innerHTML=selectors(r)+stats+(r.a.length?`<div class="board"><div><div class="topics">${Object.entries(topics).map(([k,name])=>btn(name,'switchChart(&quot;'+k+'&quot;)')).join('')}</div>${['date','status','lot','bull','cat','ret'].map(chart).join('')}</div><div id="detail112"><p>Toque em um indicador ou gráfico para ver os animais.</p></div></div>`:'<p>Sem IATF com touro neste recorte. Confira os filtros ou importe as fichas de IATF.</p><div id="detail112"></div>')
+ $('repro').classList?.remove('drill');$('repro').innerHTML='<div id="chip112"></div>'+selectors(r)+stats+(r.a.length?`<div class="board"><div><div class="topics">${Object.entries(topics).map(([k,name])=>btn(name,'switchChart(&quot;'+k+'&quot;)')).join('')}</div>${['date','status','lot','bull','cat','ret'].map(chart).join('')}</div><div id="detail112"><p>Toque em um indicador ou gráfico para ver os animais.</p></div></div>`:'<p>Sem IATF com touro neste recorte. Confira os filtros ou importe as fichas de IATF.</p><div id="detail112"></div>')
  switchChart(viewKey)
 }
 function switchChart(k){
@@ -955,7 +955,72 @@ function switchChart(k){
  document.querySelector('.topics')?.children?.[i]?.setAttribute('aria-pressed',id===k)
  }
 }
-function openDetail(i){const c=cuts[i];$('detail112').innerHTML=fact(c.label,c.a.length)}
+function openDetail(i){
+ const c=activeCut=cuts[i],a=c.a,m=metrics(a),avg=metrics(rpModel(inspected).base),change=m.rate==null||avg.rate==null?'—':((m.rate>=avg.rate?'+':'')+rpFmt(100*(m.rate-avg.rate))+' p.p.')
+ const raw=[...new Set(a.map(e=>e.raw))]
+ $('detail112').innerHTML=`<button class="chip" onclick="closeDetail()">Fechar ×</button><small>Visão geral › ${esc(c.label)}</small><h2>${esc(c.label.split(' › ').at(-1))}</h2><details><summary>Nomes nas fichas · ${raw.length}</summary>${raw.map(x=>'<p>'+esc(x)+'</p>').join('')}</details>
+ ${cards([['Concepção',m.done.length?m.display:'—',m.done.length?m.ok.length+' de '+m.done.length:m.display],['Fazenda',avg.done.length?avg.display:'—',change+' em relação à média'],['Ressinc',new Set(a.filter(e=>e.ress).map(e=>e.id)).size,'Fêmeas'],['Sem DG concluído',a.filter(e=>!e.done||e.status==='pendente').length,'Aguardando ou pendentes']])}
+ <label>Dividir por<select id="split" onchange="detailGroups()">${['bull','date','lot'].map(k=>option(k,dimensions[k],c.label.includes('por touro')?'date':'bull')).join('')}</select></label><div id="breakdown"></div>
+ <h3>Animais</h3><div class="columns"><select aria-label="Situação" id="result112" onchange="detailRows()"><option>Todas</option><option>Prenhes</option><option>Vazias</option><option>Ressinc</option><option>Pendentes</option></select><input type="search" id="query112" placeholder="Buscar brinco" oninput="detailRows()"></div>
+ <p class="exports"><button onclick="printCut()">Imprimir / PDF</button> <button class="primary" onclick="excelCut()">Exportar Excel</button></p><div id="rows112"></div>`
+ $('repro').classList.add('drill')
+ $('chip112').innerHTML=btn(esc(c.label)+' ×','closeDetail()','chip')
+ detailGroups();detailRows()
+ if(window.innerWidth<1200)window.scrollTo(0,0)
+}
+function closeDetail(){
+ $('repro').classList.remove('drill');$('chip112').innerHTML='';$('detail112').innerHTML='<p>Escolha um recorte no gráfico.</p>';activeCut=null
+}
+function detailGroups(){
+ const k=$('split').value
+ $('breakdown').innerHTML=groupByKey(activeCut.a,e=>e[k]).map(([name,a])=>`<button class="legend" onclick="${choice(activeCut.label+' › '+name,a)}">${esc(name)} · ${a.length}<b>${metrics(a).display}</b></button>`).join('')
+}
+function detailRows(limit=30){
+ const q=key($('query112').value),i=$('result112').selectedIndex
+ const rows=activeCut.rows=activeCut.a.filter(e=>e.id.includes(q)&&[true,e.status==='prenhe',['vazia','descarte'].includes(e.status),e.ress,['aguarda','pendente','descarte'].includes(e.status)||e.status==='vazia'&&!inspected.latest.get(e.id)?.ress][i])
+ $('rows112').innerHTML='<p>'+num(rows.length)+' registros · '+num(new Set(rows.map(e=>e.id)).size)+' fêmeas</p>'+rows.slice(0,limit).map((e,j)=>`<button class="animal112" onclick="cutAnimal(${j})"><b>${esc(e.id)}</b><span style="color:${rpColor[e.status]}">${esc(statusText(e))}</span><span>${esc(e.bull)}</span><span>ECC ${esc(e.ecc||'—')}</span><span>${esc(e.tech)} ›</span></button>`).join('')+(rows.length>limit?btn('Mostrar mais','detailRows('+(limit+50)+')'):'')
+}
+function cutAnimal(i){
+ const e=activeCut.rows[i]
+ if(!e.r){$('rows112').innerHTML=btn('Voltar','detailRows()')+'<h2>'+esc(e.id)+'</h2><p>Sem cadastro MultBovinos vinculado</p>'+timeline([,,,,,,,,e.id]);return}
+ deskNav('find');$('animalSearch').value=e.id;searchHerd();animalReport(inspected.matches.indexOf(e.r))
+}
+function exportData(){
+ return [['Brinco','Situação','Touro','ECC','Inseminador','IATF','Retiro','Lote','Fazenda'],...activeCut.rows.map(e=>[e.id,statusText(e),e.bull,e.ecc,e.tech,brDay(e.d),e.ret,e.lot,inspected.h.fazenda])]
+}
+function printCut(){
+ const page=document.createElement('article');page.id='print112'
+ page.innerHTML='<h2>'+esc(inspected.h.fazenda)+' · '+esc(activeCut.label)+'</h2><table>'+exportData().map(row=>'<tr>'+row.slice(0,8).map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>'
+ document.body.append(page)
+ try{window.print()}finally{page.remove()}
+}
+// Arquivo XLSX sem dependências ou fórmulas. Todas as células são texto, inclusive brincos.
+function excelBook(rows){
+ const ns='http://schemas.openxmlformats.org/',doc=ns+'officeDocument/2006/relationships',main=ns+'spreadsheetml/2006/main'
+ const rel=(kind,path)=>`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${doc}/${kind}" Target="${path}"/></Relationships>`
+ const files={
+ '[Content_Types].xml':`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+ '_rels/.rels':rel('officeDocument','xl/workbook.xml'),
+ 'xl/workbook.xml':`<workbook xmlns="${main}" xmlns:r="${doc}"><sheets><sheet name="Animais" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+ 'xl/_rels/workbook.xml.rels':rel('worksheet','worksheets/sheet1.xml'),
+ 'xl/worksheets/sheet1.xml':`<worksheet xmlns="${main}"><cols><col min="1" max="9" width="25" customWidth="1"/></cols><sheetData>${rows.map(r=>'<row>'+r.map(x=>'<c t="inlineStr"><is><t>'+esc(x).replace(/[\x00-\x08\x0b-\x1f]/g,'')+'</t></is></c>').join('')+'</row>').join('')}</sheetData></worksheet>`
+ }
+ const parts=[],directory=[],enc=new TextEncoder(),le=n=>[n&255,(n>>>8)&255],word=n=>[...le(n),...le(n>>>16)]
+ let offset=0
+ for(const [name,xml] of Object.entries(files)){
+ const b=enc.encode(xml),path=enc.encode(name)
+ let crc=-1
+ for(const x of b){crc^=x;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ const common=[20,0,0,0,0,0,0,0,33,0,...word(~crc),...word(b.length),...word(b.length),...le(path.length),0,0]
+ const h=new Uint8Array([80,75,3,4,...common,...path])
+ parts.push(h,b);directory.push(80,75,1,2,20,0,...common,...Array(10).fill(0),...word(offset),...path);offset+=h.length+b.length
+ }
+ const n=Object.keys(files).length
+ return new Blob([...parts,new Uint8Array(directory),new Uint8Array([80,75,5,6,0,0,0,0,...le(n),...le(n),...word(directory.length),...word(offset),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function excelCut(){
+ const a=document.createElement('a');a.download='Reprogen-Animais.xlsx';a.href=URL.createObjectURL(excelBook(exportData()));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
 function weightSummary(pos,start){
  const m=inspected,a=m.filtered,b=m.lot[pos],p=m.lot[start],g=p&&b&&comparison(p,b)
  function avg(rows){
