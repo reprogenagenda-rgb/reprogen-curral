@@ -25,7 +25,7 @@ jobs:
           cp dist/icon512.png res/drawable-nodpi/icon.png
           "$BT/aapt2" compile --dir res -o resources.zip
           "$BT/aapt2" link -I "$SDK" --manifest android/AndroidManifest.xml -o base.apk resources.zip
-          javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$SDK" -d classes android/MainActivity.java
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$SDK" -d classes android/MainActivity.java
           "$BT/d8" --lib "$SDK" --min-api 26 --output dex classes/br/com/reprogen/curral/tablet/*.class
           zip -j base.apk dex/classes.dex
           "$BT/zipalign" -f 4 base.apk aligned.apk
