@@ -2,6 +2,8 @@
 
 [Abrir Curral](https://reprogen-curral.sinpri-irituia.chatgpt.site/) · [Abrir Central](https://reprogen-curral.sinpri-irituia.chatgpt.site/#central)
 
+Central no GitHub Pages (atualiza sozinha a cada envio para main): [Abrir Central](https://reprogenagenda-rgb.github.io/reprogen-curral/central.html). O workflow central-pages.yml roda os testes e copia os arquivos de dist para o ramo gh-pages.
+
 Versão piloto. O exemplo contém oito animais fictícios. Use a mesma conta nos dois ambientes, em dispositivos de confiança. A primeira entrada exige internet. Se o cadastro solicitar confirmação, confira o e-mail e retorne à tela de entrada.
 
 1. No Android, abra o Curral no Chrome e selecione Instalar Curral ou use o menu do navegador.
