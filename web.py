@@ -10,3 +10,5 @@ html=html.replace("show('home','<div", "show('home',toolsBar()+'<div")
 assert "envio:crypto" in html and "sendPending()" in html
 p.joinpath('index.html').write_text(html)
 p.joinpath('central.html').write_text(html.replace('<small>CURRAL</small>','<small>CENTRAL</small>').replace('<title>REPROGEN Curral</title>','<title>REPROGEN Central</title>').replace('href="manifest.webmanifest"','href="central.webmanifest"'))
+f=p/'central.html'
+f.write_text(f.read_text().replace('</style>',Path('central112.css').read_text()+'</style>',1))
