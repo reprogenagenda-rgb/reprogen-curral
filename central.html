@@ -206,6 +206,149 @@ section.panel>p{margin:14px 0}
 .danger{color:#ff9d8c;border-color:#5b3029;background:#241819}
 .card,.item,.choice,.desk nav button{transition:background-color .15s,border-color .15s,color .15s}
 @media(hover:hover){.card:not(.primary):hover{border-color:#4a535e;background:#20262d}.read:hover{border-color:#4a7d71}.item:hover{color:var(--g)}.primary:hover{filter:brightness(1.06)}}
+body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
+.central #app{max-width:none;padding:22px 3%}
+.central .desk *{min-width:0;overflow-wrap:anywhere}
+.central .desk{gap:22px}
+.central .deskTop{flex-wrap:wrap}
+#farmPick,.pickers,.ind,.topics,.legend{display:flex;gap:12px;align-items:center}
+#farmPick label,.pickers label{flex:1;font-size:13px;color:#b0b9c4}
+#farmPick select,.pickers select{display:block;font-size:15px;max-width:100%;margin:5px 0}
+#farmPick{max-width:100%;width:410px}
+#farmPick label:first-child{flex:1.4;color:#ffb632}
+.central .deskStatus{margin:8px 0}
+.updates{font-size:13px;color:#b0b9c4;margin-bottom:22px}
+.updates summary{min-height:0;padding:0}
+#study.find #perfBody,#study.performance #findBody,.topics{display:none}
+.ind,.pickers{display:grid;grid-template-columns:repeat(2,1fr);margin:20px 0;align-items:stretch}
+.pickers{grid-template-columns:repeat(3,1fr)}
+.ind>*,.plot112,#detail112,.warn{background:#161b20;border:1px solid #2a3139;border-radius:18px;padding:20px;text-align:left}
+.ind>*{display:flex;flex-direction:column;justify-content:start;align-items:start;gap:8px;font-weight:400}
+.ind>*:first-child,.warn{background:linear-gradient(125deg,#302616,#181713);border-color:#694d1c}
+.ind>*:first-child small,.warn,.rr em{color:#ffb632}
+.ind>*:nth-child(4) small{color:#ff8989}
+.ind small{font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.6px}
+.ind b,.desk .kpis .panel b{font-size:44px;line-height:1.14;letter-spacing:-1px}
+.ind span,.plot112 p,.rr small{color:#b5bdc6;font-size:15px}
+.plot112,#detail112{margin:24px 0}
+.central .plot112 h2{margin:0;font-size:23px}
+.rr,.central .legend{width:100%;border:0;border-radius:0;border-bottom:1px solid #282e35;background:none;text-align:left;font-size:15px;font-weight:500;padding:12px 0}
+.central .rr{display:grid;grid-template-columns:40% 1fr 20%;gap:10px;align-items:center}
+.rr i,.rr u{display:block;height:11px;background:#293039;border-radius:4px;position:relative}
+.rr i:after{content:"";position:absolute;left:var(--mean);top:-6px;height:23px;border-left:1px dashed #ffb632}
+.rr u{background:var(--bar);width:var(--height)}
+.rr strong,.legend b{margin-left:auto;text-align:right}
+.rr small,.donut small{display:block;font-size:13px}
+.future strong{color:#ffb632;font-size:13px}
+.future u{border:1px dashed #ffb632;background:#312719}
+.donut{display:flex;align-items:center;gap:20px}
+.donut>div{width:38%;position:relative}
+.donut svg{display:block;width:100%;height:auto;transform:rotate(-90deg);cursor:pointer}
+.donut button:not(.legend){position:absolute;inset:30%;padding:0;background:none;border:0;font-size:24px}
+.donut section{flex:1}
+.central .legend{display:flex}
+.central .desk button:hover{background-color:#283038}
+.central .desk input,.central .desk select,.central .desk textarea{max-width:100%}
+.central .desk textarea{display:block;width:100%;font-size:16px}
+#iatfBox input{padding:30px 10px;border:1px dashed #ac8640;margin:18px 0}
+@media(min-width:700px){
+ .vertical{display:flex;gap:6px}
+ .central .vertical .rr{display:flex;flex-direction:column-reverse;flex:1;text-align:center;padding:8px 0}
+ .vertical .rr i{height:200px;width:65%;display:flex;align-items:end}
+ .vertical .rr i:after{left:-20%;right:-20%;top:auto;bottom:var(--mean);height:0;border-top:1px dashed #ffb632}
+ .vertical .rr u{height:var(--height);width:100%}
+ .vertical strong{font-size:14px;margin:auto;text-align:center}
+}
+@media(max-width:1199px){
+ .central .desk{display:block}
+ .central .desk aside{position:static;margin-bottom:18px;padding:6px}
+ .desk aside>small,.desk .asideFoot{display:none}
+ .central .desk nav{display:flex;overflow:auto;mask-image:none}
+ .central .desk nav button{white-space:nowrap;flex:none;font-size:14px;padding:9px}
+ .desk nav svg{display:none}
+}
+.central button.chip{color:#ffb632;font-size:15px;padding:10px;border-radius:20px;margin:0 10px 10px 0}
+.central .animal112{display:grid;grid-template-columns:1fr 1.2fr 1.6fr 1fr 1fr;gap:10px;text-align:left;border:0;border-radius:0;background:none;border-bottom:1px solid #333b45;font-size:15px;padding:15px 0;width:100%}
+.central .animal112 b{color:#ffb632}
+#detail112 .ind b{font-size:32px}
+#detail112 small{color:#b5bdc6}
+#detail112 .legend{font-size:14px}
+#detail112 input,#detail112 select{margin-top:10px;width:100%}
+@media(max-width:1199px){
+ #repro:not(.drill) #detail112,.drill>.pickers,.drill>.ind,.drill>.board>div:first-child,.drill>p,.drill #chip112{display:none}
+}
+@media print{
+ body:has(#print112)>:not(#print112){display:none!important}
+ #print112{color:black;background:white;font-size:10pt}
+ #print112 table{width:100%;border-collapse:collapse}
+ #print112 td{padding:5px;border:1px solid #ccc;overflow-wrap:anywhere}
+ #print112 tr{break-inside:avoid}
+}
+.central .desk .updates{background:none;border:0;margin:0 0 16px;padding:0}
+.central .desk .updates>summary{width:fit-content;font-size:13px;color:#a7b2bc;padding:4px 0;min-height:24px}
+.central .desk .ind b{font-variant-numeric:tabular-nums}
+.central #deskFarm{font-size:12px}
+.central #desk-import details,.central .desk .plot112 details{padding:12px}
+.central .desk .kpis{display:grid;grid-template-columns:repeat(2,1fr)}
+.central #study>.panel,.central #lotWeight>.panel{padding:22px}
+#farmPick select{width:100%}
+.central .desk .rr{line-height:1.35}
+.central .vertical .rr>strong{margin:auto auto 0}
+#chart-lot details summary{color:#ffb632}
+.central .desk .item span{white-space:normal}
+@media(min-width:1200px){
+ .central .desk{grid-template-columns:196px minmax(0,1fr)}
+ .central .desk nav button{font-size:14px;padding:9px 4px}
+ .central #app{padding-inline:2%}
+ .central .desk .kpis,.ind{grid-template-columns:repeat(4,1fr)}
+ .pickers{grid-template-columns:repeat(6,1fr)}
+ .board{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(320px,1fr);gap:20px}
+ .board .plot112:not(.active){display:none}
+ .topics{display:flex;gap:2px;flex-wrap:wrap}
+ .central .topics button{font-size:14px;border:0;border-radius:0;background:none;padding:10px 7px;width:auto}
+ .central .topics button[aria-pressed=true]{color:#ffb632;border-bottom:2px solid}
+ .board .plot112{margin-top:4px}
+ #detail112{margin-top:0;max-height:85vh;overflow:auto;position:sticky;top:80px;padding:14px}
+ #detail112 .ind{grid-template-columns:1fr 1fr;gap:6px}
+ #detail112 .ind>*{padding:10px}
+ #detail112 .ind b{font-size:24px}
+ #detail112 .columns,.central #detail112 .animal112{grid-template-columns:1fr 1fr}
+ #detail112 .animal112 span:last-child{grid-column:1/-1}
+ .central .vertical .rr,.central .vertical .rr strong{font-size:12px}
+ .central .drill #chip112 button{width:auto}
+}
+@media(max-width:699px){
+ .central #app{padding:12px}
+ .central .desk nav{overflow-x:auto}
+ .central .desk aside{padding:2px}
+ #farmPick{order:3;flex-basis:100%}
+ .central .deskTop>button{width:auto}
+ .pickers{grid-template-columns:1fr 1fr;gap:6px}
+ .ind,.central .desk .kpis{gap:8px}
+ .ind>*,.plot112,#detail112,.central #study>.panel,.central #lotWeight>.panel,.central #detail112 .ind>*,.central .desk .kpis .panel{padding:12px;border-radius:12px}
+ .central .desk .ind b,.central .desk .kpis b{font-size:clamp(23px,7.6vw,38px)}
+ .ind span,.central .desk .legend,.central .desk .rr,.central .desk .animal112{font-size:14px}
+ .ind small{font-size:12px}
+ .central .desk .rr{grid-template-columns:38% 1fr 25%;gap:6px}
+ .donut{flex-direction:column;gap:6px}
+ .donut>div{width:70%}
+ .donut section{width:100%}
+ .central .animal112{grid-template-columns:1fr 1fr}
+ .central .animal112 span:last-child{grid-column:1/-1}
+ .central .desk .legend b{max-width:50%}
+ .central #lotWeight>.panel{margin-inline:0}
+ .central .desk .dbfilters,.central .desk .columns{grid-template-columns:1fr}
+ .central .desk .item{flex-wrap:wrap}
+ .central .desk .item span{flex-basis:80%}
+ .central .desk .sync{flex-wrap:wrap}
+ .central .desk .pesoControls{flex-wrap:wrap}
+}
+.central #iatfBox{margin-top:24px}
+.central .desk #desk-import .columns button{font-size:16px}
+.central #detail112 .chip{width:auto;display:block}
+.central .desk .dbfilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:699px){.central .desk .dbfilters{grid-template-columns:1fr 1fr}}
+@media print{.central #perfBody{display:none!important}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CENTRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <script id="db" type="application/json">[["Propriedade", "Sexo", "SISBOV", "Data Identificação SISBOV", "Identificação Eletrônica", "Data Certificação SISBOV", "Advertência", "Fornecedor", "ID Usual", "Manejo SISBOV", "Data Nascimento", "Data Aquisição", "Data Cadastro", "Tipo", "Raça", "Grau de Sangue", "Pelagem", "Idade (Anos e Meses)", "Idade (Meses)", "Data Desmame", "Peso Desmame", "Localidade Atual", "Localidade Anterior", "Lote Avaliação", "Lote Finalidade", "Lote Genético", "Proprietário", "Nome Pai", "ID Usual Mãe", "RGD Mãe", "Último Inventário", "Data Venda", "Peso Venda", "Data Peso Venda", "Cliente", "Localidade na Venda", "ID Secundário", "RGD", "Nome", "RGN Pai", "RGN Mãe", "Mãe Receptora", "Lote Reprodutivo", "Lote Alimentar", "Lote de Entrada", "Lote Comentário", "Propriedade de Origem (Compra)", "Propriedade de Origem (Movimentação)", "Data Peso Inicial", "Peso Inicial", "Data Último Peso", "Último Peso", "Data Penúltimo Peso", "Penúltimo Peso", "Circunferência Escrotal", "Data Última Vacinação", "Última Vacina", "Data Último Tratamento", "Último Tratamento", "Lote Estação de Monta IA", "Lote de Estação de Monta MC", "Data Última Cobertura", "Resultado 1º DG", "Responsável 1º DG", "Data 1º DG", "Resultado Último DG", "Responsável Último DG", "Data Último DG", "Dias Situação Atual", "Data Último Parto", "Tipo Último Parto", "Situação Cria Último Parto"], [["Fazenda Modelo", "FÊMEA", null, null, "000000000000001", null, null, null, "A001", null, null, null, null, "REPRODUÇÃO", "NELORE", null, null, null, null, null, null, "Pasto A", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Grupo 1", null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "FÊMEA", null, null, "000000000000002", null, null, null, "A002", null, null, null, null, "REPRODUÇÃO", "NELORE", null, null, null, null, null, null, "Pasto A", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Grupo 1", null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "FÊMEA", null, null, "000000000000003", null, null, null, "0023", null, null, null, null, "REPRODUÇÃO", "NELORE", null, null, null, null, null, null, "Pasto A", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Grupo 1", null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "FÊMEA", null, null, "000000000000004", null, null, null, "B-12", null, null, null, null, "REPRODUÇÃO", "NELORE", null, null, null, null, null, null, "Pasto A", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Grupo 1", null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "FÊMEA", null, null, "000000000000005", null, null, null, "0035", null, null, null, null, "REPRODUÇÃO", "NELORE", null, null, null, null, null, null, "Pasto A", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "Grupo 1", null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "FÊMEA", null, null, "000000000000006", null, null, null, "0090", null, null, null, null, "REPRODUÇÃO", "NELORE", null, null, null, null, null, null, "Pasto B", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "MACHO", null, null, "000000000000007", null, null, null, "C008", null, null, null, null, "ENGORDA", "NELORE", null, null, null, null, null, null, "Pasto B", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], ["Fazenda Modelo", "MACHO", null, null, "000000000000008", null, null, null, "T01", null, null, null, null, "ENGORDA", "NELORE", null, null, null, null, null, null, "Pasto B", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]]]</script><script>function locationIsLocal(){return typeof location!=='undefined'&&!/^https?:$/.test(location.protocol)}
