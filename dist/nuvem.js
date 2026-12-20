@@ -885,7 +885,7 @@ function metrics(a){
  return {a,done,ok,rate:done.length?ok.length/done.length:null,display:done.length?pct(ok.length,done.length):a.length?'Aguardando DG em '+brDay(a[0].due).slice(0,5):'—'}
 }
 function rpModel(m,f=rpState){
- const events=rpEvents(m),seasons=[...new Set(events.map(e=>e.season))].sort().reverse()
+ const events=classify(rpEvents(m),m),seasons=[...new Set(events.map(e=>e.season))].sort().reverse()
  const season=f.season??seasons[0]??'',base=events.filter(e=>!season||e.season===season)
  const a=base.filter(e=>['ret','cat','lot','bull','date','tech'].every(k=>!f[k]||e[k]===f[k]))
  const unique=groupByKey(a,e=>e.id).map(([,es])=>es.at(-1))
@@ -896,6 +896,55 @@ function rpModel(m,f=rpState){
 function reproPanel(){
  if(!inspected||!$('repro'))return
  const r=rpModel(inspected)
- $('repro').innerHTML='<h1>Visão geral</h1><section class="panel"><h2>Concepção 1ª IATF · '+r.first.display+'</h2>'+fact('Prenhez'+(r.partial?' parcial':''),r.fertility)+fact('Pendências',r.pending.length)+groupByKey(r.a,e=>e.date).map(([d,a])=>fact(d,metrics(a).display)).join('')+'</section>'
+ $('repro').innerHTML='<h1>Visão geral</h1>'+selectors(r)+'<section class="panel"><h2>Concepção 1ª IATF · '+r.first.display+'</h2>'+fact('Prenhez'+(r.partial?' parcial':''),r.fertility)+fact('Pendências',r.pending.length)+groupByKey(r.a,e=>e.lot).map(([k,v])=>fact(k,metrics(v).display)).join('')+groupByKey(r.a,e=>e.date).map(([d,a])=>fact(d,metrics(a).display)).join('')+'</section>'
+}
+const aliasSeed='44 SET APART 0535 = 44 SET APART = SET APART\nEMINENTE FIV DA EAO = EMINENTE\n81085 FIV JMP = 81085'
+const dimensions={ret:'Retiro',cat:'Categoria',lot:'Lote',bull:'Touro',date:'IATF',tech:'Inseminador'}
+function aliases(s=aliasSeed){
+ const map=new Map()
+ for(const line of s.split('\n')){const a=line.split('=').map(key).filter(Boolean);for(const k of a)map.set(rpPlain(k),a.at(-1))}
+ return map
+}
+function retreat(t){
+ const n=rpPlain(t).match(/\b(CHAO PRETO|DURO II|DURO I|MODELO|VITORIA)\b/)
+ return n?({'CHAO PRETO':'Chão Preto','VITORIA':'Vitória','MODELO':'Modelo','DURO I':'Duro I','DURO II':'Duro II'})[n[1]]:''
+}
+function normalizarLote(nome,aba='',ano='26',categoria='',local=''){
+ const s=rpPlain(nome).replace(/\s+/g,' ').trim()
+ const ress=/\b(?:RESS\w*|R22)\b/.test(s)||/ R(22)?$/.test(key(aba))
+ const t=s+' '+rpPlain(categoria)
+ const cat=/SOLTEIR/.test(t)?(/PRIMIP/.test(t)?'Solteiras primíparas':'Solteiras'):/NOVILH/.test(t)?'Novilhas':/PRIMIP/.test(t)?'Primíparas':/PARIDA/.test(t)?'Paridas':'Outras'
+ const m=s.match(/MES\s+(\d{1,2}(?: E \d{1,2})?)(?:\/(\d{2}))?/)
+ const month=m?m[1].padStart(2,'0')+'/'+(m[2]||ano):''
+ const ret=retreat(s)||retreat(local)||local||'Retiro não informado'
+ const rotation=s.replace(/\b(?:RESS\w*|R22)\b/g,'').replace(/\b(?:RET(?:IRO)?\s+)?(?:CHAO PRETO|DURO II|DURO I|VITORIA|MODELO)\b/g,'').replace(/MES\s+\d{1,2}(?: E \d{1,2})?(?:\/\d{2})?/,'').replace(/\b(?:VACAS?|PARIDAS?|PRIMIPARAS?|SOLTEIRAS?|NOVILHAS?|ROT|E)\b/g,'').replace(/\s+/g,' ').trim()
+ const rot=rotation.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase()).replace(/Colonhao/g,'Colonhão')
+ const lot=(cat==='Outras'?'':cat+(month?' '+month:'')+(rot?' · ':''))+rot||'Sem lote'
+ return {ret,cat,lot,month,rotation,ress,chave:rpPlain(lot)}
+}
+function classify(events,m){
+ const dict=aliases(m.aliases),first=new Map()
+ for(const e of events){
+ const info=normalizarLote(e.raw,e.sheet,e.date.slice(2,4),e.category,e.local||e.r?.[21])
+ Object.assign(e,info);e.bull=dict.get(rpPlain(e.bull))||e.bull;e.tech=key(e.tech)||'Não informado'
+ const id=e.season+'|'+e.id,origin=first.get(id)
+ if(!origin)first.set(id,e)
+ if(info.ress)e.round=Math.max(2,e.round)
+ if(origin&&e.d>origin.d){e.ress=true;for(const k of ['lot','cat','ret','chave'])e[k]=origin[k]}
+ }
+ return events
+}
+function setSlice(k,v){
+ rpState[k]=v
+ for(const k2 of Object.keys(dimensions).slice(Object.keys(dimensions).indexOf(k)+1))rpState[k2]=''
+ reproPanel()
+}
+function selectors(r){
+ let choices=r.base
+ return '<div class="pickers">'+Object.entries(dimensions).map(([k,label])=>{
+ const opts=[...new Set(choices.map(e=>e[k]))].sort()
+ if(rpState[k])choices=choices.filter(e=>e[k]===rpState[k])
+ return '<label>'+label+'<select onchange="setSlice(&quot;'+k+'&quot;,this.value)">'+option('','Todos')+opts.map(v=>option(v,k==='date'?brDay(dayStamp(v)):v,rpState[k])).join('')+'</select></label>'
+ }).join('')+'</div>'+(r.a.some(e=>e.ret==='Retiro não informado')?'<p class="gold">Há lotes sem retiro ou localidade informada.</p>':'')
 }
 boot()
