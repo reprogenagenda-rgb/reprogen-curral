@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.8', windowsBuild=0
+const appVersion='1.9', windowsBuild=0
 let available=false, checking=false, updateStatus='', buildRun=''
 function updatePanel(){
  return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?'Atualizar agora':'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
@@ -118,6 +118,7 @@ function request(path,data,token){
  return fetch(RP.url+path,{method:data?'POST':'GET',headers,body:data?JSON.stringify(data):undefined,cache:'no-store',signal:AbortSignal.timeout(30000)})
 }
 function logout(){
+ closePlot()
  herdReview=null;waiting=[]
  deskVersion++;reviewVersion++;inspected=null;packages=[]
  const token=profile.access_token
@@ -708,38 +709,83 @@ function comparison(a,b){
  return n&&days>0?{n,days,delta:gain/n,gmd:gain/n/days}:null
 }
 function kgFmt(n,k=1){return n.toLocaleString('pt-BR',{minimumFractionDigits:k,maximumFractionDigits:k})}
-function chartHtml(pts,lot,pos=pts.length-1,start=Math.max(0,pos-1)){
+function chartHtml(pts,lot,pos=pts.length-1,start=Math.max(0,pos-1),full=false){
  if(!pts.length)return '<p>Sem pesagens válidas com data para esta seleção.</p>'
- const p=pts[pos],first=pts[0],last=pts.at(-1),id=lot?'lotPlot':'animalPlot'
- const lo=pts.reduce((a,x)=>Math.min(a,x.kg),Infinity),hi=pts.reduce((a,x)=>Math.max(a,x.kg),0)
- const xy=pts.map(t=>[65+466*(t.d-first.d)/(last.d-first.d||1),146-108*(t.kg-lo)/(hi-lo||1)])
- const line=xy.map(pair=>pair.join(',')).join(' ')
- const select=(i)=>'plotPick('+lot+','+i+')'
+ const p=pts[pos],first=pts[0],last=pts.at(-1),span=last.d-first.d
+ const low=pts.reduce((a,x)=>Math.min(a,x.kg),Infinity),high=pts.reduce((a,x)=>Math.max(a,x.kg),0)
+ const raw=Math.max((high-low)/4,1),base=10**Math.floor(Math.log10(raw))
+ const step=base*[1,2,2.5,5,10].find(v=>v*base>=raw)
+ const lo=Math.max(0,Math.floor((low-step*.25)/step)*step),hi=Math.ceil((high+step*.25)/step)*step
+ const xy=pts.map(t=>[span?100*(t.d-first.d)/span:50,100*(hi-t.kg)/(hi-lo)])
+ const line=xy.map(pair=>pair.join(',')).join(' '),[x,y]=xy[pos]
  const opt=(t,i,sel)=>'<option value="'+i+'" '+(i===sel?'selected':'')+'>'+brDay(t.d)+'</option>'
  const compare=pos?comparison(pts[start],p):null
- return '<div class="sync"><strong>'+brDay(p.d)+' · '+kgFmt(p.kg)+' kg</strong><span>'+(lot?p.weights.size+' pesados':esc(p.label))+'</span></div>'+
- '<svg viewBox="0 0 580 185" style="width:100%;max-height:300px;color:var(--green)" aria-label="Evolução do peso em kg">'+
- [lo,...(hi>lo?[hi]:[])].map(v=>{const y=146-108*(v-lo)/(hi-lo||1);return '<path d="M60 '+y+'H555" stroke="currentColor" opacity=".3"/><text y="'+(y+5)+'" x="2" font-size="15" fill="currentColor">'+kgFmt(v)+'</text>'}).join('')+
- '<polyline fill="none" stroke="currentColor" stroke-width="3" points="'+line+'"/>'+
- xy.map(([x,y],i)=>'<g style="cursor:pointer" onclick="'+select(i)+'"><circle cx="'+x+'" cy="'+y+'" r="'+(i===pos?9:5)+'" fill="'+(i===pos?'#f8c85d':'currentColor')+'"/><circle cx="'+x+'" cy="'+y+'" r="15" fill="transparent"><title>'+brDay(pts[i].d)+' · '+kgFmt(pts[i].kg)+' kg</title></circle></g>').join('')+
- '<g fill="currentColor" font-size="16"><text x="56" y="176">'+brDay(first.d)+'</text><text x="552" y="176" text-anchor="end">'+(pts.length>1?brDay(last.d):'')+'</text></g></svg>'+
- (pts.length>1?'<p>Toque em um ponto ou escolha as datas para comparar.</p><div class="columns">'+
- (pos?'<label>De<select onchange="plotPick('+lot+','+pos+',Number(this.value))">'+pts.slice(0,pos).map((t,i)=>opt(t,i,start)).join('')+'</select></label>':'')+
- '<label>Até<select onchange="'+select('Number(this.value)')+'">'+pts.map((t,i)=>opt(t,i,pos)).join('')+'</select></label></div>':'')+
- (compare?'<div aria-live="polite">'+fact('Ganho médio diário · '+compare.days+' dias',kgFmt(compare.gmd,3)+' kg/dia')+fact(lot?'Variação média · '+compare.n+' animais nas duas datas':'Variação de peso',kgFmt(compare.delta)+' kg')+'</div>':'<p>'+(pos?'Nenhum animal em comum nas duas datas. Escolha outro intervalo.':'Selecione uma data posterior para calcular o ganho.')+'</p>')+
- (lot?'<details><summary>Animais pesados em '+brDay(p.d)+'</summary><div style="max-height:240px;overflow:auto">'+[...p.weights].map(([tag,w],i)=>btn(esc(tag)+' · '+kgFmt(w)+' kg','openWeighed('+pos+','+i+')','item')).join('')+'</div></details>':'')
+ const metric=(name,val,unit,note)=>'<div><span>'+name+'</span><b aria-label="'+val+' '+unit+'">'+val+' <small>'+unit+'</small></b><span>'+note+'</span></div>'
+ const title=lot?'Peso médio do lote':'Peso individual'
+ const context=full?(lot?inspected.lotTitle:'Animal '+inspected.matches[inspected.focus][8]):title
+ const pick=(to,from='undefined')=>'plotPick('+lot+','+to+','+from+','+full+')'
+ const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>'<div class="pesoGrid" style="top:'+100*i*step/(hi-lo)+'%"><span>'+kgFmt(hi-i*step,step%1?1:0)+'</span></div>').join('')
+ const grad='fill'+(lot?'L':'A')+(full?'F':'')
+ const mark=(k,sel)=>'<i data-point="'+k+'" class="pesoDot '+(sel?'active':pts.length>42?'dense':'')+'" style="left:'+xy[k][0]+'%;top:'+xy[k][1]+'%"></i>'
+ const years=span>31536000000
+ const axis=(span?[0,.5,1]:[.5]).map(n=>'<span class="pesoX '+(span&&n===.5?'mid':'')+'" style="left:'+100*n+'%;transform:translateX('+(-100*n)+'%)">'+brDay(first.d+Math.round(span*n/86400000)*86400000).slice(0,years?10:5)+'</span>').join('')
+ return '<div class="pesoBox"><div class="pesoTop"><strong>'+esc(context)+' · '+brDay(p.d)+'</strong>'+
+ (full?btn('Fechar ×','closePlot()'):btn('⛶  Tela cheia','expandPlot('+lot+','+pos+','+start+')'))+'</div>'+
+ '<div class="pesoMetrics" aria-live="polite">'+metric(title,kgFmt(p.kg),'kg',lot?num(p.weights.size)+(p.weights.size===1?' animal pesado':' animais pesados'):esc(p.label||'Pesagem'))+
+ metric('Ganho médio diário',compare?kgFmt(compare.gmd,3):'—',compare?'kg/dia':'',compare?compare.days+' dias':'Sem comparação')+
+ metric(lot?'Variação média':'Variação',compare?(compare.delta>0?'+':'')+kgFmt(compare.delta):'—',compare?'kg':'',compare?(lot?num(compare.n)+' nas duas datas':'Desde '+brDay(pts[start].d)):'')+'</div>'+
+ '<div class="pesoCanvas"><div class="pesoArea" role="img" aria-label="Pesagens em quilos. Use os controles abaixo para percorrer as datas." onclick="hitWeight(event,'+lot+','+full+')">'+ticks+axis+
+ '<svg class="pesoLine" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="'+grad+'" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".24"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs>'+
+ (span?'<polygon points="0,100 '+line+' 100,100" fill="url(#'+grad+')"/><polyline points="'+line+'" vector-effect="non-scaling-stroke" stroke-width="3.5" stroke="currentColor" stroke-linejoin="round" fill="none"/>':'')+'</svg>'+
+ '<i class="pesoMark" style="left:'+x+'%"></i>'+xy.map((_,i)=>i!==pos&&pts.length<500?mark(i,false):'').join('')+mark(pos,true)+
+ '<span class="pesoHint '+(y<20?'below':'')+'" style="left:clamp(48px,'+x+'%,100% - 49px);top:'+y+'%">'+kgFmt(p.kg)+' kg</span></div></div>'+
+ (span?'<div class="pesoControls"><button aria-label="Pesagem anterior" '+(!pos?'disabled':'')+' onclick="'+pick(pos-1)+'">‹</button>'+
+ (pos?'<label>De<select onchange="'+pick(pos,'Number(this.value)')+'">'+pts.slice(0,pos).map((t,i)=>opt(t,i,start)).join('')+'</select></label>':'')+
+ '<label>Até<select onchange="'+pick('Number(this.value)')+'">'+pts.map((t,i)=>opt(t,i,pos)).join('')+'</select></label>'+
+ '<button aria-label="Próxima pesagem" '+(pos===pts.length-1?'disabled':'')+' onclick="'+pick(pos+1)+'">›</button></div>':'')+
+ '<p class="pesoFoot">'+(!span?'É necessária outra data para calcular o ganho.':!pos?'Primeira pesagem. Avance para comparar.':!compare?'Sem animais em comum. Selecione outro intervalo.':'Toque no gráfico ou use as setas para percorrer as pesagens.')+'</p>'+
+ (lot?'<details><summary>Animais pesados em '+brDay(p.d)+'</summary><div style="max-height:240px;overflow:auto">'+[...p.weights].map(([tag,w],i)=>btn(esc(tag)+' · '+kgFmt(w)+' kg',(full?'closePlot();':'')+'openWeighed('+pos+','+i+')','item')).join('')+'</div></details>':'')+'</div>'
 }
+function hitWeight(e,lot,full){
+ const box=e.currentTarget.getBoundingClientRect(),pts=lot?inspected.lot:inspected.individual
+ if(pts.length<2)return
+ const x=e.clientX-box.left,y=e.clientY-box.top,span=pts.at(-1).d-pts[0].d
+ const dots=e.currentTarget.querySelectorAll('.pesoDot')
+ let best=Infinity,idx=0
+ pts.forEach((p,i)=>{
+  const dx=box.width*(p.d-pts[0].d)/span-x
+  if(Math.abs(dx)<best){best=Math.abs(dx);idx=i}
+ })
+ let nearest=28
+ for(const dot of dots){
+  const dist=Math.hypot(dot.offsetLeft-x,dot.offsetTop-y)
+  if(dist<nearest){nearest=dist;idx=Number(dot.dataset.point)}
+ }
+ plotPick(lot,idx,undefined,full)
+}
+function expandPlot(lot,pos,start){
+ const panel=document.createElement('dialog')
+ panel.className='pesoFull';panel.id='pesoFull';panel.setAttribute('aria-label','Desempenho em tela cheia')
+ panel.onclose=()=>panel.remove()
+ document.body.append(panel)
+ plotPick(lot,pos,start,true)
+ panel.showModal()
+}
+function closePlot(){const panel=$('pesoFull');if(panel?.open)panel.close()}
 function openWeighed(pos,i){
  const tag=[...inspected.lot[pos].weights.keys()][i]
  $('animalSearch').value=tag;searchHerd();animalReport(0)
 }
-function plotPick(lot,i,from){
+function plotPick(lot,i,from,full=false){
  const points=lot?inspected.lot:inspected.individual
- $(lot?'lotPlot':'animalPlot').innerHTML=chartHtml(points,lot,i,from)
+ if(!points[i])return
+ const target=$(lot?'lotPlot':'animalPlot')
+ if(full)$('pesoFull').innerHTML=chartHtml(points,lot,i,from,true)
+ target.innerHTML=chartHtml(points,lot,i,from)
 }
 function renderLot(){
  if(!inspected?.hist||!$('lotWeight'))return
- const m=inspected; m.lot=lotSeries(m)
+ const m=inspected; m.lot=lotSeries(m);m.lotTitle=[59,42,23,43].map(k=>$('db'+k).value).filter(Boolean).join(' · ')||'Grupo filtrado'
  $('lotWeight').innerHTML='<section class="panel"><small class="gold">DESEMPENHO DO LOTE</small><h3>'+esc([59,42,23,43].map(k=>$('db'+k).value).filter(Boolean).join(' · ')||'Grupo filtrado')+' · '+num(m.filtered.length)+' animais</h3><div id="lotPlot">'+chartHtml(m.lot,true)+'</div><p>Média dos pesados em cada data. O ganho usa somente os mesmos animais nas duas datas. Agrupamento pelo lote do cadastro atual.'+(m.conflicts?' Pesagens divergentes excluídas (animal e data) — '+m.conflicts+'.':'')+(!loadedSessions?' Sessões do Curral ainda indisponíveis.':'')+'</p></section>'
 }
 function weightPerformance(points){
@@ -752,7 +798,7 @@ function animalReport(i,scroll=true){
  inspected.focus=i
  const events=packages.filter(s=>s.base&&s.farm===r[0]).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||key(z.rfid)===key(r[4]))).map(z=>({s,z}))).sort((a,b)=>a.s.date.localeCompare(b.s.date))
  const facts=keys=>keys.filter(k=>r[k]!=null&&r[k]!=='').map(k=>fact(cols[k],r[k])).join('')
- file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],r[21]].filter(Boolean).join(' · '))+'</p><div class="columns"><div>'+facts([4,10,27,28,59,61,65,67,69,71])+'</div><div>'+weightPerformance(historyFor(r,events))+'</div></div><h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
+ file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],r[21]].filter(Boolean).join(' · '))+'</p><div>'+weightPerformance(historyFor(r,events))+'</div><div class="columns"><div>'+facts([4,10,27,28,59])+'</div><div>'+facts([61,65,67,69,71])+'</div></div><h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
  [['Cadastro e genealogia',0,48],['Pesagens',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(([t,a,b])=>'<details><summary>'+t+'</summary>'+facts(Array.from({length:b-a},(_,j)=>a+j))+'</details>').join('')+'<p>Cadastro importado em '+new Date(inspected.h.criado).toLocaleDateString('pt-BR')+' e lançamentos recebidos. O gráfico liga apenas as medições disponíveis.</p></article>'
  if(scroll)file.scrollIntoView({block:'start'})
 }

@@ -86,3 +86,61 @@ body #capture details{margin:9px 0}
 .dataList>.panel{margin:0}
 @media(max-width:690px){#report .columns{row-gap:12px}}
 .issue{margin-top:10px;padding:8px 10px;border-radius:8px;background:#2a1d1b;color:#ffb4a6;font-size:13px}
+/* Pesagens: o traçado ocupa a área inteira e os textos mantêm tamanho legível. */
+.central .pesoBox{container-type:inline-size;min-width:0;font-variant-numeric:tabular-nums;--trace:#6ee2bf;--focus:#ffc253}
+.central .pesoTop,.central .pesoControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.central .pesoTop{margin:16px 0}
+.central .pesoTop button,.central .pesoControls button{width:auto;min-height:46px;padding:8px 14px;font-size:15px}
+.central .pesoTop button{color:var(--focus);border-color:#846330}
+.central .pesoMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:14px}
+.central .pesoMetrics b{display:block;font-size:clamp(21px,3.5cqw,35px);line-height:1.35;letter-spacing:-.6px;color:var(--trace)}
+.central .pesoMetrics div:first-child b{color:var(--focus)}
+.central .pesoMetrics span{font-size:14px;color:#c5cfd9}
+.central .pesoMetrics small{font-size:14px;letter-spacing:0;text-transform:none;color:inherit}
+.central .pesoCanvas{padding:34px 24px 48px 72px;background:#10171c;border:1px solid var(--line);border-radius:16px}
+.central .pesoArea{position:relative;height:clamp(310px,43vh,520px);isolation:isolate;cursor:crosshair;touch-action:pan-y}
+.central .pesoArea svg.pesoLine{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;overflow:visible;pointer-events:none;color:var(--trace)}
+.pesoGrid,.pesoMark,.pesoDot,.pesoX,.pesoHint{position:absolute;pointer-events:none}
+.pesoGrid{left:0;right:0;border-top:1px dashed #42505b}
+.pesoGrid span,.pesoX{font-size:14px;font-weight:550;color:#ced9e1;white-space:nowrap}
+.pesoGrid span{position:absolute;right:calc(100% + 10px);transform:translateY(-55%)}
+.pesoX{bottom:-30px;transform:translateX(-50%)}
+.pesoMark{top:0;bottom:0;border-left:2px dashed var(--focus);opacity:.7}
+.pesoDot{width:12px;height:12px;background:#111b22;border:3px solid var(--trace);border-radius:50%;transform:translate(-50%,-50%)}
+.pesoDot.dense{width:7px;height:7px;border-width:2px}
+.pesoDot.active{width:19px;height:19px;background:var(--focus);border:3px solid #111b22;box-shadow:0 0 0 3px var(--focus)}
+.pesoHint{z-index:3;transform:translate(-50%,-145%);background:var(--focus);color:#201704;line-height:1.3;padding:5px 10px;border-radius:8px;font-size:16px;white-space:nowrap;font-weight:750}
+.pesoHint.below{transform:translate(-50%,45%)}
+.central .pesoControls{margin:15px 0 8px;align-items:end}
+.central .pesoControls label{flex:1;min-width:135px}
+.central .pesoControls select{display:block;margin:5px 0 0;min-height:46px}
+.central .pesoControls button{font-size:22px;min-width:48px}
+.central .pesoFoot{font-size:14px;color:#bdc8d1;margin:12px 0 18px}
+.central dialog.pesoFull{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:clamp(14px,3vw,42px);background:#151b21;color:#fff;border:0;border-radius:0;overflow:auto}
+body:has(.pesoFull[open]){overflow:hidden}
+.central .pesoFull .pesoArea{height:max(280px,calc(100dvh - 398px))}
+.central .pesoFull .pesoTop{margin-top:0}
+.central .pesoFull .pesoTop button{position:sticky;top:0}
+@container (max-width:540px){
+ .central .pesoMetrics{grid-template-columns:1fr 1fr;gap:12px}
+ .central .pesoMetrics div:first-child{grid-column:1/-1}
+ .central .pesoMetrics div:first-child b{font-size:30px}
+ .central .pesoCanvas{padding:24px 14px 44px 53px}
+ .central .pesoGrid span,.central .pesoX{font-size:12px}
+ .central .pesoControls{gap:6px}
+ .central .pesoControls label{min-width:112px}
+ .central .pesoControls select{font-size:14px;padding-left:6px}
+ .central .pesoControls button{flex:1;order:3}
+ .central .pesoTop button{width:100%}
+ .central .pesoTop{gap:8px}
+ .central .pesoHint{font-size:14px}
+ .central .pesoX.mid{display:none}
+}
+@media(max-width:600px){.central #study>.panel,.central #lotWeight>.panel{padding:10px}.central #lotWeight>.panel{margin-inline:-10px}}
+@media print{
+ .central .pesoArea{height:62mm}
+ .pesoBox{break-inside:avoid;--trace:#216552!important;--focus:#8c5600!important}
+ .central .pesoControls,.central .pesoTop button,.central .pesoFoot{display:none}
+ .central .pesoHint{background:white!important;color:black!important}
+ .central .pesoGrid{border-color:#999}
+}

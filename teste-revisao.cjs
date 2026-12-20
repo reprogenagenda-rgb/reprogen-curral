@@ -46,3 +46,10 @@ if(process.argv[2]){
  assert.match(el('review').innerHTML,/Confirmar importação de 629/)
  console.log('OK · simulação sem envio')
 }
+assert.match(el('lotPlot').innerHTML,/Tela cheia/)
+assert.match(el('lotPlot').innerHTML,/pesoLine/)
+assert.match(html,/svg.pesoLine\{[^}]+height:100%/)
+assert.match(html,/\.pesoArea\{[^}]+height:clamp\(310px/)
+run('plotPick(true,0,undefined,true)')
+assert.match(el('pesoFull').innerHTML,/Fechar/)
+assert.match(el('pesoFull').innerHTML,/350,0 kg/)
