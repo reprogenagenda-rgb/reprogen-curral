@@ -1,0 +1,35 @@
+name: Central Web (GitHub Pages)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['dist/**', '.github/workflows/central-pages.yml']
+permissions:
+  contents: write
+concurrency:
+  group: central-pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node teste-central.cjs
+      - run: node teste-painel.cjs
+      - run: node teste-atualizacao.cjs
+      - name: Publicar dist no ramo gh-pages
+        shell: bash
+        run: |
+          set -eu
+          SHA=$(git rev-parse --short HEAD)
+          git fetch --depth=1 origin gh-pages
+          git worktree add --detach site FETCH_HEAD
+          cd site
+          git rm -rq --ignore-unmatch .
+          for f in index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png demo.html; do cp "../dist/$f" .; done
+          touch .nojekyll
+          git add -A
+          if git diff --cached --quiet; then echo "Site já está nesta versão."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Publicar Central a partir de $SHA"
+          git push origin HEAD:gh-pages
