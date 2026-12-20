@@ -21,3 +21,6 @@ assert(run("normalizarLote('SOLTEIRAS PRIMÍPARAS RET DURO II','IATF 05.11.26 R'
 run("sample.sheets.push({id:'X7',date:'2026-12-10',bull:'44 SET APART',raw:names[2]})")
 assert.equal(run('rpModel(sample).a.at(-1).round'),2)
 assert.equal(run('rpModel(sample).a.at(-1).bull'),'SET APART')
+ctx.book={'IATF 16.12.26':[...Array(8),['Nº','Nº da Fêmea','DG','','','3º manejo','Touro','Inseminador'],[1,'001B',0,'','','','SET APART','Teste']]}
+assert.equal(run("parseIATF(book,'2026-12-20').entries[0].id"),'001B')
+assert.equal(run("parseIATF(book,'2026-12-20').entries[0].bull"),'SET APART')

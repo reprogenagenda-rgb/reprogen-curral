@@ -205,14 +205,14 @@ function deskNav(name){
  $('deskTitle').textContent=areas.find(a=>a[0]===name)[1]
  if($('repro')){$('repro').hidden=name==='find';if(name==='overview'&&inspected)reproPanel()}
  window.scrollTo(0,0)
- if(name==='import')showQueue()
+ if(name==="import"){showQueue();renderImport()}
  if(name==='find'&&$('animalSearch')){$('animalSearch').focus();$('animalSearch').scrollIntoView({block:'center'})}
 }
 async function dashboard(){
  const id=++deskVersion,owner=userId()
  packages=[];loadedSessions=false;inspected=null;reviewVersion++
  const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+'</button>').join('')
- show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div>'+updatePanel()+'<section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><h2>Importar rebanho</h2><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div>'+updatePanel()+'<section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div></section><section id="desk-import" hidden class="panel"><section id="iatfBox"></section><details><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
  deskNav('overview')
  showQueue();if(herdReview&&herdReview.owner===owner)drawReview()
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
@@ -596,7 +596,9 @@ async function inspectFarm(i){
  stored=true
  }catch{}
  if(!central||userId()!==owner||version!==reviewVersion||root!==$('study'))return
- inspected={h,animals:packet.dados[1],focus:null}
+ const extra=await deskData("iatf/"+h.fazenda).catch(()=>null)
+ if(owner!==userId()||version!==reviewVersion||!central)return
+ inspected={h,animals:packet.dados[1],focus:null,...extra};draftIA=null;if(deskPage==="import")renderImport()
  herdDashboard()
  if($('deskFarm'))$('deskFarm').textContent=h.fazenda
  if($('deskSaved'))$('deskSaved').textContent=stored?'Rebanho salvo neste dispositivo':'Rebanho sem cópia offline'
@@ -946,5 +948,116 @@ function selectors(r){
  if(rpState[k])choices=choices.filter(e=>e[k]===rpState[k])
  return '<label>'+label+'<select onchange="setSlice(&quot;'+k+'&quot;,this.value)">'+option('','Todos')+opts.map(v=>option(v,k==='date'?brDay(dayStamp(v)):v,rpState[k])).join('')+'</select></label>'
  }).join('')+'</div>'+(r.a.some(e=>e.ret==='Retiro não informado')?'<p class="gold">Há lotes sem retiro ou localidade informada.</p>':'')
+}
+let draftIA=null
+async function workbook(file){
+ if(file.size>25000000)throw Error('Arquivo maior que 25 MB')
+ const b=new Uint8Array(await file.arrayBuffer()),v=new DataView(b.buffer),u=i=>v.getUint16(i,true),w=i=>v.getUint32(i,true),dec=new TextDecoder()
+ let end=b.length-22
+ while(end>0&&w(end)!==0x06054b50)end--
+ if(!end)throw Error('Escolha uma planilha .xlsx sem senha.')
+ let p=w(end+16),budget=96000000
+ const parts=new Map()
+ for(let n=u(end+10);n--;){
+ if(w(p)!==0x02014b50)throw Error('Arquivo inválido')
+ const path=dec.decode(b.slice(p+46,p+46+u(p+28)))
+ const h=w(p+42),start=h+30+u(h+26)+u(h+28)
+ parts.set(path,[start,w(p+20),u(p+10)])
+ p+=46+u(p+28)+u(p+30)+u(p+32)
+ }
+ const xml=async path=>{
+ const [start,len,method]=parts.get(path)||[]
+ if(!start)throw Error('Falta '+path)
+ let stream=new Blob([b.slice(start,start+len)]).stream()
+ if(method)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
+ const reader=stream.getReader(),chunks=[]
+ while(true){const {done,value}=await reader.read();if(done)break
+ if((budget-=value.length)<0){reader.cancel();throw Error('Planilha muito extensa')}
+ chunks.push(value)}
+ const str=await new Blob(chunks).text()
+ if(/<!DOCTYPE/i.test(str))throw Error('XML não aceito')
+ const doc=new DOMParser().parseFromString(str,'application/xml')
+ if(doc.querySelector('parsererror'))throw Error('XML inválido')
+ return doc
+ }
+ const tags=(node,name)=>[...node.getElementsByTagNameNS('*',name)]
+ const strings=parts.has('xl/sharedStrings.xml')?tags(await xml('xl/sharedStrings.xml'),'si').map(s=>s.textContent):[]
+ const rel=new Map(tags(await xml('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]))
+ const data={}
+ for(const sh of tags(await xml('xl/workbook.xml'),'sheet')){
+ const name=sh.getAttribute('name')
+ if(!/^IATF\s+\d/i.test(name))continue
+ const target=rel.get(sh.getAttribute('r:id')),sheet=await xml(target.startsWith('/')?target.slice(1):'xl/'+target)
+ const rows=data[name]=[]
+ for(const row of tags(sheet,'row')){
+ const r=+row.getAttribute('r')
+ if(!(r>0&&r<100000))continue
+ const a=rows[r-1]=[]
+ for(const c of tags(row,'c')){
+ const col=c.getAttribute('r').replace(/\d/g,'').split('').reduce((s,x)=>26*s+x.charCodeAt(0)-64,0)-1
+ if(col<0||col>40)continue
+ const val=tags(c,'v')[0]?.textContent,type=c.getAttribute('t')
+ a[col]=type==='s'?strings[val]:type==='inlineStr'?c.textContent:val
+ }}
+ }
+ return data
+}
+function parseIATF(book,updated){
+ const entries=[],tabs=[]
+ for(const [sheet,rows] of Object.entries(book)){
+ const m=sheet.trim().match(/^IATF\s+(\d\d)[.\/-](\d\d)[.\/-](\d{2,4})\b/i)
+ if(!m)continue
+ const date='20'+m[3].slice(-2)+'-'+m[2]+'-'+m[1]
+ if(dayStamp(date)==null)throw Error('Data inválida em '+sheet)
+ let lot='',header,extra=[],start=entries.length
+ for(const row of rows){
+ if(!row)continue
+ const a=row.map(x=>String(x??'').trim()),h=a.map(rpPlain)
+ if(h.includes('TOURO')&&h.some(x=>x?.includes('FEMEA'))){header=h;continue}
+ if(h.includes('LOTE IATF')){extra=h;continue}
+ if(!/^\d+$/.test(a[0]||'')){if(a[0]&&!a[1])lot=a[0];continue}
+ if(!header||!a[1])continue
+ const f=k=>a[header.indexOf(k)]||'',g=k=>a[extra.indexOf(k)]||''
+ entries.push({sheet,date,id:a[1],dg:a[2]||'',bull:f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
+ }
+ if(entries.length===start)throw Error('Confira o cabeçalho e os dados de '+sheet)
+ tabs.push({sheet,n:entries.length-start})
+ }
+ if(!tabs.length)throw Error('Nenhuma aba IATF dd.mm.aa encontrada')
+ return {entries,tabs}
+}
+function renderImport(){
+ if(!$('iatfBox'))return
+ const d=draftIA,m=inspected
+ $('iatfBox').innerHTML='<small class="gold">FICHAS DE IATF</small><h2>Excel · uma aba por IATF</h2><p>'+esc(m?.h.fazenda||'Selecione uma fazenda antes de importar')+' · Cópia local desta Central</p><input type="file" accept=".xlsx" onchange="reviewIATF(this.files[0])" '+(!m?'disabled':'')+'><div id="readIA"></div>'
+ if(!m)return
+ const v=d?.entries||[],a=v.filter(e=>validBull(e.bull)),sets=groupByKey(a,e=>normalizarLote(e.raw,e.sheet,e.date.slice(2,4)).lot),duplicates=groupByKey(a,e=>key(e.id)+'|'+e.date).filter(([,x])=>x.length>1)
+ const aliasUI='<label>Apelidos de touro · nome final à direita<textarea id="dict" rows="4">'+esc(m.aliases??aliasSeed)+'</textarea></label>'
+ $('readIA').innerHTML=d?'<h3>1 · Leitura</h3><details><summary>'+d.tabs.length+' abas · '+num(v.length)+' linhas</summary>'+d.tabs.map(t=>fact(t.sheet,t.n)).join('')+'</details><h3>2 · Lotes unificados</h3><details><summary>'+sets.length+' lotes · conferir nomes originais</summary>'+sets.map(([k,x])=>fact(k,[...new Set(x.map(e=>e.raw))].join(' / '))).join('')+'</details><h3>3 · Conferência</h3>'+fact('Sem touro · fora do cálculo',v.length-a.length)+fact('SDG e outros DG pendentes',rpModel({...m,sheets:v},{season:''}).a.filter(e=>e.status==='pendente').length)+fact('Brincos repetidos na mesma data',duplicates.length)+'<p>'+esc(duplicates.map(([k,x])=>x[0].id+' · '+x[0].date).join(', '))+'</p>'+aliasUI+'<h3>4 · Confirmar importação</h3><p>As linhas repetidas na mesma ficha contam como serviços. A prenhez considera cada brinco uma vez. A última versão por brinco e data prevalece entre fontes.</p>'+btn('Confirmar','saveIATF(true)','primary')+btn('Cancelar','draftIA=null;renderImport()'):'<details><summary>Editar apelidos de touros</summary>'+aliasUI+btn('Salvar apelidos','saveIATF(false)')+'</details>'
+}
+async function reviewIATF(file){
+ const m=inspected
+ if(!file||!m)return
+ draftIA=null;$('readIA').textContent='Lendo fichas…'
+ try{const d=parseIATF(await workbook(file),new Date(file.lastModified||Date.now()).toISOString())
+ if(m===inspected){draftIA=d;renderImport()}}catch(e){if($('readIA'))$('readIA').textContent=e.message}
+}
+async function saveIATF(apply){
+ const m=inspected
+ if(!m||!$('dict'))return
+ const rows=[...(m.sheets||[])]
+ if(apply){
+ if(!draftIA||!confirm('Confirmar as fichas de '+m.h.fazenda+' neste dispositivo?'))return
+ const id=e=>key(e.id)+'|'+e.date
+ const newer=new Map(rows.map(e=>[id(e),e.updated]))
+ const add=draftIA.entries.filter(e=>!newer.has(id(e))||e.updated>=newer.get(id(e)))
+ const replace=new Set(add.map(id))
+ rows.splice(0,rows.length,...rows.filter(e=>!replace.has(id(e))),...add)
+ }
+ const extra={sheets:rows,aliases:$('dict').value}
+ try{await deskData('iatf/'+m.h.fazenda,extra)
+ if(m!==inspected)return
+ Object.assign(m,extra);draftIA=null;rpState.season=null;renderImport();reproPanel();deskNav('overview')
+ }catch{alert('Não foi possível salvar. Confira o espaço no dispositivo.')}
 }
 boot()
