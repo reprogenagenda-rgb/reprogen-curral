@@ -18,10 +18,17 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.13', windowsBuild=0
-let available=false, checking=false, updateStatus='', buildRun=''
+const appVersion='1.14', windowsBuild=0
+function newerVersion(candidate,installed=appVersion){
+ const parts=s=>String(s).split('.').map(Number)
+ if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
+ const a=parts(candidate),b=parts(installed)
+ for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)
+ return false
+}
+let available=false, checking=false, updateStatus=''
 function updatePanel(){
- return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?'Atualizar agora':'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
+ return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?(nativeCentral?'Baixar nova versão':'Atualizar agora'):'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
 }
 function updateText(text){
  updateStatus=text
@@ -33,8 +40,9 @@ function describeWorker(worker){
  const channel=new MessageChannel()
  channel.port1.onmessage=e=>{
   channel.port1.close()
-  available=e.data!==appVersion
-  updateText(available?'Nova versão disponível':'Atualizado')
+  available=newerVersion(e.data)
+  updateText(available?'Versão '+e.data+' disponível':newerVersion(appVersion,e.data)?'Preparando versão offline…':'Atualizado')
+  if(available&&!profile&&!dirty&&!sending&&document.querySelector?.('#access')&&!document.querySelector('#email')?.value&&!document.querySelector('#pass')?.value)location.reload()
  }
  worker.postMessage('version',[channel.port2])
 }
@@ -45,13 +53,13 @@ async function checkApp(){
  updateText('Verificando…')
  try{
   if(nativeCentral){
-   const response=await fetch('https://api.github.com/repos/reprogenagenda-rgb/reprogen-curral/actions/workflows/central-windows.yml/runs?branch=main&status=success&event=push&per_page=1',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+   const response=await fetch('https://api.github.com/repos/reprogenagenda-rgb/reprogen-curral/releases/latest',{cache:'no-store',signal:AbortSignal.timeout(12000)})
    if(!response.ok)throw Error()
-   const run=(await response.json()).workflow_runs[0]
-   if(!Number.isSafeInteger(run.id)||!Number.isSafeInteger(run.run_number))throw Error()
-   buildRun=String(run.id)
-   available=run.run_number>windowsBuild
-   updateText(available?'Atualização disponível · Baixe o instalador em Artifacts':'Atualizado')
+   const release=await response.json()
+   const tag=/^central-v(\d+\.\d+\.\d+)$/.exec(release.tag_name)
+   if(!tag||!release.assets?.some(a=>a.name==='Reprogen-Central-Windows-x64.exe'&&a.size>0))throw Error()
+   available=newerVersion(tag[1])
+   updateText(available?'Central '+tag[1]+' disponível':'Atualizado')
   }else{
    const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
    await reg.update()
@@ -74,7 +82,7 @@ async function appUpdateAction(){
   return
  }
  if(nativeCentral){
-  try{await window.__TAURI__.core.invoke('open_update',{run:buildRun})}
+  try{await window.__TAURI__.core.invoke('open_update')}
   catch{updateText('Não foi possível abrir o GitHub.')}
  }else if(confirm('Reabrir o aplicativo com a nova versão? Os dados salvos serão mantidos.'))location.reload()
 }
@@ -83,6 +91,9 @@ if(!nativeCentral&&navigator.serviceWorker){
 }
 if(nativeCentral||navigator.serviceWorker){
  addEventListener('online',checkApp)
+ let lastCheck=Date.now()
+ addEventListener('pageshow',e=>{if(e.persisted)checkApp()})
+ addEventListener('focus',()=>{if(Date.now()-lastCheck>120000){lastCheck=Date.now();checkApp()}})
  checkApp()
 }
 
