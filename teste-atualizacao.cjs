@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const source=fs.readFileSync('dist/nuvem.js','utf8')
 const run=async nativeCentral=>{
- const c=vm.createContext({nativeCentral, navigator:{onLine:false},addEventListener(){},AbortSignal,
+ const c=vm.createContext({nativeCentral,central:nativeCentral, navigator:{onLine:false},addEventListener(){},AbortSignal,
   $:()=>null,profile:{},dirty:false,sending:false,allSessions:()=>[],queue:()=>[],
   confirm:()=>true,location:{reload(){c.reloaded=true}},window:{__TAURI__:{core:{invoke:(name,args)=>{c.download=name}}}},
   fetch:async()=>({ok:true,json:async()=>({tag_name:'central-v9.0.0',assets:[{name:'Reprogen-Central-Windows-x64.exe',size:42}]})})})

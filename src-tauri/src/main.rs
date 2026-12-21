@@ -22,7 +22,7 @@ fn central_cache(app: tauri::AppHandle, owner: String, slot: String, payload: Op
 }
 #[tauri::command]
 fn open_update() -> Result<(), String> {
-    let url = "https://github.com/reprogenagenda-rgb/reprogen-curral/releases/latest";
+    let url = "https://github.com/reprogenagenda-rgb/reprogen-curral/releases/latest/download/Reprogen-Central-Windows-x64.exe";
     std::process::Command::new("explorer.exe").arg(url).spawn().map(|_| ()).map_err(|e|e.to_string())
 }
 fn main(){

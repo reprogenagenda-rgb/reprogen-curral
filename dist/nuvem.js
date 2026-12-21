@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.14', windowsBuild=0
+const appVersion='1.15', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -26,30 +26,52 @@ function newerVersion(candidate,installed=appVersion){
  for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)
  return false
 }
-let available=false, checking=false, updateStatus=''
+let available=false, checking=false, updateStatus='', updateFailed=false
 function updatePanel(){
- return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?(nativeCentral?'Baixar nova versão':'Atualizar agora'):'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
+ return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?(nativeCentral?'Baixar nova versão':'Atualizar agora'):'Verificar atualização do app','appUpdateAction()',available?'primary':'')+(updateFailed?(nativeCentral?btn('Baixar instalador','downloadWindows()'):'<a href="./atualizar.html">Recuperar atualização</a>'):'')+'</div>'
 }
 function updateText(text){
  updateStatus=text
  const panel=$('appUpdate')
  if(panel)panel.outerHTML=updatePanel()
 }
-function describeWorker(worker){
- if(!worker)return
- const channel=new MessageChannel()
- channel.port1.onmessage=e=>{
-  channel.port1.close()
-  available=newerVersion(e.data)
-  updateText(available?'Versão '+e.data+' disponível':newerVersion(appVersion,e.data)?'Preparando versão offline…':'Atualizado')
-  if(available&&!profile&&!dirty&&!sending&&document.querySelector?.('#access')&&!document.querySelector('#email')?.value&&!document.querySelector('#pass')?.value)location.reload()
+function deadline(task,ms=15000){
+ let timer
+ return Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Tempo esgotado')),ms)})]).finally(()=>clearTimeout(timer))
+}
+async function activeVersion(reg){
+ const worker=reg.installing||reg.waiting||reg.active
+ if(!worker)throw Error()
+ if(worker.state!=='activated'){
+  updateText('Baixando atualização…')
+  await deadline(new Promise((resolve,reject)=>{
+   function changed(){
+    if(!['activated','redundant'].includes(worker.state))return
+    worker.removeEventListener('statechange',changed)
+    if(worker.state==='activated')resolve()
+    else reject(Error())
+   }
+   worker.addEventListener('statechange',changed);changed()
+  }),30000)
  }
- worker.postMessage('version',[channel.port2])
+ const channel=new MessageChannel()
+ try{
+  return await deadline(new Promise(resolve=>{
+   channel.port1.onmessage=e=>resolve(e.data)
+   worker.postMessage('version',[channel.port2])
+  }),4000)
+ }finally{channel.port1.close()}
+}
+async function downloadWindows(){
+ try{
+  await window.__TAURI__.core.invoke('open_update')
+  updateText('Abra o instalador baixado para concluir a atualização.')
+ }catch{updateText('Não foi possível abrir o navegador.')}
 }
 async function checkApp(){
  if(checking)return
  if(!navigator.onLine)return updateText('Sem internet')
- checking=true
+ checking=true;updateFailed=false
  updateText('Verificando…')
  try{
   if(nativeCentral){
@@ -61,37 +83,42 @@ async function checkApp(){
    available=newerVersion(tag[1])
    updateText(available?'Central '+tag[1]+' disponível':'Atualizado')
   }else{
-   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
-   await reg.update()
-   if(reg.installing){
-    const worker=reg.installing
-    updateText('Baixando atualização…')
-    worker.addEventListener('statechange',()=>{
-     if(worker.state==='activated')describeWorker(worker)
-     if(worker.state==='redundant')updateText('Falha no download. Tente novamente.')
-    })
-   }else describeWorker(reg.active)
+   const reg=await deadline(navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}))
+   if(!reg.installing&&!reg.waiting)await deadline(reg.update())
+   const version=await activeVersion(reg)
+   if(!/^\d+\.\d+$/.test(version)||newerVersion(appVersion,version))throw Error()
+   available=newerVersion(version)
+   updateText(available?'Versão '+version+' pronta para abrir':'Atualizado')
+   if(available&&!profile&&!dirty&&!sending&&document.querySelector?.('#access')&&!document.querySelector('#email')?.value&&!document.querySelector('#pass')?.value)location.reload()
   }
- }catch{updateText('Não foi possível verificar. Tente novamente.')}
+ }catch{updateFailed=true;updateText('Não foi possível verificar. Confira a conexão e tente novamente.')}
  finally{checking=false}
 }
 async function appUpdateAction(){
  if(!available)return checkApp()
+ if(typeof document!=='undefined'&&document.querySelector?.('#access')&&($('email')?.value||$('pass')?.value)){
+  updateText('Conclua o login ou limpe os campos antes de atualizar.');return
+ }
+ if(central&&profile&&typeof deskPage!=='undefined'&&deskPage==='import'){
+  updateText('Conclua a importação e volte à visão geral para atualizar.');return
+ }
  if(sending||dirty||profile&&(allSessions().some(s=>!s.end)||queue().length)){
   updateText('Conclua e sincronize os manejos no Curral antes de atualizar.')
   return
  }
  if(nativeCentral){
-  try{await window.__TAURI__.core.invoke('open_update')}
-  catch{updateText('Não foi possível abrir o GitHub.')}
+  await downloadWindows()
  }else if(confirm('Reabrir o aplicativo com a nova versão? Os dados salvos serão mantidos.'))location.reload()
 }
 if(!nativeCentral&&navigator.serviceWorker){
- navigator.serviceWorker.addEventListener('controllerchange',()=>describeWorker(navigator.serviceWorker.controller))
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!checking)checkApp()})
 }
 if(nativeCentral||navigator.serviceWorker){
  addEventListener('online',checkApp)
  let lastCheck=Date.now()
+ if(!nativeCentral)document.addEventListener?.('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&Date.now()-lastCheck>10000){lastCheck=Date.now();checkApp()}
+ })
  addEventListener('pageshow',e=>{if(e.persisted)checkApp()})
  addEventListener('focus',()=>{if(Date.now()-lastCheck>120000){lastCheck=Date.now();checkApp()}})
  checkApp()
@@ -178,7 +205,7 @@ async function sendPending(){
 }
 addEventListener('online',()=>sendPending())
 function account(){
- show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?'<div class="sync">'+alternate+'</div>':toolsBar()+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
+ show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?updatePanel()+'<div class="sync">'+alternate+'</div>':toolsBar()+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
 }
 let deskVersion=0,deskPage='overview'
 function deskShelf(){return JSON.parse(localStorage.getItem(storeKey+'.deskShelf')||'[]')}
@@ -223,7 +250,7 @@ async function dashboard(){
  const id=++deskVersion,owner=userId()
  packages=[];loadedSessions=false;inspected=null;reviewVersion++
  const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+'</button>').join('')
- show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><details class="updates"><summary>Versão e atualizações</summary>'+updatePanel()+'</details><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar dados','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><div class="updates">'+updatePanel()+'</div><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
  deskNav('overview')
  showQueue();if(herdReview&&herdReview.owner===owner)drawReview()
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})

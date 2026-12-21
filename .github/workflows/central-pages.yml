@@ -18,6 +18,13 @@ jobs:
       - run: node teste-central.cjs
       - run: node teste-painel.cjs
       - run: node teste-atualizacao.cjs
+      - name: Testar atualização do celular a partir da versão 1.14
+        run: |
+          mkdir old114
+          git fetch --depth=1 origin 98791540f0b747f612a986e9121247b0d0e1770b
+          for f in nuvem.js sw.js; do git show "FETCH_HEAD:dist/$f" > "old114/$f"; done
+          python -m pip install playwright
+          python teste-mobile.py
       - name: Publicar dist no ramo gh-pages
         shell: bash
         run: |
@@ -28,7 +35,7 @@ jobs:
           git worktree add --detach site FETCH_HEAD
           cd site
           git rm -rq --ignore-unmatch .
-          for f in index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png; do cp "../dist/$f" .; done
+          for f in atualizar.html index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png; do cp "../dist/$f" .; done
           touch .nojekyll
           git add -A
           if git diff --cached --quiet; then echo "Site já está nesta versão."; exit 0; fi

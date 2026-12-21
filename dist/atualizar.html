@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atualizar · REPROGEN</title>
+<style>
+*{box-sizing:border-box}body{background:#101316;color:#f6f6f6;font:16px/1.5 system-ui;margin:0}main{max-width:480px;margin:5vh auto;padding:24px}strong{color:#ffbf43;letter-spacing:2px}h1{font-size:28px;line-height:1.2}p{color:#c6cbd1}button,a{width:100%;display:block;text-align:center;background:#ffbd40;border:none;padding:15px;font:bold 16px system-ui;border-radius:14px;color:#15181c;text-decoration:none;margin:12px 0}button:disabled{opacity:.6}a+a{background:#262c34;color:white}output{display:block;padding:16px 0}small{color:#acb6c1}
+</style><main><strong>REPROGEN</strong><h1>Atualizar neste celular</h1>
+<p>Abra no Chrome usado para instalar a Central ou o Curral. Salve os lançamentos e feche as duas telas antes de continuar.</p>
+<p>A atualização mantém os dados locais. Não é necessário desinstalar o app.</p>
+<button id="start">Buscar e aplicar atualização</button><output id="status" role="status"></output>
+<div id="links" hidden><a href="./index.html">Abrir Curral</a><a href="./central.html">Abrir Central</a></div>
+<small>Para instalações feitas pelo navegador. O APK Campo 1.2.0 é separado. Exporte o backup dele antes de trocar de aplicativo.</small></main>
+<script>
+const start=document.querySelector('#start'),statusBox=document.querySelector('#status')
+async function apply(){
+ if(!navigator.serviceWorker)throw Error('Abra este link no Chrome, fora do navegador interno.')
+ const res=await fetch('./sw.js?ver='+Date.now(),{cache:'no-store'})
+ if(!res.ok)throw Error()
+ const target=(await res.text()).match(/version=prefix\+'(\d+-\d+)'/)?.[1]?.replace('-','.')
+ if(!target)throw Error()
+ const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+ if(!reg.installing&&!reg.waiting)await reg.update()
+ const w=reg.installing||reg.waiting||reg.active
+ if(!w)throw Error()
+ while(w.state!=='activated'){
+  if(w.state==='redundant')throw Error()
+  await new Promise(resolve=>w.addEventListener('statechange',resolve,{once:true}))
+ }
+ const ch=new MessageChannel()
+ try{
+  const version=await new Promise(resolve=>{ch.port1.onmessage=e=>resolve(e.data);w.postMessage('version',[ch.port2])})
+  if(version!==target)throw Error()
+  for(const name of ['nuvem.js','index.html','central.html']){
+   const cached=await (await caches.open('rp-curral-'+target.replace('.','-'))).match(new URL(name,location.href).href)
+   if(!cached?.ok||name==='nuvem.js'&&!(await cached.text()).includes("const appVersion='"+target+"'"))throw Error()
+  }
+  return version
+ }finally{ch.port1.close()}
+}
+start.onclick=async()=>{
+ start.disabled=true
+ statusBox.textContent='Conferindo a versão e os arquivos do aplicativo…'
+ let timer
+ try{
+  const version=await Promise.race([apply(),new Promise((_,reject)=>{timer=setTimeout(reject,45000)})])
+  statusBox.textContent='Versão '+version+' pronta. Abra o aplicativo novamente.'
+  document.querySelector('#links').hidden=false;start.hidden=true
+ }catch(e){statusBox.textContent=!navigator.serviceWorker?'Abra este link no Chrome, fora do navegador interno.':'Não foi possível confirmar a atualização. Verifique a internet e tente novamente. Não limpe os dados.'}
+ finally{clearTimeout(timer);start.disabled=false}
+}
+</script></html>
