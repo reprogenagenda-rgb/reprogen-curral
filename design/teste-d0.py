@@ -18,16 +18,28 @@ with sync_playwright() as pw:
   press('Usar neste lote e recolher');press('A001');check()
   press('3,25');press('Com CL');press('Salvar D0 e próxima matriz')
   assert p.locator('#total').inner_text()=='1'
-  press('A002')
+  def ready():
+   assert v('animal')=='' and p.locator('#animal').get_attribute('placeholder') is None
+   assert p.evaluate("document.activeElement.id==='animal'")
+   assert v('ecc')=='' and not p.locator('#individual').is_visible()
+   assert not p.locator('#cyc .on').count()
+  ready()
+  assert v('batch')=='01' and v('g0')=='5' and v('s0')=='Fazenda Modelo'
+  p.keyboard.type('A002')
+  assert v('animal')=='A002'
   assert v('ecc')=='' and v('a2')=='Usado 1x' and v('a3')=='Angus × Nelore'
   p.locator('#a2').select_option('Usado 2x')
   press('3,00');press('Sem CL');press('Salvar D0 e próxima matriz')
+  ready()
   press('B014');press('Salvar D0 e próxima matriz')
   assert p.locator('#total').inner_text()=='2'
+  assert v('animal')=='B014'
   press('Trocar para o lote 02')
   assert v('a0')=='6' and v('a8')=='R30'
   press('2,75');press('Com CL');press('Salvar D0 e próxima matriz')
   assert p.locator('#total').inner_text()=='3'
+  ready()
+  assert v('batch')=='02' and v('g0')=='6'
   press('IATF');check()
   assert 'A001' in p.locator('#other').inner_text() and 'Usado 2x' in p.locator('#other').inner_text()
   press('D0');check()
