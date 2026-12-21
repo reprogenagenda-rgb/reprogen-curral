@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 out=root/'desktop-dist'
 out.mkdir(exist_ok=True)
 src=root/'dist'
-files=['touros.js','config.js','nuvem.js','icon192.png','icon512.png','central.webmanifest']
+files=['config.js','nuvem.js','icon192.png','icon512.png','central.webmanifest']
 for name in files: shutil.copyfile(src/name,out/name)
 js=out/'nuvem.js'
 build=int(os.environ.get('GITHUB_RUN_NUMBER','0'))

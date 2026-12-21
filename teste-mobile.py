@@ -47,6 +47,10 @@ with sync_playwright() as pw:
      form(0,'')
    }""")
    p.locator('#v0').fill('powerball')
+   assert p.locator('#v0Hits a').count()==0
+   assert 'complete depois' in p.locator('#v0Hits').inner_text()
+   ctx.set_offline(False)
+   p.locator('#v0').fill('Powerball')
    assert '37534' in p.locator('#v0Hits a').first.get_attribute('href')
    p.locator('#v0Hits button').first.click()
    assert p.locator('#v0Reg').input_value()=='19786225'
@@ -61,6 +65,6 @@ with sync_playwright() as pw:
    with p.expect_download() as download:
     p.get_by_text('Exportar Concept Plus · Excel').click()
    assert download.value.suggested_filename.endswith('.xlsx')
-   print('OK · seleção offline no celular, repetição do grupo e Excel')
+   print('OK · busca online no celular, repetição do grupo e Excel')
   print('OK',method);ctx.close()
  b.close()

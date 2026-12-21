@@ -1,5 +1,5 @@
 const prefix='rp-curral-',version=prefix+'1-16'
-const files=['touros.js','central.webmanifest','index.html','central.html','config.js','nuvem.js','manifest.webmanifest','icon192.png','icon512.png']
+const files=['central.webmanifest','index.html','central.html','config.js','nuvem.js','manifest.webmanifest','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
  await cache.addAll(files.map(file=>new Request(new URL(file,self.registration.scope),{cache:'reload'})))

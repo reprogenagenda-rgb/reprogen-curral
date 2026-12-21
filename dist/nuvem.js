@@ -192,12 +192,13 @@ async function cloud(query='',body,target=endpoint){
  if(!body)return r.json()
 }
 function queue(){return allSessions().filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
-function toolsBar(){return updatePanel()+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
+function toolsBar(){return updatePanel()+btn('Touros offline · '+bullShelf().length,'prepareBulls()','item')+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return
  sending=true
  let failed=false
  for(const s of queue()){
+ if(s.holdBull&&s.records.some(needsBull))continue
  try{await cloud('',{envio:s.envio,tipo:'sessao',fazenda:s.farm,dados:s});localStorage.setItem(storeKey+s.envio,'1')}catch{failed=true;break}
  }
  sending=false
@@ -1214,7 +1215,7 @@ function selectors(r){
  return '<label>'+label+'<select onchange="setSlice(&quot;'+k+'&quot;,this.value)">'+option('','Todos')+opts.map(v=>option(v,k==='date'?brDay(dayStamp(v)):v,rpState[k])).join('')+'</select></label>'
  }).join('')+'</div>'+(r.a.some(e=>e.ret==='Retiro não informado')?'<p class="gold">Há lotes sem retiro ou localidade informada.</p>':'')
 }
-const curralBulls=typeof REPROGEN_CATALOGO==='undefined'?[]:REPROGEN_CATALOGO
+
 const geneticsSites=[['Alta Genetics','touros.altagenetics.com.br'],['ABS Pecplan','touros.abspecplan.com.br'],['Semex','semex.com.br']]
 const conceptHeaders=["ANO", "ESTADO ", "MUNICIPIO", "RESPONSAVEL", "REGIONAL", "PROPRIEDADE", "LOTE IATF", "Nº DA MATRIZ (INDIVIDUAL)", "RAÇA", "CATEGORIA", "INDUÇÃO", "PROTOCOLO INDUÇÃO", "DATA OU MÊS DO PARTO", "1ª, 2ª OU 3ª IATF", "ECC", "CICLICIDADE D0", "DATA D0 (início)", "PROTOCOLO UTILIZADO", "FABRICANTE PROTOCOLO", "NÚMERO USO DISPOSITIVO", "DATA IA", "CIO", "GnRH IATF", "NOME TOURO", "COD TOURO", "RAÇA TOURO", "CENTRAL TOURO", "PARTIDA", "INSEMINADOR", "CICLICIDADE DG", "DATA DG 30 A 60D", "DG 30 a 60d", "DATA DG FINAL", "DG FINAL", "ORIGEM DA PRENHEZ FINAL"]
 function conceptRows(s){
@@ -1251,12 +1252,48 @@ function exportConcept(i){
  a.href=URL.createObjectURL(excelBook(lines,'CONCEPT PLUS'));a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+const bullIssue='Conferir registro e código do touro'
+const bullShelfKey=()=>storeKey+'.touros'
+function bullShelf(){return JSON.parse(localStorage.getItem(bullShelfKey())||'[]')}
+function keepBull(i){
+ const b=bullChoices[i]
+ if(!b)return
+ try{
+ const saved=bullShelf()
+ if(!saved.some(x=>x[4]===b[4]))saved.push(b)
+ localStorage.setItem(bullShelfKey(),JSON.stringify(saved))
+ if($('keep'+i))$('keep'+i).textContent='✓ Disponível offline'
+ }catch{alert('Não foi possível guardar o touro no aparelho.')}
+}
+function needsBull(r){return r.issues.includes(bullIssue)||r.issues.includes('Touro')}
+function bullTasks(i){
+ return sessions[i].records.map((r,j)=>!needsBull(r)?'':btn('Completar touro · '+esc(r.values.Touro||'Sem nome')+' · '+esc(r.id),'fixBull('+i+','+j+')','item')).join('')
+}
+function fixBull(i,j){
+ const r=sessions[i].records[j]
+ show('bull',pageHeading('Completar touro','Matriz '+r.id+' · '+sessions[i].date)+'<section class="panel">'+bullPicker('fix',r.values)+btn('Salvar identificação','completeBull('+i+','+j+')','primary')+btn('Voltar','dirty=false;summary('+i+')')+'</section>')
+ lookupBull('fix')
+}
+function completeBull(i,j){
+ const meta=bullIdentity('fix'),name=$('fix').value.trim()
+ if(!name||!meta.bullReg||!meta.bullCode)return alert('Escolha uma ficha ou informe o nome, o registro e o código.')
+ const next=JSON.parse(JSON.stringify(sessions)),s=next[i],z=s.records[j]
+ if(sending||localStorage.getItem(storeKey+s.envio))return alert('A sessão já foi enviada ou está em envio. Confira na Central.')
+ if(JSON.stringify(sessions)!==JSON.stringify(allSessions().filter(inFarm)))return alert('Os dados mudaram. Reabra o aplicativo.')
+ Object.assign(z.values,meta,{Touro:name})
+ z.issues=z.issues.filter(t=>t!==bullIssue&&t!=='Touro')
+ z.time=new Date().toISOString()
+ if(put(next)){dirty=false;summary(i);if(s.end)sendPending()}
+}
 function bullPicker(input,prior){
- const match=curralBulls.find(b=>b[1]===prior.Touro&&b[2]===prior.bullReg&&b[3]===prior.bullCode&&b[4]===prior.bullUrl)
- const confirmed=match||Object.hasOwn(prior,"bullCode")&&prior.Touro&&[prior.bullCenter||'',prior.Touro,prior.bullReg,prior.bullCode,geneticsUrl(prior.bullUrl),prior.bullBreed]
- return '<div class="wide" style="grid-column:1/-1"><label>Buscar touro<input autocomplete="off" id="'+input+'" value="'+esc(prior.Touro)+'" placeholder="Nome, registro ou código" oninput="lookupBull(this.id)" onfocus="if(!$(this.id+\'Reg\').value&&!$(this.id+\'Code\').value)lookupBull(this.id)"></label>'+
- '<div id="'+input+'Hits" aria-live="polite"></div><div class="grid"><label>Registro<input autocomplete="off" id="'+input+'Reg" value="'+esc(confirmed?confirmed[2]:'')+'" oninput="unlinkBull(\''+input+'\')"></label><label>Código<input autocomplete="off" id="'+input+'Code" value="'+esc(confirmed?confirmed[3]:'')+'" oninput="unlinkBull(\''+input+'\')"></label></div>'+
- '<div id="'+input+'Source" data-breed="'+esc(confirmed?confirmed[5]:'')+'" data-link="'+esc(confirmed?confirmed[4]:'')+'" data-center="'+esc(confirmed?confirmed[0]:'')+'">'+(confirmed?sourceLink(confirmed):prior.bullReg?'<p>Identificação antiga a conferir · '+esc(prior.bullReg)+'</p>':'')+'</div></div>'
+ const confirmed=Object.hasOwn(prior,'bullCode')&&prior.Touro
+ const attrs='data-breed="'+esc(confirmed?prior.bullBreed:'')+'" data-link="'+esc(confirmed?geneticsUrl(prior.bullUrl):'')+'" data-center="'+esc(confirmed?prior.bullCenter:'')+'"'
+ if(input==='prep')return '<label>Nome ou código<input id="prep" placeholder="Ex. Powerball" oninput="lookupBull(this.id)"></label><div id="prepHits"></div>'+btn('Ver pré-cadastrados','savedBullsOnly(&quot;prep&quot;)')+'<div hidden id="prepSource"></div><input type="hidden" id="prepReg"><input type="hidden" id="prepCode">'
+ return '<div class="wide" style="grid-column:1/-1"><label>Touro<input autocomplete="off" id="'+input+'" value="'+esc(prior.Touro)+'" placeholder="Nome, registro ou código" oninput="lookupBull(this.id)"></label>'+
+ '<div class="sync">'+btn('Pré-cadastrados ('+bullShelf().length+')','savedBullsOnly(&quot;'+input+'&quot;)')+btn('Buscar online','lookupBull(&quot;'+input+'&quot;,true)')+'</div><div id="'+input+'Hits" aria-live="polite"></div>'+
+ '<div id="'+input+'Source" '+attrs+'>'+(confirmed&&prior.bullReg?fact('Registro',prior.bullReg)+fact('Código',prior.bullCode)+sourceLink([prior.bullCenter,null,null,null,prior.bullUrl]):'')+'</div>'+
+ '<details><summary>Informar registro e código</summary><div class="grid"><label>Registro<input id="'+input+'Reg" value="'+esc(confirmed?prior.bullReg:'')+'" oninput="unlinkBull(\''+input+'\')"></label><label>Código<input id="'+input+'Code" value="'+esc(confirmed?prior.bullCode:'')+'" oninput="unlinkBull(\''+input+'\')"></label></div></details>'+
+ '<small>Salve só com o nome para completar depois, em Sessões e pendências.</small></div>'
 }
 function sourceLink(b){
  const href=geneticsUrl(b[4])
@@ -1266,30 +1303,59 @@ function unlinkBull(input){
  const source=$(input+'Source')
  source.dataset.breed='';source.dataset.link='';source.dataset.center='';source.innerHTML=''
 }
-function lookupBull(input){
- const q=bullCode($(input).value),hits=$(input+'Hits')
- unlinkBull(input);$(input+'Reg').value='';$(input+'Code').value=''
+let bullChoices=[],bullSeq=0,bullTimer
+function displayBulls(input,options,notice){
+ const hits=$(input+'Hits')
+ bullChoices=options
+ hits.innerHTML='<p>'+esc(notice)+'</p><div style="max-height:45vh;overflow:auto">'+options.slice(0,25).map((b,i)=>{
+ const kept=bullShelf().some(x=>x[4]===b[4])
+ return '<section class="panel" style="margin-bottom:8px;overflow-wrap:anywhere"><small class="gold">'+esc(b[0])+'</small><h3>'+esc(b[1])+'</h3>'+fact('Registro',b[2])+fact('Código',b[3])+(navigator.onLine?sourceLink(b):'')+
+ (input==='prep'?'':btn('É este touro','chooseBull(&quot;'+input+'&quot;,'+i+')','primary'))+
+ (kept?'<p>✓ Disponível offline</p>':'<button type="button" id="keep'+i+'" onclick="keepBull('+i+')">Guardar offline</button>')+'</section>'
+ }).join('')+'</div>'+(options.length>25?'<p>Digite mais letras para refinar.</p>':'')
+}
+function savedBullsOnly(input){
+ bullSeq++;const saved=bullShelf()
+ displayBulls(input,saved,saved.length?'Guardados neste aparelho':'Busque online e toque em Guardar offline.')
+}
+function bullMatches(list,q){
+ return list.map(b=>{const p=b.slice(1,4).map(bullCode);return {b,k:p.includes(q)?0:p.some(v=>v.startsWith(q))?1:p.some(v=>v.includes(q))?2:3}}).filter(x=>x.k<3).sort((a,b)=>a.k-b.k).map(x=>x.b)
+}
+function lookupBull(input,manual=false){
+ const q=bullCode($(input).value),hits=$(input+'Hits'),seq=++bullSeq
+ clearTimeout(bullTimer)
+ if(!manual){unlinkBull(input);$(input+'Reg').value='';$(input+'Code').value=''}
  if(q.length<2){hits.innerHTML='<small>Digite ao menos duas letras ou números.</small>';return}
- const options=[]
- curralBulls.forEach((b,i)=>{
-  const parts=b.slice(1,4).map(bullCode)
-  const rank=parts.includes(q)?0:parts.some(v=>v.startsWith(q))?1:parts.some(v=>v.includes(q))?2:3
-  if(rank<3)options.push({i,rank})
- })
- options.sort((a,b)=>a.rank-b.rank)
- hits.innerHTML=(options.length?'<p>'+options.length+' resultado(s) · confira a ficha antes de escolher</p>':'<p>Não encontrado no catálogo disponível. Confira na central e digite o registro e o código.</p>')+
- '<div style="max-height:42vh;overflow:auto">'+options.slice(0,20).map(({i})=>{
-  const b=curralBulls[i]
-  return '<section class="panel" style="margin-bottom:8px;overflow-wrap:anywhere"><small class="gold">'+esc(b[0])+'</small><h3>'+esc(b[1])+'</h3>'+fact('Registro',b[2])+fact('Código',b[3])+sourceLink(b)+btn('É este touro','chooseBull(&quot;'+input+'&quot;,'+i+')','primary')+'</section>'
- }).join('')+'</div>'+(options.length>20?'<p>Mostrando os primeiros 20. Digite mais letras para refinar.</p>':'')
+ const saved=bullMatches(bullShelf(),q)
+ const offline=()=>displayBulls(input,saved,saved.length?'Disponíveis offline':'Sem consulta online. Salve o nome para completar depois.')
+ if(!navigator.onLine)return offline()
+ displayBulls(input,saved,'Consultando catálogo…')
+ bullTimer=setTimeout(async()=>{
+ if(seq!==bullSeq||hits!==$(input+'Hits'))return
+ try{
+ const res=await fetch('./catalogo.json',{cache:'no-store',signal:AbortSignal.timeout(10000)})
+ if(!res.ok)throw Error()
+ const rows=await res.json()
+ if(seq!==bullSeq||hits!==$(input+'Hits'))return
+ const choices=bullMatches(rows,q)
+ displayBulls(input,choices,choices.length?'Confira a identificação antes de selecionar.':'Não encontrado. Salve o nome e complete depois.')
+ }catch{if(seq===bullSeq&&hits===$(input+'Hits'))offline()}
+ },manual?0:350)
 }
 function chooseBull(input,i){
- const b=curralBulls[i]
+ const b=bullChoices[i]
+ if(!b)return
+ bullSeq++
  $(input).value=b[1];$(input+'Reg').value=b[2];$(input+'Code').value=b[3]
  $(input+'Hits').innerHTML=''
  const source=$(input+'Source')
- source.dataset.breed=b[5];source.dataset.center=b[0];source.dataset.link=b[4];source.innerHTML=sourceLink(b)
+ source.dataset.breed=b[5];source.dataset.center=b[0];source.dataset.link=b[4];source.innerHTML=fact('Registro',b[2])+fact('Código',b[3])+sourceLink(b)
  dirty=true
+}
+function prepareBulls(){
+ if(!leave())return
+ show('prep',pageHeading('Touros offline','Busque com internet e guarde quantos quiser neste aparelho.')+'<section class="panel">'+bullPicker('prep',{})+btn('Concluir','home()','primary')+'</section>')
+ savedBullsOnly('prep')
 }
 function bullIdentity(input){
  const source=$(input+'Source')
