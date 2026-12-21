@@ -7,7 +7,7 @@
 <div id="d0">
 <details id="service" open><summary><i>01</i><div><strong>Dados do serviço</strong><small id="sText">Preencha uma vez por serviço</small></div></summary><div class="pad"><div class="grid" id="fixed"></div><p>Ficam iguais para todas as matrizes desta sessão.</p><button class="primary" onclick="nextGroup()">Confirmar serviço e recolher</button></div></details>
 <details id="group"><summary><i>02</i><div><strong>Lote e protocolo</strong><small id="gText"></small></div></summary><div class="pad"><div id="defaultFields" class="grid"></div><p>Estes valores se repetem neste lote. A ficha da matriz tem prioridade. Mudanças aqui valem para os próximos animais.</p><button onclick="applyGroup()" class="primary">Usar neste lote e recolher</button></div></details>
-<article class="entry" id="entry"><div class="eye">03 · Identificar matriz</div><label style="margin-top:9px">Brinco ou identificação<input id="animal" autocomplete="off" placeholder="Ex. A001"></label>
+<article class="entry" id="entry"><div class="eye">03 · Identificar matriz</div><label style="margin-top:9px">Brinco ou identificação<input id="animal" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></label>
 <div class="bar pick" id="quick"></div><small id="hint">Toque em um brinco para simular a leitura.</small><div id="individual" hidden><div id="status" class="mint"></div><div id="diverge"></div>
 <div class="grid rule" id="animalFields"></div>
 <details id="override"><summary><div><strong>Implante desta matriz</strong><small id="oText"></small></div></summary><div class="pad"><div class="grid" id="specific"></div><small style="margin-top:8px">Uma alteração aqui vale só para esta matriz.</small></div></details>
@@ -59,8 +59,12 @@ function setLot(which){batch=which;groupView();loadAnimal()}
 function loadAnimal(){
  active=val('animal').trim().toUpperCase()
  by('individual').hidden=!active
- if(!active)return
- const r=demo[active],a=groups[batch].slice()
+ if(!active){
+  cycle='';conflict=false;by('ecc').value=''
+  for(const k of ['status','diverge','animalFields','specific','oText','scores','cyc'])by(k).replaceChildren()
+  return
+ }
+ const r=Object.hasOwn(demo,active)?demo[active]:null,a=groups[batch].slice()
  conflict=!!r&&r[0]!==batch
  by('diverge').innerHTML=conflict?'<div class="alert">Cadastro no lote '+r[0]+' · lote ativo '+batch+'<button onclick="setLot(&quot;'+r[0]+'&quot;)">Trocar para o lote '+r[0]+'</button><button onclick="conflict=false;by(&quot;diverge&quot;).innerHTML=&quot;&quot;">Usar '+batch+' só nesta ficha</button></div>':''
  if(r){a[3]=r[1];a[4]=r[2];a[2]=r[4];a[7]=r[5]}
@@ -91,12 +95,17 @@ function save(){
  if(a[7]==='IATF1')a[8]=''
  if(!a[0]||!a[1]||!a[3]||a[5]==='Sim'&&!a[6]||a[7]!=='IATF1'&&!a[8]){by('override').open=true;return note('Confira protocolo, raça, indução e rodada.',true)}
  saved.set(active,{a,lot:batch,service:fixed.map((_,i)=>val('s'+i)),last:by('lablast').hidden?'':val('last'),e,cycle})
- const done=active;by('animal').value='';loadAnimal()
+ const input=by('animal')
+ input.value=''
+ loadAnimal()
+ by('hint').textContent='Digite o próximo brinco ou selecione uma matriz de teste.'
  for(let i=0;i<fixed.length;i++)by('s'+i).disabled=true
  by('service').querySelector('button').hidden=true
  by('service').querySelector('p').textContent='Serviço fixado no primeiro lançamento. Recarregue para reiniciar esta simulação.'
  by('total').textContent=saved.size;by('revText').textContent=saved.size+' matriz(es) · nesta simulação';by('saved').innerHTML=records()
- note(done+' salvo · próxima matriz');by('animal').focus();by('entry').scrollIntoView()
+ note('D0 salvo · pronta para a próxima matriz')
+ input.focus({preventScroll:true})
+ by('entry').scrollIntoView({block:'start'})
 }
 function records(){return [...saved].map(([id,r])=>'<p><b>'+esc(id)+' · Lote '+r.lot+' · '+esc(r.a[7])+'</b><br>'+esc([r.a[3],r.a[4],r.a[2],'Protocolo '+r.a[0],'ECC '+r.e,r.cycle].join(' · '))+'</p>').join('')}
 function view(i){
