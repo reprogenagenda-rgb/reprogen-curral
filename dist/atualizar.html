@@ -15,7 +15,7 @@ async function apply(){
  if(!res.ok)throw Error()
  const target=(await res.text()).match(/version=prefix\+'(\d+-\d+)'/)?.[1]?.replace('-','.')
  if(!target)throw Error()
- const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+ const reg=await navigator.serviceWorker.register('./sw.js?reparar='+target,{updateViaCache:'none'})
  if(!reg.installing&&!reg.waiting)await reg.update()
  const w=reg.installing||reg.waiting||reg.active
  if(!w)throw Error()
@@ -42,7 +42,7 @@ start.onclick=async()=>{
   const version=await Promise.race([apply(),new Promise((_,reject)=>{timer=setTimeout(reject,45000)})])
   statusBox.textContent='Versão '+version+' pronta. Abra o aplicativo novamente.'
   document.querySelector('#links').hidden=false;start.hidden=true
- }catch(e){statusBox.textContent=!navigator.serviceWorker?'Abra este link no Chrome, fora do navegador interno.':'Não foi possível confirmar a atualização. Verifique a internet e tente novamente. Não limpe os dados.'}
+ }catch(e){console.warn("Atualização",e);statusBox.textContent=!navigator.serviceWorker?'Abra este link no Chrome, fora do navegador interno.':'Não foi possível confirmar a atualização. Verifique a internet e tente novamente. Não limpe os dados.'}
  finally{clearTimeout(timer);start.disabled=false}
 }
 </script></html>
