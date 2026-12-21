@@ -23,11 +23,12 @@ jobs:
         run: |
           set -eu
           SHA=$(git rev-parse --short HEAD)
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then exit 0; fi
           git fetch --depth=1 origin gh-pages
           git worktree add --detach site FETCH_HEAD
           cd site
           git rm -rq --ignore-unmatch .
-          for f in index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png demo.html; do cp "../dist/$f" .; done
+          for f in index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png; do cp "../dist/$f" .; done
           touch .nojekyll
           git add -A
           if git diff --cached --quiet; then echo "Site já está nesta versão."; exit 0; fi

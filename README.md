@@ -1,10 +1,16 @@
-# REPROGEN Curral e Central
+# REPROGEN · Central e Curral
 
-[Abrir Curral](https://reprogen-curral.sinpri-irituia.chatgpt.site/) · [Abrir Central](https://reprogen-curral.sinpri-irituia.chatgpt.site/#central)
+| Aplicativo | Acesso oficial |
+|---|---|
+| Central na nuvem | [Abrir a Central](https://reprogenagenda-rgb.github.io/reprogen-curral/central.html) |
+| Central para Windows x64 | [Instalador mais recente](https://github.com/reprogenagenda-rgb/reprogen-curral/releases/latest) |
+| Curral para celular ou tablet | [Abrir e instalar o Curral](https://reprogenagenda-rgb.github.io/reprogen-curral/index.html) |
 
-Central no GitHub Pages (atualiza sozinha a cada envio para main): [Abrir Central](https://reprogenagenda-rgb.github.io/reprogen-curral/central.html). O workflow central-pages.yml roda os testes e copia os arquivos de dist para o ramo gh-pages.
+Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Central baixa os cadastros e as fichas de IATF da fazenda selecionada. No Curral, baixe cada rebanho antes de ir a campo.
 
-Versão piloto. O exemplo contém oito animais fictícios. Use a mesma conta nos dois ambientes, em dispositivos de confiança. A primeira entrada exige internet. Se o cadastro solicitar confirmação, confira o e-mail e retorne à tela de entrada.
+**Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
+
+## Primeiros passos
 
 1. No Android, abra o Curral no Chrome e selecione Instalar Curral ou use o menu do navegador.
 2. Teste Só consultar com o brinco A001. Para lançar, escolha Iniciar manejo e selecione as atividades.
@@ -44,11 +50,11 @@ No Curral, os campos repetidos podem ser recolhidos. Confira os valores do grupo
 
 Execute também `node teste-central.cjs` para verificar o painel e o cálculo de desempenho.
 
-Na Visão geral, o painel reprodutivo mostra a situação das fêmeas por estação (julho a junho), a taxa de prenhez acumulada por rodada, a concepção por lote e por touro. Ele combina o cadastro importado com o IATF e o DG lançados no Curral; o registro mais recente vale. O cadastro guarda só a última cobertura e o primeiro e o último DG; por isso, uma nova cobertura depois de uma vazia conta como rodada vazia. O touro aparece quando a IATF é lançada no Curral. Execute `node teste-painel.cjs` para verificar esses cálculos.
+A Visão geral combina as fichas da conta com os manejos enviados pelo Curral. A concepção considera inseminações com touro nas datas com diagnóstico. A prenhez acumulada considera fêmeas únicas. Acompanhe o lote original por rodada e o volume por mês. Execute 'node teste-painel.cjs' para verificar os cálculos.
 
 ## Central no computador
 
-Abra https://reprogen-curral.sinpri-irituia.chatgpt.site/central.html no Edge ou Chrome e use Instalar Central. O Curral continua com instalação separada. Entre pela primeira vez com internet e selecione cada fazenda em Fazendas. Confira a indicação de cópia salva. As sessões são baixadas ao abrir ou atualizar a Central. Em caso de falha de rede, a tela indica a data da última cópia. Reabra com a sessão mantida para consultar offline. Use Atualizar ao voltar à rede. Os registros de campo continuam no Curral.
+Abra https://reprogenagenda-rgb.github.io/reprogen-curral/central.html no Edge ou Chrome e use Instalar Central. O Curral continua com instalação separada. Entre pela primeira vez com internet e selecione cada fazenda em Fazendas. Confira a indicação de cópia salva. As sessões são baixadas ao abrir ou atualizar a Central. Em caso de falha de rede, a tela indica a data da última cópia. Reabra com a sessão mantida para consultar offline. Use Atualizar ao voltar à rede. Os registros de campo continuam no Curral.
 
 A versão web usa IndexedDB. O aplicativo Tauri usa SQLite para as cópias da Central, em central.sqlite3 no diretório de dados locais do aplicativo. Cada instalação tem armazenamento próprio. São cópias locais sem criptografia adicional, não são backups. Use um perfil pessoal do sistema em máquina protegida. Sair encerra o acesso pela interface e preserva as cópias. A exclusão dos dados do navegador pode remover as cópias locais. O relatório individual pode ser impresso pelo navegador.
 
