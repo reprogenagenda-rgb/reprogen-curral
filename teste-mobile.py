@@ -39,5 +39,28 @@ with sync_playwright() as pw:
   ctx.set_offline(True)
   for file in ['central.html','index.html']:
    p.goto(base+file);assert version in p.locator('#appUpdate').inner_text();assert p.evaluate("localStorage.teste")=='ok'
+  if method=='resume':
+   p.evaluate("""()=>{
+     sessions=[{ops:['IATF'],filters:{},date:'2026-12-01',farm:'Teste',records:[],team:'Teste',expected:2}]
+     active=0;page='work'
+     document.getElementById('app').innerHTML='<div id="result"></div>'
+     form(0,'')
+   }""")
+   p.locator('#v0').fill('powerball')
+   assert '37534' in p.locator('#v0Hits a').first.get_attribute('href')
+   p.locator('#v0Hits button').first.click()
+   assert p.locator('#v0Reg').input_value()=='19786225'
+   assert p.locator('#v0Code').input_value()=='011AN02233'
+   p.locator('#v1').fill('Teste')
+   p.evaluate("()=>{work=()=>{};saveRow()}")
+   assert p.evaluate("sessions[0].records[0].values.bullCode")=='011AN02233'
+   p.evaluate("()=>{form(1,'')}")
+   assert p.locator('#v0Reg').input_value()=='19786225'
+   p.evaluate("()=>{dirty=false;summary(0)}")
+   p.on('dialog',lambda dialog:dialog.accept())
+   with p.expect_download() as download:
+    p.get_by_text('Exportar Concept Plus · Excel').click()
+   assert download.value.suggested_filename.endswith('.xlsx')
+   print('OK · seleção offline no celular, repetição do grupo e Excel')
   print('OK',method);ctx.close()
  b.close()

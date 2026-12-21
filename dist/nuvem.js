@@ -1111,15 +1111,15 @@ function printCut(){
  try{window.print()}finally{page.remove()}
 }
 // Arquivo XLSX sem dependências ou fórmulas. Todas as células são texto, inclusive brincos.
-function excelBook(rows){
+function excelBook(rows,sheetName="Animais"){
  const ns='http://schemas.openxmlformats.org/',doc=ns+'officeDocument/2006/relationships',main=ns+'spreadsheetml/2006/main'
  const rel=(kind,path)=>`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${doc}/${kind}" Target="${path}"/></Relationships>`
  const files={
  '[Content_Types].xml':`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
  '_rels/.rels':rel('officeDocument','xl/workbook.xml'),
- 'xl/workbook.xml':`<workbook xmlns="${main}" xmlns:r="${doc}"><sheets><sheet name="Animais" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+ 'xl/workbook.xml':`<workbook xmlns="${main}" xmlns:r="${doc}"><sheets><sheet name="${esc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
  'xl/_rels/workbook.xml.rels':rel('worksheet','worksheets/sheet1.xml'),
- 'xl/worksheets/sheet1.xml':`<worksheet xmlns="${main}"><cols><col min="1" max="9" width="25" customWidth="1"/></cols><sheetData>${rows.map(r=>'<row>'+r.map(x=>'<c t="inlineStr"><is><t>'+esc(x).replace(/[\x00-\x08\x0b-\x1f]/g,'')+'</t></is></c>').join('')+'</row>').join('')}</sheetData></worksheet>`
+ 'xl/worksheets/sheet1.xml':`<worksheet xmlns="${main}"><cols><col min="1" max="35" width="25" customWidth="1"/></cols><sheetData>${rows.map(r=>'<row>'+r.map(x=>'<c t="inlineStr"><is><t>'+esc(x).replace(/[\x00-\x08\x0b-\x1f]/g,'')+'</t></is></c>').join('')+'</row>').join('')}</sheetData></worksheet>`
  }
  const parts=[],directory=[],enc=new TextEncoder(),le=n=>[n&255,(n>>>8)&255],word=n=>[...le(n),...le(n>>>16)]
  let offset=0
@@ -1214,7 +1214,87 @@ function selectors(r){
  return '<label>'+label+'<select onchange="setSlice(&quot;'+k+'&quot;,this.value)">'+option('','Todos')+opts.map(v=>option(v,k==='date'?brDay(dayStamp(v)):v,rpState[k])).join('')+'</select></label>'
  }).join('')+'</div>'+(r.a.some(e=>e.ret==='Retiro não informado')?'<p class="gold">Há lotes sem retiro ou localidade informada.</p>':'')
 }
+const curralBulls=typeof REPROGEN_CATALOGO==='undefined'?[]:REPROGEN_CATALOGO
 const geneticsSites=[['Alta Genetics','touros.altagenetics.com.br'],['ABS Pecplan','touros.abspecplan.com.br'],['Semex','semex.com.br']]
+const conceptHeaders=["ANO", "ESTADO ", "MUNICIPIO", "RESPONSAVEL", "REGIONAL", "PROPRIEDADE", "LOTE IATF", "Nº DA MATRIZ (INDIVIDUAL)", "RAÇA", "CATEGORIA", "INDUÇÃO", "PROTOCOLO INDUÇÃO", "DATA OU MÊS DO PARTO", "1ª, 2ª OU 3ª IATF", "ECC", "CICLICIDADE D0", "DATA D0 (início)", "PROTOCOLO UTILIZADO", "FABRICANTE PROTOCOLO", "NÚMERO USO DISPOSITIVO", "DATA IA", "CIO", "GnRH IATF", "NOME TOURO", "COD TOURO", "RAÇA TOURO", "CENTRAL TOURO", "PARTIDA", "INSEMINADOR", "CICLICIDADE DG", "DATA DG 30 A 60D", "DG 30 a 60d", "DATA DG FINAL", "DG FINAL", "ORIGEM DA PRENHEZ FINAL"]
+function conceptRows(s){
+ const lines=Array.from({length:6},()=>[])
+ lines.push(conceptHeaders)
+ for(const r of s.records){
+  const v=r.values,row=Array(35).fill('')
+  row[0]=s.date.slice(0,4)
+  row[5]=s.farm;row[6]=r.loteIA||r.loteReprodutivo;row[7]=r.id
+  row[8]=r.matrizRaca;row[9]=r.tipo
+  row[14]=v.ECC
+  if(s.ops.includes('D0')){
+   row[15]=({'Cíclica':'SIM','Anestro':'NAO'})[v.Ciclicidade]
+   row[16]=brDay(dayStamp(s.date));row[17]=v.Protocolo;row[19]=v['Uso do dispositivo']
+  }
+  row[20]=brDay(dayStamp(s.date))
+  row[21]=v.Cio;row[22]=v.GnRH;row[23]=v.Touro
+  // A legenda do Concept Plus define COD TOURO como registro.
+  row[24]=v.bullReg
+  row[25]=v.bullBreed;row[26]=v.bullCenter
+  row[27]=v.Partida;row[28]=v.Inseminador
+  lines.push(row.map(v=>rpPlain(v??'')))
+ }
+ return lines
+}
+function exportConcept(i){
+ const s=sessions[i]
+ if(!s?.ops.includes('IATF')||!s.records.length)return alert('Não há lançamentos de IATF para exportar.')
+ const lines=conceptRows(s)
+ const missing=lines.slice(7).filter(r=>r.slice(23,27).some(v=>!v)).length
+ if(!confirm('Exportar '+s.records.length+' lançamentos de IATF? '+missing+' com dados incompletos de touro. Confira a estação, a categoria e os campos ausentes antes da entrega. A planilha contém apenas esta sessão.'))return
+ const a=document.createElement('a')
+ a.download='CONCEPT_PLUS_'+s.date+'.xlsx'
+ a.href=URL.createObjectURL(excelBook(lines,'CONCEPT PLUS'));a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function bullPicker(input,prior){
+ const match=curralBulls.find(b=>b[1]===prior.Touro&&b[2]===prior.bullReg&&b[3]===prior.bullCode&&b[4]===prior.bullUrl)
+ const confirmed=match||Object.hasOwn(prior,"bullCode")&&prior.Touro&&[prior.bullCenter||'',prior.Touro,prior.bullReg,prior.bullCode,geneticsUrl(prior.bullUrl),prior.bullBreed]
+ return '<div class="wide" style="grid-column:1/-1"><label>Buscar touro<input autocomplete="off" id="'+input+'" value="'+esc(prior.Touro)+'" placeholder="Nome, registro ou código" oninput="lookupBull(this.id)" onfocus="if(!$(this.id+\'Reg\').value&&!$(this.id+\'Code\').value)lookupBull(this.id)"></label>'+
+ '<div id="'+input+'Hits" aria-live="polite"></div><div class="grid"><label>Registro<input autocomplete="off" id="'+input+'Reg" value="'+esc(confirmed?confirmed[2]:'')+'" oninput="unlinkBull(\''+input+'\')"></label><label>Código<input autocomplete="off" id="'+input+'Code" value="'+esc(confirmed?confirmed[3]:'')+'" oninput="unlinkBull(\''+input+'\')"></label></div>'+
+ '<div id="'+input+'Source" data-breed="'+esc(confirmed?confirmed[5]:'')+'" data-link="'+esc(confirmed?confirmed[4]:'')+'" data-center="'+esc(confirmed?confirmed[0]:'')+'">'+(confirmed?sourceLink(confirmed):prior.bullReg?'<p>Identificação antiga a conferir · '+esc(prior.bullReg)+'</p>':'')+'</div></div>'
+}
+function sourceLink(b){
+ const href=geneticsUrl(b[4])
+ return href?'<a style="display:block;padding:12px 0" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">Conferir na '+esc(b[0])+' ↗</a>':''
+}
+function unlinkBull(input){
+ const source=$(input+'Source')
+ source.dataset.breed='';source.dataset.link='';source.dataset.center='';source.innerHTML=''
+}
+function lookupBull(input){
+ const q=bullCode($(input).value),hits=$(input+'Hits')
+ unlinkBull(input);$(input+'Reg').value='';$(input+'Code').value=''
+ if(q.length<2){hits.innerHTML='<small>Digite ao menos duas letras ou números.</small>';return}
+ const options=[]
+ curralBulls.forEach((b,i)=>{
+  const parts=b.slice(1,4).map(bullCode)
+  const rank=parts.includes(q)?0:parts.some(v=>v.startsWith(q))?1:parts.some(v=>v.includes(q))?2:3
+  if(rank<3)options.push({i,rank})
+ })
+ options.sort((a,b)=>a.rank-b.rank)
+ hits.innerHTML=(options.length?'<p>'+options.length+' resultado(s) · confira a ficha antes de escolher</p>':'<p>Não encontrado no catálogo disponível. Confira na central e digite o registro e o código.</p>')+
+ '<div style="max-height:42vh;overflow:auto">'+options.slice(0,20).map(({i})=>{
+  const b=curralBulls[i]
+  return '<section class="panel" style="margin-bottom:8px;overflow-wrap:anywhere"><small class="gold">'+esc(b[0])+'</small><h3>'+esc(b[1])+'</h3>'+fact('Registro',b[2])+fact('Código',b[3])+sourceLink(b)+btn('É este touro','chooseBull(&quot;'+input+'&quot;,'+i+')','primary')+'</section>'
+ }).join('')+'</div>'+(options.length>20?'<p>Mostrando os primeiros 20. Digite mais letras para refinar.</p>':'')
+}
+function chooseBull(input,i){
+ const b=curralBulls[i]
+ $(input).value=b[1];$(input+'Reg').value=b[2];$(input+'Code').value=b[3]
+ $(input+'Hits').innerHTML=''
+ const source=$(input+'Source')
+ source.dataset.breed=b[5];source.dataset.center=b[0];source.dataset.link=b[4];source.innerHTML=sourceLink(b)
+ dirty=true
+}
+function bullIdentity(input){
+ const source=$(input+'Source')
+ return {bullReg:$(input+'Reg').value.trim(),bullCode:$(input+'Code').value.trim(),bullBreed:source.dataset.breed,bullCenter:source.dataset.center,bullUrl:geneticsUrl(source.dataset.link)}
+}
 function geneticsUrl(url){
  if(!url)return ''
  try{

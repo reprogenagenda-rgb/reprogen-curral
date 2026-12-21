@@ -101,10 +101,16 @@ function form(j,card){
  var fixed=['Touro','Inseminador','Partida','Protocolo','Vacina','Vermífugo','Dose da vacina','Dose do vermífugo'].indexOf(k)>=0;
  var v=rec?rec.values[k]||'':fixed&&last?last.values[k]||'':'',id='id="v'+n+'"',numeric=k.indexOf('(kg)')>=0||k==='ECC'
  var group=fixed?0:['Porteira','Observação'].indexOf(k)>=0?2:1
+ if(k==='Touro'&&typeof bullPicker==='function'){
+  if(!v)missing=true
+  else labels.push(k+' · '+v)
+  groups[group].push(bullPicker('v'+n,(rec||last)?.values||{}))
+  return
+ }
  if(fixed&&!v)missing=true
  if(fixed&&v)labels.push(k+' · '+v)
  groups[group].push('<label class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'')+'>')+'</label>')
- if(k==='Touro'&&typeof geneticsPanel==='function')groups[group].push(geneticsPanel('v'+n,rec?.values||{}))
+
  })
  function block(i,label,opened){return groups[i].length?'<details '+(opened?'open':'')+'><summary>'+esc(label)+'</summary><div class="grid">'+groups[i].join('')+'</div></details>':''}
  $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()">'+block(0,labels.length?labels.join(' • '):'Dados do grupo',missing||!!rec)+block(1,'Lançamento do animal',true)+block(2,'Porteira e observação',!!(rec&&(rec.values.Porteira||rec.values.Observação)))+'<p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
@@ -118,15 +124,15 @@ function saveRow(){
  if(k==='Resultado'&&!v)values[k]='SDG'
  if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
  })
- if(values.Touro&&typeof readGenetics==='function'){
- const meta=readGenetics('v'+fieldNames(s).indexOf('Touro'))
- if(!meta)return
+ if(values.Touro&&typeof bullIdentity==='function'){
+ const meta=bullIdentity('v'+fieldNames(s).indexOf('Touro'))
+ if(!meta.bullReg||!meta.bullCode)issues.push('Conferir registro e código do touro')
  Object.assign(values,meta)
  }
  if(!inside(r,s.filters))issues.push('Fora do grupo')
  if(r[1]==='MACHO'&&s.ops.some(function(x){return ['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto'].indexOf(x)>=0}))issues.push('Conferir sexo')
  if(!z){z={id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13]};s.records.push(z)}
- z.values=values;z.issues=issues;z.time=new Date().toISOString()
+ z.matrizRaca=r[14]||z.matrizRaca;z.values=values;z.issues=issues;z.time=new Date().toISOString()
  if(put(next))work('✓ '+r[8]+' salvo'+(issues.length?' · Conferir '+issues.join(', '):''))
 }
 function pending(s){return s.records.filter(function(r){return r.issues.length})}
@@ -140,6 +146,7 @@ function summary(i){
  show('summary',pageHeading('Resumo da sessão',s.ops.join(' + '))+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+fact('Previstos',num(s.expected))+fact('Registrados',s.records.length)+fact('Faltam no grupo',s.expected-done)+fact('Com pendências',p.length)+'</div>'+
  (!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
+ (s.ops.includes('IATF')&&typeof exportConcept==='function'?btn('Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
  '<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(z.id,z.issues.join(', ')):btn(esc(z.id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(z.id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(z.id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));next[0].end=new Date().toISOString();if(put(next))summary(0)}}

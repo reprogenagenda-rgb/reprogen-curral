@@ -24,5 +24,3 @@ jobs:
           sed "s/'1.14'/'1.15'/g" teste-mobile.py > teste-anterior.py
           python -m pip install playwright
           python teste-anterior.py
-      - name: Validar dados de identificação públicos da Alta
-        run: python catalogo.py

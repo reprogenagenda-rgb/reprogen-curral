@@ -21,6 +21,7 @@ jobs:
       - run: python build.py
       - run: node teste-atualizacao.cjs
       - run: node teste-touros.cjs
+      - run: node teste-concept.cjs
       - run: node teste-revisao.cjs
       - run: node teste.cjs
       - run: node teste-central.cjs
