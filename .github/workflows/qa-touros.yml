@@ -26,3 +26,4 @@ jobs:
           python teste-anterior.py
           python teste-curral.py
           python teste-previa.py
+          python design/teste-d0.py

@@ -1,0 +1,110 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111418"><title>Reprogen · Estudo do D0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1215;color:#f6f7f9;font:16px/1.4 system-ui,sans-serif;--gold:#ffc152;--muted:#b2bbc5;--mint:#75d8b7}main,header,footer{max-width:780px;margin:auto}header{display:flex;padding:15px 16px;align-items:center;justify-content:space-between}header svg{width:33px;color:var(--gold)}.logo{display:flex;align-items:center;gap:9px;font-size:18px;color:var(--gold);font-weight:900;line-height:1.12}.logo small{color:white;letter-spacing:4px;font-size:10px}.count{font-size:12px;color:var(--muted);text-align:right}.count b{color:white;font-size:18px}main{padding:0 13px 110px}button,input,select{color:inherit;background:#11151a;font:inherit;min-height:47px;border:1px solid #3c444f;border-radius:11px;padding:10px;width:100%;min-width:0}button,summary{cursor:pointer}button{font-weight:700;font-size:14px}button:focus-visible,summary:focus-visible,input:focus,select:focus{outline:2px solid var(--gold)}input,select{color-scheme:dark;font-size:16px;color:white}label{display:block;min-width:0;font-weight:600;font-size:13px;color:#c2cad3}label>*{margin-top:5px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.full{grid-column:1/-1}details,article{scroll-margin-top:65px;background:#1c2027;border:1px solid #343a44;border-radius:17px;margin:12px 0}summary{display:flex;align-items:center;gap:11px;padding:15px;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'⌄';margin-left:auto;color:#c7d0d7;font-size:18px}details[open]>summary:after{transform:rotate(180deg)}summary strong{font-size:16px}summary small{margin-top:3px}summary i{font-style:normal;color:var(--gold);font-size:13px;font-weight:800;letter-spacing:1px}small{display:block;color:var(--muted);font-size:13px;font-weight:450}.pad{padding:0 15px 15px}article{padding:15px}.primary{background:var(--gold);color:#1a160e;border:0;font-size:16px}h1{font-size:25px;margin:14px 0 3px;letter-spacing:-.6px}h2{font-size:19px;margin:0 0 10px}p{font-size:14px;color:#cad2db;margin:8px 0 13px}.bar{display:flex;align-items:center;gap:7px}.bar>*{flex:1;min-width:0}.bar.wrap{flex-wrap:wrap}.bar.wrap button{flex:1 0 22%}nav{display:flex;padding:4px;gap:3px;background:#20242b;border-radius:13px;position:sticky;top:0;z-index:2}nav button{border:none;background:none;padding:6px 2px;color:#b9c0cc;font-size:13px}nav button.on,button.on{background:#3f321e;color:var(--gold);box-shadow:inset 0 0 0 1px #936a2c}.eye{letter-spacing:1.3px;color:var(--gold);text-transform:uppercase;font-weight:800;font-size:11px}.mint{color:var(--mint)}.entry{border-color:#9b7537}.pick{margin:10px 0}.pick button{font-variant-numeric:tabular-nums}.alert{background:#392c19;color:#ffd38b;border-radius:12px;padding:12px;font-size:14px;margin:10px 0}.alert button{margin-top:6px}.sub{font-size:13px;color:var(--muted);padding:10px 0}.rule{border-top:1px solid #383e48;margin-top:14px;padding-top:14px}footer{position:fixed;bottom:0;left:0;right:0;background:#11151afa;box-shadow:0 -6px 25px #0004;padding:11px 14px calc(11px + env(safe-area-inset-bottom));z-index:4}footer .primary{min-height:52px}#msg{color:var(--mint);font-size:13px;text-align:center;margin-bottom:4px}#msg:empty{display:none}#msg.warn{color:var(--gold)}[hidden]{display:none!important}a{color:var(--gold)}#rules p{margin:0 0 9px}#animal{font-size:21px;font-weight:700;text-transform:uppercase}#service .primary{margin-top:15px}#review p{overflow-wrap:anywhere}#review b{color:white}#status{padding-top:6px}#individual select{padding-left:7px}#individual .bar button{padding:5px}.title{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.title button{width:auto;background:transparent;border:0;color:var(--gold);padding:5px;font-size:13px}dialog{border:1px solid #414650;border-radius:18px;max-width:min(430px,95vw);background:#1c2027;color:white}dialog::backdrop{background:#000b}
+</style>
+<header><div class="logo"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div class="count">SIMULAÇÃO<br><b id="total">0</b> D0 salvos</div></header>
+<main><nav id="nav"></nav><div class="title"><h1 id="title">Implante D0</h1><button onclick="by('help').showModal()">Como funciona?</button></div><small>Estudo de tela · animais fictícios · sem envio à Central</small>
+<div id="d0">
+<details id="service" open><summary><i>01</i><div><strong>Dados do serviço</strong><small id="sText">Preencha uma vez por serviço</small></div></summary><div class="pad"><div class="grid" id="fixed"></div><p>Ficam iguais para todas as matrizes desta sessão.</p><button class="primary" onclick="nextGroup()">Confirmar serviço e recolher</button></div></details>
+<details id="group"><summary><i>02</i><div><strong>Lote e protocolo</strong><small id="gText"></small></div></summary><div class="pad"><div id="defaultFields" class="grid"></div><p>Estes valores se repetem neste lote. A ficha da matriz tem prioridade. Mudanças aqui valem para os próximos animais.</p><button onclick="applyGroup()" class="primary">Usar neste lote e recolher</button></div></details>
+<article class="entry" id="entry"><div class="eye">03 · Identificar matriz</div><label style="margin-top:9px">Brinco ou identificação<input id="animal" autocomplete="off" placeholder="Ex. A001"></label>
+<div class="bar pick" id="quick"></div><small id="hint">Toque em um brinco para simular a leitura.</small><div id="individual" hidden><div id="status" class="mint"></div><div id="diverge"></div>
+<div class="grid rule" id="animalFields"></div>
+<details id="override"><summary><div><strong>Implante desta matriz</strong><small id="oText"></small></div></summary><div class="pad"><div class="grid" id="specific"></div><small style="margin-top:8px">Uma alteração aqui vale só para esta matriz.</small></div></details>
+<div class="rule"><h2>ECC</h2><div class="bar wrap" id="scores"></div><label style="margin-top:8px">Outro escore · de 1 a 5<input type="number" step=".25" min="1" max="5" id="ecc" inputmode="decimal" placeholder="Ex. 3,25"></label>
+<h2 style="margin-top:18px">Ciclicidade no D0</h2><div class="bar" id="cyc"></div><small style="margin-top:9px">ECC e ciclicidade começam em branco a cada leitura.</small></div></div></article>
+<details id="review"><summary><div><strong>Conferir lançamentos</strong><small id="revText">Nenhuma matriz salva</small></div></summary><div id="saved" class="pad"></div></details>
+</div>
+<div id="other" hidden></div>
+<details id="rules"><summary><strong>Mapa dos 35 campos · Concept Plus</strong></summary><div class="pad"><p><b>A–F · Serviço</b><br>Estação, estado, município, responsável, regional e propriedade. A data D0 (Q) também é fixa nesta sessão.</p><p><b>G–J · Matriz e lote</b><br>O brinco identifica a ficha. Lote, raça e categoria vêm do cadastro e admitem correção individual.</p><p><b>K–T · D0</b><br>Indução, protocolo de indução, ordem, protocolo, fabricante e uso do dispositivo admitem padrão do lote. Último parto, ECC e ciclicidade são da matriz. A ordem deve conferir com o histórico.</p><p><b>U–AC · Inseminação</b><br>Data da sessão. Inseminador e partida podem se repetir. Conferir touro, registro, raça, central, cio e GnRH por matriz.</p><p><b>AD–AI · Diagnóstico</b><br>Data de cada sessão. Ciclicidade DG, resultados inicial e final e origem da prenhez por matriz.</p></div></details>
+</main>
+<footer><div role="status" id="msg"></div><button id="save" class="primary" onclick="save()">Salvar D0 e próxima matriz</button></footer>
+<dialog id="help"><h2>Teste em três leituras</h2><p>1. Confirme o serviço e os valores do lote 01.</p><p>2. Escolha A001, informe ECC e ciclicidade e salve. Abra A002. A raça e o uso do implante mudam, mesmo dentro do lote 01.</p><p>3. Leia B014 para testar a mudança de lote. Confira os lançamentos e veja a ficha na aba IATF.</p><p>As outras abas simulam a consulta. Os lançamentos desta tela são descartados ao recarregar.</p><button class="primary" onclick="this.closest('dialog').close()">Entendi</button></dialog>
+<script>
+const by=id=>document.getElementById(id),val=k=>by(k).value,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const demo={A001:['01','Nelore','Multípara','2026-08-28','Novo','IATF1'],A002:['01','Angus × Nelore','Primípara','2026-09-05','Usado 1x','IATF1'],B014:['02','Nelore','Nulípara','','Monodose','IATF2']}
+const groups={'01':['5','Laboratório A','Novo','Nelore','Multípara','Não','','IATF1',''],'02':['6','Laboratório B','Monodose','Nelore','Nulípara','Sim','P4INJ','IATF2','R30']}
+const categories=['Nulípara precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],devices=['Novo','Monodose','Usado 1x','Usado 2x','Usado 3x'],orders=['IATF1','IATF2','IATF3','IATF4'],yesno=['Não','Sim']
+const names=['Protocolo','Fabricante','Uso do dispositivo','Raça','Categoria','Indução','Protocolo de indução','Ordem da IATF','Ressincronização']
+const choices=[null,null,devices,null,categories,yesno,null,orders,['','R14','R22','R23','R30']]
+const saved=new Map()
+let active='',cycle='',batch='01',accepted=false,conflict=false
+function field(id,name,v,opts,full=false,type='text'){
+ return '<label id="lab'+id+'" class="'+(full?'full':'')+'">'+name+(opts?'<select id="'+id+'">'+opts.map(a=>'<option '+(a===v?'selected':'')+' value="'+esc(a)+'">'+esc(a||'Selecione')+'</option>').join('')+'</select>':'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'">')+'</label>'
+}
+const fixed=['Fazenda','Estado','Município','Responsável técnico','Regional Alta','Estação','Data D0']
+by('fixed').innerHTML=['Fazenda Modelo','Pará','Irituia','Equipe A','Norte','2026','2026-12-21'].map((v,i)=>field('s'+i,fixed[i],v,null,!i,i===6?'date':'text')).join('')
+function cond(p){by('lab'+p+6).hidden=val(p+5)!=='Sim';by('lab'+p+8).hidden=val(p+7)==='IATF1'}
+function fields(p,items,index){return index.map(i=>field(p+i,names[i],items[i],choices[i],i===6)).join('')}
+function groupView(){
+ const a=groups[batch]
+ by('gText').textContent='Lote '+batch+' · Protocolo '+a[0]+' · '+a[2]
+ by('defaultFields').innerHTML=field('batch','Lote ativo',batch,Object.keys(groups),true)+fields('g',a,[0,1,2,3,4,5,6,7,8])
+ by('batch').onchange=()=>{batch=val('batch');groupView();if(active)loadAnimal()}
+ by('g5').onchange=by('g7').onchange=()=>cond('g');cond('g')
+}
+function note(s,w=false){by('msg').textContent=s;by('msg').className=w?'warn':''}
+function nextGroup(){
+ if(fixed.some((_,i)=>!val('s'+i).trim()))return note('Confira os dados do serviço.',true)
+ by('sText').textContent=val('s0')+' · '+val('s2')+' · '+val('s6').split('-').reverse().join('/')
+ by('service').open=false;by('group').open=true;accepted=true;note('');by('group').scrollIntoView({block:'center'})
+}
+function applyGroup(){
+ if(!accepted){by('service').open=true;return note('Confirme os dados do serviço.',true)}
+ groups[batch]=names.map((_,i)=>val('g'+i));groupView();by('group').open=false
+ if(active)loadAnimal()
+ by('entry').scrollIntoView({block:'start'});note('Lote '+batch+' ativo')
+}
+function setLot(which){batch=which;groupView();loadAnimal()}
+function loadAnimal(){
+ active=val('animal').trim().toUpperCase()
+ by('individual').hidden=!active
+ if(!active)return
+ const r=demo[active],a=groups[batch].slice()
+ conflict=!!r&&r[0]!==batch
+ by('diverge').innerHTML=conflict?'<div class="alert">Cadastro no lote '+r[0]+' · lote ativo '+batch+'<button onclick="setLot(&quot;'+r[0]+'&quot;)">Trocar para o lote '+r[0]+'</button><button onclick="conflict=false;by(&quot;diverge&quot;).innerHTML=&quot;&quot;">Usar '+batch+' só nesta ficha</button></div>':''
+ if(r){a[3]=r[1];a[4]=r[2];a[2]=r[4];a[7]=r[5]}
+ by('status').textContent=r?'Cadastro · lote '+r[0]+' · Confira o dispositivo de hoje':'Sem ficha · confira os valores sugeridos'
+ by('animalFields').innerHTML=fields('a',a,[3,4,2,7])+field('last','Último parto',r?.[3]||'',null,true,'date')
+ by('specific').innerHTML=fields('a',a,[0,1,5,6,8])
+ const update=()=>{cond('a');by('oText').textContent='Protocolo '+val('a0')+' · '+val('a1')+' · Indução '+val('a5');by('lablast').hidden=val('a4').startsWith('Nulípara')}
+ for(let i of [0,1,5,7,4])by('a'+i).oninput=update
+ update();by('override').open=val('a7')!=='IATF1'&&!val('a8')
+ by('ecc').value='';cycle='';buttons()
+ note(saved.has(active)?'Brinco já salvo · escolha outro para continuar.':'',saved.has(active))
+}
+function buttons(){
+ by('scores').innerHTML=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'].map(n=>'<button class="'+(Number(val('ecc'))===+n?'on':'')+'" onclick="by(\'ecc\').value='+n+';buttons()">'+n.replace('.',',')+'</button>').join('')
+ by('cyc').innerHTML=['Com CL','Sem CL','Não avaliada'].map(n=>'<button class="'+(cycle===n?'on':'')+'" onclick="cycle=\''+n+'\';buttons()">'+n+'</button>').join('')
+}
+by('quick').innerHTML=Object.keys(demo).map(n=>'<button onclick="by(\'animal\').value=\''+n+'\';loadAnimal()">'+n+'</button>').join('')
+by('animal').oninput=loadAnimal;by('ecc').oninput=buttons
+by('fixed').oninput=()=>{accepted=false;by('sText').textContent='Confirme as alterações'}
+function save(){
+ if(!accepted){by('service').open=true;by('service').scrollIntoView();return note('Confirme primeiro o serviço.',true)}
+ if(by('group').open)return note('Aplique o lote antes de salvar.',true)
+ if(!active||saved.has(active)||conflict)return note(conflict?'Escolha o lote desta matriz.':'Informe um novo brinco.',true)
+ const e=+val('ecc')
+ if(!cycle||e<1||e>5||!Number.isInteger(e*4))return note('Confira ECC e ciclicidade desta matriz.',true)
+ const a=names.map((_,i)=>val('a'+i))
+ if(a[5]==='Não')a[6]=''
+ if(a[7]==='IATF1')a[8]=''
+ if(!a[0]||!a[1]||!a[3]||a[5]==='Sim'&&!a[6]||a[7]!=='IATF1'&&!a[8]){by('override').open=true;return note('Confira protocolo, raça, indução e rodada.',true)}
+ saved.set(active,{a,lot:batch,service:fixed.map((_,i)=>val('s'+i)),last:by('lablast').hidden?'':val('last'),e,cycle})
+ const done=active;by('animal').value='';loadAnimal()
+ for(let i=0;i<fixed.length;i++)by('s'+i).disabled=true
+ by('service').querySelector('button').hidden=true
+ by('service').querySelector('p').textContent='Serviço fixado no primeiro lançamento. Recarregue para reiniciar esta simulação.'
+ by('total').textContent=saved.size;by('revText').textContent=saved.size+' matriz(es) · nesta simulação';by('saved').innerHTML=records()
+ note(done+' salvo · próxima matriz');by('animal').focus();by('entry').scrollIntoView()
+}
+function records(){return [...saved].map(([id,r])=>'<p><b>'+esc(id)+' · Lote '+r.lot+' · '+esc(r.a[7])+'</b><br>'+esc([r.a[3],r.a[4],r.a[2],'Protocolo '+r.a[0],'ECC '+r.e,r.cycle].join(' · '))+'</p>').join('')}
+function view(i){
+ const tabs=['D0','Retirada','IATF','DG inicial','DG final']
+ by('nav').innerHTML=tabs.map((t,n)=>'<button class="'+(i===n?'on':'')+'" onclick="view('+n+')">'+t+'</button>').join('')
+ by('d0').hidden=!!i;by('other').hidden=!i;by('save').hidden=!!i;by('title').textContent=i?tabs[i]:'Implante D0';note('')
+ if(i)by('other').innerHTML='<article><div class="eye">Prévia · consulta do D0</div><p>'+['','Data e confirmação da retirada.','Data, cio, GnRH, touro, registro, raça, central, partida e inseminador.','Data, resultado e ciclicidade para vazias.','Data, resultado e origem da prenhez.'][i]+'</p><h2>Matrizes do D0</h2>'+(records()||'<p>Simule um lançamento em D0 para ver a ficha aqui.</p>')+'</article>'
+ scrollTo(0,0)
+}
+groupView();view(0)
+</script></html>
