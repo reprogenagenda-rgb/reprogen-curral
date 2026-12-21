@@ -141,3 +141,6 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
 .central .desk .dbfilters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:699px){.central .desk .dbfilters{grid-template-columns:1fr 1fr}}
 @media print{.central #perfBody{display:none!important}}
+.farm113{line-height:1.6;background:#161b20;padding:14px 18px;border-left:3px solid #ffb632;border-radius:9px;margin-top:18px}
+.farm113 span{color:#74e0bf}
+.drill .farm113,#chart-round .rr i:after,#chart-month .rr i:after{display:none}

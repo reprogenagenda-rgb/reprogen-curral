@@ -31,3 +31,22 @@ assert.equal(run("rpModel(sample).a.find(e=>e.id==='X1').bull"),'B')
 ctx.sample.sheets[1].updated='2026-12-01T12:00:00Z'
 assert.equal(run("rpModel(sample).a.find(e=>e.id==='X1').bull"),'A')
 assert.equal(run("rpModel(sample).a.filter(e=>e.id==='X1').length"),1)
+assert.equal(run('mergeFichas(sample.sheets,sample.sheets).length'),ctx.sample.sheets.length)
+assert.equal(run("mergeFichas(sample.sheets,[{...sample.sheets[1],bull:'OLD',updated:'2025-01-01'}]).some(e=>e.bull==='OLD')"),false)
+run("inspected=sample;herdOptions=[sample.h];reproPanel()")
+for(const topic of ['date','status','lot','bull','cat','ret','month','round','tech'])
+ assert(el('repro').innerHTML.includes('id="chart-'+topic+'"'))
+run("inspected={animals:[],h:{fazenda:'B'}};reproPanel()")
+assert.match(el('repro').innerHTML,/animais cadastrados/)
+assert.doesNotMatch(el('repro').innerHTML,/0 de 0 fêmeas/)
+async function testCloud(){
+ run("profile={user:{id:'u'}};currentSession=async()=>({user:profile.user,access_token:'mock'});deskData=async()=>{}")
+ ctx.fetch=async url=>({ok:true,json:async()=>[{fazenda:'A',fichas:ctx.sample.sheets}]})
+ const first=await run("loadFichas('A','u',null)")
+ assert.equal(first.sheets.length,ctx.sample.sheets.length)
+ assert.equal((await run("loadFichas('B','u',null)")).sheets.length,0)
+ ctx.navigator.onLine=false
+ ctx.cacheIA=first
+ assert.equal((await run("loadFichas('A','u',cacheIA)")).sheets.length,first.sheets.length)
+}
+testCloud().catch(e=>{console.error(e.message);process.exitCode=1})

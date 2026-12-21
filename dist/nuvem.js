@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.12', windowsBuild=0
+const appVersion='1.13', windowsBuild=0
 let available=false, checking=false, updateStatus='', buildRun=''
 function updatePanel(){
  return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?'Atualizar agora':'Verificar atualização','appUpdateAction()',available?'primary':'')+'</div>'
@@ -578,6 +578,74 @@ async function selectHerd(i){
  }catch{root.innerHTML='<p>Falha ao abrir a base. Confira a rede e o espaço no aparelho.</p>'+btn('Tentar novamente','listHerds()')}
 }
 let inspected=null,reviewVersion=0,loadedSessions=false
+function mergeFichas(previous,incoming){
+ const id=e=>key(e.id)+'|'+e.date
+ const stamp=e=>Date.parse(e.updated)||0
+ const newest=new Map(),replacement=new Map()
+ for(const e of previous)newest.set(id(e),Math.max(stamp(e),newest.get(id(e))||0))
+ for(const e of incoming){
+ const k=id(e)
+ if(stamp(e)<(newest.get(k)||0))continue
+ if(!replacement.has(k)||stamp(e)>newest.get(k))replacement.set(k,[])
+ newest.set(k,stamp(e));replacement.get(k).push(e)
+ }
+ return previous.filter(e=>!replacement.has(id(e))).concat(...replacement.values())
+}
+async function sheetAPI(farm,owner,offset=0,upload=null){
+ const a=await currentSession()
+ if(a.user.id!==owner||owner!==userId())throw Error()
+ const url='https://wvllsdbpujfzpnwincot.supabase.co/rest/v1/rp_central_fichas'+(upload?'':'?select=fazenda,fichas&fazenda=eq.'+encodeURIComponent(farm)+'&order=criado.asc,lote.asc&limit=10&offset='+offset)
+ const r=await fetch(url,{method:upload?'POST':'GET',headers:{apikey:'sb_publishable_uvVY-OzCaA-egEqYtObBqA_X8AarmrX',Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(30000),body:upload?JSON.stringify({...upload,fazenda:farm}):undefined})
+ if(!r.ok||userId()!==owner)throw Error()
+ return upload?null:r.json()
+}
+async function loadFichas(farm,owner,local){
+ let sheets=local?.sheets||[],offset=0,online=false,saved=true
+ try{
+ if(navigator.onLine===false)throw Error()
+ let merged=sheets
+ while(true){
+ const batch=await sheetAPI(farm,owner,offset)
+ if(!Array.isArray(batch)||owner!==userId())throw Error()
+ for(const item of batch){
+ if(item.fazenda!==farm||!Array.isArray(item.fichas))throw Error()
+ merged=mergeFichas(merged,item.fichas)
+ }
+ offset+=batch.length
+ if(batch.length<10)break
+ }
+ sheets=merged;online=true
+ }catch{}
+ const extra={...local,sheets}
+ if(online&&offset&&userId()===owner){
+ try{await deskData('iatf/'+farm,extra)}catch{saved=false}
+ }
+ return {...extra,iaStatus:(online?(offset?'Fichas da nuvem carregadas':'Sem fichas na nuvem'):'Nuvem indisponível · usando dados locais')+(saved?'':' · sem cópia offline')}
+}
+function herdSummary(r){
+ const missing=r.a.filter(e=>!e.r)
+ const m=inspected,coverage=m.animals.filter(x=>x[61]).length,dg=m.animals.filter(x=>x[65]).length
+ return '<div class="farm113"><strong>'+esc(m.h.fazenda)+'</strong> · '+num(m.animals.length)+' animais cadastrados · '+num(coverage)+' com data de cobertura · '+num(dg)+' com último DG<br><span>'+esc(m.iaStatus||'Fichas locais')+' · '+num(r.a.length)+' IATF com touro no recorte</span>'+(missing.length?btn(num(missing.length)+' lançamentos sem brinco correspondente · Conferir',choice('Sem vínculo no cadastro',missing),'legend gold'):'')+'</div>'
+}
+function roundView(r){
+ const origin=new Set(r.a.filter(e=>e.round===1).map(e=>e.id))
+ const groups=groupByKey(r.a.filter(e=>origin.has(e.id)),e=>e.round).sort(([x],[y])=>x-y)
+ const seen=new Map()
+ return '<h2>Evolução do lote original</h2><p>'+num(origin.size)+' fêmeas na primeira IATF do recorte. A barra mostra a prenhez acumulada sobre essa base fixa.</p>'+(groups.map(([n,a])=>{
+ const m=metrics(a)
+ for(const e of m.ok)seen.set(e.id,e)
+ const total=[...seen.values()],label=n+'ª IATF'
+ return '<button class="legend" onclick="'+choice(label,a)+'">'+label+' · '+num(a.length)+' serviços<b>'+esc(m.display)+'</b></button><button class="rr" style="--height:'+100*total.length/origin.size+'%;--bar:#74e0bf" onclick="'+choice('Prenhez até '+label,total)+'"><span>'+total.length+' prenhes'+(a.length>m.done.length?' · parcial':'')+'</span><i><u></u></i><strong>'+(seen.size||m.done.length?pct(total.length,origin.size):'—')+'</strong></button>'
+ }).join('')||'<p>Selecione um recorte com a primeira IATF.</p>')
+}
+function monthlyView(r){
+ const months=groupByKey(r.a,e=>e.date.slice(0,7))
+ const max=Math.max(1,...months.map(([,a])=>a.length))
+ return '<h2>Inseminações por mês</h2>'+months.map(([ym,a])=>{
+ const name=ym.split('-').reverse().join('/')
+ return '<button class="rr" style="--height:'+100*a.length/max+'%;--bar:#5ab8ff" onclick="'+choice('IATF em '+name,a)+'"><span>'+name+'<small>'+num(new Set(a.map(e=>e.id)).size)+' fêmeas</small></span><i><u></u></i><strong>'+num(a.length)+'</strong></button>'
+ }).join('')
+}
 async function inspectFarm(i){
  const h=herdOptions[i],version=++reviewVersion,owner=userId(),root=$('study')
  if(!root||!h)return
@@ -601,7 +669,10 @@ async function inspectFarm(i){
  stored=true
  }catch{}
  if(!central||userId()!==owner||version!==reviewVersion||root!==$('study'))return
- const extra=await deskData("iatf/"+h.fazenda).catch(()=>null)
+ const cachedIA=await deskData("iatf/"+h.fazenda).catch(()=>null)
+ if(owner!==userId()||version!==reviewVersion||!central)return
+ root.textContent='Carregando fichas de '+h.fazenda+'…'
+ const extra=await loadFichas(h.fazenda,owner,cachedIA)
  if(owner!==userId()||version!==reviewVersion||!central)return
  for(const k of Object.keys(rpState))rpState[k]=null
  inspected={h,animals:packet.dados[1],focus:null,...extra};draftIA=null;if(deskPage==="import")renderImport()
@@ -903,7 +974,7 @@ function rpModel(m,f=rpState){
  return {events,seasons,season,base,a,unique,wait,pending,pregnant,first:metrics(a.filter(e=>e.round===1)),all:metrics(a),fertility:pct(pregnant.length,unique.length),partial:!!(wait.length||a.some(e=>e.status==='pendente'))}
 }
 let cuts=[],activeCut=null,viewKey='date'
-const topics={date:'Por IATF',lot:'Por lote',bull:'Por touro',cat:'Por categoria',ret:'Por retiro',status:'Situação'}
+const topics={date:'Por IATF',lot:'Por lote',bull:'Por touro',cat:'Por categoria',ret:'Por retiro',status:'Situação',month:'Por mês',round:'Por rodada',tech:'Por inseminador'}
 const statusText=e=>({prenhe:'Prenhe',vazia:'Vazia',descarte:'Vazia · 0D',pendente:e.dg||'SDG',aguarda:'Aguardando DG'})[e.status]
 function choice(label,a){
  cuts.push({label,a})
@@ -925,6 +996,8 @@ function reproPanel(){
  ['Pendências',num(r.pending.length),'SDG, faltas, reavaliar, vazias sem retorno e 0D',choice('Pendências',r.pending)]])
  const mean=r.all.rate
  function chart(k){
+ if(k==='month'||k==='round')return '<article class="plot112" id="chart-'+k+'">'+(k==='month'?monthlyView(r):roundView(r))+'</article>'
+ if(!r.a.length)return '<article class="plot112" id="chart-'+k+'"><h2>'+topics[k]+'</h2><p>Sem IATF com touro no recorte.</p></article>'
  const groups=groupByKey(k==='status'?r.unique:r.a,e=>e[k])
  const title=k==='status'?'Situação das fêmeas':'Concepção '+topics[k].toLowerCase().replace('iatf','IATF')
  function row([label,a],ret=''){
@@ -950,7 +1023,7 @@ function reproPanel(){
  }
  return `<article class="plot112" id="chart-${k}" style="--mean:${mean==null?-10:100*mean}%"><h2>${title}</h2>${k==='status'?'':`<p>Com DG · média ${mean==null?'—':r.all.display} &nbsp; <span style="color:#5ab8ff">● Na média ou acima</span> &nbsp; <span style="color:#ff6b6b">● Abaixo</span></p>`}${body}</article>`
  }
- $('repro').classList?.remove('drill');$('repro').innerHTML='<div id="chip112"></div>'+selectors(r)+stats+(r.a.length?`<div class="board"><div><div class="topics">${Object.entries(topics).map(([k,name])=>btn(name,'switchChart(&quot;'+k+'&quot;)')).join('')}</div>${['date','status','lot','bull','cat','ret'].map(chart).join('')}</div><div id="detail112"><p>Toque em um indicador ou gráfico para ver os animais.</p></div></div>`:'<p>Sem IATF com touro neste recorte. Confira os filtros ou importe as fichas de IATF.</p><div id="detail112"></div>')
+ $('repro').classList?.remove('drill');$('repro').innerHTML='<div id="chip112"></div>'+herdSummary(r)+selectors(r)+(r.a.length?stats:'<p class="warn">Sem IATF com touro neste recorte. O cadastro continua disponível em Consultar animal e Desempenho.</p>')+`<div class="board"><div><div class="topics">${Object.entries(topics).map(([k,name])=>btn(name,'switchChart(&quot;'+k+'&quot;)')).join('')}</div>${['date','status','lot','bull','cat','ret','tech','month','round'].map(chart).join('')}</div><div id="detail112"><p>Toque em um indicador ou gráfico para ver os animais.</p></div></div>`
  switchChart(viewKey)
 }
 function switchChart(k){
@@ -1172,7 +1245,7 @@ function parseIATF(book,updated){
  if(!/^\d+$/.test(a[0]||'')){if(a[0]&&!a[1])lot=a[0];continue}
  if(!header||!a[1])continue
  const f=k=>a[header.indexOf(k)]||'',g=k=>a[extra.indexOf(k)]||''
- entries.push({sheet,date,id:a[1],dg:a[2]||'',bull:f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
+ entries.push({sheet,date,id:a[1],dg:a[2]||'',bull:f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC')||a[header.findIndex(x=>x?.startsWith('ECC '))]||g('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
  }
  if(entries.length===start)throw Error('Confira o cabeçalho e os dados de '+sheet)
  tabs.push({sheet,n:entries.length-start})
@@ -1186,7 +1259,7 @@ function importMode(herd){
 function renderImport(){
  if(!$('iatfBox'))return
  const d=draftIA,m=inspected
- $('iatfBox').innerHTML='<small class="gold">FICHAS DE IATF</small><h2>Excel · uma aba por IATF</h2><p>'+esc(m?.h.fazenda||'Selecione uma fazenda antes de importar')+' · Cópia local desta Central</p><input type="file" accept=".xlsx" onchange="reviewIATF(this.files[0])" '+(!m?'disabled':'')+'><div id="readIA"></div>'
+ $('iatfBox').innerHTML='<small class="gold">FICHAS DE IATF</small><h2>Excel · uma aba por IATF</h2><p>'+esc(m?.h.fazenda||'Selecione uma fazenda antes de importar')+' · Fichas vinculadas à sua conta</p><input type="file" accept=".xlsx" onchange="reviewIATF(this.files[0])" '+(!m?'disabled':'')+'><div id="readIA"></div>'
  if(!m)return
  const v=d?.entries||[],a=v.filter(e=>validBull(e.bull)),sets=groupByKey(a,e=>normalizarLote(e.raw,e.sheet,e.date.slice(2,4)).lot),duplicates=groupByKey(a,e=>key(e.id)+'|'+e.date).filter(([,x])=>x.length>1)
  const aliasUI='<label>Apelidos de touro · nome final à direita<textarea id="dict" rows="4">'+esc(m.aliases??aliasSeed)+'</textarea></label>'
@@ -1202,19 +1275,22 @@ async function reviewIATF(file){
 async function saveIATF(apply){
  const m=inspected
  if(!m||!$('dict'))return
- const rows=[...(m.sheets||[])]
+ let rows=m.sheets||[]
  if(apply){
- if(!draftIA||!confirm('Confirmar as fichas de '+m.h.fazenda+' neste dispositivo?'))return
- const id=e=>key(e.id)+'|'+e.date
- const newer=new Map(rows.map(e=>[id(e),e.updated]))
- const add=draftIA.entries.filter(e=>!newer.has(id(e))||e.updated>=newer.get(id(e)))
- const replace=new Set(add.map(id))
- rows.splice(0,rows.length,...rows.filter(e=>!replace.has(id(e))),...add)
+ if(!draftIA||!confirm('Salvar as fichas de '+m.h.fazenda+' na sua conta e neste dispositivo?'))return
+ const current=draftIA,owner=userId()
+ current.lote??=crypto.randomUUID()
+ try{
+ await sheetAPI(m.h.fazenda,owner,0,{lote:current.lote,fichas:current.entries})
+ }catch{alert('Envio à nuvem não confirmado. Confira a conexão e atualize a fazenda antes de tentar novamente.');return}
+ if(m!==inspected||owner!==userId()||draftIA!==current)return
+ m.iaStatus='Fichas salvas na nuvem'
+ rows=mergeFichas(rows,current.entries)
  }
  const extra={sheets:rows,aliases:$('dict').value}
  try{await deskData('iatf/'+m.h.fazenda,extra)
  if(m!==inspected)return
  Object.assign(m,extra);draftIA=null;for(const k of Object.keys(rpState))rpState[k]=null;renderImport();deskNav('overview')
- }catch{alert('Não foi possível salvar. Confira o espaço no dispositivo.')}
+ }catch{alert('Falha na cópia local. Atualize a fazenda para recuperar as fichas da nuvem.')}
 }
 boot()
