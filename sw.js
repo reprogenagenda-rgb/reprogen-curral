@@ -1,4 +1,4 @@
-const prefix='rp-curral-',version=prefix+'1-14'
+const prefix='rp-curral-',version=prefix+'1-15'
 const files=['central.webmanifest','index.html','central.html','config.js','nuvem.js','manifest.webmanifest','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version)
