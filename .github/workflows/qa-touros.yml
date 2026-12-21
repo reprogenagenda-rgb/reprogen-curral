@@ -24,3 +24,28 @@ jobs:
           sed "s/'1.14'/'1.15'/g" teste-mobile.py > teste-anterior.py
           python -m pip install playwright
           python teste-anterior.py
+      - name: Conferir catálogo público e links individuais
+        run: |
+          python - <<'PY'
+          import shutil
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as pw:
+           b=pw.chromium.launch(executable_path=shutil.which('google-chrome'))
+           for url in ['https://touros.altagenetics.com.br/Busca/Raca/8','https://semex.com.br/info/corte/7262']:
+            p=b.new_page()
+            try:
+             p.goto(url,wait_until='domcontentloaded',timeout=25000)
+             p.wait_for_timeout(6500)
+             print('CAT',p.title(),p.locator('body').inner_text()[:300].replace('\n',' '))
+             print('LINK',p.locator('a[href]').evaluate_all("els=>els.map(a=>[a.innerText.slice(0,24),a.href]).filter(x=>/Powerball|Raca|Nelore|corte/i.test(x.join(' '))).slice(0,20)"))
+             if 'alta' in url:
+              row=p.locator('tr').filter(has_text='Powerball').first
+              if row.count():
+               print('ROW',row.inner_html()[-1100:].replace('\n',' '))
+               row.get_by_text('Powerball',exact=True).first.click(timeout=4000)
+               p.wait_for_timeout(2500)
+               print('URL',[t.url for t in p.context.pages])
+            except Exception as err: print('CAT',str(err)[:160])
+            p.close()
+           b.close()
+          PY
