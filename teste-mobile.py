@@ -48,7 +48,7 @@ with sync_playwright() as pw:
    }""")
    p.locator('#v0').fill('powerball')
    assert p.locator('#v0Hits a').count()==0
-   assert 'complete depois' in p.locator('#v0Hits').inner_text()
+   p.locator('#v0Hits').get_by_text('Salve o nome para completar depois',exact=False).wait_for()
    ctx.set_offline(False)
    p.locator('#v0').fill('Powerball')
    assert '37534' in p.locator('#v0Hits a').first.get_attribute('href')
