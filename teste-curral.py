@@ -13,12 +13,9 @@ function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
 function toolsBar(){
- const count=sessions.reduce((n,s)=>n+s.records.filter(needsBull).length,0)
- return '<section class="panel"><small class="gold">CURRAL · TESTE 1.16</small><p>Dados fictícios salvos só neste aparelho. Teste com Powerball ou digite outro nome para completar depois.</p>'+
- btn('Touros offline · '+bullShelf().length,'prepareBulls()','primary')+
- btn('Testar IATF com A001','quickStart()')+
- (count?btn('Completar touros · '+count,'historyPage()'):'')+
- '<p id="ready" role="status">Preparando uso offline…</p></section>'
+ return '<div class="panel"><small class="gold">CURRAL · TESTE 1.16</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
+ btn('Testar IATF com A001','quickStart()','primary')+
+ '<p id="ready" role="status">Preparando uso offline…</p></div>'
 }
 function quickStart(){
  if(!sessions[0]||sessions[0].end){
@@ -52,12 +49,13 @@ m=json.loads((p/'manifest.webmanifest').read_text())
 m.update(name='REPROGEN Curral · Teste',short_name='Curral Teste',description='Manejo simulado de IATF')
 (out/'manifest.webmanifest').write_text(json.dumps(m))
 (out/'sw.js').write_text("""
-const name='rp-teste-116-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
-self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
-self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
+const name='rp-teste-116-v2', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
+self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())))
+self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-116-v1').then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);u.search=''
  if(u.href===self.registration.scope)u.pathname+='index.html'
+ if(u.href===self.registration.scope+'inicio.html')u.href=self.registration.scope+'index.html'
  if(!files.some(f=>new URL(f,self.registration.scope).href===u.href))return
  e.respondWith(caches.open(name).then(async c=>await c.match(u.href)||fetch(e.request)))
 })

@@ -192,7 +192,7 @@ async function cloud(query='',body,target=endpoint){
  if(!body)return r.json()
 }
 function queue(){return allSessions().filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
-function toolsBar(){return updatePanel()+btn('Touros offline · '+bullShelf().length,'prepareBulls()','item')+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
+function toolsBar(){return updatePanel()+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return
  sending=true
@@ -1262,6 +1262,7 @@ function keepBull(i){
  const saved=bullShelf()
  if(!saved.some(x=>x[4]===b[4]))saved.push(b)
  localStorage.setItem(bullShelfKey(),JSON.stringify(saved))
+ if($('savedBullCount'))$('savedBullCount').textContent=String(saved.length)
  if($('keep'+i))$('keep'+i).textContent='✓ Disponível offline'
  }catch{alert('Não foi possível guardar o touro no aparelho.')}
 }
@@ -1288,9 +1289,8 @@ function completeBull(i,j){
 function bullPicker(input,prior){
  const confirmed=Object.hasOwn(prior,'bullCode')&&prior.Touro
  const attrs='data-breed="'+esc(confirmed?prior.bullBreed:'')+'" data-link="'+esc(confirmed?geneticsUrl(prior.bullUrl):'')+'" data-center="'+esc(confirmed?prior.bullCenter:'')+'"'
- if(input==='prep')return '<label>Nome ou código<input id="prep" placeholder="Ex. Powerball" oninput="lookupBull(this.id)"></label><div id="prepHits"></div>'+btn('Ver pré-cadastrados','savedBullsOnly(&quot;prep&quot;)')+'<div hidden id="prepSource"></div><input type="hidden" id="prepReg"><input type="hidden" id="prepCode">'
  return '<div class="wide" style="grid-column:1/-1"><label>Touro<input autocomplete="off" id="'+input+'" value="'+esc(prior.Touro)+'" placeholder="Nome, registro ou código" oninput="lookupBull(this.id)"></label>'+
- '<div class="sync">'+btn('Pré-cadastrados ('+bullShelf().length+')','savedBullsOnly(&quot;'+input+'&quot;)')+btn('Buscar online','lookupBull(&quot;'+input+'&quot;,true)')+'</div><div id="'+input+'Hits" aria-live="polite"></div>'+
+ '<div class="sync">'+btn('Pré-cadastrados (<span id="savedBullCount">'+bullShelf().length+'</span>)','savedBullsOnly(&quot;'+input+'&quot;)')+btn('Buscar online','lookupBull(&quot;'+input+'&quot;,true)')+'</div><div id="'+input+'Hits" aria-live="polite"></div>'+
  '<div id="'+input+'Source" '+attrs+'>'+(confirmed&&prior.bullReg?fact('Registro',prior.bullReg)+fact('Código',prior.bullCode)+sourceLink([prior.bullCenter,null,null,null,prior.bullUrl]):'')+'</div>'+
  '<details><summary>Informar registro e código</summary><div class="grid"><label>Registro<input id="'+input+'Reg" value="'+esc(confirmed?prior.bullReg:'')+'" oninput="unlinkBull(\''+input+'\')"></label><label>Código<input id="'+input+'Code" value="'+esc(confirmed?prior.bullCode:'')+'" oninput="unlinkBull(\''+input+'\')"></label></div></details>'+
  '<small>Salve só com o nome para completar depois, em Sessões e pendências.</small></div>'
@@ -1310,7 +1310,7 @@ function displayBulls(input,options,notice){
  hits.innerHTML='<p>'+esc(notice)+'</p><div style="max-height:45vh;overflow:auto">'+options.slice(0,25).map((b,i)=>{
  const kept=bullShelf().some(x=>x[4]===b[4])
  return '<section class="panel" style="margin-bottom:8px;overflow-wrap:anywhere"><small class="gold">'+esc(b[0])+'</small><h3>'+esc(b[1])+'</h3>'+fact('Registro',b[2])+fact('Código',b[3])+(navigator.onLine?sourceLink(b):'')+
- (input==='prep'?'':btn('É este touro','chooseBull(&quot;'+input+'&quot;,'+i+')','primary'))+
+ btn('É este touro','chooseBull(&quot;'+input+'&quot;,'+i+')','primary')+
  (kept?'<p>✓ Disponível offline</p>':'<button type="button" id="keep'+i+'" onclick="keepBull('+i+')">Guardar offline</button>')+'</section>'
  }).join('')+'</div>'+(options.length>25?'<p>Digite mais letras para refinar.</p>':'')
 }
@@ -1351,11 +1351,6 @@ function chooseBull(input,i){
  const source=$(input+'Source')
  source.dataset.breed=b[5];source.dataset.center=b[0];source.dataset.link=b[4];source.innerHTML=fact('Registro',b[2])+fact('Código',b[3])+sourceLink(b)
  dirty=true
-}
-function prepareBulls(){
- if(!leave())return
- show('prep',pageHeading('Touros offline','Busque com internet e guarde quantos quiser neste aparelho.')+'<section class="panel">'+bullPicker('prep',{})+btn('Concluir','home()','primary')+'</section>')
- savedBullsOnly('prep')
 }
 function bullIdentity(input){
  const source=$(input+'Source')
