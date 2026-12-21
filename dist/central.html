@@ -460,6 +460,7 @@ function form(j,card){
  if(fixed&&!v)missing=true
  if(fixed&&v)labels.push(k+' · '+v)
  groups[group].push('<label class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'')+'>')+'</label>')
+ if(k==='Touro'&&typeof geneticsPanel==='function')groups[group].push(geneticsPanel('v'+n,rec?.values||{}))
  })
  function block(i,label,opened){return groups[i].length?'<details '+(opened?'open':'')+'><summary>'+esc(label)+'</summary><div class="grid">'+groups[i].join('')+'</div></details>':''}
  $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()">'+block(0,labels.length?labels.join(' • '):'Dados do grupo',missing||!!rec)+block(1,'Lançamento do animal',true)+block(2,'Porteira e observação',!!(rec&&(rec.values.Porteira||rec.values.Observação)))+'<p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
@@ -473,6 +474,11 @@ function saveRow(){
  if(k==='Resultado'&&!v)values[k]='SDG'
  if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
  })
+ if(values.Touro&&typeof readGenetics==='function'){
+ const meta=readGenetics('v'+fieldNames(s).indexOf('Touro'))
+ if(!meta)return
+ Object.assign(values,meta)
+ }
  if(!inside(r,s.filters))issues.push('Fora do grupo')
  if(r[1]==='MACHO'&&s.ops.some(function(x){return ['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto'].indexOf(x)>=0}))issues.push('Conferir sexo')
  if(!z){z={id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13]};s.records.push(z)}

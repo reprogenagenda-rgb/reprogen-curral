@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.15', windowsBuild=0
+const appVersion='1.16', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -658,7 +658,7 @@ async function loadFichas(farm,owner,local){
  if(online&&offset&&userId()===owner){
  try{await deskData('iatf/'+farm,extra)}catch{saved=false}
  }
- return {...extra,iaStatus:(online?(offset?'Fichas da nuvem carregadas':'Sem fichas na nuvem'):'Nuvem indisponível · usando dados locais')+(saved?'':' · sem cópia offline')}
+ return {...extra,online,iaStatus:(online?(offset?'Fichas da nuvem carregadas':'Sem fichas na nuvem'):'Nuvem indisponível · usando dados locais')+(saved?'':' · sem cópia offline')}
 }
 function herdSummary(r){
  const missing=r.a.filter(e=>!e.r)
@@ -963,7 +963,7 @@ const groupByKey=(items,fn)=>{
  for(const item of items){const k=fn(item);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item)}
  return [...groups]
 }
-function validBull(v){return !!String(v??'').trim()&&!/^[-—–]+$/.test(String(v).trim())}
+function validBull(v){return !unknownBull(v)}
 function rpEvents(m){
  const map=new Map(),diag=[],roster=new Map(m.animals.map(r=>[key(r[8]),r]))
  const add=e=>{
@@ -1214,6 +1214,173 @@ function selectors(r){
  return '<label>'+label+'<select onchange="setSlice(&quot;'+k+'&quot;,this.value)">'+option('','Todos')+opts.map(v=>option(v,k==='date'?brDay(dayStamp(v)):v,rpState[k])).join('')+'</select></label>'
  }).join('')+'</div>'+(r.a.some(e=>e.ret==='Retiro não informado')?'<p class="gold">Há lotes sem retiro ou localidade informada.</p>':'')
 }
+const geneticsSites=[['Alta Genetics','touros.altagenetics.com.br'],['ABS Pecplan','touros.abspecplan.com.br'],['Semex','semex.com.br']]
+function geneticsUrl(url){
+ if(!url)return ''
+ try{
+ const u=new URL(url)
+ if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&geneticsSites.some(([,d])=>u.hostname===d||u.hostname==='www.'+d)&&u.pathname!=='/')return u.href
+ }catch{}
+ return ''
+}
+function searchGenetics(input,site){
+ const query=$(input).value.trim().slice(0,100)
+ if(unknownBull(query))return alert('Digite o nome ou código do touro.')
+ if(!navigator.onLine)return alert('Sem internet. Você pode registrar o touro e pesquisar depois.')
+ const term=site<0?query+' touro genética registro':'site:'+geneticsSites[site][1]+' '+query
+ const url='https://www.google.com/search?q='+encodeURIComponent(term)
+ if(nativeCentral&&!navigator.clipboard)return prompt('Copie a busca para o navegador',url)
+ if(nativeCentral)return navigator.clipboard.writeText(url).then(()=>alert('Link de busca copiado. Cole no navegador para pesquisar.')).catch(()=>prompt('Copie a busca para o navegador',url))
+ window.open(url,'_blank','noopener,noreferrer')
+}
+function geneticsPanel(input,record={}){
+ const url=geneticsUrl(record.bullUrl)
+ return '<details class="wide"><summary>Pesquisar touro na rede</summary><p>O Google receberá o nome ou código digitado ao escolher uma busca. Confira o registro antes de vincular.</p>'+
+ [...geneticsSites,['Outras centrais']].map(([name],i)=>btn(name,'searchGenetics(&quot;'+input+'&quot;,'+(i===geneticsSites.length?-1:i)+')')).join('')+
+ '<label>Registro ou código<input maxlength="60" id="reg'+input+'" value="'+esc(record.bullReg)+'"></label>'+
+ '<label>Link da ficha · Alta, ABS ou Semex<input type="url" placeholder="https://" id="url'+input+'" value="'+esc(url)+'"></label>'+
+ (url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Abrir ficha vinculada</a>':'')+'</details>'
+}
+function readGenetics(input){
+ const raw=$('url'+input)?.value?.trim()||'',bullUrl=geneticsUrl(raw)
+ if(raw&&!bullUrl){alert('Confira o endereço HTTPS da ficha oficial da Alta, ABS ou Semex.');return null}
+ return {bullReg:$('reg'+input)?.value?.trim()||'',bullUrl}
+}
+
+function bullCode(v){return rpPlain(v).replace(/[^A-Z0-9]/g,'')}
+function unknownBull(v){
+ return !bullCode(v)||/^(0+|NI|ND|NA|SNT|SEMTOURO|NAOINFORMADO|AIDENTIFICAR|PENDENTE|DESCONHECIDO|INDEFINIDO|SEMINFORMACAO)$/.test(bullCode(v))
+}
+function closeBull(a,b){
+ if(a===b||!a||!b)return false
+ const x=bullCode(a),y=bullCode(b)
+ if(!x||!y)return false
+ if(x===y)return true
+ if(Math.min(x.length,y.length)<5||!/[A-Z]/.test(x)||!/[A-Z]/.test(y))return false
+ const digits=s=>(s.match(/\d+/g)||[]).join('/')
+ if(digits(x)!==digits(y))return false
+ if(Math.abs(x.length-y.length)>1)return Math.min(x.length,y.length)>=6&&(a.startsWith(b+' ')||b.startsWith(a+' '))
+ let i=0
+ while(i<x.length&&x[i]===y[i])i++
+ if(x.length!==y.length)return x.length>y.length?x.slice(i+1)===y.slice(i):x.slice(i)===y.slice(i+1)
+ return x.slice(i+1)===y.slice(i+1)||x[i]===y[i+1]&&x[i+1]===y[i]&&x.slice(i+2)===y.slice(i+2)
+}
+function bullAudit(m,entries){
+ const dict=aliases(m.aliases),known=new Set(),incoming=new Set()
+ const canonical=v=>dict.get(rpPlain(v))||key(v)
+ const register=v=>{if(!unknownBull(v))known.add(canonical(v))}
+ for(const e of m.sheets||[])register(e.bull)
+ for(const items of rpCurral(m).values())for(const {s,z} of items)if(s.ops.includes('IATF'))register(z.values?.Touro)
+ for(const e of entries)if(!unknownBull(e.bull))incoming.add(canonical(e.bull))
+ const names=[...new Set([...known,...incoming])],memo=new Map(),issues=[]
+ const buckets=new Map(groupByKey(names,n=>bullCode(n).slice(0,1)))
+ const endings=new Map(groupByKey(names,n=>bullCode(n).slice(-1)))
+ entries.forEach((e,i)=>{
+  if(e.bullReview==='confirmed'||e.bullReview==='skipped')return
+  const v=canonical(e.bull),missing=unknownBull(e.bull)
+  if(!missing&&!memo.has(v)){
+   const code=bullCode(v)
+   const candidates=new Set([...(buckets.get(code[0])||[]),...(endings.get(code.slice(-1))||[])])
+   const options=[]
+   for(const n of candidates)if(closeBull(v,n)){options.push(n);if(options.length===5)break}
+   memo.set(v,options)
+  }
+  const matches=missing?[]:memo.get(v)
+  const reason=missing?(key(e.bull)?'Nome duvidoso':'Sem identificação'):matches.length?'Nome parecido':/[?]|^(TESTE|XXX+|TOURO|MISTURA|DUVIDA)$/.test(v)||bullCode(v).length<2?'Conferir nome':''
+  if(reason||e.bullReview==='pending')issues.push({i,reason:reason||'Revisar',matches})
+ })
+ return {issues,names}
+}
+function checkBulls(){
+ const d=draftIA
+ if(!d)return
+ d.audit=bullAudit(inspected,d.entries)
+ d.page=0
+}
+function bullPanel(){
+ const d=draftIA
+ if(!d.audit)checkBulls()
+ const {issues,names}=d.audit,remaining=issues.filter(t=>!d.entries[t.i].bullReview).length
+ const start=d.page*15
+ return '<section class="panel"><h3>Conferência de touros</h3>'+fact('Linhas pendentes',remaining)+
+ '<p>Confira cada brinco. Nomes semelhantes são sugestões. Uma linha sem touro fica fora dos cálculos. Um nome em revisão continua com a grafia recebida.</p>'+
+ '<datalist id="bullOptions">'+names.map(n=>option(n,n)).join('')+'</datalist>'+
+ issues.slice(start,start+15).map(({i,reason,matches})=>{
+ const e=d.entries[i]
+ return '<details><summary>'+esc((e.bullReview?'✓ Revisado':reason)+' · '+e.id+' · '+(e.bull||'—'))+'</summary>'+
+ fact('Origem',e.sheet+(e.sourceRow?' · linha '+e.sourceRow:''))+fact('Lote',e.raw)+fact('Nome recebido',e.originalBull??e.bull)+
+ (matches.length?'<p>Possível correspondência</p>'+matches.map((n,k)=>btn('Usar '+esc(n),'decideBull('+i+','+k+')')).join(''):'')+
+ '<label>Nome ou código<input id="bullName'+i+'" list="bullOptions" maxlength="100" value="'+esc(e.bull)+'"></label>'+
+ geneticsPanel('bullName'+i,e)+btn('Confirmar nome','decideBull('+i+',-1)','primary')+btn('Não inseminada','decideBull('+i+',-2)')+btn('Deixar pendente','decideBull('+i+',-3)')+'</details>'
+ }).join('')+(start?btn('Anterior','draftIA.page--;refreshBulls()'):'')+(start+15<issues.length?btn('Próxima página','draftIA.page++;refreshBulls()'):'')+'</section>'
+}
+function refreshBulls(){$('bullPanel').innerHTML=bullPanel()}
+function decideBull(i,k){
+ const d=draftIA,e=d.entries[i],t=d.audit.issues.find(t=>t.i===i)
+ if(!t)return
+ const value=k===-1?key($('bullName'+i).value):k===-2?'':k===-3?e.originalBull??e.bull:t.matches[k]
+ if(k>=-1&&(unknownBull(value)||String(value).includes('?')))return alert('Informe o touro ou deixe a linha pendente.')
+ if(d.saving)return
+ const metadata=k>=-1?readGenetics('bullName'+i):{bullReg:'',bullUrl:''}
+ if(!metadata)return
+ Object.assign(e,metadata)
+ e.originalBull??=e.bull
+ e.bull=value
+ e.bullReview=k===-3?'':k===-2?'skipped':'confirmed'
+ const aliasesText=$('dict').value
+ renderImport()
+ $('dict').value=aliasesText
+}
+function bullPayload(d){
+ const pending=new Set(d.audit.issues.map(t=>t.i))
+ return d.entries.map((e,i)=>{
+  if(!pending.has(i)||e.bullReview)return {...e}
+  return {...e,originalBull:e.originalBull??e.bull,bull:unknownBull(e.bull)?'':e.bull,bullReview:'pending'}
+ })
+}
+
+function linkedBulls(m){
+ const links=new Map()
+ function add(name,e){
+  const url=geneticsUrl(e.bullUrl)
+  if(!name||!url)return
+  const k=key(name)+'|'+url
+  links.set(k,{name:key(name),url,reg:e.bullReg||''})
+ }
+ for(const e of m.sheets||[])add(e.bull,e)
+ for(const items of rpCurral(m).values())for(const {z} of items)if(z.values?.Touro)add(z.values.Touro,z.values)
+ return [...links.values()]
+}
+function bullDirectory(m){
+ const saved=linkedBulls(m)
+ return '<details><summary>Fichas de touros · '+saved.length+'</summary><p>Vínculos conferidos nesta fazenda</p>'+
+ saved.map(t=>'<p><a href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">'+esc(t.name)+' · '+esc(t.reg||'Abrir ficha')+'</a></p>').join('')+
+ '<label>Nome ou código<input id="catalogSearch" maxlength="100"></label>'+
+ [...geneticsSites,['Outras centrais']].map(([name],i)=>btn(name,'searchGenetics(&quot;catalogSearch&quot;,'+(i===geneticsSites.length?-1:i)+')')).join('')+'</details>'
+}
+function savedBulls(m){
+ const rows=m.sheets||[],audit=bullAudit(m,rows)
+ if(!audit.issues.length)return ''
+ return '<section class="panel"><h3>Touros para conferir</h3>'+fact('Linhas',audit.issues.length)+btn('Revisar fichas desta fazenda','reviewSavedBulls()')+'</section>'
+}
+function reviewSavedBulls(){
+ const rows=inspected.sheets||[],audit=bullAudit(inspected,rows)
+ const entries=rows.map(e=>({...e,bullReview:e.bullReview==='pending'?'':e.bullReview,bull:e.bullReview==='pending'?e.originalBull??e.bull:e.bull}))
+ draftIA={entries,audit,page:0,original:rows,tabs:groupByKey(entries,e=>e.sheet).map(([sheet,a])=>({sheet,n:a.length}))}
+ renderImport()
+}
+function changedBulls(d){
+ const all=bullPayload(d)
+ if(!d.original)return all
+ const group=e=>key(e.id)+'|'+e.date
+ const changes=new Set()
+ all.forEach((e,i)=>{
+ const old=d.original[i]
+ if(['confirmed','skipped'].includes(e.bullReview)&&(e.bullReview!==old.bullReview||e.bull!==old.bull))changes.add(group(e))
+ })
+ const updated=new Date().toISOString()
+ return all.filter(e=>changes.has(group(e))).map(e=>({...e,updated}))
+}
 let draftIA=null
 async function workbook(file){
  if(file.size>25000000)throw Error('Arquivo maior que 25 MB')
@@ -1275,15 +1442,18 @@ function parseIATF(book,updated){
  const date='20'+m[3].slice(-2)+'-'+m[2]+'-'+m[1]
  if(dayStamp(date)==null)throw Error('Data inválida em '+sheet)
  let lot='',header,extra=[],start=entries.length
- for(const row of rows){
+ for(const [rowIndex,row] of rows.entries()){
  if(!row)continue
  const a=row.map(x=>String(x??'').trim()),h=a.map(rpPlain)
- if(h.includes('TOURO')&&h.some(x=>x?.includes('FEMEA'))){header=h;if(h.includes('LOTE IATF'))extra=h;continue}
+ if(h.some(x=>/^(N[º°O.]? (DA )?FEMEA|FEMEA|BRINCO DA FEMEA)$/.test(x))||h.includes('TOURO')&&h.some(x=>x?.includes('FEMEA'))){
+ const col=h.findIndex(x=>/^(TOURO|NOME (DO )?TOURO|REPRODUTOR|TOURO IA|TOURO IATF)$/.test(x))
+ if(col>=0)h[col]='TOURO'
+ header=h;if(h.includes('LOTE IATF'))extra=h;continue}
  if(h.includes('LOTE IATF')){extra=h;continue}
  if(!/^\d+$/.test(a[0]||'')){if(a[0]&&!a[1])lot=a[0];continue}
  if(!header||!a[1])continue
  const f=k=>a[header.indexOf(k)]||'',g=k=>a[extra.indexOf(k)]||''
- entries.push({sheet,date,id:a[1],dg:a[2]||'',bull:f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC')||a[header.findIndex(x=>x?.startsWith('ECC '))]||g('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
+ entries.push({sheet,sourceRow:rowIndex+1,date,id:a[1],dg:a[2]||'',bull:f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC')||a[header.findIndex(x=>x?.startsWith('ECC '))]||g('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
  }
  if(entries.length===start)throw Error('Confira o cabeçalho e os dados de '+sheet)
  tabs.push({sheet,n:entries.length-start})
@@ -1301,7 +1471,7 @@ function renderImport(){
  if(!m)return
  const v=d?.entries||[],a=v.filter(e=>validBull(e.bull)),sets=groupByKey(a,e=>normalizarLote(e.raw,e.sheet,e.date.slice(2,4)).lot),duplicates=groupByKey(a,e=>key(e.id)+'|'+e.date).filter(([,x])=>x.length>1)
  const aliasUI='<label>Apelidos de touro · nome final à direita<textarea id="dict" rows="4">'+esc(m.aliases??aliasSeed)+'</textarea></label>'
- $('readIA').innerHTML=d?'<h3>1 · Leitura</h3><details><summary>'+d.tabs.length+' abas · '+num(v.length)+' linhas</summary>'+d.tabs.map(t=>fact(t.sheet,t.n)).join('')+'</details><h3>2 · Lotes unificados</h3><details><summary>'+sets.length+' lotes · conferir nomes originais</summary>'+sets.map(([k,x])=>fact(k,[...new Set(x.map(e=>e.raw))].join(' / '))).join('')+'</details><h3>3 · Conferência</h3>'+fact('Sem touro · fora do cálculo',v.length-a.length)+fact('SDG e outros DG pendentes',rpModel({...m,sheets:v},{season:''}).a.filter(e=>e.status==='pendente').length)+fact('Brincos repetidos na mesma data',duplicates.length)+'<p>'+esc(duplicates.map(([k,x])=>x[0].id+' · '+x[0].date).join(', '))+'</p>'+aliasUI+'<h3>4 · Confirmar importação</h3><p>As linhas repetidas na mesma ficha contam como serviços. A prenhez considera cada brinco uma vez. A última versão por brinco e data prevalece entre fontes.</p>'+btn('Confirmar','saveIATF(true)','primary')+btn('Cancelar','draftIA=null;renderImport()'):'<details><summary>Editar apelidos de touros</summary>'+aliasUI+btn('Salvar apelidos','saveIATF(false)')+'</details>'
+ $('readIA').innerHTML=d?'<h3>1 · Leitura</h3><details><summary>'+d.tabs.length+' abas · '+num(v.length)+' linhas</summary>'+d.tabs.map(t=>fact(t.sheet,t.n)).join('')+'</details><h3>2 · Lotes unificados</h3><details><summary>'+sets.length+' lotes · conferir nomes originais</summary>'+sets.map(([k,x])=>fact(k,[...new Set(x.map(e=>e.raw))].join(' / '))).join('')+'</details><h3>3 · Conferência</h3>'+fact('Sem touro · fora do cálculo',v.length-a.length)+fact('SDG e outros DG pendentes',rpModel({...m,sheets:v},{season:''}).a.filter(e=>e.status==='pendente').length)+fact('Brincos repetidos na mesma data',duplicates.length)+'<p>'+esc(duplicates.map(([k,x])=>x[0].id+' · '+x[0].date).join(', '))+'</p>'+aliasUI+'<div id="bullPanel">'+bullPanel()+'</div><h3>4 · Confirmar importação</h3><p>As linhas repetidas na mesma ficha contam como serviços. A prenhez considera cada brinco uma vez. A última versão por brinco e data prevalece entre fontes.</p>'+btn('Confirmar','saveIATF(true)','primary')+btn('Cancelar','draftIA=null;renderImport()'):bullDirectory(m)+savedBulls(m)+'<details><summary>Editar apelidos de touros</summary>'+aliasUI+btn('Salvar apelidos','saveIATF(false)')+'</details>'
 }
 async function reviewIATF(file){
  const m=inspected
@@ -1315,17 +1485,29 @@ async function saveIATF(apply){
  if(!m||!$('dict'))return
  let rows=m.sheets||[]
  if(apply){
- if(!draftIA||!confirm('Salvar as fichas de '+m.h.fazenda+' na sua conta e neste dispositivo?'))return
- const current=draftIA,owner=userId()
- current.lote??=crypto.randomUUID()
+ if(!draftIA||draftIA.saving)return
+ const payload=changedBulls(draftIA)
+
+ if(!payload.length)return alert('Confirme pelo menos uma alteração antes de salvar.')
+ const pending=payload.filter(e=>e.bullReview==='pending').length
+ if(!confirm('Salvar '+payload.length+' linhas de '+m.h.fazenda+' na sua conta e neste dispositivo? '+pending+' pendências de touro neste envio.'))return
+ const current=draftIA,owner=userId(),aliasText=$('dict').value
+ current.savedAliases=aliasText;current.saving=true;current.lote??=crypto.randomUUID()
  try{
- await sheetAPI(m.h.fazenda,owner,0,{lote:current.lote,fichas:current.entries})
- }catch{alert('Envio à nuvem não confirmado. Confira a conexão e atualize a fazenda antes de tentar novamente.');return}
+ if(current.original){
+  const latest=await loadFichas(m.h.fazenda,owner,{sheets:current.original,aliases:m.aliases})
+  const affected=new Set(payload.map(e=>key(e.id)+'|'+e.date))
+  const selection=rows=>JSON.stringify(rows.filter(e=>affected.has(key(e.id)+'|'+e.date)),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a.localeCompare(b))):v)
+  if(!latest.online||selection(latest.sheets)!==selection(current.original)){current.saving=false;alert('Não foi possível validar a versão das fichas. Atualize a fazenda e confira novamente.');return}
+ }
+ if(m!==inspected||draftIA!==current||owner!==userId())return
+ await sheetAPI(m.h.fazenda,owner,0,{lote:current.lote,fichas:payload})
+ }catch{current.saving=false;alert('Envio à nuvem não confirmado. Confira a conexão e atualize a fazenda antes de tentar novamente.');return}
  if(m!==inspected||owner!==userId()||draftIA!==current)return
  m.iaStatus='Fichas salvas na nuvem'
- rows=mergeFichas(rows,current.entries)
+ rows=mergeFichas(rows,payload)
  }
- const extra={sheets:rows,aliases:$('dict').value}
+ const extra={sheets:rows,aliases:apply?draftIA.savedAliases:$('dict').value}
  try{await deskData('iatf/'+m.h.fazenda,extra)
  if(m!==inspected)return
  Object.assign(m,extra);draftIA=null;for(const k of Object.keys(rpState))rpState[k]=null;renderImport();deskNav('overview')

@@ -20,6 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python build.py
       - run: node teste-atualizacao.cjs
+      - run: node teste-touros.cjs
       - run: node teste-revisao.cjs
       - run: node teste.cjs
       - run: node teste-central.cjs

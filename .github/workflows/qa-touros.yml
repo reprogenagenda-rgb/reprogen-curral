@@ -1,0 +1,26 @@
+name: Conferência de touros
+on:
+  push:
+    branches: [revisao/touros-1-16]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir testes e geração dos arquivos
+        run: |
+          python build.py
+          git diff --exit-code --stat dist/
+          for f in teste*.cjs; do node "$f"; done
+      - name: Verificar a atualização móvel 1.15 para 1.16
+        run: |
+          mkdir old114
+          git fetch --depth=1 origin 9eb82efd20be7dce406a47da3f6404541ad6f5c6
+          for f in nuvem.js sw.js; do git show "FETCH_HEAD:dist/$f" > "old114/$f"; done
+          sed "s/'1.14'/'1.15'/g" teste-mobile.py > teste-anterior.py
+          python -m pip install playwright
+          python teste-anterior.py
