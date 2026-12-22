@@ -10,7 +10,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
-## Versão 1.20 · Tela do brete em todos os manejos (em teste)
+## Versão 1.20 · Tela do brete em todos os manejos
 
 D0, IATF, diagnósticos, pesagem, ECC, desmama, parto, ressincronização, aborto, vacina, vermífugo e retirada usam a mesma sequência: número, animal, **Confirmar**, próximo. Só mudam as perguntas de cada manejo.
 
@@ -24,7 +24,7 @@ D0, IATF, diagnósticos, pesagem, ECC, desmama, parto, ressincronização, abort
 
 A lógica fica em brete.js e o visual em brete.css. Execute `node teste-brete.cjs`.
 
-## Versão 1.20 · Cadastro do animal na própria ficha (em teste)
+## Versão 1.20 · Cadastro do animal na própria ficha
 
 O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Toda ficha, no Curral, na Central e nos manejos, tem o botão **Editar cadastro**.
 
