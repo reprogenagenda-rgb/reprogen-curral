@@ -115,11 +115,13 @@ with sync_playwright() as pw:
  p.locator('#q').fill('0023')
  p.get_by_text('Vazia',exact=True).click()
  p.get_by_text('3,25',exact=True).click()
- p.get_by_text('Com CL',exact=True).click()
+ assert not p.get_by_text('Ciclicidade DG',exact=False).first.is_visible()
+ p.locator('#implantBody').get_by_label('Ciclicidade').select_option('Cíclica')
  p.get_by_text('Salvar DG + novo D0',exact=True).click()
  assert p.locator('#q').input_value()==''
  assert p.evaluate("sessions[0].records.map(z=>z.newD0)") == [False,False,True]
  assert p.evaluate("conceptRows(sessions[0]).slice(7).map(r=>r[7])")==['0023']
+ assert p.evaluate("sessions[0].records[2].values['Ciclicidade DG']")=='SIM'
  assert p.evaluate("sessions[0].records[0].dgStage")=='final'
  assert not errors,errors
  print('OK · confirmação, só DG, novo D0 e exportação individual offline')

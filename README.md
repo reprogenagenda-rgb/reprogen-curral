@@ -10,6 +10,15 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.19 · DG + Ressincronização
+
+Com internet, abra **Minhas fazendas** e selecione a fazenda para baixar as sessões e fichas disponíveis. Confira a data do histórico. No novo manejo, toque em **DG + Ressincronização** e informe os padrões do lote. Leia a matriz uma vez e confira a data e o touro da IATF. Em caso de dúvida, deixe o vínculo pendente. Dias desde a IATF são informativos.
+
+- **Prenha** ou **Permanece prenha** registra apenas o DG. **Reavaliar** mantém a pendência. **Descarte** não equivale a diagnóstico negativo.
+- **Vazia** abre o D0. Se não houve implante, escolha **Só DG**. Após positivo anterior, o padrão é **Só DG** até confirmar a conduta.
+- Confira a ordem sugerida quando há D0 anterior vinculado. Sem ordem conhecida, preencha o padrão do lote ou a ficha individual. Confira a etapa inicial ou final antes de salvar.
+- O Excel de IATFs vinculadas apresenta o ciclo examinado. O Excel de novos D0 contém somente as matrizes implantadas. O histórico preserva os exames intermediários.
+
 ## Versão 1.17
 
 No D0, preencha o serviço, defina o lote e toque em **Usar neste lote e recolher**. Ajustes na ficha de uma matriz valem para ela. Ao salvar, o cursor volta ao brinco vazio. Confira categoria e ordem manualmente.
