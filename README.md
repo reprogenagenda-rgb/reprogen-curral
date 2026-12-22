@@ -10,6 +10,19 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.20 · Brinco e chip (em teste)
+
+O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Use **Brinco e chip** na tela inicial para o lote ou dentro da ficha em qualquer manejo.
+
+- **Colocar:** digite o brinco visual e leia o chip. **Chip caído:** escolha o motivo e leia o novo. **Novo número:** informe o número e o motivo.
+- O histórico acompanha o animal. O chip e o número antigos continuam localizando a ficha e não podem ser usados em outro animal.
+- **Chip no animal errado:** retire ou passe para o animal certo. O chip continua livre.
+- Animal fora do rebanho pode ser cadastrado na passagem. No parto, a cria com brinco entra ligada à mãe.
+- As trocas seguem com a sessão e valem nos outros aparelhos ao baixar a fazenda. Se dois aparelhos trocarem o mesmo animal sem rede, vale a primeira e a segunda fica em **Brincos e chips**, na Central.
+- Na Central, **Revisar e incluir na base oficial** gera a nova versão do rebanho.
+
+A lógica fica em identidade.js. Execute `node teste-identidade.cjs`.
+
 ## Versão 1.19 · DG + Ressincronização
 
 Com internet, abra **Minhas fazendas** e selecione a fazenda para baixar as sessões e fichas disponíveis. Confira a data do histórico. No novo manejo, toque em **DG + Ressincronização** e informe os padrões do lote. Leia a matriz uma vez e confira a data e o touro da IATF. Em caso de dúvida, deixe o vínculo pendente. Dias desde a IATF são informativos.
