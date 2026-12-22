@@ -156,17 +156,34 @@ function readNumber(q){
  if(renaming)return gateFail('Não encontrei o número '+key(q)+'.')
  const old=plan.former.get(key(q))
  if(old)return formerAlert(old,'O número '+key(q))
- return unknownAlert(key(q))
+ const near=partMatches(key(q))
+ // Um só animal com esse final abre direto. O número inteiro aparece grande para conferir.
+ if(near.sure&&!linking)return enter(near.list[0],{via:'Achado pelo final '+key(q)})
+ return near.list.length?partAlert(key(q),near.list):unknownAlert(key(q))
+}
+// Final do brinco primeiro, depois qualquer parte. Quem é do grupo do manejo vem na frente.
+function partMatches(k){
+ const s=sessions[0],ends=[],has=[],twin=[]
+ if(k.length<2)return {list:[],sure:false}
+ rows.forEach((r,i)=>{const id=key(r[8]);if(id.endsWith(k))ends.push(i);else if(r[36]&&key(r[36])===k)twin.push(i);else if(k.length>2&&id.includes(k))has.push(i)})
+ const first=a=>a.filter(i=>inGroup(rows[i],s)).concat(a.filter(i=>!inGroup(rows[i],s))),exact=twin.concat(ends)
+ return {list:exact.length?first(exact):first(has),sure:exact.length===1&&k.length>2}
+}
+function partAlert(id,list){
+ const s=sessions[0],code=linking||null,more=list.length-5
+ alertBox({quiet:true,title:'Qual é o animal?',big:id,sub:more>0?'Mais '+num(more)+' com esse número. Digite mais um algarismo para reduzir.':'',back:'Corrigir',actions:[
+ ...list.slice(0,5).map(i=>({label:rows[i][8],small:[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
+ {label:'Nenhum destes',run:()=>unknownAlert(id)}]})
 }
 function showGate(){$('result').innerHTML='';$('gate').hidden=false;active=null;ask=null;gateMsg='';$('q').value='';paintGate();focusQ()}
 function notThis(){dirty=false;showGateOrWork()}
 function showGateOrWork(){$('brBig')?showGate():work()}
 // Alerta de tela inteira. As decisões ficam em alertAct para não passar texto livre no botão.
 function alertBox(o){
- warn();alertAct={};if($('gate'))$('gate').hidden=true
+ if(!o.quiet)warn();alertAct={};if($('gate'))$('gate').hidden=true
  const list=(o.actions||[]).filter(Boolean)
  list.forEach((a,i)=>alertAct[i]=a.run)
- $('result').innerHTML='<div class="br brAlert" role="alertdialog" aria-label="'+esc(o.title+', '+o.big)+'"><div class="brTop"><strong><svg viewBox="0 0 32 30" fill="none" aria-hidden="true"><path d="M16 3 30 27H2Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="cut" d="M16 11v7.5M16 22.8v.2" stroke-width="3.2" stroke-linecap="round"/></svg>'+esc(o.title)+'</strong>'+btn(o.back||'Não é este','notThis()','brNo')+'</div>'+
+ $('result').innerHTML='<div class="br brAlert'+(o.quiet?' calm':'')+'" role="alertdialog" aria-label="'+esc(o.title+', '+o.big)+'"><div class="brTop"><strong><svg viewBox="0 0 32 30" fill="none" aria-hidden="true"><path d="M16 3 30 27H2Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="cut" d="M16 11v7.5M16 22.8v.2" stroke-width="3.2" stroke-linecap="round"/></svg>'+esc(o.title)+'</strong>'+btn(o.back||'Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(o.big)+'>'+esc(o.big)+'</h1>'+(o.head?'<h2 class="num">'+esc(o.head)+'</h2>':'')+(o.sub?'<p>'+esc(o.sub)+'</p>':'')+'</div><div class="brActs">'+
  list.map((a,i)=>'<button type="button" class="'+(i?'':'first')+(a.small?'':' slim')+'" onclick="alertAct['+i+']()"><b>'+esc(a.label)+'</b>'+(a.small?'<span>'+esc(a.small)+'</span>':'')+'</button>').join('')+
  (o.same?'<button type="button" id="brSame" class="brCheck" role="checkbox" aria-checked="false" onclick="markSame()"><i></i><span>'+esc(o.same)+'</span></button>':'')+'</div></div>'
@@ -188,7 +205,7 @@ function unknownAlert(id){
  const s=sessions[0],code=linking||null,bad=tagProblem(id,-1),bare=v=>key(v).replace(/^0+(?=.)/,'')
  const like=rows.flatMap((r,i)=>bare(r[8])===bare(id)||id.length>1&&key(r[8]).startsWith(id)?[i]:[]).sort((a,b)=>(bare(rows[b][8])===bare(id))-(bare(rows[a][8])===bare(id))).slice(0,2)
  // Número parecido com o de outro animal sempre pergunta.
- if(guide(s).regras['+novo']&&!bad&&!like.length)return startNew(id,code)
+ if(guide(s).regras['+novo']&&!bad&&!like.length&&!partMatches(id).list.length)return startNew(id,code)
  markSame.on=false
  alertBox({title:'Alerta: não está no rebanho',big:id,sub:bad||'Confira o brinco antes de continuar.',back:'Corrigir',actions:[
  ...like.map(i=>({label:'É o '+rows[i][8],small:lotLabel(rows[i]),run:()=>code&&rows[i][4]?swapAlert(i,code):enter(i,{chip:code})})),
@@ -226,6 +243,10 @@ function lotAlert(r,L){
  {label:'Escolher outro '+w,run:()=>go('',casa,true)}],same:casa?'Fazer igual com os próximos do '+casa:'Fazer igual com os próximos sem '+w})
 }
 
+// Tipo (Reprodução, Engorda) é do cadastro. Categoria (Nulípara, Primípara…) fica no histórico, a não ser que a base já traga categorias nesse campo.
+function isMale(r){return key(r[1])==='MACHO'}
+function baseHasCategory(){return rows.some(r=>lists.Categoria.includes(r[13]))}
+function writesCategory(r){return isMale(r)||(r[13]?lists.Categoria.includes(r[13]):baseHasCategory())}
 // Categoria, raça e implante: do cadastro ou, na falta, do animal anterior.
 function carry(s,r,rec){
  const D=s.defaults||{},past=s.records.filter(z=>z!==rec),last=past.at(-1),same=!last||!r[1]||!last.sexo||last.sexo===r[1]
@@ -236,30 +257,30 @@ function carry(s,r,rec){
  const used=past.filter(z=>z.values['Uso do dispositivo']),before=used.at(-1)?.values['Uso do dispositivo']
  out.impl=f?.values['Uso do dispositivo']?of(f.values['Uso do dispositivo'],'reg'):before?of(before,'ant'):of(D['Uso do dispositivo'],'lote')
  out.impl.mudou=!f&&before&&before!==(used.at(-2)?.values['Uso do dispositivo']||D['Uso do dispositivo']||before)
- const known=lists.Categoria.includes(r[13])?r[13]:recentCategory(s,r)||(d0?'':r[13])
- const lastCat=same&&(novo||rep)?d0?last?.values.Categoria:last?.tipo:''
- out.cat=f&&(f.values.Categoria||!d0&&f.tipo)?of(f.values.Categoria||f.tipo,'reg'):known?of(known,'cad'):lastCat?of(lastCat,'ant'):d0?of(D.Categoria,'lote'):of('','')
+ const known=isMale(r)||lists.Categoria.includes(r[13])?r[13]:recentCategory(s,r)
+ const lastCat=same&&!isMale(r)&&(novo||rep)?last?.values.Categoria||last?.categoria:''
+ out.cat=f&&(f.values.Categoria||f.categoria)?of(f.values.Categoria||f.categoria,'reg'):known?of(known,'cad'):lastCat?of(lastCat,'ant'):d0?of(D.Categoria,'lote'):of('','')
  const lastRace=novo||rep?last?.matrizRaca:''
  out.raca=r[14]?of(r[14],'cad'):f?.matrizRaca?of(f.matrizRaca,'reg'):lastRace?of(lastRace,'ant'):d0?of(D['Raça'],'lote'):of('','')
  out.de=last?nowOf(last).id:''
  return out
 }
-// O cadastro importado pode trazer outra classificação. Nesse caso vale o último D0 da estação.
+// Última categoria informada para a matriz em qualquer manejo recente.
 function recentCategory(s,r){
- const list=cycles().filter(t=>t.farm===s.farm&&t.date<=s.date&&t.ops.includes('D0')&&Date.parse(s.date)-Date.parse(t.date)<200*864e5).sort((a,b)=>b.date.localeCompare(a.date))
- for(const t of list){const z=t.records.find(z=>key(z.id)===key(r[8])&&z.values?.Categoria);if(z)return z.values.Categoria}
+ const list=cycles().filter(t=>t.farm===s.farm&&t.date<=s.date&&Date.parse(s.date)-Date.parse(t.date)<200*864e5).sort((a,b)=>b.date.localeCompare(a.date))
+ for(const t of list){const z=t.records.find(z=>key(z.id)===key(r[8])&&(z.values?.Categoria||z.categoria));if(z)return z.values.Categoria||z.categoria}
  return ''
 }
 function implantOn(s){return isDiagnosis(s.ops)&&s.ops.includes('D0')&&$('withD0')?.value==='1'}
 function hasImplant(s){return fieldNames(s).includes('Uso do dispositivo')&&(!(isDiagnosis(s.ops)&&s.ops.includes('D0'))||implantOn(s))}
 function paintStrip(){
- const s=sessions[0],st=ask.strip,w=lotWord(ask.k),keys=['cat','raca'].concat(hasImplant(s)?['impl']:[])
+ const s=sessions[0],st=ask.strip,w=lotWord(ask.k),names={...stripNames,cat:isMale(rowAt(ask.j))?'Tipo':'Categoria'},keys=['cat','raca'].concat(hasImplant(s)?['impl']:[])
  const lotChanged=ask.j>=0&&key(ask.lot)!==key(ask.casa),L=activeLot(s)
  $('brLot').innerHTML='<button type="button" class="brLotBtn'+(lotChanged||L&&key(ask.lot)!==key(L.name)?' on':'')+'" aria-label="'+esc((ask.k===21?'Local ':'Lote ')+(ask.lot||'não informado'))+'. Tocar para trocar" onclick="openPick(\'lote\')"><span>'+esc(ask.lot||'Sem '+w)+'</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5 8 10.5 13 5.5"/></svg></button>'
  $('brStrip').className='brStrip n'+keys.length
  $('brStrip').innerHTML=keys.map(k=>{
   const v=st[k].v,ant=st[k].o==='ant'&&!ask.mudou[k]
-  return '<button type="button" class="'+(ask.mudou[k]?'on':'')+'" aria-label="'+esc(stripNames[k]+' '+(nice(v)||'não informada')+(ant?', igual ao anterior':'')+'. Tocar para trocar')+'" onclick="openPick(\''+k+'\')"><small>'+stripNames[k]+(ant?'<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a6 6 0 1 0 2-4.5"/><path d="M4.6 1.6v3.4H8"/></svg>':'')+'</small><b class="num'+(nice(v).length>10?' long':'')+'">'+esc(nice(v)||'Informar')+'</b></button>'
+  return '<button type="button" class="'+(ask.mudou[k]?'on':'')+'" aria-label="'+esc(names[k]+' '+(nice(v)||'não informada')+(ant?', igual ao anterior':'')+'. Tocar para trocar')+'" onclick="openPick(\''+k+'\')"><small>'+names[k]+(ant?'<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a6 6 0 1 0 2-4.5"/><path d="M4.6 1.6v3.4H8"/></svg>':'')+'</small><b class="num'+(nice(v).length>10?' long':'')+'">'+esc(nice(v)||'Informar')+'</b></button>'
  }).join('')
  const notes=[]
  if(ask.via)notes.push(['ok','✓ '+ask.via])
@@ -279,14 +300,14 @@ function pickList(k){
  if(k==='lote')return lotNames(ask.k)
  if(k==='impl')return lists['Uso do dispositivo']
  if(k==='raca')return freq(14).slice(0,11)
- return s.ops.includes('D0')?lists.Categoria:[...new Set([...freq(13),...lists.Categoria])]
+ return isMale(rowAt(ask.j))?[...new Set(rows.filter(r=>isMale(r)&&r[13]).map(r=>r[13]))].sort():lists.Categoria
 }
 function openPick(k){
  const now=k==='lote'?ask.lot:ask.strip[k].v,list=pickList(k),r=rowAt(ask.j),id=ask.id||r[8],w=lotWord(ask.k),free=k==='lote'||k==='raca'
- const own=k==='cat'&&sessions[0].ops.includes('D0')&&r[13]&&!lists.Categoria.includes(r[13])
+ const own=k==='cat'&&!writesCategory(r)
  alertAct={};list.forEach((v,i)=>alertAct[i]=()=>choosePick(k,v))
  const box=$('brPick')
- box.innerHTML='<h2>'+(k==='lote'&&ask.k===21?'Local':stripNames[k])+'</h2><p>'+(k==='impl'?'Vale deste animal em diante':own?'Vale para este D0':ask.j<0?'Vai para o cadastro do '+esc(id):'Muda também no cadastro do '+esc(id))+'</p><div class="brOpts'+(list.length%2&&!free?' odd':'')+'">'+
+ box.innerHTML='<h2>'+(k==='lote'&&ask.k===21?'Local':k==='cat'&&isMale(r)?'Tipo':stripNames[k])+'</h2><p>'+(k==='impl'?'Vale deste animal em diante':own?'Fica no histórico do '+esc(id):ask.j<0?'Vai para o cadastro do '+esc(id):'Muda também no cadastro do '+esc(id))+'</p><div class="brOpts'+(list.length%2&&!free?' odd':'')+'">'+
  list.map((v,i)=>'<button type="button" aria-pressed="'+(key(v)===key(now))+'" onclick="alertAct['+i+']()">'+esc(k==='lote'?v:nice(v))+'</button>').join('')+(free?btn(k==='lote'?'Novo '+w:'Outra','otherPick(\''+k+'\')'):'')+'</div><div id="brOther" hidden></div>'+btn(now?'Manter '+esc(k==='lote'?now:nice(now)):'Voltar','closePick()','brKeep')
  $('capture').classList?.add('picking');window.scrollTo(0,0)
 }
@@ -404,7 +425,7 @@ function form(j){
  dirty=false;window.scrollTo(0,0)
 }
 function animalFacts(s,r,j){
- const dg=isDiagnosis(s.ops),a=[['Sexo',nice(r[1])],['Idade',ageText(r[10])],['Chip',r[4]||'Sem chip'],['Mãe',r[28]],['Local',r[21]],['Lote reprodutivo',reproductiveLot(r)!==r[59]?reproductiveLot(r):''],['Último peso',r[51]?r[51]+' kg'+(r[50]?' em '+r[50]:''):''],['Último parto',r[69]],['Última IATF',r[61]],dg&&r[65]?['DG do cadastro',[r[65],r[67]].filter(Boolean).join(' · ')]:null]
+ const dg=isDiagnosis(s.ops),a=[['Sexo',nice(r[1])],['Tipo',isMale(r)||lists.Categoria.includes(r[13])?'':nice(r[13])],['Idade',ageText(r[10])],['Chip',r[4]||'Sem chip'],['Mãe',r[28]],['Local',r[21]],['Lote reprodutivo',reproductiveLot(r)!==r[59]?reproductiveLot(r):''],['Último peso',r[51]?r[51]+' kg'+(r[50]?' em '+r[50]:''):''],['Último parto',r[69]],['Última IATF',r[61]],dg&&r[65]?['DG do cadastro',[r[65],r[67]].filter(Boolean).join(' · ')]:null]
  return '<h3>Deste animal</h3>'+a.filter(x=>x&&x[1]).map(x=>fact(x[0],x[1])).join('')+(j<0?'':pastBox(j))
 }
 function toggleMore(on){$('capture').classList?.toggle('more',on);window.scrollTo(0,0)}
@@ -447,12 +468,13 @@ function confirmRow(){
  }
  saveRow()
 }
+function commonType(r){const n={};for(const x of rows)if(x[13]&&key(x[1])===key(r[1]))n[x[13]]=(n[x[13]]||0)+1;return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||null}
 // Mudanças de identificação e de cadastro que entram junto com o manejo.
 function askEvents(s,r,values){
  const list=[],add=(t,a,b,why,extra)=>list.push(newEvent(t,a,b,why,extra||{},list.length*5)),campos={}
  const cat=values.Categoria||ask.strip.cat.v,race=values['Raça']||ask.strip.raca.v,rep=s.ops.some(x=>femaleOps.includes(x))
  if(ask.j<0){
-  const ficha=draftRow.slice();ficha[13]=cat||null;ficha[14]=race||null
+  const ficha=draftRow.slice();ficha[13]=writesCategory(ficha)?cat||null:commonType(ficha);ficha[14]=race||null
   if(key(ask.lot)!==key(ask.casa))for(const [k,[,v]] of Object.entries(lotFields(ficha,ask.k,ask.lot)))ficha[k]=v
   add('novo',null,{id:ficha[8],rfid:ficha[4]},'Cadastrado no manejo',{ficha});return list
  }
@@ -463,8 +485,7 @@ function askEvents(s,r,values){
   if(now.rfid&&why===wrongChip){add('retirar',now,{id:now.id,rfid:null},why);now={id:now.id,rfid:null}}
   add('chip',now,{id:now.id,rfid:ask.chip},now.rfid?why:'Chip colocado');now={id:now.id,rfid:ask.chip}
  }
- const own=s.ops.includes('D0')&&r[13]&&!lists.Categoria.includes(r[13])
- if(cat&&cat!==r[13]&&!own&&(ask.mudou.cat||!r[13]&&rep))campos[13]=[r[13]||null,cat]
+ if(cat&&cat!==r[13]&&writesCategory(r)&&(ask.mudou.cat||!r[13]&&rep))campos[13]=[r[13]||null,cat]
  if(race&&race!==r[14]&&(ask.mudou.raca||!r[14]&&rep))campos[14]=[r[14]||null,race]
  if(ask.lot&&key(ask.lot)!==key(ask.casa))Object.assign(campos,lotFields(r,ask.k,ask.lot))
  if(Object.keys(campos).length)add('dados',now,now,'Alterado no manejo',{campos})
@@ -517,7 +538,7 @@ function saveRow(){
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
  if(!z){z={};s.records.push(z)}
- Object.assign(z,{id:r2[8],rfid:r2[4],local:r2[21],loteIA:values['Lote IATF']||r2[59],loteReprodutivo:reproductiveLot(r2),tipo:ask.strip.cat.v||r2[13],sexo:r2[1]})
+ Object.assign(z,{id:r2[8],rfid:r2[4],local:r2[21],loteIA:values['Lote IATF']||r2[59],loteReprodutivo:reproductiveLot(r2),tipo:r2[13],categoria:isMale(r2)?'':ask.strip.cat.v,sexo:r2[1]})
  if(lotOnly)z.deFora=true;else delete z.deFora
  if(s.ops.includes('Parto')){const m=calfEvent(s,r2,values);if(m)issues.push(m)}
  if(s.ops.includes('IATF')||s.ops.includes('Retirada')){
@@ -569,7 +590,7 @@ function refreshAnimal(){
  const r=rowAt(ask.j),casa=homeLot(r,ask.k),strip=ask.strip
  if(key(ask.lot)===key(ask.casa))ask.lot=casa
  ask.casa=casa
- if(!ask.mudou.cat&&r[13]&&(!s.ops.includes('D0')||lists.Categoria.includes(r[13])))strip.cat={v:r[13],o:'cad'}
+ if(!ask.mudou.cat&&r[13]&&writesCategory(r))strip.cat={v:r[13],o:'cad'}
  if(!ask.mudou.raca&&r[14])strip.raca={v:r[14],o:'cad'}
  ask.fill={values,...keep};ask.sel={strip};ask.redo=true
  form(ask.j);syncStrip();dirty=true

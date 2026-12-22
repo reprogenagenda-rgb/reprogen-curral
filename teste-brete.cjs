@@ -12,6 +12,7 @@ for(const f of ['config','nuvem'])run(fs.readFileSync('dist/'+f+'.js','utf8'))
 ctx.confirm=()=>true;ctx.alert=m=>{throw Error(m)}
 const A='Multíparas 01',B='Novilhas 02',chip=k=>'076'+String(k).padStart(12,'0')
 const row=(id,c,cat,lot,race='NELORE',sex='FÊMEA',local='Açude')=>{const r=Array(72).fill(null);r[0]='F';r[1]=sex;r[4]=c;r[8]=id;r[13]=cat;r[14]=race;r[21]=local;r[59]=lot;r[42]=lot;return r}
+let herdPlus
 ctx.herd=[row('3082',chip(3082),'Multípara',A),row('3087',null,'Multípara',A),row('3104',null,'Primípara',A),row('0308',null,'Multípara',A),row('4521',chip(4521),'Nulípara',B),row('4522',null,'Nulípara',B),row('4530',null,'Nulípara',B,'ANGUS X NELORE'),row('7001',null,null,A,null),row('T12',null,'Touro',null,'NELORE','MACHO','Pasto Novo'),row('8001',null,'REPRODUÇÃO',A)]
 let n=0
 function open(ops,lot=A,defaults){
@@ -78,7 +79,22 @@ read('5012');assert.match(alerta(),/não está no rebanho/);run('markSame.on=tru
 assert.equal(run('rows.length'),all+1);assert.equal(cell('5012',59),A);assert.equal(cell('5012',13),'Multípara');assert.equal(cell('5012',1),'FÊMEA');assert.equal(count(),'6 de 7')
 run('undoLast()');load();assert.equal(run('rows.length'),all);assert.equal(run('ask.j'),-1);set(ok);run('confirmRow()');assert.equal(run('rows.length'),all+1)
 read('5013');assert.equal(alerta(),'');run('notThis()');assert.equal(run('rows.length'),all+1)
-read('30');assert.match(alerta(),/É o 3082/);run('notThis()');read('308');assert.match(alerta(),/É o 0308/);run('notThis()')
+read('08');assert.match(alerta(),/Qual é o animal/);run('notThis()');read('308');assert.equal(alerta(),'');assert.equal(run('rows[ask.j][8]'),'0308');assert.match(notes(),/Achado pelo final 308/);run('notThis()')
+// Final do brinco: um só abre, vários perguntam e nunca vira animal novo sozinho.
+herdPlus=[...plain(run('herd')),row('423463',null,'REPRODUÇÃO',B),row('523463',null,'REPRODUÇÃO',A),row('423460',null,'REPRODUÇÃO',A)]
+{const keep=ctx.herd;ctx.herd=herdPlus
+open(['Pesagem']);run("setGuide({regras:{'+novo':'novo'}})");const total=run('rows.length')
+read('3463');assert.match(alerta(),/Qual é o animal/);assert.match(alerta(),/523463.*423463/);act('423463');assert.match(alerta(),/Alerta: outro lote/);act('Manter');run('notThis()')
+read('3460');assert.equal(alerta(),'');assert.equal(run('rows[ask.j][8]'),'423460');run('notThis()')
+read('346');assert.match(alerta(),/423460/);act('Nenhum destes');assert.match(alerta(),/não está no rebanho/);run('notThis()')
+read('9999');assert.equal(run('ask.j'),-1);run('notThis()');assert.equal(run('rows.length'),total)
+// Tipo do cadastro não vira categoria: ela fica no histórico e aparece no manejo seguinte.
+ctx.herd=herdPlus.map(r=>{r=r.slice();r[13]=r[1]==='MACHO'?'REPRODUTOR':'REPRODUÇÃO';return r})
+open(['Pesagem']);read('423460');assert.equal(strip().cat,'');assert.deepEqual(plain(run("pickList('cat')")),plain(run('lists.Categoria')));run("choosePick('cat','Primípara')");set(base);run('confirmRow()');assert.equal(cell('423460',13),'REPRODUÇÃO');assert.equal(S().ident,undefined);assert.equal(rec().categoria,'Primípara');run('finish();setup()')
+run("toggle(op.indexOf('DG 30–60'))");el('team').value='T';run('start();beginWork()');el('dgPast').dataset={};read('423460');assert.equal(strip().cat,'Primípara');run('notThis()')
+read('T12');act('Deixar sem lote');assert.equal(strip().cat,'REPRODUTOR');run('notThis()')
+open(['Vacina']);read('3087');set({Vacina:'X'});run('confirmRow()');read('7777');act('É animal novo');set({Vacina:'X'});run('confirmRow()');assert.equal(cell('7777',13),'REPRODUÇÃO')
+ctx.herd=keep}
 // D0 formando lote novo a partir de outro: conta quem veio do grupo.
 open(['D0'],B,{...D,'Lote IATF':'Paridas mês 01'});read('4521');assert.match(alerta(),/Este manejo é do Paridas mês 01/);run('markSame.on=true');act('Passar');set(ok);run('confirmRow()');assert.equal(rec().values['Lote IATF'],'Paridas mês 01');assert.equal(cell('4521',59),'Paridas mês 01');assert.equal(count(),'1 de 3')
 read('4522');assert.equal(alerta(),'');assert.match(notes(),/Também sai do Novilhas 02/);set(ok);run('confirmRow()');assert.equal(count(),'2 de 3')

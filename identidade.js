@@ -119,7 +119,7 @@ function who(){
  if(!inDesk()&&s&&!s.end)return s.team
  return typeof profile!=='undefined'&&profile?.user?.email?.split('@')[0]||sessions.find(s=>s.team)?.team||'Consulta'
 }
-var registryOp='Cadastro',registryFields=[[36,'ID secundário'],[2,'SISBOV'],[38,'Nome'],[1,'Sexo'],[14,'Raça'],[13,'Categoria'],[10,'Nascimento'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai'],[59,'Lote']]
+var registryOp='Cadastro',registryFields=[[36,'ID secundário'],[2,'SISBOV'],[38,'Nome'],[1,'Sexo'],[14,'Raça'],[13,'Tipo ou categoria'],[10,'Nascimento'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai'],[59,'Lote']]
 function fieldLabel(k){return registryFields.find(f=>f[0]===k)?.[1]||({42:'Lote reprodutivo',21:'Local'})[k]||cols[k]}
 function isRegistry(s){return s.ops.length===1&&s.ops[0]===registryOp}
 function trailFacts(p,j){
@@ -266,7 +266,7 @@ function openEditor(j,preset={}){
   let input='<input id="ed'+k+'" autocomplete="off" '+(k===4||k===2?'inputmode="numeric"':'autocapitalize="characters"')+' value="'+esc(v)+'" '+extra+'>'
   if(k===1)input='<select id="ed1">'+option('','Não informado',v)+option('FÊMEA','Fêmea',v)+option('MACHO','Macho',v)+'</select>'
   if(k===10)input='<input type="date" id="ed10" max="'+localDay()+'" value="'+esc(damDate(v))+'">'
-  if(k===13)input='<select id="ed13">'+option('','Não informada',v)+[...new Set([v,...lists.Categoria].filter(Boolean))].map(x=>option(x,x,v)).join('')+'</select>'
+  if(k===13)input='<select id="ed13">'+option('','Não informada',v)+[...new Set([v,...tagPlan().rows.map(x=>x[13]),...(baseHasCategory()?lists.Categoria:[])].filter(Boolean))].map(x=>option(x,x,v)).join('')+'</select>'
   if([14,59].includes(k))input='<input id="ed'+k+'" autocomplete="off" list="edl'+k+'" value="'+esc(v)+'"><datalist id="edl'+k+'">'+uniq(k).map(x=>option(x,x)).join('')+'</datalist>'
   return '<div class="edF" id="edF'+k+'"><label>'+label+input+'</label><small class="was" id="edWas'+k+'"></small><div class="edMsg" id="edMsg'+k+'" role="status"></div></div>'
  }

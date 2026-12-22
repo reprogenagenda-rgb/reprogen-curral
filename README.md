@@ -10,6 +10,12 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.21 · Busca pelo final do brinco (em teste)
+
+- Digitar o final do brinco encontra o animal. Se houver só um com três ou mais algarismos, ele abre e o número inteiro aparece para conferir. Se houver vários, o aplicativo pergunta, com os do lote do manejo primeiro. O ID secundário exato também é aceito.
+- Número parecido com o de um animal do rebanho nunca vira cadastro novo sem confirmação.
+- O **Tipo** do cadastro (Reprodução, Engorda) deixa de ser trocado pela categoria. A categoria da matriz fica no histórico e volta nos manejos seguintes. Bases que já trazem categorias nesse campo continuam como antes.
+
 ## Versão 1.20 · Tela do brete em todos os manejos
 
 D0, IATF, diagnósticos, pesagem, ECC, desmama, parto, ressincronização, aborto, vacina, vermífugo e retirada usam a mesma sequência: número, animal, **Confirmar**, próximo. Só mudam as perguntas de cada manejo.
