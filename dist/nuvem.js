@@ -304,7 +304,7 @@ function renderReport(){
  }).join('')
  const outcomes=data.map(r=>dgClass(r.values.Resultado)),positives=outcomes.filter(x=>x==='prenhe').length
  const result=s.ops.some(x=>/^DG/.test(x))?positives+' prenhes · '+data.filter(z=>/^0/.test(z.values.Resultado)).length+' vazias'+(s.ops.includes('D0')?' · '+data.filter(z=>hasD0(s,z)).length+' novos D0':''):s.ops.includes('IATF')?data.filter(r=>validBull(r.values.Touro)).length+' com touro':''
- return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros · '+esc(result)+'<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+(s.ops.some(k=>['IATF','D0'].includes(k))?btn('Excel Concept Plus · sessão completa','exportConcept('+i+',true)'):'')+'</details>'
+ return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros · '+esc(result)+'<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+(isDiagnosis(s.ops)?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',true,true)'):'')+(s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z))?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Excel Concept Plus · sessão completa','exportConcept('+i+',true)'):'')+'</details>'
  }).join('')
  $('totals').innerHTML='<div class="kpis">'+[['IATF lançadas',ia],['DG lançados',ndg],['Com pendência',issues],['A enviar · aparelho',queue().filter(s=>(!farm||s.farm===farm)).length]].map(([a,b])=>'<div class="panel"><small>'+a+'</small><b>'+num(b)+'</b></div>').join('')+'</div><h2>Prenhez entre DG conclusivos · '+(p+v?Math.round(100*p/(p+v))+'%':'—')+'</h2><div class="meter"><span style="width:'+100*p/(p+v||1)+'%"></span><i style="width:'+100*v/(p+v||1)+'%"></i></div><h2>Sessões recebidas</h2>'+(items||'<p>Nenhuma sessão encontrada. Encerre um manejo no Curral e sincronize usando esta conta.</p>')
 }
@@ -1320,16 +1320,36 @@ function conceptRows(s,history=sessions){
  }
  return lines
 }
-function exportConcept(i,desk=false){
+// Uma linha por IATF efetivamente vinculada ao diagnóstico desta sessão.
+function examBook(s,history){
+ const lines=Array.from({length:6},()=>[])
+ lines.push(conceptHeaders)
+ for(const z of s.records){
+  if(!z.iaRef||z.iaRef==='natural')continue
+  const t=history.find(t=>t.envio===z.iaRef&&t.farm===s.farm&&t.ops.includes('IATF')&&t.date<=s.date)
+  const r=t?.records.find(r=>cycleMatch(s,z,t,r))
+  if(!r&&z.iaSnapshot&&z.iaRef==='ficha:'+z.iaSnapshot.date&&z.iaSnapshot.date<=s.date){
+   const ia={envio:z.iaRef,farm:s.farm,base:s.base,date:z.iaSnapshot.date,ops:['IATF'],records:[{id:z.id,rfid:z.rfid,matrizRaca:z.matrizRaca,loteIA:z.iaSnapshot.lot,values:z.iaSnapshot.values}]}
+   lines.push(conceptRows(ia,history)[7]);continue
+  }
+  if(!r)continue
+  const row=conceptRows({...t,records:[r]},history)[7]
+  if(row)lines.push(row)
+ }
+ return lines
+}
+function exportConcept(i,desk=false,exam=false){
  const history=desk?packages:cycles(),s=history[i]
  if(!s?.records.length)return alert('Não há matrizes para exportar.')
- const lines=conceptRows(s,history),records=lines.slice(7)
+ const lines=exam?examBook(s,history):conceptRows(s,history),records=lines.slice(7)
+ if(exam&&!records.length)return alert('Não há IATF vinculada disponível para este DG. Confira o histórico da fazenda.')
+ if(exam&&records.length<s.records.length&&!confirm((s.records.length-records.length)+' registros sem IATF disponível ficarão de fora. Exportar somente os vinculados?'))return
  if(!records.length)return alert('Não há implantes nesta sessão. Exporte o DG pela IATF vinculada.')
  const missing=records.filter(r=>!r[16]||!r[20]||!r[23]||!r[24]).length
  const pending=records.filter(r=>!r[33]).length
  if(!confirm('Exportar '+records.length+' matrizes de '+s.farm+'? '+missing+' sem D0, IA ou identificação completa do touro. '+pending+' sem DG final conclusivo. Somente etapas vinculadas são reunidas. Confira os campos em branco.'))return
  const a=document.createElement('a')
- a.download='CONCEPT_PLUS_'+s.date+'.xlsx'
+ a.download='CONCEPT_PLUS_'+(exam?'DG_':'')+s.date+'.xlsx'
  a.href=URL.createObjectURL(excelBook(lines,'CONCEPT PLUS'));a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }

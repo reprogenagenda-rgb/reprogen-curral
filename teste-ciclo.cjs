@@ -73,3 +73,24 @@ for(const op of ['D0','IATF']){
  assert.equal(row[7],'A10')
  assert.equal(row[op==='D0'?20:16],'')
 }
+// Sessão mista com DG importado, confirmação, vazia e reimplante.
+run(`{
+ const farm='MODELO',base='ref',date='2026-12-22'
+ const sheets=['A','B','C'].map(id=>({id,date:'2026-09-01',bull:'TOURO',tech:'Equipe',dg:''}))
+ const imported=fieldCycles(farm,[{farm:'OUTRA',base,envio:'old',ops:['IATF'],end:date}],sheets)
+ const ia=imported[0]
+ const mixed={farm,base,envio:'dg',ops:['DG 30–60','D0'],date,end:date,records:sheets.map(({id},i)=>({id,iaRef:ia.envio,dgStage:'initial',newD0:i===2,values:{Resultado:i?'0 · Vazia':'1 · Prenhe',...(i===2?{Protocolo:'5P','Ordem IATF':'IATF2'}:{})}}))}
+ const second={...mixed,date:'2027-01-01',envio:'next',ops:['IATF'],records:[{id:'C',d0Ref:'dg',values:{Touro:'OUTRO'}}]}
+ const again={...mixed,envio:'again',date:'2027-01-10',records:[{...mixed.records[0],dgStage:'final'}]}
+ const confirm={...again,envio:'confirm',date:'2027-02-20'}
+ const all=[confirm,again,second,mixed,ia]
+ const report=conceptRows(mixed,all)
+ const result=examBook(mixed,all)
+ const old=packages
+ packages=[mixed,second,again,confirm]
+ const evts=rpEvents({h:{fazenda:farm},animals:[],sheets})
+ packages=old
+ globalThis.checks=[imported.length,report.length,report[7][7],report[7][20],result.length,result[7][31],result[7][32],result[8][31],evts.length,evts.find(e=>e.id==='A').exams.length,evts.filter(e=>e.id==='C').map(e=>e.status).join(','),fieldCycles(farm,[],[sheets[0],sheets[0]])[0].records.length]
+}`)
+assert.deepEqual(Array.from(ctx.checks),[1,8,'C','01/01/2027',10,'1','20/02/2027','0',4,3,'vazia,aguarda',0])
+console.log('OK · histórico por fazenda, IATF importada, três DG, D0 individual e segunda rodada')
