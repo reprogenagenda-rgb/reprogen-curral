@@ -62,8 +62,9 @@ with sync_playwright() as pw:
  assert not p.locator('#f65').count() and p.evaluate('!(65 in filters)')
  p.evaluate("rows[0][65]='Positivo';rows[0][67]='12/01/2026'")
  p.locator('#team').fill('Teste')
- for i,v in enumerate(['2026','PA','Irituia','Norte','Grupo 1']):p.locator('#svc'+str(i)).fill(v)
+ for i,v in enumerate(['2026','PA','Irituia','Norte']):p.locator('#svc'+str(i)).fill(v)
  p.locator('#start').click()
+ p.locator('#lot0').fill('Grupo 1')
  p.locator('#lot1').fill('5P')
  p.locator('#lot2').fill('Teste')
  for i,v in [(3,'Novo'),(4,'Nulípara'),(6,'NÃO')]:p.locator('#lot'+str(i)).select_option(v)
@@ -89,4 +90,37 @@ with sync_playwright() as pw:
  assert p.locator('#v0').input_value()==''
  assert not errors,errors
  print('OK · DG somente no diagnóstico, sem herdar resultado antigo')
+ p.get_by_text('Prenha',exact=True).click()
+ p.get_by_text('Salvar e próximo').click()
+ p.get_by_text('Resumo',exact=True).first.click()
+ p.get_by_text('Encerrar sessão',exact=True).click()
+ p.reload()
+ p.get_by_text('DG + Ressincronização',exact=True).click()
+ p.locator('#team').fill('Teste')
+ p.locator('#start').click()
+ p.locator('#lot0').fill('Grupo 1')
+ p.locator('#lot1').fill('5P')
+ p.locator('#lot3').select_option('Novo')
+ p.get_by_text('Usar neste lote e recolher').click()
+ p.locator('#q').fill('A001')
+ p.get_by_text('Permanece prenha',exact=True).click()
+ assert not p.locator('#implantBody').is_visible()
+ p.get_by_text('Salvar e próximo').click()
+ p.locator('#q').fill('A002')
+ p.get_by_text('Vazia',exact=True).click()
+ assert p.locator('#implantBody').is_visible()
+ p.get_by_text('Só DG',exact=True).click()
+ assert not p.locator('#implantBody').is_visible()
+ p.get_by_text('Salvar e próximo').click()
+ p.locator('#q').fill('0023')
+ p.get_by_text('Vazia',exact=True).click()
+ p.get_by_text('3,25',exact=True).click()
+ p.get_by_text('Com CL',exact=True).click()
+ p.get_by_text('Salvar DG + novo D0',exact=True).click()
+ assert p.locator('#q').input_value()==''
+ assert p.evaluate("sessions[0].records.map(z=>z.newD0)") == [False,False,True]
+ assert p.evaluate("conceptRows(sessions[0]).slice(7).map(r=>r[7])")==['0023']
+ assert p.evaluate("sessions[0].records[0].dgStage")=='final'
+ assert not errors,errors
+ print('OK · confirmação, só DG, novo D0 e exportação individual offline')
  b.close()

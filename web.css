@@ -182,3 +182,13 @@ body:has(.pesoFull[open]){overflow:hidden}
 .rpFoot summary{color:var(--muted);font-weight:600}.rpFoot p{margin:8px 0 0}
 @media(max-width:690px){.rpKpi{flex:1 1 140px;padding:12px 14px}.rpCard{padding:15px;flex-basis:100%}.rpFilters{width:100%}.rpFilters select{flex:1 1 140px;max-width:none;min-width:0}}
 @media print{.desk:has(.animalPaper) #repro{display:none!important}.rpFilters{display:none}}
+[hidden]{display:none!important}
+.dgTotals{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:10px 0;background:#191e25;padding:12px 0;border-radius:14px;text-align:center}
+.dgTotals span{font-size:12px;color:#bbc4cf}.dgTotals b{display:block;font-size:22px;color:white}
+.dgTotals span:nth-child(2) b{color:#65e1b0}.dgTotals span:nth-child(3) b{color:#ff8d87}.dgTotals span:last-child b{color:#ffba43}
+#dgButtons button:first-child{background:#102c24;color:#65e1b0;border-color:#277157}
+#dgButtons button:nth-child(2){background:#311e22;color:#ff8d87;border-color:#864346}
+#dgButtons button[aria-pressed=true],#dgAction button[aria-pressed=true]{background:#ffba43;color:#141518}
+#dgButtons button:first-child[aria-pressed=true]{background:#65e1b0;color:#102c24}
+#dgButtons button:nth-child(2)[aria-pressed=true]{background:#ff8d87;color:#311e22}
+#dgButtons button{min-height:60px;padding:8px;font-size:17px}

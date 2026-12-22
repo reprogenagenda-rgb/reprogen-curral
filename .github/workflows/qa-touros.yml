@@ -16,12 +16,12 @@ jobs:
           python build.py
           git diff --exit-code --stat dist/
           for f in teste*.cjs; do node "$f"; done
-      - name: Verificar a atualização móvel 1.17 para 1.18
+      - name: Verificar a atualização móvel 1.18 para 1.19
         run: |
           mkdir old114
-          git fetch --depth=1 origin 1a025975e2f4057d040f22f107be4f3053d38b8b
+          git fetch --depth=1 origin 5ce70dcdbc4c41f0fee01041cb1d98b11271d542
           for f in nuvem.js sw.js; do git show "FETCH_HEAD:dist/$f" > "old114/$f"; done
-          sed "s/'1.14'/'1.17'/g" teste-mobile.py > teste-anterior.py
+          sed "s/'1.14'/'1.18'/g" teste-mobile.py > teste-anterior.py
           python -m pip install playwright
           python teste-anterior.py
           python teste-curral.py
