@@ -216,7 +216,7 @@ section.panel>p{margin:14px 0}
 .danger{color:#ff9d8c;border-color:#5b3029;background:#241819}
 .card,.item,.choice,.desk nav button{transition:background-color .15s,border-color .15s,color .15s}
 @media(hover:hover){.card:not(.primary):hover{border-color:#4a535e;background:#20262d}.read:hover{border-color:#4a7d71}.item:hover{color:var(--g)}.primary:hover{filter:brightness(1.06)}}
-.tagPair{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;margin:4px 0 14px}.tagPair>div{background:#12161b;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}.tagPair small{letter-spacing:.2px;text-transform:none;font-size:12px}.tagPair b{display:block;font-size:19px;color:var(--g);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tagPair>div+div b{color:var(--green);font-size:17px}.tagPair .off b{color:var(--muted)}.noChip{display:block;font-size:12px;font-weight:400}#identBox button,#result .panel>button{margin-top:10px}#identBox label+label,#newBox label+.grid,#result .panel>label{margin-top:10px}#idMsg:not(:empty){margin-top:12px;font-size:15px}#idMsg p{color:inherit}
+.noChip{display:block;font-size:12px;font-weight:400}.cad{margin-top:14px}.cadRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;border-top:1px solid var(--line);padding:10px 0}.cadRow span{font-size:13px;color:var(--muted);grid-column:1}.cadRow b{grid-column:1;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.cadRow b.dim{font-size:17px}.cadRow .cadBtn{grid-column:2;grid-row:1/3;width:auto;min-width:92px;color:var(--g)}.cadForm{background:#12161b;border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 14px}.cadForm button,#result .panel>button,#herdList .panel>button{margin-top:10px}.cadForm label+label,#newBox label+.grid,.panel>label{margin-top:10px}.cadMore{margin-top:4px}.cadPast{margin-bottom:0}#idMsg:not(:empty){margin-top:12px;font-size:15px}#idMsg p{color:inherit}@media print{.cad button,.cadForm,.cad .notice{display:none!important}}
 body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
 .central #app{max-width:none;padding:22px 3%}
 .central .desk *{min-width:0;overflow-wrap:anywhere}
@@ -371,15 +371,15 @@ function $(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function key(v){return String(v||'').trim().toUpperCase()}
 function num(n){return n.toLocaleString('pt-BR')}
-function icon(k){var paths={home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',tag:'M3 12V3h9l9 9-9 9zM7.5 7.5h.01',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
+function icon(k){var paths={home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
 function btn(label,fn,cls){return '<button type="button" class="'+(cls||'')+'" onclick="'+fn+'">'+label+'</button>'}
 var db=JSON.parse($('db').textContent),cols=db[0],rows=db[1],lookup=Object.create(null),storeKey='rp-modelo-sessoes-1',sessions=[],page='',current=null,selection=[],matches=[],limit=25,filters={},draft={},dirty=false,active=null;
-var op=['D0','IATF','DG 30–60','DG final','Pesagem','ECC','Desmama','Parto','Ressinc','Aborto','Vacina','Vermífugo','Retirada','Brinco e chip'],identOp='Brinco e chip';
+var op=['D0','IATF','DG 30–60','DG final','Pesagem','ECC','Desmama','Parto','Ressinc','Aborto','Vacina','Vermífugo','Retirada'];
 var fields=[
  ['Protocolo','Uso do dispositivo','Ciclicidade','Fabricante','Categoria','Indução','Protocolo de indução','Último parto','Ordem IATF','Ressincronização','ECC','Raça','Lote IATF'],
  ['Touro','Inseminador','Partida','Cio','GnRH'],
- ['Resultado','Ciclicidade DG'],['Resultado','Ciclicidade DG','Origem da prenhez'],['Peso (kg)'],['ECC'],['Peso (kg)','Destino'],['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto'],['Dia da ressinc','Uso do dispositivo'],['Fase estimada'],['Vacina','Dose da vacina'],['Vermífugo','Dose do vermífugo'],['Dispositivo retirado'],[]];
+ ['Resultado','Ciclicidade DG'],['Resultado','Ciclicidade DG','Origem da prenhez'],['Peso (kg)'],['ECC'],['Peso (kg)','Destino'],['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto'],['Dia da ressinc','Uso do dispositivo'],['Fase estimada'],['Vacina','Dose da vacina'],['Vermífugo','Dose do vermífugo'],['Dispositivo retirado']];
 var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ressincronização':['R14','R22','R23','R30'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG','Descarte'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Dia da ressinc':['R14','R22','R23','R30'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea']};
 var catalog={42:'Lote reprodutivo',21:'Localidade atual',59:'Lote da estação de monta IA',1:'Sexo',65:'Último DG do cadastro'},counts={},legacy=[];
 try{sessions=JSON.parse(localStorage.getItem(storeKey)||'[]');legacy=JSON.parse(localStorage.getItem('rp-cp-20261218-local')||'[]')}catch(e){}
@@ -402,17 +402,18 @@ function home(){
  var s=sessions[0],ongoing=s&&!s.end;
  show('home',toolsBar()+'<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.length],['Fêmeas',counts[1]['FÊMEA']],['Machos',counts[1].MACHO]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
  btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
- btn('<span class="symbol">'+icon('find')+'</span><div><b>Só consultar</b><p>Busque por brinco ou RFID e veja a ficha sem alterar dados.</p></div>'+icon('go'),'readOnly()','card read')+(ongoing?'':btn('<span class="symbol">'+icon('tag')+'</span><div><b>Brinco e chip</b><p>Ligue o chip ao brinco visual, troque o que caiu ou mude o número.</p></div>'+icon('go'),'identStart()','card'))+'</div>'+
+ btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha, coloque ou troque o chip, mude o número e complete o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
  (true?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div><div class="foot">A sessão vai à Central após o encerramento e a sincronização.</div>')
+ if(typeof sendPending==='function')sendPending()
 }
 function filterFields(ids){return ids.map(function(k){return '<label>'+catalog[k]+'<select id="f'+k+'" onchange="applyFilters()"><option value="">Todos</option>'+Object.keys(counts[k]).sort(function(a,b){return a.localeCompare(b,'pt-BR',{numeric:true})}).map(function(x){return option(x,x+' ('+num(counts[k][x])+')',filters[k])}).join('')+'</select></label>'}).join('')}
 function inside(r,f){return Object.keys(f).every(function(k){return !f[k]||value(r,k)===f[k]})}
 function applyFilters(){Object.keys(catalog).forEach(function(k){if($('f'+k))filters[k]=$('f'+k).value});if(page==='setup')preview();else search()}
 function searchBox(){return '<div class="search">'+icon('find')+'<input id="q" placeholder="Brinco ou RFID" aria-label="Brinco ou RFID" autocomplete="off" autocapitalize="characters" oninput="search()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();readEnter(this)}"><button aria-label="Limpar" onclick="clearQ()">×</button></div>'}
 function clearQ(){if(!leave())return;$('q').value='';search();window.scrollTo(0,0);$('q').focus()}
-function readOnly(){if(!leave())return;filters={};show('read','<div class="line mint">'+icon('lock')+'<b>Somente leitura</b></div><h2>Consultar rebanho</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1,65])+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
+function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1,65])+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
 function search(){
  if(page==='work'&&$('q').value)$('feedback').textContent='';var q=key($('q').value),j=find(q),s=page==='work'?sessions[0]:null;
  if(dirty){$('q').value=rows[active][8];return}
@@ -425,22 +426,20 @@ function renderList(){var s=page==='work'?sessions[0]:null,typed=$('q').value.tr
  if(!matches.length&&typed){$('result').innerHTML=unknownBox(typed);return}
  $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+(s?'Grupo selecionado · Busca exata em toda a fazenda':'Resultado com os filtros atuais')+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+(s&&previous(s,j)?' · ✓':'')+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
-function animalCard(j){
- var r=rows[j],title='<div class="panel"><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p>'+(page==='work'&&identSession(sessions[0])?'':'<p class="'+(r[4]?'mint':'')+'">'+esc(r[4]?'Chip '+r[4]:'Sem chip eletrônico')+'</p>');
+function animalCard(j,opened){
+ var r=rows[j],read=page==='read',head='<div class="panel"><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p>';
+ if(read)return head+registryBox(j)+'</div>';
  const diagnosis=page==='work'&&isDiagnosis(sessions[0].ops)
  const previousDG=diagnosis&&r[65]?['DG do cadastro',r[65],r[67]].filter(Boolean).join(' · '):''
- const history=page==='read'||diagnosis?[4,10,28,42,59,61,65,67,69,51]:[4,10,28,42,59,61,69,51]
- return title+(page==='work'?'<p>'+esc([r[59],previousDG,r[51]?r[51]+' kg':''].filter(Boolean).join(' · '))+'</p>':'')+'<details><summary>Identificação e histórico</summary>'+history.filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+trailFacts(plan,j)+'</details></div>';
+ const history=diagnosis?[10,28,42,59,61,65,67,69,51]:[10,28,42,59,61,69,51]
+ return head+'<p>'+esc([r[59],previousDG,r[51]?r[51]+' kg':''].filter(Boolean).join(' · '))+'</p><details id="cadWrap"'+(opened?' open':'')+'><summary>Cadastro do animal · '+(r[4]?'chip …'+esc(chipKey(r[4]).slice(-6)):'sem chip')+'</summary>'+registryBox(j)+history.filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+'</details></div>';
 }
 function openRow(j,typed){
- var r=rows[j];active=j;identMode='';if(!typed){$('q').value=r[8];window.scrollTo(0,0)}
+ var r=rows[j];active=j;if(!typed){$('q').value=r[8];window.scrollTo(0,0)}
  var card='<div id="cardBox">'+animalCard(j)+'</div>';
  if(page==='read'){
  $('result').innerHTML=card+[['Cadastro e genealogia',0,48],['Pesagens e medições',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(function(g){return '<details><summary>'+g[0]+'</summary>'+cols.slice(g[1],g[2]).map(function(c,k){return fact(c,r[k+g[1]])}).join('')+'</details>'}).join('')+btn('Consultar outro animal','clearQ()')
- }else if(page==='work'&&identSession(sessions[0])){
- $('result').innerHTML=(inside(r,sessions[0].filters)?'':'<div class="notice">Animal fora do grupo selecionado. Confira o lote.</div>')+identBox(j)+card+btn('Outro animal','clearQ()')
- if(!typed)focusIdent()
- }else if(page==='work')form(j,card+identBox(j))
+ }else if(page==='work')form(j,card)
 }
 function localDay(){
  var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)
@@ -646,7 +645,6 @@ function start(){
  if(page!=='setup'||$('start').disabled)return;
  if(!$('date').value||!$('team').value.trim()){$('warning').textContent='Preencha a data e o responsável pela sessão.';return}
  var s={envio:crypto.randomUUID(),base:activeBase,date:$('date').value,team:$('team').value.trim(),farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)}).length,records:[]}
- if(s.ops.includes(identOp)&&s.ops.length>1){$('warning').textContent='Abra Brinco e chip sozinho. Nos outros manejos, use a opção Brinco e chip dentro da ficha.';return}
  if(isDiagnosis(s.ops)&&s.ops.includes('D0')&&s.ops.length>2){$('warning').textContent='Use DG + D0 sem outras atividades nesta sessão.';return}
  if(s.ops.filter(k=>['D0','Retirada','IATF'].includes(k)).length>1||s.ops.includes('IATF')&&s.ops.some(k=>k.startsWith('DG'))){$('warning').textContent='Registre as etapas em sessões separadas para preservar cada data.';return}
  if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
@@ -776,7 +774,7 @@ function saveRow(){
 function pending(s){return s.records.filter(function(r){return r.issues.length})}
 function historyPage(){
  if(!leave())return;
- show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div class="panel">'+(sessions.map(function(s,i){return btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
+ show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div class="panel">'+(sessions.map(function(s,i){return isRegistry(s)?'':btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+registryLog()+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
 }
 function summary(i){
  if(!leave())return;
@@ -788,7 +786,8 @@ function summary(i){
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
  (typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+'<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
-function identSummary(s){return s.ident?.length?'<h2>Brincos e chips · '+s.ident.length+'</h2><div class="panel">'+s.ident.map(e=>fact(e.motivo,identText(e))).join('')+'</div>':''}
+function registryLog(){const a=sessions.filter(isRegistry).flatMap(s=>s.ident).reverse();return a.length?'<details><summary>Atualizações de cadastro · '+a.length+'</summary>'+a.map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')+'</details>':''}
+function identSummary(s){return s.ident?.length?'<h2>Atualizações de cadastro · '+s.ident.length+'</h2><div class="panel">'+s.ident.map(e=>fact(e.motivo,identText(e))).join('')+'</div>':''}
 function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));if(typeof needsBull==='function'&&next[0].records.some(needsBull)){
  if(!confirm('Existem touros pendentes. Encerrar e guardar a sessão neste aparelho até completar os touros?'))return
  next[0].holdBull=true
@@ -796,9 +795,9 @@ function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lança
  next[0].end=new Date().toISOString();if(put(next)){summary(0);sendPending()}}}
 function backup(i){var s=sessions[i],a=document.createElement('a');a.download='Reprogen_Curral_'+s.date+'_'+s.start.replace(/\D/g,'')+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
 window.onbeforeunload=function(e){if(dirty){e.preventDefault();e.returnValue=''}}
-// Identificação · o brinco visual é a identidade e o chip se liga a ele.
-// Cada troca vira um evento na sessão (s.ident). A base importada nunca é alterada.
-var baseRows=rows,plan=null,farmPast=[]
+// Cadastro do animal · o brinco visual é a identidade e o chip se liga a ele.
+// Toda ficha aberta, no Curral ou na Central, permite atualizar. Cada mudança vira um evento e a base importada nunca é alterada.
+var baseRows=rows,plan=null,farmPast=[],boxMsg='',boxBusy=false
 var numberReasons=['Brinco visual caiu','Número ilegível','Renumeração da fazenda','Erro de digitação'],chipReasons=['Caiu ou perdido','Não lê mais','Danificado']
 function chipKey(v){const t=key(v),d=t.replace(/[\s.\-]/g,'');return /^\d{15}$/.test(d)?d:t}
 function isChip(v){return /^\d{15}$/.test(chipKey(v))}
@@ -808,6 +807,7 @@ function identityPlan(base,events){
  const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map()
  base.forEach((r,j)=>{exact.set(stateKey({id:r[8],rfid:r[4]}),j);ids.set(key(r[8]),j);if(r[4])chips.set(chipKey(r[4]),j)})
  for(const e of list){
+  if(e.tipo==='dados')continue
   let c=e.tipo==='novo'?null:chains.find(c=>stateKey(c.states.at(-1))===stateKey(e.antes))
   if(!c)chains.push(c={states:e.tipo==='novo'?[]:[e.antes],events:[],row:-1,start:-1})
   c.states.push(e.depois);c.events.push(e);e._c=c
@@ -832,6 +832,7 @@ function identityPlan(base,events){
   c.events.forEach((e,n)=>{if(c.row>=0&&n+shift<=c.start)status.set(e.uid,'base')})
  }
  for(const e of list){
+  if(e.tipo==='dados')continue
   const c=e._c;delete e._c
   if(status.get(e.uid)!=='base'){
    // A troca só vale se o animal ainda estiver como o aparelho o viu.
@@ -853,9 +854,25 @@ function identityPlan(base,events){
  // Um conflito se encerra quando o animal recebe uma troca posterior válida.
  for(const e of list)if(status.get(e.uid)==='conflito'&&e.antes){
   const j=ids.get(key(e.antes.id))
-  if((trail.get(j)||[]).some(x=>x.time>e.time))status.set(e.uid,'resolvido')
+  if((trail.get(j)||[]).some(x=>x.tipo!=='dados'&&x.time>e.time))status.set(e.uid,'resolvido')
  }
- return {rows:out,events:list,status,former,moves,trail}
+ const p={rows:out,events:list,status,former,moves,trail,ids,chips}
+ for(const e of list)if(e.tipo==='dados'){
+  const j=ids.get(key(currentIdentity(p,e.antes.id,e.antes.rfid,e.time).id))
+  if(j===undefined){status.set(e.uid,'conflito');continue}
+  const same=Object.entries(e.campos).every(([k,[,v]])=>String(out[j][k]??'')===String(v??''))
+  if(!same){out[j]=out[j].slice();for(const [k,[,v]] of Object.entries(e.campos))out[j][k]=v}
+  status.set(e.uid,same?'base':'novo')
+  if(!trail.has(j))trail.set(j,[])
+  trail.get(j).push(e)
+ }
+ // A cria continua apontando para a mãe que mudou de número.
+ if(former.size)out.forEach((r,j)=>{
+  const f=r[28]&&former.get(key(r[28]))
+  if(f&&f.what==='número'&&!ids.has(key(r[28]))){out[j]=r.slice();out[j][28]=out[f.j][8]}
+ })
+ for(const a of trail.values())a.sort((x,y)=>x.time.localeCompare(y.time))
+ return p
 }
 // Leva um lançamento antigo até a identificação atual do mesmo animal.
 function currentIdentity(p,id,rfid,time){
@@ -888,173 +905,213 @@ function rebuild(){
 }
 function find(q){return lookup[isChip(q)?chipKey(q):key(q)]}
 function nowOf(z){return currentIdentity(plan,z.id,z.rfid,z.time||'')}
+// Ficha em uso: rebanho do Curral ou fazenda aberta na Central.
+function inDesk(){return typeof central!=='undefined'&&central}
+function tagPlan(){return inDesk()?inspected.plan:plan}
+function here(){return inDesk()?inspected.animals.indexOf(inspected.matches[inspected.focus]):active}
+function seekBox(){return inDesk()?$('animalSearch'):$('q')}
+function spot(){return inDesk()?$('herdList'):$('result')}
+function who(){
+ const s=sessions[0]
+ if(!inDesk()&&s&&!s.end)return s.team
+ return typeof profile!=='undefined'&&profile?.user?.email?.split('@')[0]||sessions.find(s=>s.team)?.team||'Consulta'
+}
+var registryOp='Cadastro',registryFields=[[2,'SISBOV'],[36,'ID secundário'],[38,'Nome'],[10,'Nascimento'],[1,'Sexo'],[14,'Raça'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai']]
+function isRegistry(s){return s.ops.length===1&&s.ops[0]===registryOp}
 function trailFacts(p,j){
- return (p?.trail.get(j)||[]).map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')
+ return (p?.trail.get(j)||[]).slice().reverse().map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo+(e.team?' · '+e.team:''),identText(e))).join('')
 }
 function identText(e){
  if(e.tipo==='novo')return 'Cadastro do '+e.depois.id+(e.depois.rfid?' · chip '+e.depois.rfid:' · sem chip')
  if(e.tipo==='numero')return 'Nº '+e.antes.id+' → '+e.depois.id
  if(e.tipo==='retirar')return 'Chip '+e.antes.rfid+' retirado do '+e.antes.id
+ if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).map(([k,[a,b]])=>registryFields.find(f=>f[0]===+k)[1]+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
  return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+' ligado ao '+e.depois.id
 }
 function tagProblem(id,j){
- const k=key(id),old=plan.former.get(k)
+ const p=tagPlan(),k=key(id),old=p.former.get(k),has=p.ids.get(k)
  if(!k)return 'Informe o número do brinco visual.'
  if(isChip(id))return 'Este é um número de chip. Informe o número do brinco visual.'
  if(k.length>20||['SN','S/N','SEM NÚMERO','-'].includes(k))return 'Confira o número do brinco visual.'
- if(lookup[k]!==undefined&&lookup[k]!==j)return 'O número '+k+' já é de outro animal ('+lotLabel(rows[lookup[k]])+').'
- if(old&&old.j!==j)return 'O número '+k+' era do animal que hoje é '+rows[old.j][8]+'. Use outro para não misturar os históricos.'
+ if(has!==undefined&&has!==j)return 'O número '+k+' já é de outro animal ('+lotLabel(p.rows[has])+').'
+ if(old&&old.j!==j)return 'O número '+k+' era do animal que hoje é '+p.rows[old.j][8]+'. Use outro para não misturar os históricos.'
  return ''
 }
 function chipProblem(v,j){
- const d=String(v||'').replace(/\D/g,''),old=plan.former.get(chipKey(v))
+ const p=tagPlan(),d=String(v||'').replace(/\D/g,''),old=p.former.get(chipKey(v))
  if(!isChip(v))return d.length?'O chip tem 15 números. Foram lidos '+d.length+'.':'Leia ou digite o chip.'
- if(j>=0&&lookup[chipKey(v)]===j)return 'Este chip já está ligado a este animal.'
- if(old&&old.j!==j)return 'Este é um chip antigo do '+rows[old.j][8]+'. Use um chip novo.'
+ if(j>=0&&p.chips.get(chipKey(v))===j)return 'Este chip já está ligado a este animal.'
+ if(old&&old.j!==j)return 'Este é um chip antigo do '+p.rows[old.j][8]+'. Use um chip novo.'
  return ''
 }
-function newEvent(s,tipo,antes,depois,motivo,extra,lag){
- const last=(s.ident||[]).at(-1)?.time||'',now=new Date(Date.now()+(lag||0)).toISOString()
- const time=now>last?now:new Date(Date.parse(last)+1).toISOString()
- return {uid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),tipo,antes,depois,motivo,time,date:s.date,team:s.team,...extra}
+function newEvent(tipo,antes,depois,motivo,extra,lag){
+ const last=tagPlan().events.at(-1)?.time||'',now=new Date(Date.now()+(lag||0)).toISOString()
+ // Relógio de outro aparelho adiantado não pode inverter a ordem das trocas.
+ const time=now>last?now:new Date(Date.parse(last)+1+(lag||0)).toISOString()
+ const s=sessions[0]
+ return {uid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),tipo,antes,depois,motivo,time,date:!inDesk()&&s&&!s.end?s.date:localDay(),team:who(),...extra}
 }
-function identSession(s){return s.ops.length===1&&s.ops[0]===identOp}
-// Grava os eventos e, na sessão própria de identificação, o registro do animal.
-function commitIdentity(events,j){
- const next=JSON.parse(JSON.stringify(sessions)),s=next[0]
- s.ident=(s.ident||[]).concat(events)
- for(const e of events)if(e.tipo==='novo'&&inside(e.ficha,s.filters))s.expected++
- if(identSession(s))for(const e of events){
-  const same=s.records.find(z=>stateKey(z)===stateKey(e.antes||e.depois))
-  const r=e.ficha||rows[find(e.antes.id)],z=same||{local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],values:{},issues:[]}
-  z.id=e.depois.id;z.rfid=e.depois.rfid;z.time=e.time
-  z.values['Identificação']=[z.values['Identificação'],identText(e)].filter(Boolean).join(' • ');z.values.Motivo=e.motivo
-  if(!same)s.records.push(z)
+function registryPack(farm,base,events){
+ const now=new Date().toISOString()
+ return {envio:typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():'c'+Date.now().toString(36),base,farm,date:localDay(),team:who(),ops:[registryOp],filters:{},start:now,end:now,expected:0,records:[],ident:events}
+}
+// Curral: vai na sessão aberta ou em um pacote de cadastro ainda não enviado. Central: vai direto para a nuvem.
+async function commitIdentity(events){
+ if(boxBusy)return false
+ if(!inDesk()){
+  const next=JSON.parse(JSON.stringify(sessions)),open=next[0]&&!next[0].end
+  const s=open?next[0]:next.find(t=>isRegistry(t)&&!t.lacre)
+  if(s){
+   s.ident=(s.ident||[]).concat(events)
+   if(open)for(const e of events)if(e.tipo==='novo'&&inside(e.ficha,s.filters))s.expected++
+  }else next.unshift(registryPack(rows[0][0],typeof activeBase!=='undefined'?activeBase:'',events))
+  if(!put(next))return false
+  rebuild();return true
  }
- if(!put(next))return false
- rebuild();return true
+ const m=inspected,t=registryPack(m.h.fazenda,m.h.envio,events)
+ boxBusy=true;idFail('Gravando…')
+ try{await cloud('',{envio:t.envio,tipo:'sessao',fazenda:t.farm,dados:t})}
+ catch{idFail('Não foi gravado. A Central precisa de internet para alterar o cadastro.');return false}
+ finally{boxBusy=false}
+ received=[t,...received]
+ deskData('sessions',{result:received,stamp:new Date().toISOString()}).catch(()=>{})
+ if(m!==inspected)return false
+ syncIdentity();indexWeights(m);reproPanel()
+ return true
 }
-function identStart(){
- if(sessions.length&&!sessions[0].end)return work()
- setup();toggle(op.indexOf(identOp))
+// Bloco único de cadastro, igual em toda ficha.
+function registryBox(j){
+ const p=tagPlan(),r=p.rows[j],past=p.trail.get(j)||[],msg=boxMsg;boxMsg=''
+ const line=(label,v,action,mode,none)=>'<div class="cadRow"><span>'+label+'</span><b class="'+(v?'':'dim')+'">'+esc(v||none)+'</b>'+btn(action,'registryGo(&quot;'+mode+'&quot;)','cadBtn')+'</div>'
+ return '<div class="cad" id="cad">'+(msg?'<div class="notice ok">'+esc(msg)+'</div>':'')+line('Brinco visual',r[8],'Trocar','numero')+line('Chip eletrônico',r[4],r[4]?'Trocar':'Colocar','chip','Sem chip')+'<div id="cadEdit"></div>'+btn('Corrigir ou completar cadastro','registryGo(&quot;dados&quot;)','cadMore')+(past.length?'<details class="cadPast"><summary>Histórico do cadastro · '+past.length+'</summary>'+trailFacts(p,j)+'</details>':'')+'</div>'
 }
-var identMode=''
-function identBox(j){
- const s=sessions[0],r=rows[j],own=identSession(s),has=!!r[4]
- let body='<div class="tagPair"><div><small>Brinco visual</small><b>'+esc(r[8])+'</b></div><div class="'+(has?'':'off')+'"><small>Chip eletrônico</small><b>'+esc(r[4]||'Sem chip')+'</b></div></div>'
- const field=(id,label,extra)=>'<label>'+label+'<input id="'+id+'" autocomplete="off" autocapitalize="characters" '+(extra||'')+'></label>'
- const reasons=(list)=>'<label>Motivo<select id="idReason">'+list.map(x=>option(x,x)).join('')+'</select></label>'
- const chipField=field('idChip','Leia com o bastão ou digite os 15 números','inputmode="numeric" placeholder="076 000000000000" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();saveChip()}"')
- if(!has&&identMode!=='numero')body+=chipField+btn('Ligar chip ao brinco '+esc(r[8]),'saveChip()','primary')+btn('Trocar o número do brinco','identGo(&quot;numero&quot;)')
- else if(identMode==='troca')body+=reasons(chipReasons)+chipField+btn('Trocar pelo chip novo','saveChip()','primary')+btn('Voltar','identGo(&quot;&quot;)')
- else if(identMode==='numero')body+=field('idNumber','Novo número do brinco visual','onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();saveNumber()}"')+reasons(numberReasons)+btn('Salvar novo número','saveNumber()','primary')+btn('Voltar','identGo(&quot;&quot;)')
- else if(identMode==='retirar')body+='<p>Use quando o chip foi ligado ao animal errado. O '+esc(r[8])+' fica sem chip, e o chip fica livre para o animal certo.</p>'+btn('Retirar o chip do '+esc(r[8]),'removeChip()','danger')+btn('Voltar','identGo(&quot;&quot;)')
- else body+=btn('O chip caiu · colocar um novo','identGo(&quot;troca&quot;)','primary')+btn('Trocar o número do brinco','identGo(&quot;numero&quot;)')+btn('Chip ligado ao animal errado','identGo(&quot;retirar&quot;)')
- body+='<div id="idMsg" class="gold" role="alert"></div>'
- return own?'<div id="identBox" class="panel">'+body+'</div>':'<details id="identBox"'+(identMode?' open':'')+'><summary>Brinco e chip · '+(has?'chip ligado':'sem chip')+'</summary>'+body+'</details>'
+function registryGo(mode){
+ const p=tagPlan(),r=p.rows[here()],box=$('cadEdit')
+ if(!r||!box)return
+ const input=(id,label,extra)=>'<label>'+label+'<input id="'+id+'" autocomplete="off" '+(extra||'')+'></label>'
+ const enter=fn=>'onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();'+fn+'()}"'
+ const reasons=list=>'<label>Motivo<select id="idReason">'+list.map(x=>option(x,x)).join('')+'</select></label>'
+ let html=''
+ if(mode==='chip')html=(r[4]?reasons(chipReasons):'')+(/^076/.test(chipKey(r[4]))?'<p class="sp">Se for chip oficial do SRBIPA, informe a troca também no sistema da ADEPARÁ.</p>':'')+input('idChip','Leia com o bastão ou digite os 15 números','inputmode="numeric" placeholder="076 000000000000" '+enter('saveChip'))+btn(r[4]?'Trocar pelo chip novo':'Ligar ao brinco '+esc(r[8]),'saveChip()','primary')+(r[4]?btn('O chip está no animal errado · só retirar','removeChip()'):'')
+ if(mode==='numero')html=input('idNumber','Novo número do brinco visual','autocapitalize="characters" '+enter('saveNumber'))+reasons(numberReasons)+btn('Trocar o número','saveNumber()','primary')
+ if(mode==='dados')html='<div class="grid">'+registryFields.map(([k,label])=>{
+  const v=r[k]??''
+  if(k===1)return '<label>'+label+'<select id="cad1">'+option('','Não informado',v)+option('FÊMEA','Fêmea',v)+option('MACHO','Macho',v)+'</select></label>'
+  if(k===10)return '<label>'+label+'<input type="date" id="cad10" max="'+localDay()+'" value="'+esc(String(v).includes('/')?String(v).split('/').reverse().join('-'):v)+'"></label>'
+  return '<label>'+label+'<input id="cad'+k+'" autocomplete="off" value="'+esc(v)+'" '+(k===2?'inputmode="numeric"':'autocapitalize="characters"')+'></label>'
+ }).join('')+'</div>'+btn('Gravar cadastro','saveData()','primary')
+ box.innerHTML=html?'<div class="cadForm">'+html+'<div id="idMsg" class="gold" role="alert"></div>'+btn('Cancelar','registryGo(&quot;&quot;)')+'</div>':''
+ const el=$(mode==='chip'?'idChip':mode==='numero'?'idNumber':'none')
+ if(el?.focus)el.focus()
 }
-function identGo(mode,quiet){
- identMode=mode
- const box=$('identBox');if(!box)return
- box.outerHTML=identBox(active)
- if($('identBox').tagName==='DETAILS')$('identBox').open=true
- if(!quiet)focusIdent()
+function idFail(html){if($('idMsg'))$('idMsg').innerHTML=html;return false}
+// Mostra a ficha atualizada sem mexer no lançamento que estiver em preenchimento.
+function showUpdated(j,text,next){
+ boxMsg='✓ '+text
+ if(inDesk()){seekBox().value=tagPlan().rows[j][8];filterHerd();return}
+ const same=active===j
+ if(page==='work'&&same&&$('cardBox')){
+  $('cardBox').innerHTML=animalCard(j,true);$('q').value=rows[j][8];return
+ }
+ openRow(j)
+ // Na consulta, a busca fica pronta para o próximo animal.
+ if(next&&page==='read'){$('q').focus();$('q').select?.()}
 }
-function focusIdent(){const el=$('idChip')||$('idNumber');if(el&&el.focus)el.focus()}
-function identDone(text){
- identMode=''
- if(identSession(sessions[0]))return work('✓ '+text)
- // No meio de outro manejo, a ficha em preenchimento continua como está.
- const r=rows[active];if($('cardBox'))$('cardBox').innerHTML=animalCard(active)
- $('q').value=r[8];identGo('',true);$('feedback').textContent='✓ '+text
-}
-function idFail(html){$('idMsg').innerHTML=html;return false}
-function saveChip(){
- const s=sessions[0],r=rows[active],chip=$('idChip').value,bad=chipProblem(chip,active)
+async function saveChip(){
+ const p=tagPlan(),j=here(),r=p.rows[j],chip=$('idChip').value,bad=chipProblem(chip,j)
  if(bad)return idFail(esc(bad))
- const code=chipKey(chip),owner=lookup[code]
- if(owner!==undefined)return idFail('<p>Este chip já está ligado ao '+esc(rows[owner][8])+' · '+esc(lotLabel(rows[owner]))+'.</p>'+btn('É deste animal · passar para o '+esc(r[8]),'moveChip(&quot;'+code+'&quot;)'))
+ const code=chipKey(chip),owner=p.chips.get(code)
+ if(owner!==undefined)return idFail('<p>Este chip já está ligado ao '+esc(p.rows[owner][8])+' · '+esc(lotLabel(p.rows[owner]))+'.</p>'+btn('É deste animal · passar para o '+esc(r[8]),'moveChip(&quot;'+code+'&quot;)'))
  const why=r[4]?$('idReason').value:'Chip colocado'
- if(commitIdentity([newEvent(s,'chip',{id:r[8],rfid:r[4]||null},{id:r[8],rfid:code},why)]))identDone('Chip '+code+' ligado ao brinco '+r[8])
+ if(await commitIdentity([newEvent('chip',{id:r[8],rfid:r[4]||null},{id:r[8],rfid:code},why)]))showUpdated(j,'Chip '+code+' ligado ao brinco '+r[8],true)
 }
-function moveChip(code){
- const s=sessions[0],r=rows[active],o=rows[lookup[code]],why=r[4]?$('idReason').value:'Chip colocado'
- const a=newEvent(s,'retirar',{id:o[8],rfid:o[4]},{id:o[8],rfid:null},'Estava no animal errado')
- const b=newEvent(s,'chip',{id:r[8],rfid:r[4]||null},{id:r[8],rfid:code},why,{},5)
- if(commitIdentity([a,b]))identDone('Chip passou do '+o[8]+' para o '+r[8])
+async function moveChip(code){
+ const p=tagPlan(),j=here(),r=p.rows[j],o=p.rows[p.chips.get(code)],why=r[4]?$('idReason').value:'Chip colocado'
+ const a=newEvent('retirar',{id:o[8],rfid:o[4]},{id:o[8],rfid:null},'Estava no animal errado')
+ const b=newEvent('chip',{id:r[8],rfid:r[4]||null},{id:r[8],rfid:code},why,{},5)
+ if(await commitIdentity([a,b]))showUpdated(j,'Chip passou do '+o[8]+' para o '+r[8],true)
 }
-function saveNumber(){
- const s=sessions[0],r=rows[active],id=key($('idNumber').value),bad=id===key(r[8])?'Este já é o número atual.':tagProblem(id,active)
+async function saveNumber(){
+ const p=tagPlan(),j=here(),r=p.rows[j],id=key($('idNumber').value),bad=id===key(r[8])?'Este já é o número atual.':tagProblem(id,j)
  if(bad)return idFail(esc(bad))
- if(commitIdentity([newEvent(s,'numero',{id:r[8],rfid:r[4]||null},{id,rfid:r[4]||null},$('idReason').value)]))identDone('Nº '+r[8]+' agora é '+id)
+ if(await commitIdentity([newEvent('numero',{id:r[8],rfid:r[4]||null},{id,rfid:r[4]||null},$('idReason').value)]))showUpdated(j,'Nº '+r[8]+' agora é '+id)
 }
-function removeChip(){
- const s=sessions[0],r=rows[active]
- if(commitIdentity([newEvent(s,'retirar',{id:r[8],rfid:r[4]},{id:r[8],rfid:null},'Estava no animal errado')]))identDone('Chip retirado do '+r[8])
+async function removeChip(){
+ const j=here(),r=tagPlan().rows[j]
+ if(await commitIdentity([newEvent('retirar',{id:r[8],rfid:r[4]},{id:r[8],rfid:null},'Estava no animal errado')]))showUpdated(j,'Chip retirado do '+r[8])
+}
+async function saveData(){
+ const j=here(),r=tagPlan().rows[j],campos={}
+ for(const [k] of registryFields){
+  let v=$('cad'+k).value.trim();const old=r[k]??''
+  if(k===10&&v){if(v>localDay())return idFail('A data de nascimento está no futuro.');v=v.split('-').reverse().join('/')}
+  if(k===2&&v){if(!isChip(v))return idFail('O SISBOV tem 15 números.');v=chipKey(v)}
+  if([14,28,36].includes(k))v=key(v)
+  if(k===28&&v&&v===key(r[8]))return idFail('A mãe não pode ser o próprio animal.')
+  const before=k===10?String(old).includes('-')?String(old).split('-').reverse().join('/'):String(old):String(old)
+  if(v!==before)campos[k]=[old===''?null:old,v||null]
+ }
+ if(!Object.keys(campos).length)return idFail('Nenhum dado foi alterado.')
+ const a={id:r[8],rfid:r[4]||null}
+ if(await commitIdentity([newEvent('dados',a,a,'Cadastro atualizado',{campos})]))showUpdated(j,'Cadastro do '+r[8]+' atualizado')
 }
 // Leitura sem animal correspondente.
 function unknownBox(q){
- const code=chipKey(q),old=plan.former.get(isChip(q)?code:key(q)),can=page==='work'
- if(old)return '<div class="panel"><h3>'+(old.what==='chip'?'Chip antigo':'Número antigo')+'</h3><p>'+esc(q)+' foi do animal que hoje é <b>'+esc(rows[old.j][8])+'</b>. Trocado em '+esc(old.e.date.split('-').reverse().join('/'))+' · '+esc(old.e.motivo)+'.</p>'+btn('Abrir '+esc(rows[old.j][8]),'openRow('+old.j+')','primary')+'</div>'
+ const p=tagPlan(),code=chipKey(q),old=p.former.get(isChip(q)?code:key(q))
+ if(old)return '<div class="panel"><h3>'+(old.what==='chip'?'Chip antigo':'Número antigo')+'</h3><p>'+esc(q)+' foi do animal que hoje é <b>'+esc(p.rows[old.j][8])+'</b>. Trocado em '+esc(old.e.date.split('-').reverse().join('/'))+' · '+esc(old.e.motivo)+'.</p>'+btn('Abrir '+esc(p.rows[old.j][8]),'openRow('+old.j+')','primary')+'</div>'
  if(/^[\d\s.\-]{9,}$/.test(q)&&!isChip(q))return '<div class="panel"><h3>Leitura incompleta</h3><p>O chip tem 15 números. Foram lidos '+q.replace(/\D/g,'').length+'.</p></div>'
- if(!can)return '<div class="panel"><h3>'+esc(q)+' não está no rebanho</h3><p>Para cadastrar ou ligar um chip, abra um manejo.</p></div>'
  if(isChip(q))return '<div class="panel"><h3>Chip sem animal</h3><p>'+esc(code)+' ainda não está ligado a nenhum brinco.</p><label>Qual é o brinco visual deste animal?<input id="linkId" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();linkTo(&quot;'+code+'&quot;)}"></label>'+btn('Ligar a este brinco','linkTo(&quot;'+code+'&quot;)','primary')+'<div id="idMsg" class="gold" role="alert"></div></div>'
  return '<div class="panel"><h3>Brinco '+esc(key(q))+' não encontrado</h3><p>Confira o número antes de continuar.</p>'+btn('Animal já cadastrado que mudou de número','renameFrom()')+btn('Cadastrar animal novo','newAnimal()','primary')+'<div id="idMsg" class="gold" role="alert"></div></div>'
 }
-function linkTo(code){
- const s=sessions[0],id=key($('linkId').value),j=lookup[id]
+async function linkTo(code){
+ const p=tagPlan(),id=key($('linkId').value),j=p.ids.get(id)
  if(!id||isChip(id))return idFail('Informe o número do brinco visual.')
  if(j===undefined){
-  const old=plan.former.get(id)
-  if(old)return idFail(esc('O número '+id+' hoje é '+rows[old.j][8]+'.'))
+  const old=p.former.get(id)
+  if(old)return idFail(esc('O número '+id+' hoje é '+p.rows[old.j][8]+'.'))
   return idFail('<p>O brinco '+esc(id)+' não está no rebanho.</p>'+btn('Cadastrar animal novo com este chip','newAnimal(&quot;'+code+'&quot;)'))
  }
- const r=rows[j]
+ const r=p.rows[j]
  if(r[4]&&!$('idReason'))return idFail('<p>O '+esc(r[8])+' já tem o chip '+esc(r[4])+'. Se ele caiu, escolha o motivo e confirme.</p><label>Motivo<select id="idReason">'+chipReasons.map(x=>option(x,x)).join('')+'</select></label>'+btn('Trocar pelo chip lido','linkTo(&quot;'+code+'&quot;)','primary'))
  const why=r[4]?$('idReason').value:'Chip colocado'
- if(!commitIdentity([newEvent(s,'chip',{id:r[8],rfid:r[4]||null},{id:r[8],rfid:code},why)]))return
- const text='✓ Chip '+code+' ligado ao brinco '+r[8]
- if(identSession(s))work(text);else{openRow(j);$('feedback').textContent=text}
+ if(await commitIdentity([newEvent('chip',{id:r[8],rfid:r[4]||null},{id:r[8],rfid:code},why)]))showUpdated(j,'Chip '+code+' ligado ao brinco '+r[8],true)
 }
 function renameFrom(){
- const id=key($('q').value),bad=tagProblem(id,-1)
+ const id=key(seekBox().value),bad=tagProblem(id,-1)
  if(bad)return idFail(esc(bad))
- $('result').innerHTML='<div class="panel"><h3>Novo número · '+esc(id)+'</h3><label>Número antigo ou chip do animal<input id="oldId" autocomplete="off" autocapitalize="characters"></label><label>Motivo<select id="idReason">'+numberReasons.map(x=>option(x,x)).join('')+'</select></label>'+btn('Trocar para '+esc(id),'saveRename(&quot;'+esc(id)+'&quot;)','primary')+btn('Voltar','search()')+'<div id="idMsg" class="gold" role="alert"></div></div>'
+ spot().innerHTML='<div class="panel"><h3>Novo número · '+esc(id)+'</h3><label>Número antigo ou chip do animal<input id="oldId" autocomplete="off" autocapitalize="characters"></label><label>Motivo<select id="idReason">'+numberReasons.map(x=>option(x,x)).join('')+'</select></label>'+btn('Trocar para '+esc(id),'saveRename(&quot;'+esc(id)+'&quot;)','primary')+btn('Voltar',inDesk()?'searchHerd()':'search()')+'<div id="idMsg" class="gold" role="alert"></div></div>'
  $('oldId').focus()
 }
-function saveRename(id){
- const s=sessions[0],j=find($('oldId').value),r=rows[j]
+async function saveRename(id){
+ const p=tagPlan(),q=$('oldId').value,j=isChip(q)?p.chips.get(chipKey(q)):p.ids.get(key(q)),r=p.rows[j]
  if(!r)return idFail('Não encontrei esse número nem esse chip.')
- if(!commitIdentity([newEvent(s,'numero',{id:r[8],rfid:r[4]||null},{id,rfid:r[4]||null},$('idReason').value)]))return
- const text='✓ Nº '+r[8]+' agora é '+id
- if(identSession(s))work(text);else{openRow(j);$('feedback').textContent=text}
+ if(await commitIdentity([newEvent('numero',{id:r[8],rfid:r[4]||null},{id,rfid:r[4]||null},$('idReason').value)]))showUpdated(j,'Nº '+r[8]+' agora é '+id)
 }
+function groupFilters(){const s=sessions[0];return !inDesk()&&s&&!s.end?s.filters:{}}
 function newAnimal(code){
- const s=sessions[0],id=code?key($('linkId').value):key($('q').value),bad=tagProblem(id,-1)
+ const id=code?key($('linkId').value):key(seekBox().value),bad=tagProblem(id,-1)
  if(bad)return idFail(esc(bad))
- const top=k=>Object.entries(counts[k]||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||'',plain=(k,v)=>v&&!/^(Sem |Não informado)/.test(v)?v:''
- const breeds=[...new Set(rows.map(r=>r[14]).filter(Boolean))].sort(),group=rows.filter(r=>inside(r,s.filters)),race={}
- group.forEach(r=>{if(r[14])race[r[14]]=(race[r[14]]||0)+1})
- const common=Object.entries(race).sort((a,b)=>b[1]-a[1])[0]?.[0]||'',lot=plain(59,s.filters[59]||s.defaults?.['Lote IATF'])||''
- $('result').innerHTML='<div class="panel" id="newBox"><small class="gold">Animal novo</small><h2>'+esc(id)+'</h2><input type="hidden" id="nId" value="'+esc(id)+'"><label>Chip eletrônico · opcional<input id="nChip" inputmode="numeric" autocomplete="off" value="'+esc(code||'')+'" placeholder="Leia com o bastão" onkeydown="if(event.key===&quot;Enter&quot;)event.preventDefault()"></label><div class="grid"><label>Sexo<select id="nSex">'+option('FÊMEA','Fêmea','FÊMEA')+option('MACHO','Macho')+'</select></label><label>Raça<input id="nBreed" list="nBreeds" value="'+esc(common)+'"><datalist id="nBreeds">'+breeds.map(b=>option(b,b)).join('')+'</datalist></label><label>Categoria<select id="nCat">'+option('','Completar depois','')+lists.Categoria.map(x=>option(x,x)).join('')+'</select></label><label>Lote<input id="nLot" value="'+esc(lot)+'"></label></div><p>Nascimento, mãe e pai podem ser completados depois.</p>'+btn('Cadastrar '+esc(id),'saveAnimal()','primary')+btn('Voltar','search()')+'<div id="idMsg" class="gold" role="alert"></div></div>'
+ const all=tagPlan().rows,f=groupFilters(),s=sessions[0],race={},plain=v=>v&&!/^(Sem |Não informado)/.test(v)?v:''
+ const breeds=[...new Set(all.map(r=>r[14]).filter(Boolean))].sort()
+ all.filter(r=>inside(r,f)).forEach(r=>{if(r[14])race[r[14]]=(race[r[14]]||0)+1})
+ const common=Object.entries(race).sort((a,b)=>b[1]-a[1])[0]?.[0]||'',lot=plain(f[59]||!inDesk()&&s&&!s.end&&s.defaults?.['Lote IATF'])
+ spot().innerHTML='<div class="panel" id="newBox"><small class="gold">Animal novo</small><h2>'+esc(id)+'</h2><input type="hidden" id="nId" value="'+esc(id)+'"><label>Chip eletrônico · opcional<input id="nChip" inputmode="numeric" autocomplete="off" value="'+esc(code||'')+'" placeholder="Leia com o bastão" onkeydown="if(event.key===&quot;Enter&quot;)event.preventDefault()"></label><div class="grid"><label>Sexo<select id="nSex">'+option('FÊMEA','Fêmea','FÊMEA')+option('MACHO','Macho')+'</select></label><label>Raça<input id="nBreed" list="nBreeds" value="'+esc(common)+'"><datalist id="nBreeds">'+breeds.map(b=>option(b,b)).join('')+'</datalist></label><label>Categoria<select id="nCat">'+option('','Completar depois','')+lists.Categoria.map(x=>option(x,x)).join('')+'</select></label><label>Lote<input id="nLot" value="'+esc(lot||'')+'"></label></div><p>Nascimento, mãe e pai podem ser completados depois, na ficha.</p>'+btn('Cadastrar '+esc(id),'saveAnimal()','primary')+btn('Voltar',inDesk()?'searchHerd()':'search()')+'<div id="idMsg" class="gold" role="alert"></div></div>'
  if(!code)$('nChip').focus()
 }
-function blankRow(s,a,extra){
- const r=Array(cols.length).fill(null)
- r[0]=rows[0][0];r[8]=a.id;r[4]=a.rfid||null;r[12]=s.date.split('-').reverse().join('/')
- for(const k of [42,59,21])if(s.filters[k]&&!/^Sem /.test(s.filters[k]))r[k]=s.filters[k]
+function blankRow(date,a,extra){
+ const r=Array(cols.length).fill(null),f=groupFilters()
+ r[0]=tagPlan().rows[0][0];r[8]=a.id;r[4]=a.rfid||null;r[12]=date.split('-').reverse().join('/')
+ for(const k of [42,59,21])if(f[k]&&!/^Sem /.test(f[k]))r[k]=f[k]
  return Object.assign(r,extra)
 }
-function saveAnimal(){
- const s=sessions[0],id=key($('nId').value),chip=$('nChip').value.trim(),bad=tagProblem(id,-1)||(chip?chipProblem(chip,-1):'')
+async function saveAnimal(){
+ const id=key($('nId').value),chip=$('nChip').value.trim(),bad=tagProblem(id,-1)||(chip?chipProblem(chip,-1):'')
  if(bad)return idFail(esc(bad))
- const code=chip?chipKey(chip):null,owner=code&&lookup[code]
- if(code&&owner!==undefined)return idFail(esc('Este chip já está ligado ao '+rows[owner][8]+'. Abra a ficha dele para corrigir.'))
- const a={id,rfid:code},ficha=blankRow(s,a,{1:$('nSex').value,14:key($('nBreed').value)||null,13:$('nCat').value||null})
+ const code=chip?chipKey(chip):null,owner=code?tagPlan().chips.get(code):undefined
+ if(owner!==undefined)return idFail(esc('Este chip já está ligado ao '+tagPlan().rows[owner][8]+'. Abra a ficha dele para corrigir.'))
+ const a={id,rfid:code},ficha=blankRow(localDay(),a,{1:$('nSex').value,14:key($('nBreed').value)||null,13:$('nCat').value||null})
  if($('nLot').value.trim())ficha[59]=$('nLot').value.trim()
- if(!commitIdentity([newEvent(s,'novo',null,a,'Cadastrado no curral',{ficha})]))return
- const text='✓ '+id+' cadastrado'+(code?' com chip':' sem chip')
- if(identSession(s))work(text);else{openRow(lookup[key(id)]);$('feedback').textContent=text}
+ if(await commitIdentity([newEvent('novo',null,a,'Animal cadastrado',{ficha})]))showUpdated(tagPlan().ids.get(id),id+' cadastrado'+(code?' com chip':' sem chip'))
 }
 // Parto · a cria com brinco entra no rebanho ligada à mãe.
 function calfEvent(s,mother,values){
@@ -1066,7 +1123,7 @@ function calfEvent(s,mother,values){
  if(!id||values['Condição']==='Natimorta')return ''
  const bad=old&&lookup[id]!==undefined&&key(rows[lookup[id]][8])===key(old.depois.id)?'':tagProblem(id,-1)
  if(bad)return 'Conferir brinco da cria'
- const day=s.date.split('-').reverse().join('/'),a={id,rfid:null},e=newEvent(s,'novo',null,a,'Nascimento',{ficha:blankRow(s,a,{1:key(values['Sexo da cria'])||null,10:day,28:mother[8],14:mother[14],21:mother[21],42:null,59:null})})
+ const day=s.date.split('-').reverse().join('/'),a={id,rfid:null},e=newEvent('novo',null,a,'Nascimento',{ficha:blankRow(s.date,a,{1:key(values['Sexo da cria'])||null,10:day,28:mother[8],14:mother[14],21:mother[21],42:null,59:null})})
  e.uid=tag;s.ident=(s.ident||[]).concat(e)
  return ''
 }
@@ -1074,7 +1131,6 @@ function readEnter(input){
  const q=input.value
  if(dirty){$('feedback').textContent='Salve a ficha do '+rows[active][8]+' antes de ler outro animal.';return}
  // O bastão envia Enter. O campo fica selecionado para a próxima leitura substituir esta.
- if(page==='work'&&active!==null&&identSession(sessions[0])){focusIdent();return}
  if(isChip(q)){input.value=chipKey(q);input.select();if($('linkId'))$('linkId').focus()}
  else input.blur()
 }

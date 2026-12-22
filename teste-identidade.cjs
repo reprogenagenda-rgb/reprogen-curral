@@ -43,6 +43,12 @@ r=plan(base,[ev('retirar',['50',chip(5)],['50',null],2),ev('chip',['7',null],['7
 // Animal novo e a repetição do mesmo cadastro.
 r=plan(base,[ev('novo',null,['9',chip(3)],2,{ficha:row('9',chip(3))}),ev('novo',null,['9',null],3,{ficha:row('9',null)}),ev('chip',['9',chip(3)],['9',chip(4)],4)])
 assert.deepEqual(r.st,['novo','conflito','novo']);assert.deepEqual(r.ids[3],['9',chip(4)])
+// Correção de dados segue o animal, a cria segue a mãe e a última correção vale.
+const cria=row('C1',null);cria[28]='100'
+const fix=(id,c,day,campos)=>ev('dados',[id,c],[id,c],day,{campos})
+r=plan([...base,cria],[seq[0],seq[1],fix('100',chip(1),3,{14:[null,'NELORE']}),seq[2],fix('200',chip(2),12,{14:['NELORE','ANGUS']}),fix('X',null,12,{14:[null,'Y']})])
+assert.deepEqual(r.st,['novo','novo','novo','novo','novo','conflito']);assert.equal(run('p.rows[0][14]'),'ANGUS');assert.equal(run('p.rows[3][28]'),'200')
+assert.equal(base[0][14],null);assert.equal(cria[28],'100')
 // Fazenda que nunca trocou nada continua igual.
 r=plan(base,[]);assert.equal(run('p.rows[0]===b[0]'),true)
 for(const [v,ok] of [['076 000000000001',true],['076.000.000.000.001',true],['07600000000001',false],['012-A',false],['0308',false]])assert.equal(run('isChip('+JSON.stringify(v)+')'),ok)
@@ -56,7 +62,28 @@ birth('C900');assert.equal(run('rows.length'),before+1);assert.equal(run("rows[f
 birth('C901');assert.equal(run('rows.length'),before+1);assert.equal(run("find('C900')"),undefined)
 birth('A002');assert.equal(run('rows.length'),before);assert(run("sessions[0].records[0].issues.includes('Conferir brinco da cria')"))
 birth('C902','Natimorta');assert.equal(run('rows.length'),before)
-birth('C903');ctx.confirm=()=>true;run('sendPending=async()=>{};finish()')
+birth('C903');ctx.confirm=()=>true;run('var sendReal=sendPending;sendPending=async()=>{};finish()')
+
+// Consulta sem manejo aberto: vale na hora, vai para a fila e o pacote enviado não recebe mais nada.
+;(async()=>{
+run('sessions[0].end||finish()')
+const inicial=run('sessions.length')
+run("home();readOnly()");el('q').value='A001';run('search()')
+assert.match(el('result').innerHTML,/Chip eletrônico/);assert.match(el('result').innerHTML,/Corrigir ou completar cadastro/)
+el('idReason').value='Caiu ou perdido';el('idChip').value='076 000000000777';await run('saveChip()')
+assert.equal(run("rows[active][4]"),chip(777));assert.equal(run('sessions.length'),inicial+1);assert.deepEqual(plain(run('sessions[0].ops')),['Cadastro'])
+el('idNumber').value='Z001';await run('saveNumber()');assert.equal(run('sessions[0].ident.length'),2);assert.equal(run("rows[find('Z001')][4]"),chip(777))
+for(const [k] of plain(run('registryFields')))el('cad'+k).value=run('rows[active]['+k+']')??''
+el('cad10').value='2020-05-10';el('cad16').value='Branca';await run('saveData()')
+assert.equal(run('rows[active][10]'),'10/05/2020');assert.equal(run('rows[active][16]'),'Branca');assert.deepEqual(plain(run('sessions[0].ident[2].campos')),{10:[null,'10/05/2020'],16:[null,'Branca']})
+ctx.sentPacks=[];run("cloud=async(q,b)=>{sentPacks.push(JSON.parse(JSON.stringify(b.dados)))};sending=false")
+run("sendPending=sendReal");await run('sendPending()')
+const pack=ctx.sentPacks.find(s=>s.ops[0]==='Cadastro');assert.equal(pack.ident.length,3);assert.equal(run('queue().length'),0)
+el('cad38').value='Estrela';await run('saveData()');assert.equal(run('sessions[0].ident.length'),1);assert.equal(run('sessions[0].lacre'),undefined);assert.equal(run('sessions[1].ident.length'),3)
+assert.match(run("historyPage();$('app').innerHTML"),/Atualizações de cadastro · 4/)
+// Com manejo aberto, a mudança vai na própria sessão.
+run("sendPending=async()=>{};home();setup();toggle(op.indexOf('Pesagem'))");el('date').value='2026-12-21';el('team').value='T';run('start()')
+el('q').value='A002';run('search()');el('idChip').value=chip(778);await run('saveChip()');assert.equal(run('sessions[0].ident.length'),1);assert.deepEqual(plain(run('sessions[0].ops')),['Pesagem']);run('finish()')
 
 // Central: IATF antes da troca, DG depois, peso e exportação no mesmo animal.
 const farm=run('rows[0][0]'),A=chip(11),B=chip(12)
@@ -68,18 +95,24 @@ ctx.pack=[
   {uid:'c3',tipo:'numero',antes:{id:'M1',rfid:B},depois:{id:'M9',rfid:B},motivo:'Renumeração da fazenda',time:'2026-10-20T12:00:00.000Z',date:'2026-10-20',team:'T'}]},
  {envio:'dg',base:'b1',farm,date:'2026-11-05',end:'x',team:'T',ops:['DG 30–60','Pesagem'],records:[{id:'M9',rfid:B,loteIA:'L',iaRef:'ia',dgStage:'initial',values:{Resultado:'1 · Prenhe','Peso (kg)':'450'},issues:[],time:'2026-11-05T10:00:00.000Z'}]}]
 ctx.herd=[row('M1',null),row('M2',null)].map(r=>{r[0]=farm;r[50]='01/09/2026';r[51]='430';return r})
-run("central=true;deskPage='ident';inspected={h:{fazenda:rows[0][0],criado:'2026-12-19'},base:herd,animals:herd,sheets:[]};packages=received=pack;syncIdentity();herdDashboard();drawIdentity()")
+run("central=true;deskPage='ident';inspected={h:{envio:'b1',fazenda:rows[0][0],criado:'2026-12-19'},base:herd,animals:herd,sheets:[]};packages=received=pack;syncIdentity();herdDashboard();drawIdentity()")
 const events=plain(run('rpEvents(inspected).map(e=>[e.id,e.result,!!e.r])'))
 assert.deepEqual(events,[['M9','prenhe',true]])
 assert.equal(run('inspected.hist.get(inspected.animals[0]).length'),2)
 assert.equal(run("conceptRows(packages[0],packages)[7][7]"),'M9');assert.equal(run("conceptRows(packages[0],packages)[7][31]"),'1')
 assert.equal(run('received[0].records[0].id'),'M1')
-for(const q of ['M1',A,B,'M9']){el('animalSearch').value=q;run('searchHerd()');assert.equal(run('inspected.matches[0][8]'),'M9',q);assert.match(el('animalFile').innerHTML,/Nº M1 → M9/)}
+for(const q of ['M1',A,B,'M9']){el('animalSearch').value=q;run('searchHerd()');assert.equal(run('inspected.matches[0][8]'),'M9',q);assert.match(el('animalFile').innerHTML,/Nº M1 → M9/);assert.match(el('animalFile').innerHTML,/registryGo/)}
 assert.match(el('identPanel').innerHTML,/A incluir na base oficial/)
+// A Central também altera pela ficha: grava na nuvem ou avisa que não gravou.
+run("reproPanel=()=>{};cloud=async()=>{throw Error()}");el('animalSearch').value='M2';run('searchHerd()');el('idChip').value=chip(20);await run('saveChip()')
+assert.match(el('idMsg').innerHTML,/Não foi gravado/);assert.equal(run("inspected.animals[1][4]"),null)
+ctx.up=[];run("cloud=async(q,b)=>{up.push(b)}");await run('saveChip()')
+assert.equal(ctx.up[0].tipo,'sessao');assert.deepEqual(plain(ctx.up[0].dados.records),[]);assert.equal(run("inspected.animals[1][4]"),chip(20));assert.match(el('animalFile').innerHTML,/ligado ao brinco M2/)
 ctx.herd2=plain(run('inspected.animals'))
 run('inspected={...inspected,base:herd2};syncIdentity();herdDashboard();drawIdentity()')
 assert.doesNotMatch(el('identPanel').innerHTML,/publishIdentity/);assert.equal(run('rpEvents(inspected)[0].id'),'M9');assert.equal(run('rpEvents(inspected)[0].result'),'prenhe')
 // Outro celular baixa as trocas junto com o histórico da fazenda.
 run("central=false;activate({envio:'b1',dados:[cols,herd],history:fieldCycles(rows[0][0],pack,[{id:'M1',date:'2026-09-01',bull:'Touro B',raw:'L',dg:'0'}])})")
 assert.equal(run("rows[find('"+B+"')][8]"),'M9');assert.equal(run("cycles().filter(t=>t.ops.includes('IATF')&&t.records.some(z=>z.id==='M9')).length"),2)
-console.log('OK · vínculo, chip caído, novo número, conflito, base reimportada, parto, IATF, DG, peso e Concept Plus')
+console.log('OK · ficha no Curral e na Central, vínculo, chip caído, novo número, conflito, base reimportada, parto, IATF, DG, peso e Concept Plus')
+})().catch(e=>{console.error(e.stack);process.exitCode=1})

@@ -10,16 +10,15 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
-## Versão 1.20 · Brinco e chip (em teste)
+## Versão 1.20 · Cadastro do animal na própria ficha (em teste)
 
-O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Use **Brinco e chip** na tela inicial para o lote ou dentro da ficha em qualquer manejo.
+O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Toda consulta, no Curral ou na Central, abre a ficha com o bloco de cadastro. Nos manejos, ele fica em **Cadastro do animal**.
 
-- **Colocar:** digite o brinco visual e leia o chip. **Chip caído:** escolha o motivo e leia o novo. **Novo número:** informe o número e o motivo.
-- O histórico acompanha o animal. O chip e o número antigos continuam localizando a ficha e não podem ser usados em outro animal.
-- **Chip no animal errado:** retire ou passe para o animal certo. O chip continua livre.
-- Animal fora do rebanho pode ser cadastrado na passagem. No parto, a cria com brinco entra ligada à mãe.
-- As trocas seguem com a sessão e valem nos outros aparelhos ao baixar a fazenda. Se dois aparelhos trocarem o mesmo animal sem rede, vale a primeira e a segunda fica em **Brincos e chips**, na Central.
-- Na Central, **Revisar e incluir na base oficial** gera a nova versão do rebanho.
+- **Chip eletrônico:** Colocar ou Trocar, com motivo. **Brinco visual:** Trocar, com motivo. **Corrigir ou completar cadastro:** SISBOV, ID secundário, nome, nascimento, sexo, raça, pelagem, mãe e pai.
+- O histórico acompanha o animal. O chip e o número antigos continuam localizando a ficha e não podem ser usados em outro animal. A cria segue a mãe que mudou de número.
+- Chip lido sem animal pergunta o brinco visual. Brinco fora do rebanho permite cadastrar. No parto, a cria com brinco entra ligada à mãe.
+- No Curral, vale sem internet. A mudança segue com a sessão aberta ou em um pacote de cadastro, enviado ao voltar ao início ou em Sincronizar. Na Central, exige internet.
+- Se dois aparelhos trocarem o mesmo animal sem rede, vale a primeira. A segunda fica em **Consultar animal › Atualizações de cadastro**, na Central, onde **Revisar e incluir na base oficial** gera a nova versão do rebanho.
 
 A lógica fica em identidade.js. Execute `node teste-identidade.cjs`.
 
@@ -41,7 +40,7 @@ Abra uma sessão por etapa. Confira os vínculos entre D0, retirada, IATF e diag
 ## Primeiros passos
 
 1. No Android, abra o Curral no Chrome e selecione Instalar Curral ou use o menu do navegador.
-2. Teste Só consultar com o brinco A001. Para lançar, escolha Iniciar manejo e selecione as atividades.
+2. Teste Consultar animal com o brinco A001. Para lançar, escolha Iniciar manejo e selecione as atividades.
 3. Encerre a sessão e confira o contador de envios. Se faltar rede, abra o Curral ao reconectar e use Sincronizar.
 4. Na Central, atualize a lista. Filtre por fazenda, brinco ou lote e abra uma sessão para ver detalhes e baixar JSON. Os indicadores contam lançamentos, inclusive simulações. O percentual considera somente DG com resultado conclusivo.
 5. Para carregar outra base, use Importar rebanho na Central. No Curral, abra Minhas fazendas, selecione a propriedade e baixe sua versão mais recente. Cada rebanho tem uma cópia local e um histórico próprio. Use nomes diferentes por propriedade. Encerre o manejo antes da troca.

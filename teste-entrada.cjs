@@ -8,7 +8,7 @@ const ctx=vm.createContext({toolsBar:()=>'',sendPending:()=>{},activeBase:null,c
 const run=s=>vm.runInContext(s,ctx)
 Object.defineProperty(ctx,"top",{value:ctx,configurable:false})
 run(code.split('</script>')[0]+';home()')
-assert.match(el('app').innerHTML,/Só consultar/);assert.equal(run('rows.length'),8)
+assert.match(el('app').innerHTML,/Consultar animal/);assert.equal(run('rows.length'),8)
 function consult(){
 const before=writes;run('readOnly()')
 el('q').value='A001';run('search()');assert.match(el('result').innerHTML,/Pasto A/);assert.doesNotMatch(el('result').innerHTML,/capture|saveRow|Salvar/);assert(run('rows.every((r,j)=>lookup[key(r[8])]===j&&(!r[4]||lookup[key(r[4])]===j))'))
