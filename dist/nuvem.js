@@ -1240,8 +1240,8 @@ function conceptRows(s,history=sessions){
  for(const r of s.records){
  const matches=(byId.get(key(r.id))||[]).filter(({t,z})=>cycleMatch(s,r,t,z))
  const fromD0=s.ops.includes('D0')
- const d0=fromD0?{t:s,z:r}:r.d0Ref&&matches.find(({t})=>t.envio===r.d0Ref&&t.ops.includes('D0')&&t.date<=s.date)
- const ia=fromD0?s.envio&&matches.find(({t,z})=>z.d0Ref===s.envio&&t.ops.includes('IATF')&&t.date>=s.date):{t:s,z:r}
+ const d0=fromD0?{t:s,z:r}:(r.d0Ref||undefined)&&matches.find(({t})=>t.envio===r.d0Ref&&t.ops.includes('D0')&&t.date<=s.date)
+ const ia=fromD0?(s.envio||undefined)&&matches.find(({t,z})=>z.d0Ref===s.envio&&t.ops.includes('IATF')&&t.date>=s.date):{t:s,z:r}
  const d=d0?.z.values||{},svc=d0?.t.service||{},v=ia?.z.values||{},row=Array(35).fill('')
  row[0]=svc['Estação']|| (d0?.t.date||s.date).slice(0,4)
  row[1]=svc.Estado;row[2]=svc['Município'];row[3]=d0?.t.team||s.team;row[4]=svc.Regional

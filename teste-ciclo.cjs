@@ -64,3 +64,10 @@ assert.equal(run("conceptRows(sent[2],[])[7][33]"),'')
 if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(await run("excelBook(conceptRows(sent[2],packages),'CONCEPT PLUS')").arrayBuffer()))
 console.log('OK · D0, retirada, IA, dois DG, duas rodadas, fazendas e 35 colunas')
 })().catch(e=>{console.error(e);process.exitCode=1})
+for(const op of ['D0','IATF']){
+ const sample={farm:'Simulação',date:'2026-01-02',ops:[op],envio:'',records:[{id:'A10',d0Ref:'',values:{}}]}
+ ctx.sample=sample
+ const row=run('conceptRows(sample,[sample])[7]')
+ assert.equal(row[7],'A10')
+ assert.equal(row[op==='D0'?20:16],'')
+}
