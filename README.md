@@ -12,9 +12,11 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 ## Versão 1.20 · Cadastro do animal na própria ficha (em teste)
 
-O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Toda consulta, no Curral ou na Central, abre a ficha com o bloco de cadastro. Nos manejos, ele fica em **Cadastro do animal**.
+O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Toda ficha, no Curral, na Central e nos manejos, tem o botão **Editar cadastro**.
 
-- **Chip eletrônico:** Colocar ou Trocar, com motivo. **Brinco visual:** Trocar, com motivo. **Corrigir ou completar cadastro:** SISBOV, ID secundário, nome, nascimento, sexo, raça, pelagem, mãe e pai.
+- Uma tela só reúne brinco visual, chip, SISBOV, ID secundário, nome, sexo, raça, categoria, nascimento, pelagem, mãe e pai. O que muda fica destacado com o valor anterior. Troca de brinco ou de chip pede o motivo.
+- Com a tela aberta, o bastão preenche o chip. Chip de outro animal pode ser passado para este. Apagar o chip registra a perda ou o vínculo errado.
+- Animal novo usa a mesma tela.
 - O histórico acompanha o animal. O chip e o número antigos continuam localizando a ficha e não podem ser usados em outro animal. A cria segue a mãe que mudou de número.
 - Chip lido sem animal pergunta o brinco visual. Brinco fora do rebanho permite cadastrar. No parto, a cria com brinco entra ligada à mãe.
 - No Curral, vale sem internet. A mudança segue com a sessão aberta ou em um pacote de cadastro, enviado ao voltar ao início ou em Sincronizar. Na Central, exige internet.

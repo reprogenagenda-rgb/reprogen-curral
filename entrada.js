@@ -4,7 +4,7 @@ function $(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function key(v){return String(v||'').trim().toUpperCase()}
 function num(n){return n.toLocaleString('pt-BR')}
-function icon(k){var paths={home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
+function icon(k){var paths={home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
 function btn(label,fn,cls){return '<button type="button" class="'+(cls||'')+'" onclick="'+fn+'">'+label+'</button>'}
 var db=JSON.parse($('db').textContent),cols=db[0],rows=db[1],lookup=Object.create(null),storeKey='rp-modelo-sessoes-1',sessions=[],page='',current=null,selection=[],matches=[],limit=25,filters={},draft={},dirty=false,active=null;
@@ -35,7 +35,7 @@ function home(){
  var s=sessions[0],ongoing=s&&!s.end;
  show('home','<div class="hero">'+scene()+'<div class="cap gold">Dados fictícios</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.length],['Fêmeas',counts[1]['FÊMEA']],['Machos',counts[1].MACHO]].map(function(x){return '<div><b>'+num(x[1])+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
  btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
- btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha, coloque ou troque o chip, mude o número e complete o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
+ btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha completa e edite o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
  (locationIsLocal()?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div><div class="foot">Os lançamentos ficam neste aparelho.<br>A base do MultBovinos permanece intacta.</div>')
@@ -59,13 +59,13 @@ function renderList(){var s=page==='work'?sessions[0]:null,typed=$('q').value.tr
  if(!matches.length&&typed){$('result').innerHTML=unknownBox(typed);return}
  $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+(s?'Grupo selecionado · Busca exata em toda a fazenda':'Resultado com os filtros atuais')+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+(s&&previous(s,j)?' · ✓':'')+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
-function animalCard(j,opened){
- var r=rows[j],read=page==='read',head='<div class="panel"><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p>';
- if(read)return head+registryBox(j)+'</div>';
+function animalCard(j){
+ var r=rows[j],read=page==='read',head='<div class="panel"><div class="fTop"><div><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash();
+ if(read)return head+glance(j)+pastBox(j)+'</div>';
  const diagnosis=page==='work'&&isDiagnosis(sessions[0].ops)
  const previousDG=diagnosis&&r[65]?['DG do cadastro',r[65],r[67]].filter(Boolean).join(' · '):''
- const history=diagnosis?[10,28,42,59,61,65,67,69,51]:[10,28,42,59,61,69,51]
- return head+'<p>'+esc([r[59],previousDG,r[51]?r[51]+' kg':''].filter(Boolean).join(' · '))+'</p><details id="cadWrap"'+(opened?' open':'')+'><summary>Cadastro do animal · '+(r[4]?'chip …'+esc(chipKey(r[4]).slice(-6)):'sem chip')+'</summary>'+registryBox(j)+history.filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+'</details></div>';
+ const history=diagnosis?[4,10,28,42,59,61,65,67,69,51]:[4,10,28,42,59,61,69,51]
+ return head+'<p>'+esc([r[59],previousDG,r[51]?r[51]+' kg':''].filter(Boolean).join(' · '))+'</p><details><summary>Identificação e histórico</summary>'+history.filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+trailFacts(plan,j)+'</details></div>';
 }
 function openRow(j,typed){
  var r=rows[j];active=j;if(!typed){$('q').value=r[8];window.scrollTo(0,0)}

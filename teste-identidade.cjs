@@ -16,6 +16,15 @@ const chip=k=>'076'+String(k).padStart(12,'0')
 const ev=(tipo,a,b,day,extra={})=>({uid:'e'+(++n),tipo,antes:a&&{id:a[0],rfid:a[1]},depois:{id:b[0],rfid:b[1]},motivo:'x',time:'2026-12-'+String(day).padStart(2,'0')+'T10:00:00.000Z',date:'2026-12-'+String(day).padStart(2,'0'),team:'T',...extra})
 function plan(base,events){ctx.b=base;ctx.e=events;run('p=identityPlan(b,e)');return {ids:plain(run('p.rows.map(r=>[r[8],r[4]])')),st:events.map(e=>ctx.p.status.get(e.uid))}}
 run('var p')
+// Preenche Editar cadastro com a ficha atual, muda o que foi pedido e grava.
+async function edit(j,mudar,opt={}){
+ ctx.ej=j;ctx.em=mudar;ctx.eo=opt
+ run("ev={8:'',4:''};registryFields.forEach(([k])=>ev[k]='');if(ej>=0)for(const k in ev)ev[k]=k==10?damDate(tagPlan().rows[ej][k]).split('-').reverse().join('/'):String(tagPlan().rows[ej][k]??'');Object.assign(ev,em);es=editPlan(ej,ev,eo)")
+ const st=plain({errors:run('es.errors'),changed:run('es.changed'),owner:run('es.owner')??null})
+ if(!Object.keys(st.errors).length&&st.changed.length)st.ok=await run('commitIdentity(es.events())')
+ return st
+}
+run('var ej,em,eo,ev,es')
 const base=[row('100',null),row('50',chip(5)),row('7',null)]
 // Vínculo, queda do chip e renumeração do mesmo animal, fora de ordem no recebimento.
 const seq=[ev('chip',['100',null],['100',chip(1)],1),ev('chip',['100',chip(1)],['100',chip(2)],5),ev('numero',['100',chip(2)],['200',chip(2)],9)]
@@ -69,21 +78,33 @@ birth('C903');ctx.confirm=()=>true;run('var sendReal=sendPending;sendPending=asy
 run('sessions[0].end||finish()')
 const inicial=run('sessions.length')
 run("home();readOnly()");el('q').value='A001';run('search()')
-assert.match(el('result').innerHTML,/Chip eletrônico/);assert.match(el('result').innerHTML,/Corrigir ou completar cadastro/)
-el('idReason').value='Caiu ou perdido';el('idChip').value='076 000000000777';await run('saveChip()')
-assert.equal(run("rows[active][4]"),chip(777));assert.equal(run('sessions.length'),inicial+1);assert.deepEqual(plain(run('sessions[0].ops')),['Cadastro'])
-el('idNumber').value='Z001';await run('saveNumber()');assert.equal(run('sessions[0].ident.length'),2);assert.equal(run("rows[find('Z001')][4]"),chip(777))
-for(const [k] of plain(run('registryFields')))el('cad'+k).value=run('rows[active]['+k+']')??''
-el('cad10').value='2020-05-10';el('cad16').value='Branca';await run('saveData()')
-assert.equal(run('rows[active][10]'),'10/05/2020');assert.equal(run('rows[active][16]'),'Branca');assert.deepEqual(plain(run('sessions[0].ident[2].campos')),{10:[null,'10/05/2020'],16:[null,'Branca']})
+assert.match(el('result').innerHTML,/Editar cadastro/);assert.doesNotMatch(el('result').innerHTML,/>Trocar</)
+let A1=run('active'),x=await edit(A1,{4:'076 000000000777'},{why4:'Caiu ou perdido'})
+assert.deepEqual(x.changed,[4]);assert.equal(run('rows['+A1+'][4]'),chip(777));assert.equal(run('sessions.length'),inicial+1);assert.deepEqual(plain(run('sessions[0].ops')),['Cadastro'])
+// Número, nascimento e pelagem em um só salvamento.
+x=await edit(A1,{8:'Z001',10:'10/05/2020',16:'Branca'},{why8:'Número ilegível'})
+assert.deepEqual(plain(run('sessions[0].ident.map(e=>e.tipo)')),['chip','numero','dados']);assert.equal(run("rows[find('Z001')][4]"),chip(777));assert.equal(run('rows['+A1+'][10]'),'10/05/2020')
+assert.deepEqual(plain(run('sessions[0].ident[2].campos')),{10:[null,'10/05/2020'],16:[null,'Branca']})
+assert.equal((await edit(A1,{})).changed.length,0)
+// Erros aparecem antes de gravar.
+assert(( await edit(A1,{8:'A002'})).errors[8]);assert((await edit(A1,{4:'0760'})).errors[4]);assert((await edit(A1,{2:'12'})).errors[2]);assert((await edit(A1,{28:'Z001'})).errors[28]);assert((await edit(A1,{8:''})).errors[8])
+assert.match((await edit(A1,{4:'000000000000001'})).errors[4]||'',/^$/)
 ctx.sentPacks=[];run("cloud=async(q,b)=>{sentPacks.push(JSON.parse(JSON.stringify(b.dados)))};sending=false")
 run("sendPending=sendReal");await run('sendPending()')
-const pack=ctx.sentPacks.find(s=>s.ops[0]==='Cadastro');assert.equal(pack.ident.length,3);assert.equal(run('queue().length'),0)
-el('cad38').value='Estrela';await run('saveData()');assert.equal(run('sessions[0].ident.length'),1);assert.equal(run('sessions[0].lacre'),undefined);assert.equal(run('sessions[1].ident.length'),3)
-assert.match(run("historyPage();$('app').innerHTML"),/Atualizações de cadastro · 4/)
+const pack=ctx.sentPacks.find(s=>s.ops[0]==='Cadastro');assert.equal(pack.ident.length,4);assert.equal(run('queue().length'),0)
+await edit(A1,{38:'Estrela'});assert.equal(run('sessions[0].ident.length'),1);assert.equal(run('sessions[0].lacre'),undefined);assert.equal(run('sessions[1].ident.length'),4)
+assert.match(run("historyPage();$('app').innerHTML"),/Atualizações de cadastro · 5/)
+// Chip de outro animal só passa com confirmação. Chip caído sem reposição fica no histórico.
+const A2=run("find('A002')"),dono=run('rows['+A2+'][4]')
+x=await edit(A1,{4:dono});assert.equal(x.owner,A2);assert(x.errors[4])
+x=await edit(A1,{4:dono},{transfer:dono,why4:'Danificado'});assert.equal(x.ok,true);assert.equal(run('rows['+A1+'][4]'),dono);assert.equal(run('rows['+A2+'][4]'),null)
+x=await edit(A1,{4:''},{why4:'Caiu, ainda sem chip novo'});assert.equal(run('rows['+A1+'][4]'),null);assert.equal(run("plan.former.get('"+dono+"').j"),A1);assert((await edit(A2,{4:dono})).errors[4])
+await edit(A2,{4:chip(900)});await edit(A2,{4:''},{why4:'Estava no animal errado'});x=await edit(A1,{4:chip(900)});assert.equal(x.ok,true);assert.equal(run('rows['+A1+'][4]'),chip(900))
+// Animal novo pela mesma tela.
+const n0=run('rows.length');x=await edit(-1,{8:'N500',4:chip(501),1:'FÊMEA',14:'NELORE',59:'Grupo 1',28:'Z001'});assert.equal(run('rows.length'),n0+1);assert.equal(run("rows[find('N500')][59]"),'Grupo 1');assert.equal(run("rows[find('N500')][28]"),'Z001')
 // Com manejo aberto, a mudança vai na própria sessão.
 run("sendPending=async()=>{};home();setup();toggle(op.indexOf('Pesagem'))");el('date').value='2026-12-21';el('team').value='T';run('start()')
-el('q').value='A002';run('search()');el('idChip').value=chip(778);await run('saveChip()');assert.equal(run('sessions[0].ident.length'),1);assert.deepEqual(plain(run('sessions[0].ops')),['Pesagem']);run('finish()')
+el('q').value='A002';run('search()');await edit(run('active'),{4:chip(778)});assert.equal(run('sessions[0].ident.length'),1);assert.deepEqual(plain(run('sessions[0].ops')),['Pesagem']);run('finish()')
 
 // Central: IATF antes da troca, DG depois, peso e exportação no mesmo animal.
 const farm=run('rows[0][0]'),A=chip(11),B=chip(12)
@@ -101,13 +122,13 @@ assert.deepEqual(events,[['M9','prenhe',true]])
 assert.equal(run('inspected.hist.get(inspected.animals[0]).length'),2)
 assert.equal(run("conceptRows(packages[0],packages)[7][7]"),'M9');assert.equal(run("conceptRows(packages[0],packages)[7][31]"),'1')
 assert.equal(run('received[0].records[0].id'),'M1')
-for(const q of ['M1',A,B,'M9']){el('animalSearch').value=q;run('searchHerd()');assert.equal(run('inspected.matches[0][8]'),'M9',q);assert.match(el('animalFile').innerHTML,/Nº M1 → M9/);assert.match(el('animalFile').innerHTML,/registryGo/)}
+for(const q of ['M1',A,B,'M9']){el('animalSearch').value=q;run('searchHerd()');assert.equal(run('inspected.matches[0][8]'),'M9',q);assert.match(el('animalFile').innerHTML,/Nº M1 → M9/);assert.match(el('animalFile').innerHTML,/Editar cadastro/)}
 assert.match(el('identPanel').innerHTML,/A incluir na base oficial/)
 // A Central também altera pela ficha: grava na nuvem ou avisa que não gravou.
-run("reproPanel=()=>{};cloud=async()=>{throw Error()}");el('animalSearch').value='M2';run('searchHerd()');el('idChip').value=chip(20);await run('saveChip()')
+run("reproPanel=()=>{};cloud=async()=>{throw Error()}");el('animalSearch').value='M2';run('searchHerd()');await edit(1,{4:chip(20)})
 assert.match(el('idMsg').innerHTML,/Não foi gravado/);assert.equal(run("inspected.animals[1][4]"),null)
-ctx.up=[];run("cloud=async(q,b)=>{up.push(b)}");await run('saveChip()')
-assert.equal(ctx.up[0].tipo,'sessao');assert.deepEqual(plain(ctx.up[0].dados.records),[]);assert.equal(run("inspected.animals[1][4]"),chip(20));assert.match(el('animalFile').innerHTML,/ligado ao brinco M2/)
+ctx.up=[];run("cloud=async(q,b)=>{up.push(b)}");await edit(1,{4:chip(20)})
+assert.equal(ctx.up[0].tipo,'sessao');assert.deepEqual(plain(ctx.up[0].dados.records),[]);assert.equal(run("inspected.animals[1][4]"),chip(20))
 ctx.herd2=plain(run('inspected.animals'))
 run('inspected={...inspected,base:herd2};syncIdentity();herdDashboard();drawIdentity()')
 assert.doesNotMatch(el('identPanel').innerHTML,/publishIdentity/);assert.equal(run('rpEvents(inspected)[0].id'),'M9');assert.equal(run('rpEvents(inspected)[0].result'),'prenhe')
