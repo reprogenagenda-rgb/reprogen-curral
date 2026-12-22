@@ -983,7 +983,7 @@ function rpEvents(m){
  const v=z.values||{},updated=Date.parse(z.time)?z.time:Date.parse(s.end)?s.end:s.date
  if(s.ops.includes('IATF')){
  const start=z.d0Ref&&items.find(a=>a.s.envio===z.d0Ref&&a.s.ops.includes('D0')&&a.s.date<=s.date&&cycleMatch(s,z,a.s,a.z))
- const d=start?.z.values
+ const d=start?.z?.values
  add({id,source:'curral',envio:s.envio,date:s.date,bull:v.Touro,tech:v.Inseminador,ecc:d?.ECC||v.ECC,raw:d?.['Lote IATF']||z.loteIA,category:d?.Categoria,local:z.local,updated,dg:v.Resultado})
  }
  if(s.ops.some(x=>/^DG/.test(x)))diag.push({id,ref:z.iaRef,final:s.ops.includes('DG final'),d:dayStamp(s.date),updated,dg:v.Resultado})
