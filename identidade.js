@@ -120,6 +120,7 @@ function who(){
  return typeof profile!=='undefined'&&profile?.user?.email?.split('@')[0]||sessions.find(s=>s.team)?.team||'Consulta'
 }
 var registryOp='Cadastro',registryFields=[[36,'ID secundário'],[2,'SISBOV'],[38,'Nome'],[1,'Sexo'],[14,'Raça'],[13,'Categoria'],[10,'Nascimento'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai'],[59,'Lote']]
+function fieldLabel(k){return registryFields.find(f=>f[0]===k)?.[1]||({42:'Lote reprodutivo',21:'Local'})[k]||cols[k]}
 function isRegistry(s){return s.ops.length===1&&s.ops[0]===registryOp}
 function trailFacts(p,j){
  return (p?.trail.get(j)||[]).slice().reverse().map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo+(e.team?' · '+e.team:''),identText(e))).join('')
@@ -128,7 +129,7 @@ function identText(e){
  if(e.tipo==='novo')return 'Cadastro do '+e.depois.id+(e.depois.rfid?' · chip '+e.depois.rfid:' · sem chip')
  if(e.tipo==='numero')return 'Nº '+e.antes.id+' → '+e.depois.id
  if(e.tipo==='retirar')return 'Chip '+e.antes.rfid+' retirado do '+e.antes.id
- if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).map(([k,[a,b]])=>registryFields.find(f=>f[0]===+k)[1]+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
+ if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).filter(([k])=>+k!==42||!(59 in e.campos)).map(([k,[a,b]])=>fieldLabel(+k)+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
  if(!e.depois.rfid)return 'Chip '+e.antes.rfid+' perdido · '+e.antes.id+' sem chip'
  return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+' ligado ao '+e.depois.id
 }
@@ -149,9 +150,8 @@ function chipProblem(v,j){
  return ''
 }
 function newEvent(tipo,antes,depois,motivo,extra,lag){
- const last=tagPlan().events.at(-1)?.time||'',now=new Date(Date.now()+(lag||0)).toISOString()
  // Relógio de outro aparelho adiantado não pode inverter a ordem das trocas.
- const time=now>last?now:new Date(Date.parse(last)+1+(lag||0)).toISOString()
+ const last=Date.parse(tagPlan().events.at(-1)?.time||'')||0,time=new Date(Math.max(Date.now(),last+1)+(lag||0)).toISOString()
  const s=sessions[0]
  return {uid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),tipo,antes,depois,motivo,time,date:!inDesk()&&s&&!s.end?s.date:localDay(),team:who(),...extra}
 }
@@ -167,10 +167,14 @@ async function commitIdentity(events){
   const s=open?next[0]:next.find(t=>isRegistry(t)&&!t.lacre)
   if(s){
    s.ident=(s.ident||[]).concat(events)
-   if(open)for(const e of events)if(e.tipo==='novo'&&inside(e.ficha,s.filters))s.expected++
   }else next.unshift(registryPack(rows[0][0],typeof activeBase!=='undefined'?activeBase:'',events))
+  const size=()=>rows.filter(r=>inGroup(r,sessions[0])).length,had=open?size():0
   if(!put(next))return false
-  rebuild();return true
+  rebuild()
+  // Animal novo ou mudança de lote altera quantos são esperados no manejo aberto.
+  const diff=open?size()-had:0
+  if(diff){const again=JSON.parse(JSON.stringify(sessions));again[0].expected+=diff;put(again)}
+  return true
  }
  const m=inspected,t=registryPack(m.h.fazenda,m.h.envio,events)
  boxBusy=true;idFail('Gravando…');if($('edSave'))$('edSave').disabled=true
@@ -212,7 +216,7 @@ function edValues(){
 }
 // Compara a tela com a ficha e devolve erros, mudanças e os eventos a gravar.
 function editPlan(j,v,opt={}){
- const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10?damDate(r[k]).split('-').reverse().join('/'):String(r[k]??'')
+ const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10?damDate(r[k]).split('-').reverse().join('/'):k===59&&j>=0?homeLot(r,59):String(r[k]??'')
  const newId=key(v[8]),chip=v[4]||'',oldChip=r[4]||null
  if(j<0||newId!==key(r[8])){const bad=tagProblem(newId,j);if(bad)errors[8]=bad;changed.push(8)}
  let owner
@@ -221,6 +225,7 @@ function editPlan(j,v,opt={}){
   if(chip){const bad=chipProblem(chip,j);if(bad)errors[4]=bad;else{owner=p.chips.get(chipKey(chip));if(owner!==undefined&&opt.transfer!==chipKey(chip))errors[4]='Este chip está ligado ao '+p.rows[owner][8]+' · '+lotLabel(p.rows[owner])+'.'}}
  }
  for(const [k,label] of registryFields)if(k in v&&v[k]!==was(k)){changed.push(k);campos[k]=[was(k)||null,v[k]||null]}
+ if(campos[59])Object.assign(campos,lotFields(r.length?r:Array(cols.length).fill(null),59,v[59]))
  if(v[10]&&damDate(v[10])>localDay())errors[10]='A data está no futuro.'
  if(v[2]&&!isChip(v[2]))errors[2]='O SISBOV tem 15 números.'
  if(v[28]&&v[28]===newId)errors[28]='A mãe não pode ser o próprio animal.'
@@ -252,8 +257,8 @@ function openEditor(j,preset={}){
  }
  if(preset.id)shown[8]=preset.id
  if(preset.rfid)shown[4]=preset.rfid
- const withLot=fresh||!r[59]
- ed={j,keys:[8,4,...registryFields.map(x=>x[0]).filter(k=>k!==59||withLot)],transfer:null}
+ if(!fresh)shown[59]=homeLot(r,59)
+ ed={j,keys:[8,4,...registryFields.map(x=>x[0])],transfer:null}
  const uniq=k=>[...new Set(p.rows.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
  const why=(k,list)=>'<div id="edWhy'+k+'" hidden><label>Motivo da troca<select id="edReason'+k+'">'+list.map(x=>option(x,x)).join('')+'</select></label></div>'
  const field=(k,extra='')=>{
@@ -269,7 +274,7 @@ function openEditor(j,preset={}){
  box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2>'+esc(shown[8]||'')+'</h2></div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
  group('Identificação',field(8)+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
  group('Dados do animal','<div class="grid">'+[38,1,14,13,10,16].map(k=>field(k)).join('')+'</div>')+
- group('Origem','<div class="grid">'+field(28)+field(27)+(withLot?field(59):'')+'</div>')+
+ group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+
  '</div><div class="edFoot"><div id="idMsg" class="gold" role="alert"></div><button type="button" id="edSave" class="primary" onclick="saveEditor()">Salvar</button></div></form>'
  if(!box.open)box.showModal?.()
  box.oncancel=e=>{e.preventDefault();closeEditor()}
@@ -330,7 +335,7 @@ function idFail(html){if($('idMsg'))$('idMsg').innerHTML=html;return false}
 function showUpdated(j,text,next){
  boxMsg='✓ '+text
  if(inDesk()){seekBox().value=tagPlan().rows[j][8];filterHerd();return}
- if(page==='work'&&active===j&&$('cardBox')){$('cardBox').innerHTML=animalCard(j);$('q').value=rows[j][8];return}
+ if(page==='work'&&ask?.j===j){boxMsg='';refreshAnimal();return}
  openRow(j)
  // Na consulta, a busca fica pronta para o próximo animal.
  if(next&&page==='read'){$('q').focus();$('q').select?.()}
@@ -389,7 +394,6 @@ function calfEvent(s,mother,values){
 }
 function readEnter(input){
  const q=input.value
- if(dirty){$('feedback').textContent='Salve a ficha do '+rows[active][8]+' antes de ler outro animal.';return}
  // O bastão envia Enter. O campo fica selecionado para a próxima leitura substituir esta.
  if(isChip(q)){input.value=chipKey(q);input.select();if($('linkId'))$('linkId').focus()}
  else input.blur()

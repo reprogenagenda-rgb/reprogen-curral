@@ -19,12 +19,12 @@ for row in rows:
         if not isinstance(value,str) or value.strip().upper() in ids:
             raise ValueError('Identificador repetido ou fora do formato de texto.')
         ids.add(value.strip().upper())
-code=read('entrada.js').replace('IDENTIDADE',read('identidade.js'),1)
+code=read('entrada.js').replace('IDENTIDADE',read('identidade.js')+'\n'+read('brete.js'),1)
 if private:
     code=code.replace('rp-modelo-sessoes-1','rp-local-'+hashlib.sha256(raw.encode()).hexdigest()[:16]).replace('Dados fictícios','Base local')
 dest=base/('privado/REPROGEN.html' if private else 'dist/index.html')
 dest.parent.mkdir(exist_ok=True)
-html=read('entrada.html').replace('MARCA',read('marca.svg')).replace('LOGICA',code).replace('DADOS',json.dumps([cols,rows],ensure_ascii=False).replace('<',r'\u003c'),1)
+html=read('entrada.html').replace('ESTILOBRETE',read('brete.css'),1).replace('MARCA',read('marca.svg')).replace('LOGICA',code).replace('DADOS',json.dumps([cols,rows],ensure_ascii=False).replace('<',r'\u003c'),1)
 dest.write_text(html,encoding='utf-8')
 if not private:
     import subprocess

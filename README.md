@@ -10,11 +10,25 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.20 · Tela do brete em todos os manejos (em teste)
+
+D0, IATF, diagnósticos, pesagem, ECC, desmama, parto, ressincronização, aborto, vacina, vermífugo e retirada usam a mesma sequência: número, animal, **Confirmar**, próximo. Só mudam as perguntas de cada manejo.
+
+- No início, a fazenda marca **Número usual** ou **ID eletrônico** e o lote do manejo. A marcação aparece na caixa do número e pode mudar a qualquer momento. O bastão funciona nas duas.
+- Animal de outro lote, ou sem lote, abre um alerta com som e vibração. As opções são passar para o lote do manejo, manter, escolher outro ou corrigir o número. **Fazer igual com os próximos** repete a decisão para quem vier do mesmo lote. Sem lote escolhido no início, não há alerta.
+- O nome do lote, no alto, permite trocar o lote de qualquer animal. A troca grava o lote de IA e o lote reprodutivo no cadastro. **Manter** conta o animal como de fora e registra o resultado no lote dele.
+- Categoria e raça vêm do cadastro e podem ser trocadas ali. Quando faltam, os manejos de fêmeas repetem o animal anterior e completam o cadastro. O implante repete sempre o anterior. Se o cadastro importado usa outra classificação, a categoria do D0 fica só no D0.
+- Número fora do rebanho mostra os parecidos e permite cadastrar ou informar que o animal mudou de número. Chip sem animal pede o número usual e liga os dois.
+- Tudo é gravado junto no **Confirmar**. **Desfazer** devolve o registro e o cadastro. No D0, CL e ECC são obrigatórios. Nos demais, um segundo toque salva com pendência.
+- Em telas largas, a ficha completa fica ao lado.
+
+A lógica fica em brete.js e o visual em brete.css. Execute `node teste-brete.cjs`.
+
 ## Versão 1.20 · Cadastro do animal na própria ficha (em teste)
 
 O brinco visual é a identidade do animal. O chip de 15 números se liga a ele. Toda ficha, no Curral, na Central e nos manejos, tem o botão **Editar cadastro**.
 
-- Uma tela só reúne brinco visual, chip, SISBOV, ID secundário, nome, sexo, raça, categoria, nascimento, pelagem, mãe e pai. O que muda fica destacado com o valor anterior. Troca de brinco ou de chip pede o motivo.
+- Uma tela só reúne brinco visual, chip, SISBOV, ID secundário, nome, sexo, raça, categoria, nascimento, pelagem, mãe, pai e lote. O que muda fica destacado com o valor anterior. Troca de brinco ou de chip pede o motivo.
 - Com a tela aberta, o bastão preenche o chip. Chip de outro animal pode ser passado para este. Apagar o chip registra a perda ou o vínculo errado.
 - Animal novo usa a mesma tela.
 - O histórico acompanha o animal. O chip e o número antigos continuam localizando a ficha e não podem ser usados em outro animal. A cria segue a mãe que mudou de número.
@@ -35,7 +49,7 @@ Com internet, abra **Minhas fazendas** e selecione a fazenda para baixar as sess
 
 ## Versão 1.17
 
-No D0, preencha o serviço, defina o lote e toque em **Usar neste lote e recolher**. Ajustes na ficha de uma matriz valem para ela. Ao salvar, o cursor volta ao brinco vazio. Confira categoria e ordem manualmente.
+No D0, preencha o serviço, defina o lote e o protocolo e toque em **Começar**. Ajustes na ficha de uma matriz valem para ela. Ao salvar, a caixa do número volta vazia. Confira categoria e ordem manualmente.
 
 Abra uma sessão por etapa. Confira os vínculos entre D0, retirada, IATF e diagnósticos antes de exportar a ficha Concept Plus. Mantenha as sessões no mesmo aparelho durante o ciclo. Na IATF, guarde os touros antes de sair da rede. Se lançar só o nome, confira **Sessões e pendências** e complete a identificação antes de sincronizar.
 

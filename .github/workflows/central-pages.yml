@@ -22,6 +22,7 @@ jobs:
       - run: node teste-concept.cjs
       - run: node teste-ciclo.cjs
       - run: node teste-identidade.cjs
+      - run: node teste-brete.cjs
       - name: Testar atualização do celular a partir da versão 1.14
         run: |
           mkdir old114

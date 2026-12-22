@@ -1,0 +1,111 @@
+// Tela do brete em todos os manejos: identificação, alerta de lote, repetição, cadastro junto, desfazer e contagem.
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict')
+const html=fs.readFileSync('dist/index.html','utf8')
+const [json,code]=html.split('application/json">')[1].split('</script><script>')
+const nodes={},el=id=>nodes[id]??={value:'',textContent:'',innerHTML:'',focus(){},setAttribute(){},firstChild:{}}
+el('db').textContent=json
+const storage=new Map()
+const ctx=vm.createContext({crypto:require('node:crypto'),document:{getElementById:el,body:{classList:{toggle(){}}},querySelector:el},window:{scrollTo(){}},location:{pathname:'/'},navigator:{onLine:true},addEventListener(){},AbortSignal,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}})
+const run=s=>vm.runInContext(s,ctx),plain=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x))
+run(code.split('</script>')[0]);ctx.window=ctx;ctx.scrollTo=()=>{}
+for(const f of ['config','nuvem'])run(fs.readFileSync('dist/'+f+'.js','utf8'))
+ctx.confirm=()=>true;ctx.alert=m=>{throw Error(m)}
+const A='Multíparas 01',B='Novilhas 02',chip=k=>'076'+String(k).padStart(12,'0')
+const row=(id,c,cat,lot,race='NELORE',sex='FÊMEA',local='Açude')=>{const r=Array(72).fill(null);r[0]='F';r[1]=sex;r[4]=c;r[8]=id;r[13]=cat;r[14]=race;r[21]=local;r[59]=lot;r[42]=lot;return r}
+ctx.herd=[row('3082',chip(3082),'Multípara',A),row('3087',null,'Multípara',A),row('3104',null,'Primípara',A),row('0308',null,'Multípara',A),row('4521',chip(4521),'Nulípara',B),row('4522',null,'Nulípara',B),row('4530',null,'Nulípara',B,'ANGUS X NELORE'),row('7001',null,null,A,null),row('T12',null,'Touro',null,'NELORE','MACHO','Pasto Novo'),row('8001',null,'REPRODUÇÃO',A)]
+let n=0
+function open(ops,lot=A,defaults){
+ run("central=false;profile={user:{id:'u',email:'t@t'}};storeKey='brete"+(++n)+"';sendPending=async()=>{};sessions=[];undoData=null;linking='';renaming='';activate({envio:'b1',dados:[cols,herd]});setup()")
+ for(const o of ops)run('toggle(op.indexOf('+JSON.stringify(o)+'))')
+ ctx.lot=lot;if(lot)run('filters[59]=lot')
+ el('date').value='2026-12-22';el('team').value='T';run('start()')
+ if(defaults){ctx.D=defaults;run("d0Keys.forEach((k,i)=>$('lot'+i).value=D[k]||'')")}
+ el('prLot').value=lot||'';run('beginWork()')
+}
+const S=()=>run('sessions[0]'),names=()=>plain(run('fieldNames(sessions[0])')),read=q=>{el('q').value=q;run('search()');load()}
+// O navegador simulado não interpreta HTML: leva para os campos os valores desenhados.
+function load(){const h=el('result').innerHTML;for(const m of h.matchAll(/<input[^>]*id="(v\d+)"[^>]*value="([^"]*)"/g))el(m[1]).value=m[2];for(const m of h.matchAll(/<select id="(v\d+)">(.*?)<\/select>/g))el(m[1]).value=m[2].match(/value="([^"]*)" selected/)?.[1]||''}
+const set=o=>{for(const [k,v] of Object.entries(o))el('v'+names().indexOf(k)).value=v}
+const alerta=()=>/brAlert/.test(el('result').innerHTML)?el('result').innerHTML:'',act=t=>{const all=[...el('result').innerHTML.matchAll(/alertAct\[(\d)\]\(\)"><b>([^<]*)/g)].find(m=>m[2].startsWith(t));assert(all,'sem opção '+t);run('alertAct['+all[1]+']()');load()}
+const strip=()=>plain(run("Object.fromEntries(['cat','raca','impl'].map(k=>[k,ask.strip[k].v+(ask.strip[k].o==='ant'?'*':'')]))")),notes=()=>el('brNotes').innerHTML.replace(/<[^>]+>/g,'|')
+const cell=(id,k)=>run("rows[find('"+id+"')]["+k+']'),rec=()=>plain(run('sessions[0].records.at(-1)')),count=()=>run('countText(sessions[0])')
+const base={'Peso (kg)':'450'}
+
+// Todos os manejos abrem o animal, avisam o lote e gravam a troca no cadastro.
+const answer={'D0':{Ciclicidade:'Cíclica',ECC:'3.00'},'IATF':{Touro:'Touro A',Inseminador:'I',Cio:'CIO'},'DG 30–60':{Resultado:'1 · Prenhe'},'DG final':{Resultado:'0 · Vazia','Ciclicidade DG':'SIM'},Pesagem:base,ECC:{ECC:'3.25'},Desmama:{...base,Destino:'Recria'},Parto:{'Brinco da cria':'C1','Sexo da cria':'Fêmea','Condição':'Viva'},Ressinc:{'Dia da ressinc':'R22'},Aborto:{'Fase estimada':'90 dias'},Vacina:{Vacina:'Aftosa'},'Vermífugo':{'Vermífugo':'X'},Retirada:{'Dispositivo retirado':'SIM'}}
+assert.deepEqual(Object.keys(answer).sort(),plain(run('op')).sort())
+for(const [o,a] of Object.entries(answer)){
+ open([o],A,o==='D0'?{'Lote IATF':A,'Uso do dispositivo':'Monodose',Categoria:'Multípara'}:undefined)
+ if(o==='IATF')el('v0Source').dataset={}
+ el('dgPast').dataset={}
+ read('3087');assert.equal(alerta(),'',o);assert.match(el('result').innerHTML,/<h1 class="num"[^>]*>3087</,o);assert.match(el('result').innerHTML,/id="brStrip"/,o)
+ set(a);run('confirmRow()');assert.equal(rec().id,'3087',o);assert.equal(count(),'1 de 6',o)
+ read('4522');assert.match(alerta(),/Alerta: outro lote/,o);assert.match(alerta(),/Lote Novilhas 02/,o);act('Passar para este lote')
+ assert.match(notes(),/Sai do Novilhas 02/,o);set(a);if(o==='Parto')set({'Brinco da cria':'C2'});run('confirmRow()')
+ assert.equal(cell('4522',59),A,o);assert.equal(cell('4522',42),A,o);assert.equal(rec().loteIA,A,o);assert.equal(count(),'2 de 7',o);assert(!rec().issues.includes('Fora do grupo'),o)
+}
+// Pesagem: manter, repetir a decisão, escolher outro, sem lote e desfazer.
+open(['Pesagem'])
+read('4521');run('markSame.on=true');act('Manter onde está');assert.match(notes(),/Segue no Novilhas 02/);set(base);run('confirmRow()')
+assert.equal(cell('4521',59),B);assert.equal(rec().deFora,true);assert.deepEqual(rec().issues,[]);assert.equal(count(),'0 de 6, 1 de fora');assert.equal(S().ident,undefined)
+read('4522');assert.equal(alerta(),'');assert.match(notes(),/Também segue no Novilhas 02/);set(base);run('confirmRow()')
+read('T12');assert.match(alerta(),/Alerta: sem lote/);act('Deixar sem lote');assert.match(notes(),/Segue sem lote/);assert.equal(strip().cat,'Touro');set(base);run('confirmRow()');assert.equal(cell('T12',59),null)
+read('3087');run("choosePick('lote','Vacas 03')");assert.match(notes(),/Sai do Multíparas 01/);set(base);run('confirmRow()');assert.equal(cell('3087',59),'Vacas 03');assert.equal(cell('3087',42),'Vacas 03');assert.equal(count(),'0 de 5, 4 de fora')
+assert.equal(run('undoReady()'),true);run('undoLast()');load();assert.equal(cell('3087',59),A);assert.equal(run('sessions[0].records.length'),3);assert.equal(run('ask.lot'),'Vacas 03');assert.equal(el('v0').value,'450');run('notThis()')
+run('setWay("chip")');assert.equal(run('undoReady()'),false)
+// O mesmo animal de novo: corrige o registro, não duplica e não repete o alerta.
+read(chip(4521));assert.equal(alerta(),'');assert.match(notes(),/Já passou neste manejo/);set({'Peso (kg)':'333'});run('confirmRow()');assert.equal(run('sessions[0].records.length'),3);assert.equal(run("sessions[0].records[0].values['Peso (kg)']"),'333')
+run('summary(0)');assert.match(el('app').innerHTML,/Ainda não passaram · 6/);assert.match(el('app').innerHTML,/De outro lote/);run('work()')
+
+open(['DG 30–60']);el('dgPast').dataset={};read('3087');set({Resultado:'0 · Vazia','Ciclicidade DG':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Falta a ciclicidade');set({'Ciclicidade DG':'SIM'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar')
+// Falta de resposta: primeiro avisa, depois salva com pendência. No D0 não salva.
+open(['Pesagem']);read('3087');set({'Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Falta o peso');run('confirmRow()');assert.equal(run('sessions[0].records.length'),0);assert.equal(el('dgSave').textContent,'Salvar com pendência');run('confirmRow()');assert.deepEqual(rec().issues,['Peso (kg)'])
+
+// D0: implante segue o anterior, categoria e raça vêm do cadastro.
+const D={'Lote IATF':A,Protocolo:'5P',Fabricante:'Z','Uso do dispositivo':'Monodose',Categoria:'Multípara','Raça':'','Indução':'NÃO','Ordem IATF':'IATF1'},ok={Ciclicidade:'Cíclica',ECC:'3.00'}
+open(['D0'],A,D)
+read('3087');assert.deepEqual(strip(),{cat:'Multípara',raca:'NELORE',impl:'Monodose'});set({Ciclicidade:'',ECC:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Falta CL e ECC');run('confirmRow();confirmRow()');assert.equal(run('sessions[0].records.length'),0)
+set(ok);run("choosePick('impl','Usado2x')");run('confirmRow()');assert.equal(rec().values['Uso do dispositivo'],'Usado2x');assert.equal(rec().values.Protocolo,'5P');assert.equal(S().ident,undefined)
+read('3104');assert.deepEqual(strip(),{cat:'Primípara',raca:'NELORE',impl:'Usado2x*'});assert.match(notes(),/Implante segue Usado 2x/);run("choosePick('cat','Secundípara')");set(ok);run('confirmRow()')
+assert.equal(rec().values.Categoria,'Secundípara');assert.equal(cell('3104',13),'Secundípara');assert.equal(rec().values['Uso do dispositivo'],'Usado2x')
+read('0308');assert.doesNotMatch(notes(),/Implante segue/);assert.equal(strip().cat,'Multípara');set(ok);run('confirmRow()')
+// Cadastro sem categoria e raça: repete o anterior e completa.
+read('7001');assert.deepEqual(strip(),{cat:'Multípara*',raca:'NELORE*',impl:'Usado2x*'});set(ok);run('confirmRow()');assert.equal(cell('7001',13),'Multípara');assert.equal(cell('7001',14),'NELORE')
+// Classificação importada não é trocada pela categoria do D0.
+read('8001');assert.equal(strip().cat,'Multípara*');set(ok);run('confirmRow()');assert.equal(cell('8001',13),'REPRODUÇÃO');assert.equal(rec().values.Categoria,'Multípara')
+// Animal novo repete os três e entra no lote.
+read('5012');assert.match(alerta(),/não está no rebanho/);run('markSame.on=true');act('É animal novo');assert.deepEqual(strip(),{cat:'Multípara*',raca:'NELORE*',impl:'Usado2x*'});assert.match(notes(),/Animal novo, igual ao 8001/);set(ok);run('paintOk()');assert.equal(el('dgSave').textContent,'Cadastrar e confirmar');const all=run('rows.length');run('confirmRow()')
+assert.equal(run('rows.length'),all+1);assert.equal(cell('5012',59),A);assert.equal(cell('5012',13),'Multípara');assert.equal(cell('5012',1),'FÊMEA');assert.equal(count(),'6 de 7')
+run('undoLast()');load();assert.equal(run('rows.length'),all);assert.equal(run('ask.j'),-1);set(ok);run('confirmRow()');assert.equal(run('rows.length'),all+1)
+read('5013');assert.equal(alerta(),'');run('notThis()');assert.equal(run('rows.length'),all+1)
+read('30');assert.match(alerta(),/É o 3082/);run('notThis()');read('308');assert.match(alerta(),/É o 0308/);run('notThis()')
+// D0 formando lote novo a partir de outro: conta quem veio do grupo.
+open(['D0'],B,{...D,'Lote IATF':'Paridas mês 01'});read('4521');assert.match(alerta(),/Este manejo é do Paridas mês 01/);run('markSame.on=true');act('Passar');set(ok);run('confirmRow()');assert.equal(rec().values['Lote IATF'],'Paridas mês 01');assert.equal(cell('4521',59),'Paridas mês 01');assert.equal(count(),'1 de 3')
+read('4522');assert.equal(alerta(),'');assert.match(notes(),/Também sai do Novilhas 02/);set(ok);run('confirmRow()');assert.equal(count(),'2 de 3')
+read('3087');act('Manter');set(ok);run('confirmRow()');assert.equal(rec().values['Lote IATF'],A);assert.equal(count(),'2 de 3, 1 de fora')
+
+// Chip: marcação muda sozinha, seis últimos, chip sem animal, troca de chip, número antigo e novo número.
+open(['Vacina']);read(chip(3082));assert.equal(run("guide(sessions[0]).modo"),'chip');assert.equal(run("rows[ask.j][8]"),'3082');assert.match(notes(),/Lido pelo chip 003 082/);run('notThis()')
+read('003082');assert.equal(run('rows[ask.j][8]'),'3082');run('notThis()');read('999999');assert.match(alerta(),/Nenhum chip/);run('notThis()')
+read('07600000');assert.match(alerta(),/Nenhum chip/);run('notThis()');read('0760000000');assert.match(el('brHint').textContent,/Leitura incompleta: 10 de 15/)
+read(chip(777));assert.equal(run('linking'),chip(777));read('3087');assert.match(notes(),/Liga o chip 000 777/);set({Vacina:'X'});run('confirmRow()');assert.equal(cell('3087',4),chip(777));assert.equal(rec().rfid,chip(777));assert.equal(run('linking'),'')
+read(chip(778));read('3087');assert.match(alerta(),/já tem chip/);act('Trocar: caiu');run('confirmRow()');assert.equal(cell('3087',4),chip(778));read(chip(777));assert.match(alerta(),/identificação antiga/);act('Abrir o 3087');run('notThis()')
+run("setWay('usual')");read('6000');act('Mudou de número');assert.equal(run('renaming'),'6000');read('3104');assert.match(notes(),/Passa a ser o 6000/);run('confirmRow()');assert.equal(cell('6000',13),'Primípara');assert.equal(rec().id,'6000');assert.equal(run("find('3104')"),undefined)
+read('3104');assert.match(alerta(),/Hoje é o 6000/);run('notThis()')
+assert.equal(run("previous(sessions[0],find('6000')).id"),'6000')
+
+// Sem lote escolhido não há alerta. Dá para escolher no início.
+open(['Pesagem'],null);read('4521');assert.equal(alerta(),'');run('notThis()');run('prepare()');el('prLot').value=B;run('beginWork()');assert.equal(run('sessions[0].expected'),3);read('3087');assert.match(alerta(),/Este manejo é do Novilhas 02/);run('notThis();prepare()');el('prLot').value='';run('beginWork()');assert.equal(run('sessions[0].expected'),10);read('3087');assert.equal(alerta(),'')
+// Lote trocado em Editar cadastro no meio do manejo mantém as respostas e acerta a contagem.
+open(['Pesagem']);read('3087');set(base);run("commitIdentity([newEvent('dados',{id:'3087',rfid:null},{id:'3087',rfid:null},'Cadastro atualizado',{campos:lotFields(rows[find('3087')],59,'Descarte 01')})])")
+run("showUpdated(find('3087'),'x')");load();assert.equal(el('v0').value,'450');assert.equal(run('ask.lot'),'Descarte 01');run('confirmRow()');assert.equal(count(),'0 de 5, 1 de fora')
+// DG + D0: a troca de lote vale mesmo sem novo implante.
+open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar');set({Resultado:'1 · Prenhe'});el('withD0').value='0';run('confirmRow()');assert.equal(cell('4530',59),A);assert.equal(rec().newD0,false);assert.equal(rec().values.Protocolo,undefined)
+
+// A Central recebe a sessão e mostra o lote novo.
+;(async()=>{
+open(['Pesagem']);read('4522');act('Passar');set(base);run('confirmRow();finish()')
+ctx.pack=plain(run('sessions'));run("central=true;deskPage='ident';inspected={h:{envio:'b1',fazenda:'F',criado:'2026-12-01'},base:herd,animals:herd,sheets:[]};packages=received=pack;syncIdentity();herdDashboard();drawIdentity()")
+assert.equal(run("inspected.animals.find(r=>r[8]==='4522')[59]"),A);el('animalSearch').value='4522';run('searchHerd()');assert.match(el('animalFile').innerHTML,/Lote: Novilhas 02 → Multíparas 01/);assert.doesNotMatch(el('animalFile').innerHTML,/Lote reprodutivo: Novilhas/)
+console.log('OK · 13 manejos com alerta e troca de lote, repetição, D0, animal novo, chip, número novo, desfazer, contagem e Central')
+})().catch(e=>{console.error(e.stack);process.exitCode=1})

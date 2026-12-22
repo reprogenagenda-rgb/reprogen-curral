@@ -217,6 +217,79 @@ section.panel>p{margin:14px 0}
 .card,.item,.choice,.desk nav button{transition:background-color .15s,border-color .15s,color .15s}
 @media(hover:hover){.card:not(.primary):hover{border-color:#4a535e;background:#20262d}.read:hover{border-color:#4a7d71}.item:hover{color:var(--g)}.primary:hover{filter:brightness(1.06)}}
 .noChip{display:block;font-size:12px;font-weight:400}.fTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.fTop>div{min-width:0}.fTop h2{margin:4px 0 6px;font-size:26px}.edBtn{width:auto;flex:none;min-height:44px;padding:8px 13px;font-size:14px;color:var(--g);border-color:#6d5426;background:#241f14}.edBtn svg{width:17px;height:17px;margin-right:4px}.glance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}.glance .tile{display:block;text-align:left;background:#12161b;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;margin:0;font-weight:400}.glance .wide{grid-column:1/-1}.glance small{display:block;letter-spacing:.2px;text-transform:none;font-size:12px;font-weight:400}.glance b{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.glance .on b{color:var(--green);font-size:18px}.glance button b{color:var(--g)}.cadPast{margin-bottom:0}#cadDialog{width:min(640px,100%);max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:0;border:0;background:#101316;color:inherit}#cadDialog::backdrop{background:#000b}#edForm{display:flex;flex-direction:column;height:100%}.edHead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line);background:#161a1f}.edHead h2{margin:2px 0 0;font-size:24px}.edClose{width:48px;font-size:24px;line-height:1;padding:0;flex:none}.edBody{flex:1;overflow-y:auto;padding:0 16px 20px;overscroll-behavior:contain}.edBody section{padding-top:18px}.edBody h3{color:var(--muted);font-size:14px;margin:0 0 10px}.edF{margin-bottom:12px;min-width:0}.edBody .grid{align-items:start;gap:0 12px}.edF label{display:block}.edF .was{display:block;margin-top:5px;letter-spacing:0;text-transform:none;font-size:12px;font-weight:400;color:var(--g);overflow-wrap:anywhere}.edF.changed input,.edF.changed select{border-color:var(--g);background-color:#241f14}.edF.bad input{border-color:#ff9d8c}.edF .was:empty{display:none}.edMsg{font-size:14px;color:#ffb3a5;overflow-wrap:anywhere}.edMsg:not(:empty){margin-top:6px}.edMsg button{margin-top:8px;color:#f5f6f7}#edF8 input,#edF4 input{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}#edWhy8,#edWhy4{margin:-2px 0 14px;padding-left:12px;border-left:2px solid var(--g)}#edWhy8[hidden],#edWhy4[hidden]{display:none}.edHint{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:13px}.edHint svg{width:20px;color:var(--green)}.edFoot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#161a1f}#idMsg:not(:empty){margin:0 0 10px;font-size:15px}.panel #idMsg:not(:empty){margin:12px 0 0}#idMsg p{color:inherit}#result .panel>button,#herdList .panel>button,#idMsg button{margin-top:10px}.panel>label{margin-top:10px}@media print{.edBtn,.animalPaper .notice{display:none!important}}
+/* Tela do brete */
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+.num{font-family:"Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:700;letter-spacing:-.5px}
+body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0}
+.br{--ink:#1c160d;--v:calc((100dvh - var(--top,0px))/100);container-type:inline-size;width:100%;max-width:560px;margin:0 auto;min-height:calc(100vh - var(--top,0px));min-height:calc(100dvh - var(--top,0px));display:flex;flex-direction:column;gap:10px;padding:max(8px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));font-size:18px;line-height:1.25}
+.br[hidden],.br [hidden]{display:none!important}
+.br small{text-transform:none;letter-spacing:0}.br button{line-height:1.12;margin:0}.br svg{width:1em;height:1em}
+.brTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;font-weight:600}
+.brTop button{width:auto;min-height:48px;padding:6px 12px;background:none;border:0;font-size:17px;font-weight:600}
+.brTop .brBack{padding:0 8px 0 0;font-size:28px;color:var(--muted)}
+.brTop .brWhat{flex:1;min-width:0;padding:6px 0;text-align:left;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#brCount{color:var(--muted);font-size:17px;text-align:right;flex:none;max-width:46%}
+.brNo{color:var(--muted);flex:none}
+.brMode{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#1f252c;border-radius:18px}
+.brMode button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;border:0;border-radius:14px;background:none;color:#c9cfd6;font-size:18px;padding:4px}
+.brMode i{width:20px;height:20px;border-radius:50%;border:2px solid #7d8792;flex:none;position:relative}
+.brMode [aria-pressed=true]{background:#fff;color:#0f1215}.brMode [aria-pressed=true] i{background:#0c7a4d;border-color:#0c7a4d}
+.brMode [aria-pressed=true] i:after,.brCheck[aria-checked=true] i:after{content:"";position:absolute;left:50%;top:44%;width:32%;height:62%;border:solid #fff;border-width:0 3px 3px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.brLink{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--g);color:var(--ink)}
+.brLink div{display:flex;flex-direction:column;font-size:17px;font-weight:600}.brLink b{font-size:20px}.brLink button{width:auto;background:var(--ink);color:#fff;border:0}
+.brBox{position:relative;flex:1;min-height:clamp(88px,calc(var(--v)*15.5),150px);border:2px solid #3b444e;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden}
+.brBox:focus-within{border-color:#66717d}
+.brBox #q{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;border-radius:0;font-size:16px;caret-color:transparent}
+#brBig{font-size:min(46vw,24vh);font-size:min(calc(84cqw / (var(--n,4) * .46)),calc(var(--v)*24));line-height:1;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+#brBig.empty{height:1em;color:#3b444e}#brBig.empty i{width:15cqw;height:20px;background:currentColor}
+#brBig.wait{flex-direction:column;font:700 31px/1.15 Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:0}#brBig.wait svg{width:82px;height:82px;color:var(--g)}
+#brHint{min-height:24px;padding:0 14px;color:var(--muted);text-align:center;font-weight:500}#brHint.bad{color:var(--g);font-weight:700;font-size:20px}
+#brSaved{position:absolute;top:10px;left:10px;right:10px;z-index:1;display:flex;justify-content:center}
+.brOk{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 16px;border-radius:14px;background:#12382a;color:#8df0c4;font-size:17px;font-weight:600}.brOk span{padding:9px 10px 9px 0;overflow-wrap:anywhere}.brOk button{width:auto;min-height:44px;flex:none;border:0;border-radius:10px;background:#1b4d3a;color:#fff;font-size:17px;padding:0 14px}
+.brKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.brKeys button{min-height:clamp(46px,calc(var(--v)*8.2),72px);border:0;border-radius:16px;background:#1f252c;font-size:32px;font-weight:600;padding:0}.brKeys [data-k=ABC]{font-size:21px}
+.brMain{min-height:clamp(64px,calc(var(--v)*11),96px);border:0;border-radius:22px;background:#2b323a;color:#c9cfd6;font-size:31px;padding:8px 12px}
+.brMain.ready{background:var(--g);color:var(--ink)}.brMain.pend{background:#3a2c12;color:var(--g);border:2px solid var(--g)}.brMain.long{font-size:25px}
+.brWho{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.brWho h1{margin:0;font-size:min(46vw,25vh);font-size:min(calc(92cqw / (var(--n,4) * .46)),calc(var(--v)*25));line-height:.9;letter-spacing:-1px;overflow-wrap:anywhere}
+#brNotes p,#dgPast{margin:7px 0 0;font-size:19px;font-weight:600;color:var(--g)}#brNotes .ok,#dgPast.ok{color:#8df0c4;background:none;border:0;padding:0}#brNotes .bad{color:#ffb08a}#dgPast:empty{display:none}
+.brLotBtn{display:flex;align-items:center;gap:9px;background:#171b20!important;border:2px solid #171b20!important;border-radius:14px!important;padding:6px 14px!important;text-align:left}.brLotBtn.on{border-color:var(--g)!important}.brLotBtn span{overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.brAnimal .brTop{align-items:flex-start}
+.brMainCol{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}.brBody{display:flex;flex-direction:column;gap:10px}
+.brStrip{display:grid;gap:8px}.brStrip.n3{grid-template-columns:1.12fr 1fr 1fr}.brStrip.n2{grid-template-columns:1fr 1fr}
+.brStrip button{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;min-height:72px;padding:6px 10px;border:2px solid #171b20;border-radius:16px;background:#171b20;text-align:left}
+.brStrip small{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;line-height:1;color:var(--muted)}.brStrip small svg{width:16px;height:16px;color:#8df0c4}.brStrip b{font-size:clamp(20px,6.3cqw,25px);line-height:.95;letter-spacing:0}.brStrip b:not(.long){white-space:nowrap}.brStrip b.long{font-size:clamp(17px,5.2cqw,21px)}
+.brStrip .on{border-color:var(--g)}.brStrip .on small{color:var(--g)}
+.brAsk{display:block;margin:0;color:inherit}.brLab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 6px;font-size:17px;font-weight:600;color:#c9cfd6}.brLab small{font-size:16px;font-weight:500;color:var(--muted)}
+.brPicks{display:grid;gap:8px}.brPicks.c2{grid-template-columns:1fr 1fr}.brPicks.c3{grid-template-columns:repeat(3,1fr)}.brPicks.cl{grid-template-columns:1fr 1fr 92px}
+.brPicks button{min-height:60px;border:2px solid #3b444e;border-radius:16px;background:#1f252c;font-size:21px;padding:4px}.brPicks.c3 button{font-size:19px}.brPicks.cl button{min-height:clamp(60px,calc(var(--v)*9),78px);font-size:25px}.brPicks.cl button:last-child{font-size:16px}
+.br button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0f1215}
+[data-k=Ciclicidade] .brLab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.brEcc{display:grid;grid-template-columns:52px 1fr;align-items:center}.brEcc .brLab{margin:0;font-size:21px;font-weight:700}.brEcc .brPicks{grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr)}.brEcc .brPicks button{min-height:56px;border-radius:14px;font-size:21px}.brEcc .others,.brEcc.rest .main{display:none}.brEcc.rest .others{display:grid}.brEcc .brPicks button:not([data-v]){font-size:18px}
+#dgButtons button{min-height:clamp(74px,calc(var(--v)*11),100px);font-size:27px;border-radius:18px}#dgButtons button.two{font-size:21px}#dgAlert{margin:8px 0 0;color:var(--g);font-weight:600}#dgAlert:empty{display:none}#dgAction{margin-top:10px}
+.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgAction .brPicks button{min-height:52px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
+#implantBody{display:flex;flex-direction:column;gap:10px}
+.brKgBox{display:flex;align-items:baseline;gap:10px;border:2px solid #3b444e;border-radius:18px;background:#12161b;padding:2px 18px}.brKgBox:focus-within{border-color:var(--g)}.brKgBox input{border:0;background:none;padding:0;font-size:62px;line-height:1.1;min-height:74px;text-align:center;outline:0}.brKgBox span{font-size:22px;font-weight:600;color:var(--muted)}
+.brKg.solo{display:flex;flex-direction:column;gap:9px}.brKg.solo .brLab{margin:0 4px -3px}.brKg.solo .brKeys button{min-height:clamp(42px,calc(var(--v)*6.2),60px)}
+.brAsk>input{min-height:60px;font-size:22px;font-weight:600}
+.brAnimal details.brCard{margin:0;padding:0;border:0;border-radius:18px;background:#1f252c}#capture .brCard,#capture .brCard:not([open]){padding:0;margin:0}.brCard>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 18px;min-height:74px;color:inherit!important}.brCard>summary:after{display:none}.brCard small{display:block;font-size:16px;font-weight:500;color:var(--muted)}.brCard>summary b{font-size:22px;line-height:1.15;overflow-wrap:anywhere}.brCard em{flex:none;font-style:normal;font-size:17px;background:#323a43;border-radius:12px;padding:14px 16px}.brCard[open]>summary em{display:none}.brCard>.grid{padding:0 14px 14px}
+.brFoot{display:flex;flex-direction:column;gap:4px;position:sticky;bottom:0;background:linear-gradient(to bottom,rgba(16,19,22,0),#101316 14px);padding-top:8px}.brFoot .brMain{min-height:clamp(74px,calc(var(--v)*13),116px);border-radius:24px;font-size:37px}.brFoot .brMain.long{font-size:28px}.brFoot .brMain:not(.ready):not(.pend){font-size:25px}.brMore{min-height:46px;border:0;background:none;color:var(--muted);font-size:17px;font-weight:600;padding:4px}
+.brPickBox,.picking .brBody,.picking .brFoot,.picking #brNotes,.picking #dgPast{display:none}.picking .brPickBox{display:block}.picking .brWho{flex:none;padding:10px 0}.picking .brMainCol{justify-content:space-between}.brPickBox h2{font-size:29px;margin:0}.brPickBox>p{margin:4px 0 12px;color:#c9cfd6}
+.brOpts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:calc(var(--v)*46);overflow:auto}.brOpts button{min-height:74px;border:2px solid #3b444e;border-radius:18px;background:#1f252c;font-size:22px;overflow-wrap:anywhere;padding:6px}.brOpts.odd button:first-child{grid-column:1/-1}
+#brOther{margin-top:12px;display:grid;gap:8px}.brKeep{min-height:84px!important;margin-top:12px!important;border:0!important;border-radius:22px!important;background:#2b323a!important;font-size:24px!important}
+.brAlert{max-width:none;background:var(--g);color:var(--ink);margin:0}.brAlert>*{width:100%;max-width:532px;margin-left:auto;margin-right:auto}.brAlert .brTop strong{display:flex;align-items:center;gap:10px;font-size:clamp(19px,5.6vw,23px);line-height:1.1}.brAlert .brTop svg{width:32px;height:30px}.brAlert .cut{stroke:var(--g)}.brAlert .brNo{color:var(--ink);font-weight:700}
+.brAlert h1{font-size:min(calc(92vw / (var(--n,4) * .46)),calc(var(--v)*24),240px)}.brAlert h2{margin:16px 0 0;font-size:clamp(30px,11vw,46px);line-height:1;letter-spacing:0;overflow-wrap:anywhere}.brAlert p{color:var(--ink);margin:8px 0 0;font-size:19px;font-weight:600}
+.brActs{display:flex;flex-direction:column;gap:10px}.brActs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;border:3px solid var(--ink);border-radius:20px;background:#ffd08a;color:var(--ink)}.brActs button b{font-size:23px;line-height:1.1}.brActs button span{font-size:17px;font-weight:600;overflow-wrap:anywhere}.brActs button.slim{min-height:60px}.brActs button.first{min-height:88px;background:var(--ink);color:#fff}.brActs .first b{font-size:27px}
+.brActs .brCheck{flex-direction:row;justify-content:flex-start;gap:12px;min-height:54px;border:0;background:none;text-align:left;padding:4px}.brCheck i{width:32px;height:32px;flex:none;border:3px solid var(--ink);border-radius:8px;position:relative}.brCheck[aria-checked=true] i{background:var(--ink)}.brCheck span{font-size:18px!important}
+.brExtra{display:none;flex-direction:column;gap:10px}.more .brExtra{display:flex}.more .brMainCol{display:none}.brExTop{display:flex;align-items:center;justify-content:space-between;gap:12px}.brExTop h2{font-size:64px;line-height:.95;margin:0}.brExtra h3{margin:10px 0 0;color:var(--g);font-size:18px}.brExtra .fact{font-size:17px}.brBackTo{margin-top:auto!important;position:sticky;bottom:12px}
+.brStart h1{font-size:32px;line-height:1.1;margin:4px 2px}.brWays{display:grid;gap:12px}.brWay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:3px solid #3b444e;border-radius:26px;background:#1f252c}.brWay b{font-size:72px;line-height:.95;white-space:nowrap}.brWay:last-child b{font-size:min(38px,10.4vw)}.brWay strong{font-size:25px}.brWay span{font-size:17px;font-weight:500}.brStart .stick{margin-top:auto}.brStart .stick .brMain{width:100%}.brField{font-size:18px}.brNote{margin:4px 2px;color:#c9cfd6}.brStart .brTop{justify-content:flex-start}.brStart section p{margin:2px 0 12px}.brStart section{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.brAsks{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:10px}.brAsks>.brAsk{grid-column:1/-1;min-width:0}.brAsks>[data-k="Brinco da cria"],.brAsks>[data-k="Peso ao nascer (kg)"]{grid-column:auto}.brAsks>[data-k="Peso ao nascer (kg)"] .brKgBox{padding:2px 12px}.brAsks>[data-k="Peso ao nascer (kg)"] input{font-size:34px;min-height:52px}
+@media(max-height:760px){.brAnimal{gap:7px}.brMainCol,.brBody,.brAsks{gap:8px}.brLab{margin-bottom:4px}.brPicks{gap:7px}.brPicks button,.brPicks.cl button{min-height:52px}.brStrip button{min-height:60px;padding:4px 10px}.brEcc .brPicks button{min-height:46px}#dgButtons button{min-height:62px}.brCard>summary{min-height:62px;padding:6px 8px 6px 16px}.brCard em{padding:11px 14px}.brFoot .brMain{min-height:68px;font-size:31px}.brMore{min-height:38px}.brKgBox input{min-height:58px;font-size:48px}.brAsk>input{min-height:52px}}
+@media(max-height:720px){.br{gap:7px}.brTop{min-height:44px}.brTop button{min-height:42px}.brMode button{min-height:44px}.brKeys{gap:6px}.brKeys button{min-height:42px;font-size:26px}.brMain{min-height:56px;font-size:26px}.brFoot .brMain{min-height:60px;font-size:28px}.brStrip button{min-height:56px}.brPicks{gap:6px}.brPicks button,.brPicks.cl button{min-height:50px}.brEcc .brPicks button{min-height:44px}#dgButtons button{min-height:56px}.brActs{gap:7px}.brActs button{min-height:60px}.brActs button.slim{min-height:48px}.brActs button.first{min-height:66px}.brActs .brCheck{min-height:44px}.brKg.solo .brKeys button{min-height:40px}.brOpts button{min-height:60px}.brKeep{min-height:62px!important}}
+@media(min-width:900px){
+ .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
+ .brStart .brWays{grid-template-columns:1fr 1fr}
+}
+@media(max-width:359px){.brMode button{font-size:16px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -247,7 +320,7 @@ function lotLabel(r){return [reproductiveLot(r)||r[59],r[21]].filter(Boolean).jo
 function value(r,k){if(+k===42)return reproductiveLot(r)||'Sem lote reprodutivo';return r[k]||({21:'Sem localidade',59:'Sem lote de IA',65:'Sem DG informado'}[k]||'Não informado')}
 function put(data){try{localStorage.setItem(storeKey,JSON.stringify(data));sessions=data;return true}catch(e){alert('Não foi possível salvar no aparelho. Verifique o espaço disponível.');return false}}
 function leave(){if(dirty&&!confirm('Descartar as alterações desta ficha?'))return false;dirty=false;return true}
-function show(name,html){page=name;$('head').innerHTML=name==='home'?btn('Conta','account()'):btn(icon('home')+' Início','home()');$('app').className=name==='read'?'ro':'';$('app').innerHTML=html;window.scrollTo(0,0)}
+function show(name,html){page=name;$('head').innerHTML=name==='home'?btn('Conta','account()'):btn(icon('home')+' Início','home()');$('app').className=name==='read'?'ro':'';document.body?.classList?.toggle('brete',name==='work');$('app').innerHTML=html;window.scrollTo(0,0)}
 function pageHeading(title,desc){return '<div class="top"><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></div>'}
 function fact(a,b){return '<div class="row fact"><span>'+esc(a)+'</span><b>'+esc(b==null||b===''?'—':b)+'</b></div>'}
 function option(v,t,selected){return '<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(t)+'</option>'}
@@ -270,31 +343,28 @@ function searchBox(){return '<div class="search">'+icon('find')+'<input id="q" p
 function clearQ(){if(!leave())return;$('q').value='';search();window.scrollTo(0,0);$('q').focus()}
 function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1,65])+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
 function search(){
- if(page==='work'&&$('q').value)$('feedback').textContent='';var q=key($('q').value),j=find(q),s=page==='work'?sessions[0]:null;
- if(dirty){$('q').value=rows[active][8];return}
+ if(page==='work')return readNumber($('q').value)
+ var q=key($('q').value),j=find(q)
  active=null;limit=25;matches=[];
- if(j!==undefined&&(s||inside(rows[j],filters))){openRow(j,true);return}
- rows.forEach(function(r,i){if(!inside(r,s?s.filters:filters))return;if(!q||key(r[8]).indexOf(q)===0||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
+ if(j!==undefined&&inside(rows[j],filters)){openRow(j,true);return}
+ rows.forEach(function(r,i){if(!inside(r,filters))return;if(!q||key(r[8]).indexOf(q)===0||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
  renderList()
 }
-function renderList(){var s=page==='work'?sessions[0]:null,typed=$('q').value.trim();
+function renderList(){var typed=$('q').value.trim();
  if(!matches.length&&typed){$('result').innerHTML=unknownBox(typed);return}
- $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+(s?'Grupo selecionado · Busca exata em toda a fazenda':'Resultado com os filtros atuais')+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+(s&&previous(s,j)?' · ✓':'')+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
+ $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+'Resultado com os filtros atuais'+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
- var r=rows[j],read=page==='read',head='<div class="panel"><div class="fTop"><div><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash();
- if(read)return head+glance(j)+pastBox(j)+'</div>';
- const diagnosis=page==='work'&&isDiagnosis(sessions[0].ops)
- const previousDG=diagnosis&&r[65]?['DG do cadastro',r[65],r[67]].filter(Boolean).join(' · '):''
- const history=diagnosis?[4,10,28,42,59,61,65,67,69,51]:[4,10,28,42,59,61,69,51]
- return head+'<p>'+esc([r[59],previousDG,r[51]?r[51]+' kg':''].filter(Boolean).join(' · '))+'</p><details><summary>Identificação e histórico</summary>'+history.filter(function(k){return r[k]!=null}).map(function(k){return fact(cols[k],r[k])}).join('')+trailFacts(plan,j)+'</details></div>';
+ var r=rows[j]
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
+ if(page==='work')return enter(j)
  var r=rows[j];active=j;if(!typed){$('q').value=r[8];window.scrollTo(0,0)}
  var card='<div id="cardBox">'+animalCard(j)+'</div>';
  if(page==='read'){
  $('result').innerHTML=card+[['Cadastro e genealogia',0,48],['Pesagens e medições',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(function(g){return '<details><summary>'+g[0]+'</summary>'+cols.slice(g[1],g[2]).map(function(c,k){return fact(c,r[k+g[1]])}).join('')+'</details>'}).join('')+btn('Consultar outro animal','clearQ()')
- }else if(page==='work')form(j,card)
+ }
 }
 function localDay(){
  var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)
@@ -319,11 +389,10 @@ function dgTotals(s){
 }
 function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
- return '<div id="dgPast" class="gold"></div><h2>Resultado do diagnóstico</h2><div class="grid" id="dgButtons">'+
+ return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
  ['Prenha','Vazia','Reavaliar','Descarte'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
- '</div><p id="dgAlert"></p><div id="dgAction" hidden><div class="grid">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div>'+
- '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'+
- '<details><summary id="dgStageLabel">Etapa do DG</summary><label>Destino no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label></details>'
+ '</div><p id="dgAlert"></p><div id="dgAction" hidden><div class="brPicks c2">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+
+ '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
 function chooseDG(i){
  const s=sessions[0],e=fieldEl(s,'Resultado')
@@ -339,17 +408,16 @@ function refreshDG(){
  $('dgAction').hidden=!show
  $('dgAction').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(implant===(j===0))))
  $('dgButtons').querySelectorAll('button').forEach((b,j)=>{
- if(!j)b.textContent=prior?'Permanece prenha':'Prenha'
+ if(!j){b.textContent=prior?'Permanece prenha':'Prenha';b.classList?.toggle('two',prior)}
  b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
  })
  $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':''
  const final=$('dgStage').value==='final'
- $('dgStageLabel').textContent=(final?'DG final':'DG inicial')+' · alterar etapa'
  const orig=fieldEl(s,'Origem da prenhez')
- if(orig)orig.closest('label').hidden=!final||!v.startsWith('1')
- fieldEl(s,'Ciclicidade DG').closest('label').hidden=implant||!v.startsWith('0')
+ if(orig)wrapOf(orig).hidden=!final||!v.startsWith('1')
+ wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
  $('implantBody').hidden=!implant
- $('dgSave').textContent=implant?'Salvar DG + novo D0':v==='Descarte'?'Registrar descarte':'Salvar e próximo'
+ syncPicks();paintStrip();paintOk()
 }
 function updateExam(s,r,t,z){
  const ref=$('iaRef').value,all=cycles()
@@ -390,7 +458,7 @@ function cyclePick(s,r,op,ref){
  }
  list.sort((a,b)=>pool.find(t=>t.envio===b[0]).date.localeCompare(pool.find(t=>t.envio===a[0]).date))
  const chosen=r[ref]??(list.length===1?list[0][0]:'')
- return '<section class="panel"><label>Vincular ao '+op+' desta matriz<select id="'+ref+'">'+option('',list.length?'Sem vínculo · conferir':'Sem registro anterior neste aparelho',chosen)+(ref==='iaRef'?option('natural','Sem IATF · monta natural',chosen):'')+list.map(([k,v])=>option(k,v,chosen)).join('')+'</select></label><p id="'+ref+'Txt"></p></section>'
+ return '<section class="panel" data-many="'+(list.length>1&&!chosen?1:0)+'"><label>Vincular ao '+op+' desta matriz<select id="'+ref+'">'+option('',list.length?'Sem vínculo · conferir':'Sem registro anterior neste aparelho',chosen)+(ref==='iaRef'?option('natural','Sem IATF · monta natural',chosen):'')+list.map(([k,v])=>option(k,v,chosen)).join('')+'</select></label><p id="'+ref+'Txt"></p></section>'
 }
 function cycleInputs(s,r){
  let html=''
@@ -423,51 +491,12 @@ function cycleInfo(s,r){
  el.onchange()
  }
 }
-const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
-function lotControls(s){
- const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
- return '<details id="lotSettings" '+(s.defaults?'':'open')+'><summary>02 · Lote e protocolo · '+esc(data['Lote IATF']||'Definir')+'</summary><p>Estes dados se repetem. Ajustes na matriz valem só para ela.</p><div class="grid">'+d0Keys.map((k,i)=>{
- const v=data[k]||''
- return '<label>'+k+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="lot'+i+'" value="'+esc(v)+'">')+'</label>'
- }).join('')+'</div>'+btn('Usar neste lote e recolher','applyLot()','primary')+'</details>'
-}
-function applyLot(){
- if(!leave())return
- const next=JSON.parse(JSON.stringify(sessions))
- next[0].defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]))
- if(put(next))work('Lote atualizado · leia o brinco')
-}
-function chipD0(n,label,value){
- return btn(label,'setD0('+n+',&quot;'+value+'&quot;)')
-}
-function setD0(n,value){
- $('v'+n).value=value;dirty=true
-}
-function confirmLot(useOther){
- const s=sessions[0],r=rows[active],lot=r[59]||reproductiveLot(r)
- const el=$('v'+fieldNames(s).indexOf('Lote IATF'))
- if(useOther){
-  if(!leave())return
-  const next=JSON.parse(JSON.stringify(sessions))
-  next[0].defaults={'Lote IATF':lot,'Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
-  if(put(next)){work('Confira o protocolo do novo lote antes de continuar.');$('lotSettings').open=true;$('lotSettings').scrollIntoView()}
-  return
- }
- el.value=s.defaults?.['Lote IATF']||s.service?.['Lote IATF']||lot
- $('lotWarning').remove()
- dirty=true
-}
-function lotWarning(s,r,rec){
- const from=r[59]||reproductiveLot(r),to=s.defaults?.['Lote IATF']??s.service?.['Lote IATF']
- if(!s.ops.includes('D0')||rec||!from||!to||key(from)===key(to))return ''
- return '<div id="lotWarning" class="panel"><b>Cadastro · '+esc(from)+'<br>Lote ativo · '+esc(to)+'</b>'+btn('Trocar de lote e revisar protocolo','confirmLot(true)')+btn('Usar lote ativo só nesta ficha','confirmLot(false)')+'</div>'
-}
 function conditionalD0(s){
  const names=fieldNames(s)
  function bind(trigger,target,show){
  const a=$('v'+names.indexOf(trigger)),b=$('v'+names.indexOf(target))
  if(!a?.addEventListener||!b?.closest)return
- const refresh=()=>{b.closest('label').hidden=!show(a.value)}
+ const refresh=()=>{wrapOf(b).hidden=!show(a.value)}
  a.addEventListener('change',refresh);refresh()
  }
  bind('Indução','Protocolo de indução',v=>v==='SIM')
@@ -506,126 +535,7 @@ function start(){
  if(put([s].concat(sessions)))work()
 }
 function previous(s,j){return s.records.filter(function(z){return key(nowOf(z).id)===key(rows[j][8])})[0]}
-function work(msg){
- var s=sessions[0];if(!s||s.end)return home();
- dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta</small>'+btn('Resumo','summary(0)','back')+'</div>'+'<details><summary>'+esc(operationName(s))+' · '+s.records.length+' registrados</summary>'+fact('Fazenda',s.farm)+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+Object.keys(s.filters).map(function(k){return fact(catalog[k],s.filters[k])}).join('')+(s.service?Object.entries(s.service).filter(([k])=>k!=='Lote IATF').map(([k,v])=>fact(k,v)).join(''):'')+'</details>'+(s.ops.includes('D0')?lotControls(s):'')+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg){$('q').value='';$('q').focus()}
-}
 function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(x)].forEach(function(k){if(names.indexOf(k)<0)names.push(k)})});if(isDiagnosis(s.ops)&&!names.includes('Origem da prenhez'))names.push('Origem da prenhez');return names.concat(['Porteira','Observação'])}
-function form(j,card){
- var s=sessions[0],r=rows[j],rec=previous(s,j),alerts=[],outside=!inside(r,s.filters)
- if(rec)alerts.push('Já passou nesta sessão. Confira o registro antes de editar.')
- if(outside)alerts.push('Animal fora do grupo selecionado. Confira a localidade.')
- if(r[1]==='MACHO'&&s.ops.some(function(x){return ['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto'].indexOf(x)>=0}))alerts.push('Macho identificado em manejo reprodutivo de fêmeas.')
- if(r[6])alerts.push('Advertência do cadastro · '+r[6])
- var last=s.records[s.records.length-1]
- const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
- var groups=[[],[],[],[],[],[]],missing=false,labels=[]
- fieldNames(s).forEach(function(k,n){
- var fixed=['Fabricante','Categoria','Indução','Protocolo de indução','Ordem IATF','Ressincronização','Uso do dispositivo','Touro','Inseminador','Partida','Protocolo','Vacina','Vermífugo','Dose da vacina','Dose do vermífugo'].indexOf(k)>=0;
- var v=rec?rec.values[k]||'':fixed&&last?last.values[k]||'':'',id='id="v'+n+'"',numeric=k.indexOf('(kg)')>=0||k==='ECC'
- if((!rec||combo&&!hasD0(s,rec))&&s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
- if(!rec&&k==='Raça')v=r[14]||v
- if(!rec&&k==='Categoria'&&lists.Categoria.includes(r[13]))v=r[13]
- if(!rec&&k==='Lote IATF')v=(s.defaults?.['Lote IATF']??s.service?.['Lote IATF']??s.filters[59])||r[59]||reproductiveLot(r)
- if(!rec&&k==='Último parto')v=r[69]||''
- if(!rec&&k==='Ordem IATF'&&!v&&!combo)v='IATF1'
- if(!rec&&k==='Último parto'){
- const latest=sessions.filter(x=>x.date<=s.date&&x.ops.includes('Parto')&&x.records.some(z=>key(nowOf(z).id)===key(r[8]))).map(x=>x.date).sort().at(-1)
- if(latest&&(!v||latest>String(v).split('/').reverse().join('-')))v=latest.split('-').reverse().join('/')
- }
- if(s.ops.includes('D0')&&['Categoria','Uso do dispositivo','Ordem IATF','Ressincronização'].includes(k))fixed=false
- var group=fixed?0:['Porteira','Observação'].indexOf(k)>=0?2:1
- if(dg&&['Resultado','Ciclicidade DG','Origem da prenhez'].includes(k))group=3
- if(combo&&['ECC','Ciclicidade','Uso do dispositivo'].includes(k))group=4
- if(combo&&['Ordem IATF','Ressincronização'].includes(k))group=5
- if(k==='Touro'&&typeof bullPicker==='function'){
-  if(!v)missing=true
-  else labels.push(k+' · '+v)
-  groups[group].push(bullPicker('v'+n,(rec||last)?.values||{}))
-  return
- }
- if(fixed&&!v&&!['Ressincronização','Protocolo de indução'].includes(k))missing=true
- if(k==='Protocolo de indução'&&!v&&s.defaults?.['Indução']==='SIM')missing=true
- if(fixed&&v)labels.push(k+' · '+v)
- groups[group].push('<label '+(k==='Resultado'&&dg?'hidden ':'')+'class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'') +'>')+'</label>')
- if(s.ops.includes('D0')&&k==='ECC')groups[group].push('<div class="wide grid">'+['2.50','2.75','3.00','3.25','3.50','3.75','4.00'].map(x=>chipD0(n,x.replace('.',','),x)).join('')+'</div>')
- if(k==='Ciclicidade'&&!combo)groups[group].push('<div class="wide grid">'+chipD0(n,'Com CL','Cíclica')+chipD0(n,'Sem CL','Anestro')+'</div>')
- })
- function block(i,label,opened){return groups[i].length?'<details '+(opened?'open':'')+'><summary>'+esc(label)+'</summary><div class="grid">'+groups[i].join('')+'</div></details>':''}
- $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+(combo?'':lotWarning(s,r,rec))+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()">'+cycleInputs(s,{...(rec||{}),id:r[8],rfid:r[4]})+(dg?dgPanel(s,rec)+'<div class="grid">'+groups[3].join('')+'</div>':'')+
- (combo?'<section id="implantBody" hidden><h2>Novo D0 · '+esc(s.date.split('-').reverse().join('/'))+'</h2>'+lotWarning(s,r,rec)+'<div class="grid">'+groups[4].join('')+groups[5].join('')+'</div>':'')+
- block(0,labels.length?labels.join(' • '):'Dados do grupo',missing||!!rec)+block(1,combo?'Conferir dados da matriz':s.ops.includes('D0')?'03 · Matriz e implante':'Lançamento do animal',!combo)+(combo?'</section>':dg?'<div id="implantBody" hidden></div>':'')+block(2,'Porteira e observação',!!(rec&&(rec.values.Porteira||rec.values.Observação)))+'<p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button id="dgSave" class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
- conditionalD0(s)
- cycleInfo(s,{...(rec||{}),id:r[8],rfid:r[4]})
-}
-function saveRow(){
- if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
- var next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rows[active],z=previous(s,active),values={},issues=[]
- const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
- const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
- const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
- if(combo&&!fieldEl(s,'Resultado').value){alert('Selecione o resultado do DG.');return}
- fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
- if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)'].indexOf(k)<0)issues.push(k)
- if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5)))issues.push('Conferir '+k)
- if(k==='Resultado'&&!v)values[k]='SDG'
- if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
- })
- if(s.ops.includes('D0')&&(!combo||implant)){
- if($('lotWarning')?.scrollIntoView){$('lotWarning').scrollIntoView();alert('Escolha o lote da matriz antes de salvar.');return}
- if(!values.Ciclicidade||!values.ECC||!(Number(values.ECC.replace(',','.'))>=1&&Number(values.ECC.replace(',','.'))<=5&&Number.isInteger(Number(values.ECC.replace(',','.'))*4))){alert('Confira o ECC de 1 a 5 em passos de 0,25 e a ciclicidade.');return}
- if(values['Indução']!=='SIM')values['Protocolo de indução']=''
- else if(!values['Protocolo de indução'])issues.push('Protocolo de indução')
- if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
- else if(!values['Ressincronização'])issues.push('Ressincronização')
- if(values.ECC&&Number(values.ECC.replace(',','.'))*4%1)issues.push('ECC em intervalos de 0,25')
- if(values.Categoria&&['Primípara','Secundípara','Multípara'].includes(values.Categoria)&&!values['Último parto'])issues.push('Último parto')
- if(s.service&&['Estado','Município','Estação','Regional'].some(k=>!s.service[k]))issues.push('Dados do serviço D0')
- }
- if(s.ops.some(x=>x.startsWith('DG'))){
- if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
- if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
- else if(!values['Ciclicidade DG'])issues.push('Ciclicidade DG')
- if(stage!=='final')values['Origem da prenhez']=''
- else{
- if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
- else if(!values['Origem da prenhez'])issues.push('Origem da prenhez')
- }}
- if(values.Touro&&typeof bullIdentity==='function'){
- const meta=bullIdentity('v'+fieldNames(s).indexOf('Touro'))
- if(!meta.bullReg||!meta.bullCode)issues.push('Conferir registro e código do touro')
- Object.assign(values,meta)
- }
- if(!inside(r,s.filters))issues.push('Fora do grupo')
- if(r[1]==='MACHO'&&s.ops.some(function(x){return ['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto'].indexOf(x)>=0}))issues.push('Conferir sexo')
- if(!z){z={id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13]};s.records.push(z)}
- z.id=r[8];z.rfid=r[4]
- if(s.ops.includes('Parto')){const m=calfEvent(s,r,values);if(m)issues.push(m)}
- if(s.ops.includes('IATF')||s.ops.includes('Retirada')){
- z.d0Ref=$('d0Ref')?.value||''
- if(!z.d0Ref)issues.push('Vincular D0')
- }
- if(s.ops.some(k=>k.startsWith('DG'))){
- z.dgStage=stage
- if(combo){
- z.newD0=implant
- z.loteIA=r[59]
- values.Conduta=implant?'Novo D0':values.Resultado==='Descarte'?'Descarte':'Só DG'
- }
- z.iaRef=$('iaRef')?.value||''
- delete z.iaSnapshot
- if(z.iaRef.startsWith('ficha:')){
- const ia=cycles().find(t=>t.farm===s.farm&&t.envio===z.iaRef)
- const item=ia?.records.find(x=>cycleMatch(s,z,ia,x))
- if(item)z.iaSnapshot={date:ia.date,lot:item.loteIA,values:item.values}
- }
- if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
- if(!z.iaRef)issues.push('Vincular IATF')
- }
- if(values['Lote IATF'])z.loteIA=values['Lote IATF']
- z.matrizRaca=r[14]||z.matrizRaca;z.values=values;z.issues=issues;z.time=new Date().toISOString()
- if(put(next)){if(s.ops.includes('Parto'))rebuild();work('✓ '+r[8]+' salvo'+(issues.length?' · Conferir '+issues.join(', '):''))}
-}
 function pending(s){return s.records.filter(function(r){return r.issues.length})}
 function historyPage(){
  if(!leave())return;
@@ -633,13 +543,19 @@ function historyPage(){
 }
 function summary(i){
  if(!leave())return;
- var s=sessions[i],p=pending(s),done=s.records.filter(function(z){return z.issues.indexOf('Fora do grupo')<0}).length
- show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+fact('Previstos',num(s.expected))+fact('Registrados',s.records.length)+fact('Faltam no grupo',s.expected-done)+fact('Com pendências',p.length)+'</div>'+
+ var s=sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
+ show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+fact('Previstos',num(s.expected))+fact('Registrados',s.records.length)+fact('Faltam no grupo',Math.max(0,s.expected-done))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
- (typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+'<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+ (typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+'<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+}
+// Quem ainda não passou no manejo aberto.
+function missingList(s){
+ if(s.end||isRegistry(s))return ''
+ const past=new Set(s.records.map(z=>key(nowOf(z).id))),list=rows.flatMap((r,j)=>inGroup(r,s)&&!past.has(key(r[8]))?[j]:[])
+ return list.length?'<details><summary>Ainda não passaram · '+num(list.length)+'</summary>'+list.slice(0,60).map(j=>btn('<div><b>'+esc(rows[j][8])+'</b><span class="dim">'+esc(lotLabel(rows[j]))+'</span></div>'+icon('go'),'work();openRow('+j+')','item')).join('')+(list.length>60?'<p>Mostrando os primeiros 60.</p>':'')+'</details>':''
 }
 function registryLog(){const a=sessions.filter(isRegistry).flatMap(s=>s.ident).reverse();return a.length?'<details><summary>Atualizações de cadastro · '+a.length+'</summary>'+a.map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')+'</details>':''}
 function identSummary(s){return s.ident?.length?'<h2>Atualizações de cadastro · '+s.ident.length+'</h2><div class="panel">'+s.ident.map(e=>fact(e.motivo,identText(e))).join('')+'</div>':''}
@@ -772,6 +688,7 @@ function who(){
  return typeof profile!=='undefined'&&profile?.user?.email?.split('@')[0]||sessions.find(s=>s.team)?.team||'Consulta'
 }
 var registryOp='Cadastro',registryFields=[[36,'ID secundário'],[2,'SISBOV'],[38,'Nome'],[1,'Sexo'],[14,'Raça'],[13,'Categoria'],[10,'Nascimento'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai'],[59,'Lote']]
+function fieldLabel(k){return registryFields.find(f=>f[0]===k)?.[1]||({42:'Lote reprodutivo',21:'Local'})[k]||cols[k]}
 function isRegistry(s){return s.ops.length===1&&s.ops[0]===registryOp}
 function trailFacts(p,j){
  return (p?.trail.get(j)||[]).slice().reverse().map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo+(e.team?' · '+e.team:''),identText(e))).join('')
@@ -780,7 +697,7 @@ function identText(e){
  if(e.tipo==='novo')return 'Cadastro do '+e.depois.id+(e.depois.rfid?' · chip '+e.depois.rfid:' · sem chip')
  if(e.tipo==='numero')return 'Nº '+e.antes.id+' → '+e.depois.id
  if(e.tipo==='retirar')return 'Chip '+e.antes.rfid+' retirado do '+e.antes.id
- if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).map(([k,[a,b]])=>registryFields.find(f=>f[0]===+k)[1]+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
+ if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).filter(([k])=>+k!==42||!(59 in e.campos)).map(([k,[a,b]])=>fieldLabel(+k)+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
  if(!e.depois.rfid)return 'Chip '+e.antes.rfid+' perdido · '+e.antes.id+' sem chip'
  return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+' ligado ao '+e.depois.id
 }
@@ -801,9 +718,8 @@ function chipProblem(v,j){
  return ''
 }
 function newEvent(tipo,antes,depois,motivo,extra,lag){
- const last=tagPlan().events.at(-1)?.time||'',now=new Date(Date.now()+(lag||0)).toISOString()
  // Relógio de outro aparelho adiantado não pode inverter a ordem das trocas.
- const time=now>last?now:new Date(Date.parse(last)+1+(lag||0)).toISOString()
+ const last=Date.parse(tagPlan().events.at(-1)?.time||'')||0,time=new Date(Math.max(Date.now(),last+1)+(lag||0)).toISOString()
  const s=sessions[0]
  return {uid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12),tipo,antes,depois,motivo,time,date:!inDesk()&&s&&!s.end?s.date:localDay(),team:who(),...extra}
 }
@@ -819,10 +735,14 @@ async function commitIdentity(events){
   const s=open?next[0]:next.find(t=>isRegistry(t)&&!t.lacre)
   if(s){
    s.ident=(s.ident||[]).concat(events)
-   if(open)for(const e of events)if(e.tipo==='novo'&&inside(e.ficha,s.filters))s.expected++
   }else next.unshift(registryPack(rows[0][0],typeof activeBase!=='undefined'?activeBase:'',events))
+  const size=()=>rows.filter(r=>inGroup(r,sessions[0])).length,had=open?size():0
   if(!put(next))return false
-  rebuild();return true
+  rebuild()
+  // Animal novo ou mudança de lote altera quantos são esperados no manejo aberto.
+  const diff=open?size()-had:0
+  if(diff){const again=JSON.parse(JSON.stringify(sessions));again[0].expected+=diff;put(again)}
+  return true
  }
  const m=inspected,t=registryPack(m.h.fazenda,m.h.envio,events)
  boxBusy=true;idFail('Gravando…');if($('edSave'))$('edSave').disabled=true
@@ -864,7 +784,7 @@ function edValues(){
 }
 // Compara a tela com a ficha e devolve erros, mudanças e os eventos a gravar.
 function editPlan(j,v,opt={}){
- const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10?damDate(r[k]).split('-').reverse().join('/'):String(r[k]??'')
+ const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10?damDate(r[k]).split('-').reverse().join('/'):k===59&&j>=0?homeLot(r,59):String(r[k]??'')
  const newId=key(v[8]),chip=v[4]||'',oldChip=r[4]||null
  if(j<0||newId!==key(r[8])){const bad=tagProblem(newId,j);if(bad)errors[8]=bad;changed.push(8)}
  let owner
@@ -873,6 +793,7 @@ function editPlan(j,v,opt={}){
   if(chip){const bad=chipProblem(chip,j);if(bad)errors[4]=bad;else{owner=p.chips.get(chipKey(chip));if(owner!==undefined&&opt.transfer!==chipKey(chip))errors[4]='Este chip está ligado ao '+p.rows[owner][8]+' · '+lotLabel(p.rows[owner])+'.'}}
  }
  for(const [k,label] of registryFields)if(k in v&&v[k]!==was(k)){changed.push(k);campos[k]=[was(k)||null,v[k]||null]}
+ if(campos[59])Object.assign(campos,lotFields(r.length?r:Array(cols.length).fill(null),59,v[59]))
  if(v[10]&&damDate(v[10])>localDay())errors[10]='A data está no futuro.'
  if(v[2]&&!isChip(v[2]))errors[2]='O SISBOV tem 15 números.'
  if(v[28]&&v[28]===newId)errors[28]='A mãe não pode ser o próprio animal.'
@@ -904,8 +825,8 @@ function openEditor(j,preset={}){
  }
  if(preset.id)shown[8]=preset.id
  if(preset.rfid)shown[4]=preset.rfid
- const withLot=fresh||!r[59]
- ed={j,keys:[8,4,...registryFields.map(x=>x[0]).filter(k=>k!==59||withLot)],transfer:null}
+ if(!fresh)shown[59]=homeLot(r,59)
+ ed={j,keys:[8,4,...registryFields.map(x=>x[0])],transfer:null}
  const uniq=k=>[...new Set(p.rows.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
  const why=(k,list)=>'<div id="edWhy'+k+'" hidden><label>Motivo da troca<select id="edReason'+k+'">'+list.map(x=>option(x,x)).join('')+'</select></label></div>'
  const field=(k,extra='')=>{
@@ -921,7 +842,7 @@ function openEditor(j,preset={}){
  box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2>'+esc(shown[8]||'')+'</h2></div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
  group('Identificação',field(8)+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
  group('Dados do animal','<div class="grid">'+[38,1,14,13,10,16].map(k=>field(k)).join('')+'</div>')+
- group('Origem','<div class="grid">'+field(28)+field(27)+(withLot?field(59):'')+'</div>')+
+ group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+
  '</div><div class="edFoot"><div id="idMsg" class="gold" role="alert"></div><button type="button" id="edSave" class="primary" onclick="saveEditor()">Salvar</button></div></form>'
  if(!box.open)box.showModal?.()
  box.oncancel=e=>{e.preventDefault();closeEditor()}
@@ -982,7 +903,7 @@ function idFail(html){if($('idMsg'))$('idMsg').innerHTML=html;return false}
 function showUpdated(j,text,next){
  boxMsg='✓ '+text
  if(inDesk()){seekBox().value=tagPlan().rows[j][8];filterHerd();return}
- if(page==='work'&&active===j&&$('cardBox')){$('cardBox').innerHTML=animalCard(j);$('q').value=rows[j][8];return}
+ if(page==='work'&&ask?.j===j){boxMsg='';refreshAnimal();return}
  openRow(j)
  // Na consulta, a busca fica pronta para o próximo animal.
  if(next&&page==='read'){$('q').focus();$('q').select?.()}
@@ -1041,11 +962,605 @@ function calfEvent(s,mother,values){
 }
 function readEnter(input){
  const q=input.value
- if(dirty){$('feedback').textContent='Salve a ficha do '+rows[active][8]+' antes de ler outro animal.';return}
  // O bastão envia Enter. O campo fica selecionado para a próxima leitura substituir esta.
  if(isChip(q)){input.value=chipKey(q);input.select();if($('linkId'))$('linkId').focus()}
  else input.blur()
 }
 rebuild()
+
+// Tela do brete · um animal por vez, com o mesmo passo a passo em todos os manejos.
+// Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
+var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={},scan={t:0,v:''}
+var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
+var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
+var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
+function comma(v){return String(v).replace('.',',')}
+function tail(v){const d=chipKey(v).slice(-6);return d.slice(0,3)+' '+d.slice(3)}
+function nice(v){v=String(v||'').replace(/^Usado(\d)/,'Usado $1');return v&&v===v.toUpperCase()&&/[A-ZÀ-Ý]{3}/.test(v)?v.toLowerCase().replace(/(^|[\s/(-])([a-zà-ý])(?=[a-zà-ý])/g,(m,a,b)=>a+b.toUpperCase()):v}
+function tagSize(v,box){return 'style="--n:'+Math.max(3,Math.min(16,String(v).length))+'"'}
+function rowAt(j){return j<0?draftRow:rows[j]}
+function guide(s){return s.guia||{modo:'usual',regras:{}}}
+function setGuide(patch){const next=JSON.parse(JSON.stringify(sessions));next[0].guia={...guide(next[0]),...patch};return put(next)}
+function warn(){
+ try{navigator.vibrate?.([220,90,220])}catch{}
+ try{
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return
+  const a=warn.ctx||(warn.ctx=new A());a.resume?.()
+  for(const t of [0,.26,.52]){const o=a.createOscillator(),g=a.createGain();o.frequency.value=1760;g.gain.value=.3;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.14)}
+ }catch{}
+}
+
+// Lote · o manejo tem um lote ativo e cada animal tem o seu.
+function activeLot(s){
+ if(s.ops.includes('D0')){const v=s.defaults?.['Lote IATF']||s.service?.['Lote IATF'];if(v)return {k:59,name:v}}
+ for(const k of [59,42,21]){const v=s.filters[k];if(v&&!/^Sem /.test(v))return {k,name:v}}
+ return null
+}
+function homeLot(r,k){return String((k===21?r[21]:k===42?reproductiveLot(r)||r[59]:r[59]||reproductiveLot(r))||'')}
+function lotKey(s){return activeLot(s)?.k??(rows.some(r=>r[59])?59:rows.some(r=>r[42])?42:21)}
+function lotWord(k){return k===21?'local':'lote'}
+function lotNames(k){
+ const p=tagPlan(),set=new Set(p.rows.map(r=>k===42?reproductiveLot(r):r[k]).filter(Boolean)),s=sessions[0],L=s&&!s.end&&!inDesk()?activeLot(s):null
+ if(L?.k===k)set.add(L.name)
+ return [...set].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
+}
+// O lote de IA e o lote reprodutivo andam juntos na troca.
+function lotFields(r,k,name){
+ const c={},set=(f,v)=>{if(String((f===42?reproductiveLot(r):r[f])??'')!==String(v??''))c[f]=[r[f]||null,v||null]}
+ set(k,name)
+ if(k===21)return c
+ const other=k===59?42:59,list=tagPlan().rows,of=(x,f)=>f===42?reproductiveLot(x):x[f],n={}
+ for(const x of list)if(of(x,k)===name&&of(x,other))n[of(x,other)]=(n[of(x,other)]||0)+1
+ const twin=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]
+ if(twin)set(other,twin)
+ else if(r[other])set(other,name)
+ return c
+}
+// Conta no grupo quem veio nos filtros ou passou para o lote do manejo.
+function inGroup(r,s){const L=activeLot(s);return inside(r,s.filters)||!!L&&key(homeLot(r,L.k))===key(L.name)&&onlyLotDiffers(r,s)}
+function onlyLotDiffers(r,s){const k=activeLot(s)?.k;return !!k&&inside(r,Object.fromEntries(Object.entries(s.filters).filter(([f])=>+f!==k&&!(k!==21&&[42,59].includes(+f)))))}
+
+// Início do manejo · como identificar, lote e protocolo.
+function prepare(){
+ const s=sessions[0],g=guide(s),d0=s.ops.includes('D0'),L=activeLot(s),k=lotKey(s)
+ dirty=false;active=null;ask=null
+ const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
+ show('work','<section class="br brStart" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
+ (d0?lotControls(s):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
+ '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
+ prepare.modo=g.modo
+}
+function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
+function beginWork(){
+ const next=JSON.parse(JSON.stringify(sessions)),s=next[0],lot=$('prLot')?.value,k=lotKey(s),now=activeLot(s)?.name||''
+ s.guia={regras:{},...s.guia,modo:prepare.modo||'usual'}
+ if(s.ops.includes('D0')&&$('lot0'))s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]))
+ else if(!s.ops.includes('D0')&&lot!=null&&lot!==now){
+  s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
+  if(lot)s.filters[k]=lot
+  s.expected=rows.filter(r=>inside(r,s.filters)).length
+ }
+ if(put(next))work()
+}
+const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
+function lotControls(s){
+ const near=s.filters[42]?rows.find(r=>reproductiveLot(r)===s.filters[42]&&r[59])?.[59]||s.filters[42]:''
+ const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||near||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
+ return '<section id="lotSettings"><h2>Lote e protocolo</h2><p>Valem para todos. No animal você troca só o que mudar.</p><div class="grid">'+d0Keys.map((k,i)=>{
+ const v=data[k]||''
+ return '<label>'+(k==='Uso do dispositivo'?'Implante':k)+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="lot'+i+'" value="'+esc(v)+'"'+(i?'':' list="lotList"')+'>')+'</label>'
+ }).join('')+'</div><datalist id="lotList">'+lotNames(59).map(x=>option(x,x)).join('')+'</datalist></section>'
+}
+
+// Número do animal.
+function countText(s){
+ const out=s.records.filter(z=>z.deFora||z.issues.includes('Fora do grupo')).length
+ return num(s.records.length-out)+' de '+num(s.expected)+(out?', '+num(out)+' de fora':'')
+}
+function work(msg){
+ var s=sessions[0];if(!s||s.end)return home();
+ if(!s.guia)return prepare()
+ dirty=false;active=null;ask=null
+ const L=activeLot(s)
+ show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
+ '<div class="brBox" onclick="focusQ()"><div id="brSaved"></div><div id="brBig" class="num" aria-hidden="true"></div><div id="brHint" role="status"></div><input id="q" inputmode="none" aria-label="Número do animal" autocomplete="off" autocapitalize="characters" enterkeyhint="go" oninput="typed()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();search()}"></div>'+
+ '<div class="brKeys">'+['1','2','3','4','5','6','7','8','9','ABC','0','⌫'].map(k=>'<button type="button" data-k="'+k+'" aria-label="'+({ABC:'Letras','⌫':'Apagar'}[k]||k)+'" onpointerdown="event.preventDefault()" onclick="tapKey(\''+k+'\')">'+k+'</button>').join('')+'</div>'+
+ '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
+ gateMsg='';$('q').value=''
+ if(msg)$('feedback').textContent=msg
+ $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,''))+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
+ paintGate();focusQ()
+}
+function focusQ(){const q=$('q');if(q?.focus)q.focus({preventScroll:true})}
+function paintGate(){
+ const s=sessions[0],g=guide(s),q=String($('q').value||''),chip=g.modo==='chip'&&!linking&&!renaming,d=q.replace(/[\s.\-]/g,'')
+ $('brWayBar').innerHTML=linking?'<div class="brLink"><div><b>Chip '+tail(linking)+' sem animal</b><span>Digite o número usual dele</span></div>'+btn('Ignorar','dropLink()')+'</div>':
+ renaming?'<div class="brLink"><div><b>Número novo: '+esc(renaming)+'</b><span>Digite o número antigo ou leia o chip</span></div>'+btn('Voltar','dropLink()')+'</div>':
+ '<div class="brMode" role="group" aria-label="Como identificar o animal">'+[['usual','Número usual'],['chip','ID eletrônico']].map(([m,t])=>'<button type="button" aria-pressed="'+(g.modo===m)+'" onclick="setWay(\''+m+'\')"><i></i>'+t+'</button>').join('')+'</div>'
+ const big=$('brBig'),n=chip&&/^\d+$/.test(d)?d.replace(/(\d{3})(?=\d)/g,'$1 '):key(q)
+ big.className='num'+(q?'':chip?' wait':' empty')
+ big.innerHTML=q?esc(n):chip?'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M14 70 44 40"/><circle cx="52" cy="32" r="10" fill="currentColor" stroke="none"/><path d="M50 10a22 22 0 0 1 24 24"/><path d="M34 14a22 22 0 0 0-3 14"/><path d="M56 53a22 22 0 0 0 14-3"/></svg><strong>Passe o bastão</strong>':'<i></i><i></i><i></i><i></i>'
+ big.style?.setProperty?.('--n',String(Math.max(4,n.length)))
+ const ok=chip?d.length>=6:!!q.trim()
+ $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':'')
+ $('brHint').className=gateMsg?'bad':''
+ if(q)$('brSaved').innerHTML=''
+ $('brGo').className='brMain'+(ok?' ready':'');$('brGo').textContent=linking?'Ligar e continuar':'Continuar'
+}
+function typed(){gateMsg='';paintGate()}
+function tapKey(k){
+ const q=$('q')
+ if(k==='ABC'){q.inputMode='text';q.blur();q.focus();return}
+ q.value=k==='⌫'?q.value.slice(0,-1):(q.value+k).slice(0,20);typed();focusQ()
+}
+function setWay(m){gateMsg='';$('q').value='';setGuide({modo:m});paintGate();focusQ()}
+function dropLink(){linking='';renaming='';gateMsg='';$('q').value='';paintGate();focusQ()}
+function gateFail(text){warn();gateMsg=text;$('q').value='';paintGate();focusQ()}
+
+// O número ou o chip lido leva ao animal ou a um alerta.
+function readNumber(q){
+ q=String(q||'').trim();if(!q)return
+ const s=sessions[0],g=guide(s),d=q.replace(/[\s.\-]/g,'')
+ if(isChip(q)){
+  const code=chipKey(q),j=lookup[code],old=plan.former.get(code)
+  if(j===undefined&&renaming)return gateFail('Esse chip não está ligado a nenhum animal.')
+  linking=''
+  if(!renaming&&g.modo!=='chip')setGuide({modo:'chip'})
+  if(j!==undefined)return enter(j,{via:'Lido pelo chip '+tail(code)})
+  if(old)return formerAlert(old,'O chip '+tail(code))
+  linking=code;return showGate()
+ }
+ const j=lookup[key(q)]
+ if(/^\d{9,14}$/.test(d)&&j===undefined)return gateFail('Leitura incompleta: '+d.length+' de 15 números')
+ if(g.modo==='chip'&&!linking&&!renaming){
+  if(d.length<4)return
+  const hits=rows.flatMap((r,i)=>r[4]&&chipKey(r[4]).endsWith(d)?[i]:[])
+  if(hits.length===1)return enter(hits[0],{via:'Lido pelo chip '+tail(rows[hits[0]][4])})
+  return pickAlert(q,hits.length?hits:j===undefined?[]:[j],hits.length?'Mais de um chip termina assim':'Nenhum chip termina assim')
+ }
+ if(j!==undefined){
+  if(renaming)return enter(j,{id:renaming})
+  if(linking&&rows[j][4])return swapAlert(j,linking)
+  return enter(j,linking?{chip:linking}:{})
+ }
+ if(renaming)return gateFail('Não encontrei o número '+key(q)+'.')
+ const old=plan.former.get(key(q))
+ if(old)return formerAlert(old,'O número '+key(q))
+ return unknownAlert(key(q))
+}
+function showGate(){$('result').innerHTML='';$('gate').hidden=false;active=null;ask=null;gateMsg='';$('q').value='';paintGate();focusQ()}
+function notThis(){dirty=false;showGateOrWork()}
+function showGateOrWork(){$('brBig')?showGate():work()}
+// Alerta de tela inteira. As decisões ficam em alertAct para não passar texto livre no botão.
+function alertBox(o){
+ warn();alertAct={};if($('gate'))$('gate').hidden=true
+ const list=(o.actions||[]).filter(Boolean)
+ list.forEach((a,i)=>alertAct[i]=a.run)
+ $('result').innerHTML='<div class="br brAlert" role="alertdialog" aria-label="'+esc(o.title+', '+o.big)+'"><div class="brTop"><strong><svg viewBox="0 0 32 30" fill="none" aria-hidden="true"><path d="M16 3 30 27H2Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="cut" d="M16 11v7.5M16 22.8v.2" stroke-width="3.2" stroke-linecap="round"/></svg>'+esc(o.title)+'</strong>'+btn(o.back||'Não é este','notThis()','brNo')+'</div>'+
+ '<div class="brWho"><h1 class="num" '+tagSize(o.big)+'>'+esc(o.big)+'</h1>'+(o.head?'<h2 class="num">'+esc(o.head)+'</h2>':'')+(o.sub?'<p>'+esc(o.sub)+'</p>':'')+'</div><div class="brActs">'+
+ list.map((a,i)=>'<button type="button" class="'+(i?'':'first')+(a.small?'':' slim')+'" onclick="alertAct['+i+']()"><b>'+esc(a.label)+'</b>'+(a.small?'<span>'+esc(a.small)+'</span>':'')+'</button>').join('')+
+ (o.same?'<button type="button" id="brSame" class="brCheck" role="checkbox" aria-checked="false" onclick="markSame()"><i></i><span>'+esc(o.same)+'</span></button>':'')+'</div></div>'
+ window.scrollTo(0,0)
+}
+function markSame(){const b=$('brSame'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));markSame.on=on}
+function formerAlert(old,what){
+ const r=rows[old.j]
+ alertBox({title:'Alerta: identificação antiga',big:r[8],head:lotLabel(r),sub:what+' foi trocado em '+old.e.date.split('-').reverse().join('/')+'. Hoje é o '+r[8]+'.',back:'Voltar',actions:[{label:'Abrir o '+r[8],run:()=>enter(old.j)}]})
+}
+function pickAlert(q,list,title){
+ alertBox({title,big:q,sub:list.length?'Qual é o animal?':'Confira o número ou marque Número usual.',back:'Voltar',actions:list.slice(0,4).map(j=>({label:'É o '+rows[j][8],small:[rows[j][4]?'chip '+tail(rows[j][4]):'sem chip',lotLabel(rows[j])].join(' · '),run:()=>enter(j)}))})
+}
+function swapAlert(j,code){
+ const r=rows[j]
+ alertBox({title:'Alerta: já tem chip',big:r[8],head:'Chip '+tail(r[4]),sub:'Trocar pelo chip '+tail(code)+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
+}
+function unknownAlert(id){
+ const s=sessions[0],code=linking||null,bad=tagProblem(id,-1),bare=v=>key(v).replace(/^0+(?=.)/,'')
+ const like=rows.flatMap((r,i)=>bare(r[8])===bare(id)||id.length>1&&key(r[8]).startsWith(id)?[i]:[]).sort((a,b)=>(bare(rows[b][8])===bare(id))-(bare(rows[a][8])===bare(id))).slice(0,2)
+ // Número parecido com o de outro animal sempre pergunta.
+ if(guide(s).regras['+novo']&&!bad&&!like.length)return startNew(id,code)
+ markSame.on=false
+ alertBox({title:'Alerta: não está no rebanho',big:id,sub:bad||'Confira o brinco antes de continuar.',back:'Corrigir',actions:[
+ ...like.map(i=>({label:'É o '+rows[i][8],small:lotLabel(rows[i]),run:()=>code&&rows[i][4]?swapAlert(i,code):enter(i,{chip:code})})),
+ !bad&&{label:'É animal novo',small:'Cadastra junto com o manejo',run:()=>{if(markSame.on)setGuide({regras:{...guide(sessions[0]).regras,'+novo':'novo'}});startNew(id,code)}},
+ !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;showGateOrWork();paintGate()}}],same:bad?'':'Os próximos que não estiverem no rebanho também são novos'})
+}
+function startNew(id,code){
+ const s=sessions[0],last=s.records.at(-1),L=activeLot(s),near=last&&rows[lookup[key(nowOf(last).id)]]
+ draftRow=blankRow(s.date,{id,rfid:code||null})
+ draftRow[1]=draftRow[1]||(s.ops.some(x=>femaleOps.includes(x))?'FÊMEA':near?.[1]||s.filters[1]||null)
+ if(L)for(const [k,[,v]] of Object.entries(lotFields(draftRow,L.k,L.name)))draftRow[k]=v
+ enter(-1,{chip:code})
+}
+
+// Entrada do animal · confere o lote antes de abrir.
+function enter(j,opt={}){
+ const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
+ active=j;dirty=false
+ ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,skip:false}
+ if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
+ if(L&&!rec&&!opt.sel&&j>=0&&key(casa)!==key(L.name)){
+  const rule=guide(s).regras[key(casa)||'+sem']
+  if(!rule)return lotAlert(r,L)
+  ask.lot=rule==='passar'?L.name:rule==='manter'?casa:rule.slice(1);ask.same=true
+ }
+ form(j)
+}
+function lotAlert(r,L){
+ const s=sessions[0],w=lotWord(L.k),W=w[0].toUpperCase()+w.slice(1),casa=ask.casa
+ markSame.on=false
+ const go=(rule,lot,pick)=>{ask.lot=lot;if(markSame.on)ask.rule=rule;ask.marked=markSame.on;form(ask.j);if(pick)openPick('lote')}
+ alertBox({title:casa?'Alerta: outro '+w:'Alerta: sem '+w,big:r[8],head:casa?W+' '+casa:'Sem '+w+' no cadastro',sub:'Este manejo é do '+L.name,actions:[
+ {label:casa?'Passar para este '+w:'Colocar neste '+w,small:casa?'Sai do '+casa:'Entra no '+L.name,run:()=>go('passar',L.name)},
+ {label:casa?'Manter onde está':'Deixar sem '+w,small:casa?'Faz o manejo e segue no '+casa:'Só faz o manejo',run:()=>go('manter',casa)},
+ {label:'Escolher outro '+w,run:()=>go('',casa,true)}],same:casa?'Fazer igual com os próximos do '+casa:'Fazer igual com os próximos sem '+w})
+}
+
+// Categoria, raça e implante: do cadastro ou, na falta, do animal anterior.
+function carry(s,r,rec){
+ const D=s.defaults||{},past=s.records.filter(z=>z!==rec),last=past.at(-1),same=!last||!r[1]||!last.sexo||last.sexo===r[1]
+ const novo=ask.j<0,rep=s.ops.some(x=>femaleOps.includes(x)),d0=s.ops.includes('D0'),out={}
+ const f=rec||ask.fill
+ const of=(v,o)=>({v:v||'',o:v?o:''})
+ if(ask.sel)return ask.sel.strip
+ const used=past.filter(z=>z.values['Uso do dispositivo']),before=used.at(-1)?.values['Uso do dispositivo']
+ out.impl=f?.values['Uso do dispositivo']?of(f.values['Uso do dispositivo'],'reg'):before?of(before,'ant'):of(D['Uso do dispositivo'],'lote')
+ out.impl.mudou=!f&&before&&before!==(used.at(-2)?.values['Uso do dispositivo']||D['Uso do dispositivo']||before)
+ const known=lists.Categoria.includes(r[13])?r[13]:recentCategory(s,r)||(d0?'':r[13])
+ const lastCat=same&&(novo||rep)?d0?last?.values.Categoria:last?.tipo:''
+ out.cat=f&&(f.values.Categoria||!d0&&f.tipo)?of(f.values.Categoria||f.tipo,'reg'):known?of(known,'cad'):lastCat?of(lastCat,'ant'):d0?of(D.Categoria,'lote'):of('','')
+ const lastRace=novo||rep?last?.matrizRaca:''
+ out.raca=r[14]?of(r[14],'cad'):f?.matrizRaca?of(f.matrizRaca,'reg'):lastRace?of(lastRace,'ant'):d0?of(D['Raça'],'lote'):of('','')
+ out.de=last?nowOf(last).id:''
+ return out
+}
+// O cadastro importado pode trazer outra classificação. Nesse caso vale o último D0 da estação.
+function recentCategory(s,r){
+ const list=cycles().filter(t=>t.farm===s.farm&&t.date<=s.date&&t.ops.includes('D0')&&Date.parse(s.date)-Date.parse(t.date)<200*864e5).sort((a,b)=>b.date.localeCompare(a.date))
+ for(const t of list){const z=t.records.find(z=>key(z.id)===key(r[8])&&z.values?.Categoria);if(z)return z.values.Categoria}
+ return ''
+}
+function implantOn(s){return isDiagnosis(s.ops)&&s.ops.includes('D0')&&$('withD0')?.value==='1'}
+function hasImplant(s){return fieldNames(s).includes('Uso do dispositivo')&&(!(isDiagnosis(s.ops)&&s.ops.includes('D0'))||implantOn(s))}
+function paintStrip(){
+ const s=sessions[0],st=ask.strip,w=lotWord(ask.k),keys=['cat','raca'].concat(hasImplant(s)?['impl']:[])
+ const lotChanged=ask.j>=0&&key(ask.lot)!==key(ask.casa),L=activeLot(s)
+ $('brLot').innerHTML='<button type="button" class="brLotBtn'+(lotChanged||L&&key(ask.lot)!==key(L.name)?' on':'')+'" aria-label="'+esc((ask.k===21?'Local ':'Lote ')+(ask.lot||'não informado'))+'. Tocar para trocar" onclick="openPick(\'lote\')"><span>'+esc(ask.lot||'Sem '+w)+'</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5 8 10.5 13 5.5"/></svg></button>'
+ $('brStrip').className='brStrip n'+keys.length
+ $('brStrip').innerHTML=keys.map(k=>{
+  const v=st[k].v,ant=st[k].o==='ant'&&!ask.mudou[k]
+  return '<button type="button" class="'+(ask.mudou[k]?'on':'')+'" aria-label="'+esc(stripNames[k]+' '+(nice(v)||'não informada')+(ant?', igual ao anterior':'')+'. Tocar para trocar')+'" onclick="openPick(\''+k+'\')"><small>'+stripNames[k]+(ant?'<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a6 6 0 1 0 2-4.5"/><path d="M4.6 1.6v3.4H8"/></svg>':'')+'</small><b class="num'+(nice(v).length>10?' long':'')+'">'+esc(nice(v)||'Informar')+'</b></button>'
+ }).join('')
+ const notes=[]
+ if(ask.via)notes.push(['ok','✓ '+ask.via])
+ if(ask.chip&&ask.j>=0)notes.push(['on',(rowAt(ask.j)[4]?'Troca pelo chip ':'Liga o chip ')+tail(ask.chip)])
+ if(ask.id)notes.push(['on','Passa a ser o '+ask.id])
+ if(lotChanged)notes.push(['on',ask.casa?(ask.same?'Também sai do ':'Sai do ')+ask.casa:'Entra no '+ask.lot])
+ else if(L&&ask.j>=0&&key(ask.lot)!==key(L.name)&&!ask.rec)notes.push(['on',ask.casa?(ask.same?'Também segue no ':'Segue no ')+ask.casa:'Segue sem '+w])
+ if(ask.j<0)notes.push(['ok','Animal novo'+(st.de&&['cat','raca','impl'].some(k=>st[k].o==='ant')?', igual ao '+st.de:'')])
+ else if(st.impl.mudou&&!ask.mudou.impl&&keys.includes('impl'))notes.push(['ok','Implante segue '+nice(st.impl.v)])
+ for(const t of ask.alerts)notes.push(['bad',t])
+ $('brNotes').innerHTML=notes.map(([c,t])=>'<p class="'+c+'">'+esc(t)+'</p>').join('')
+}
+
+// Escolha de lote, categoria, raça ou implante sem sair do animal.
+function pickList(k){
+ const s=sessions[0],freq=c=>{const n={};rows.forEach(r=>{if(r[c])n[r[c]]=(n[r[c]]||0)+1});return Object.entries(n).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+ if(k==='lote')return lotNames(ask.k)
+ if(k==='impl')return lists['Uso do dispositivo']
+ if(k==='raca')return freq(14).slice(0,11)
+ return s.ops.includes('D0')?lists.Categoria:[...new Set([...freq(13),...lists.Categoria])]
+}
+function openPick(k){
+ const now=k==='lote'?ask.lot:ask.strip[k].v,list=pickList(k),r=rowAt(ask.j),id=ask.id||r[8],w=lotWord(ask.k),free=k==='lote'||k==='raca'
+ const own=k==='cat'&&sessions[0].ops.includes('D0')&&r[13]&&!lists.Categoria.includes(r[13])
+ alertAct={};list.forEach((v,i)=>alertAct[i]=()=>choosePick(k,v))
+ const box=$('brPick')
+ box.innerHTML='<h2>'+(k==='lote'&&ask.k===21?'Local':stripNames[k])+'</h2><p>'+(k==='impl'?'Vale deste animal em diante':own?'Vale para este D0':ask.j<0?'Vai para o cadastro do '+esc(id):'Muda também no cadastro do '+esc(id))+'</p><div class="brOpts'+(list.length%2&&!free?' odd':'')+'">'+
+ list.map((v,i)=>'<button type="button" aria-pressed="'+(key(v)===key(now))+'" onclick="alertAct['+i+']()">'+esc(k==='lote'?v:nice(v))+'</button>').join('')+(free?btn(k==='lote'?'Novo '+w:'Outra','otherPick(\''+k+'\')'):'')+'</div><div id="brOther" hidden></div>'+btn(now?'Manter '+esc(k==='lote'?now:nice(now)):'Voltar','closePick()','brKeep')
+ $('capture').classList?.add('picking');window.scrollTo(0,0)
+}
+function otherPick(k){
+ $('brOther').hidden=false
+ $('brOther').innerHTML='<label>'+(k==='lote'?'Nome do '+lotWord(ask.k):'Qual raça?')+'<input id="otherV" autocomplete="off" autocapitalize="characters" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();useOther(\''+k+'\')}"></label>'+btn('Usar','useOther(\''+k+'\')','primary')
+ $('otherV').focus();$('brOther').scrollIntoView?.({block:'center'})
+}
+function useOther(k){
+ const v=$('otherV').value.trim().replace(/\s+/g,' ');if(!v)return
+ choosePick(k,pickList(k).find(x=>key(x)===key(v))||(k==='raca'?key(v):v))
+}
+function choosePick(k,v){
+ const now=k==='lote'?ask.lot:ask.strip[k].v
+ if(v!==now||ask.strip[k]?.o==='ant'){
+  if(k==='lote'){ask.lot=v;ask.same=false;if(ask.marked)ask.rule='='+v}
+  else{ask.strip[k]={...ask.strip[k],v,o:'novo'};if(v!==now)ask.mudou[k]=true}
+  syncStrip();dirty=true
+ }
+ closePick()
+}
+function closePick(){$('capture').classList?.remove('picking');$('brPick').innerHTML='';paintStrip()}
+// As respostas da faixa entram nos mesmos campos gravados pelo manejo.
+function syncStrip(){
+ const names=fieldNames(sessions[0])
+ for(const [k,f] of Object.entries(stripFields)){const e=names.includes(f)&&$('v'+names.indexOf(f));if(e)e.value=k==='lote'?ask.lot||'':ask.strip[k].v}
+}
+
+// Perguntas do manejo.
+function wrapOf(e){return e?.closest?.('.brAsk')||e?.closest?.('label')}
+function picks(n,k,opts,v,cls,label){
+ return '<div class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(label||k)+'</span><div class="brPicks '+cls+'">'+opts.map(([val,txt])=>'<button type="button" data-n="'+n+'" data-v="'+esc(val)+'" aria-pressed="'+(val===v)+'" onclick="pickV(this)">'+esc(txt||val)+'</button>').join('')+'</div><input type="hidden" id="v'+n+'" value="'+esc(v)+'"></div>'
+}
+function pickV(b){
+ const e=$('v'+b.dataset.n);e.value=e.value===b.dataset.v?'':b.dataset.v;dirty=true;ask.skip=false
+ e.dispatchEvent(new Event('change',{bubbles:true}));syncPicks();paintOk()
+}
+function syncPicks(){
+ if(typeof document==='undefined'||!document.querySelectorAll)return
+ document.querySelectorAll('#capture [data-n]').forEach(b=>b.setAttribute('aria-pressed',String($('v'+b.dataset.n).value===b.dataset.v)))
+}
+function eccAsk(n,v){
+ const known=[...eccMain,...eccRest].find(x=>Number(x)===Number(String(v).replace(',','.')))||v,rest=known&&!eccMain.includes(known)
+ const row=(list,extra)=>list.map(x=>'<button type="button" data-n="'+n+'" data-v="'+x+'" aria-pressed="'+(x===known)+'" onclick="pickV(this)">'+comma(x)+'</button>').join('')+extra
+ return '<div class="brAsk brEcc'+(rest?' rest':'')+'" data-k="ECC"><span class="brLab">ECC</span><div class="brPicks main">'+row(eccMain,btn('Outro','this.closest(\'.brEcc\').classList.add(\'rest\')'))+'</div><div class="brPicks others">'+row(eccRest,btn('Voltar','this.closest(\'.brEcc\').classList.remove(\'rest\')'))+'</div><input type="hidden" id="v'+n+'" value="'+esc(known)+'"></div>'
+}
+function weightAsk(n,k,v,r,solo){
+ const last=k==='Peso (kg)'&&r[51]?'Último '+esc(r[51])+' kg':''
+ return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="ask.skip=false;paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
+ (solo?'<div class="brKeys">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>'<button type="button" aria-label="'+({',':'Vírgula','⌫':'Apagar'}[x]||x)+'" onpointerdown="event.preventDefault()" onclick="tapKg('+n+',\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+'</div>'
+}
+function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;ask.skip=false;paintOk();e.focus({preventScroll:true})}
+var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada']
+var askLabels={'Ciclicidade':'Ciclicidade','Dia da ressinc':'Dia da ressincronização','Ciclicidade DG':'Está ciclando?','Fase estimada':'Fase estimada da gestação'}
+var askTexts={'Ciclicidade':{'Cíclica':'Com CL','Anestro':'Sem CL'},'Cio':{'CIO':'Com cio','NÃO CIO':'Sem cio','NA':'Não avaliado'},'GnRH':{'SIM':'Com GnRH','NÃO':'Sem GnRH'},'Dispositivo retirado':{'SIM':'Retirado','NÃO':'Não retirado'},'Ciclicidade DG':{'SIM':'Ciclando','NÃO':'Sem ciclar'}}
+var groupAsks={Touro:'Touro, inseminador e partida',Vacina:'Vacina e dose','Vermífugo':'Vermífugo e dose'},groupOf={Touro:'Touro',Inseminador:'Touro',Partida:'Touro',Vacina:'Vacina','Dose da vacina':'Vacina','Vermífugo':'Vermífugo','Dose do vermífugo':'Vermífugo'}
+function askField(s,n,k,v,r,solo){
+ if(k==='ECC')return eccAsk(n,v)
+ if(/\(kg\)$/.test(k))return weightAsk(n,k,v,r,solo)
+ if(lists[k]){const o=lists[k].map(x=>[x,askTexts[k]?.[x]||x]);return picks(n,k,o,v,k==='Ciclicidade'?'cl':'c'+(o.length===4?2:o.length>4?3:o.length),askLabels[k])}
+ return '<label class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(askLabels[k]||k)+'</span><input id="v'+n+'" autocomplete="off" autocapitalize="'+(k==='Brinco da cria'?'characters':'sentences')+'" value="'+esc(v)+'"></label>'
+}
+function form(j){
+ var s=sessions[0],r=rowAt(j)
+ if(!ask||ask.j!==j){const w=activeLot(s)?.k??lotKey(s);ask={j,k:w,casa:homeLot(r,w),lot:homeLot(r,w),via:'',mudou:{}};active=j}
+ const rec=j<0?null:previous(s,j),fill=ask.redo?ask.fill:rec||ask.fill,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),names=fieldNames(s),last=s.records.filter(z=>z!==rec).at(-1)
+ ask.rec=!!rec;ask.alerts=[];ask.strip=carry(s,r,rec)
+ if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
+ if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
+ if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))ask.alerts.push('Macho em manejo de fêmeas')
+ if(r[6])ask.alerts.push('Aviso do cadastro: '+r[6])
+ const parts={main:'',dg:'',implant:'',extra:'',hidden:''},groups={}
+ const asks=names.filter(k=>mainAsks.includes(k)),solo=!dg&&asks.length===1&&asks[0]==='Peso (kg)'
+ names.forEach((k,n)=>{
+ const fresh=fill?.values[k]===undefined
+ let v=fresh?'':fill.values[k]
+ if(fresh){
+ if(groupOf[k]||['Destino','Dia da ressinc'].includes(k))v=last?.values[k]||''
+ if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
+ }
+ if(fresh&&k==='Último parto'){
+ v=r[69]||''
+ const latest=sessions.filter(x=>x.date<=s.date&&x.ops.includes('Parto')&&x.records.some(z=>key(nowOf(z).id)===key(r[8]))).map(x=>x.date).sort().at(-1)
+ if(latest&&(!v||latest>String(v).split('/').reverse().join('-')))v=latest.split('-').reverse().join('/')
+ }
+ if(fresh&&k==='Ordem IATF'&&!v&&!combo)v='IATF1'
+ const strip=Object.entries(stripFields).find(x=>x[1]===k)?.[0]
+ if(strip){parts.hidden+='<input type="hidden" id="v'+n+'" value="'+esc(strip==='lote'?ask.lot:ask.strip[strip].v)+'">';return}
+ if(k==='Resultado'){parts.hidden+='<input type="hidden" id="v'+n+'" value="'+esc(v)+'">';return}
+ if(k==='Ciclicidade DG'||k==='Origem da prenhez'){parts.dg+=askField(s,n,k,v,r);return}
+ if(groupOf[k]){
+ const g=groups[groupOf[k]]??={html:'',text:[],missing:false}
+ if(!v&&!['Partida','Dose da vacina','Dose do vermífugo'].includes(k))g.missing=true
+ if(v)g.text.push(v)
+ g.html+=k==='Touro'&&typeof bullPicker==='function'?bullPicker('v'+n,(fill||last)?.values||{}):'<label>'+k+'<input id="v'+n+'" value="'+esc(v)+'"></label>'
+ return
+ }
+ if(mainAsks.includes(k)){const h=askField(s,n,k,v,r,solo);if(combo&&['ECC','Ciclicidade'].includes(k))parts.implant+=h;else parts.main+=h;return}
+ parts.extra+='<label>'+k+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="v'+n+'" value="'+esc(v)+'">')+'</label>'
+ })
+ const z0={...(fill||{}),id:r[8],rfid:r[4]},links=cycleInputs(s,z0),unsure=/data-many="1"/.test(links)
+ const cards=Object.entries(groups).map(([k,g])=>'<details class="brCard"'+(g.missing?' open':'')+'><summary><span><small>'+groupAsks[k]+'</small><b>'+esc(g.text.join(' · ')||'Preencher uma vez')+'</b></span><em>Trocar</em></summary><div class="grid">'+g.html+'</div></details>').join('')
+ if($('gate'))$('gate').hidden=true
+ $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
+ '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
+ '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure?links:'')+
+ (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
+ '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow()">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
+ '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
+ '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
+ conditionalD0(s);cycleInfo(s,z0)
+ syncPicks();paintStrip();paintOk()
+ if(solo&&$('v'+names.indexOf('Peso (kg)'))?.focus)$('v'+names.indexOf('Peso (kg)')).focus({preventScroll:true})
+ dirty=false;window.scrollTo(0,0)
+}
+function animalFacts(s,r,j){
+ const dg=isDiagnosis(s.ops),a=[['Sexo',nice(r[1])],['Idade',ageText(r[10])],['Chip',r[4]||'Sem chip'],['Mãe',r[28]],['Local',r[21]],['Lote reprodutivo',reproductiveLot(r)!==r[59]?reproductiveLot(r):''],['Último peso',r[51]?r[51]+' kg'+(r[50]?' em '+r[50]:''):''],['Último parto',r[69]],['Última IATF',r[61]],dg&&r[65]?['DG do cadastro',[r[65],r[67]].filter(Boolean).join(' · ')]:null]
+ return '<h3>Deste animal</h3>'+a.filter(x=>x&&x[1]).map(x=>fact(x[0],x[1])).join('')+(j<0?'':pastBox(j))
+}
+function toggleMore(on){$('capture').classList?.toggle('more',on);window.scrollTo(0,0)}
+
+// O botão diz o que falta. D0 exige CL e ECC. Nos demais, um segundo toque salva com pendência.
+function lacking(){
+ const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),implant=implantOn(s)
+ const hard=[],soft=[],need=(k,t,list)=>{if(v(k)==='')list.push(t)}
+ if(dg)need('Resultado','o resultado',combo?hard:soft)
+ if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','a ciclicidade',soft)
+ if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','a origem da prenhez',soft)
+ if(s.ops.includes('D0')&&(!combo||implant)){need('Ciclicidade','CL',hard);need('ECC','ECC',hard)}
+ else if(s.ops.includes('ECC'))need('ECC','ECC',soft)
+ for(const [k,t] of [['Peso (kg)','o peso'],['Dispositivo retirado','a retirada'],['Dia da ressinc','o dia da ressinc'],['Touro','o touro'],['Inseminador','o inseminador'],['Vacina','a vacina'],['Vermífugo','o vermífugo'],['Sexo da cria','o sexo'],['Condição','a condição']])need(k,t,soft)
+ return {hard,soft}
+}
+function paintOk(){
+ const b=$('dgSave');if(!b||!ask)return
+ const s=sessions[0],m=lacking(),miss=m.hard.concat(m.soft),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
+ const pend=!m.hard.length&&ask.skip&&miss.length
+ b.className='brMain'+(miss.length?pend?' pend':'':' ready')+(ask.j<0||implant||pend||miss.length?' long':'')
+ b.textContent=pend?'Salvar com pendência':miss.length?'Falta '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):ask.j<0?'Cadastrar e confirmar':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ $('capture')?.classList?.toggle('tight',implant)
+ fitAnimal()
+}
+// O número encolhe só o necessário para tudo caber sem rolar.
+function fitAnimal(){
+ const h=typeof document!=='undefined'&&document.querySelector?.('#capture .brWho h1')
+ if(!h?.style||typeof innerWidth==='undefined'||typeof getComputedStyle!=='function')return
+ h.style.fontSize=''
+ const col=document.querySelector('.brMainCol'),over=innerWidth<900?document.documentElement.scrollHeight-innerHeight:col.scrollHeight-col.clientHeight
+ if(over>0)h.style.fontSize=Math.max(68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
+}
+function confirmRow(){
+ const m=lacking()
+ if(m.hard.length||m.soft.length&&!ask.skip){
+  if(!m.hard.length)ask.skip=true
+  paintOk();const f=$('capture').querySelector?.('details.brCard[open] input,.brKg input');if(f&&!m.hard.length)f.focus({preventScroll:true})
+  return
+ }
+ saveRow()
+}
+// Mudanças de identificação e de cadastro que entram junto com o manejo.
+function askEvents(s,r,values){
+ const list=[],add=(t,a,b,why,extra)=>list.push(newEvent(t,a,b,why,extra||{},list.length*5)),campos={}
+ const cat=values.Categoria||ask.strip.cat.v,race=values['Raça']||ask.strip.raca.v,rep=s.ops.some(x=>femaleOps.includes(x))
+ if(ask.j<0){
+  const ficha=draftRow.slice();ficha[13]=cat||null;ficha[14]=race||null
+  if(key(ask.lot)!==key(ask.casa))for(const [k,[,v]] of Object.entries(lotFields(ficha,ask.k,ask.lot)))ficha[k]=v
+  add('novo',null,{id:ficha[8],rfid:ficha[4]},'Cadastrado no manejo',{ficha});return list
+ }
+ let now={id:r[8],rfid:r[4]||null}
+ if(ask.id&&key(ask.id)!==key(r[8])){add('numero',now,{id:key(ask.id),rfid:now.rfid},numberReasons[0]);now={id:key(ask.id),rfid:now.rfid}}
+ if(ask.chip&&chipKey(ask.chip)!==chipKey(r[4])){
+  const why=ask.why||chipReasons[0]
+  if(now.rfid&&why===wrongChip){add('retirar',now,{id:now.id,rfid:null},why);now={id:now.id,rfid:null}}
+  add('chip',now,{id:now.id,rfid:ask.chip},now.rfid?why:'Chip colocado');now={id:now.id,rfid:ask.chip}
+ }
+ const own=s.ops.includes('D0')&&r[13]&&!lists.Categoria.includes(r[13])
+ if(cat&&cat!==r[13]&&!own&&(ask.mudou.cat||!r[13]&&rep))campos[13]=[r[13]||null,cat]
+ if(race&&race!==r[14]&&(ask.mudou.raca||!r[14]&&rep))campos[14]=[r[14]||null,race]
+ if(ask.lot&&key(ask.lot)!==key(ask.casa))Object.assign(campos,lotFields(r,ask.k,ask.lot))
+ if(Object.keys(campos).length)add('dados',now,now,'Alterado no manejo',{campos})
+ return list
+}
+function rowAfter(r,events){
+ const x=r.slice()
+ for(const e of events){if(e.ficha)return e.ficha.slice();x[8]=e.depois.id;x[4]=e.depois.rfid;for(const [k,[,v]] of Object.entries(e.campos||{}))x[k]=v}
+ return x
+}
+function saveRow(){
+ if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
+ var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
+ const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
+ const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
+ const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
+ if(combo&&!fieldEl(s,'Resultado').value){alert('Selecione o resultado do DG.');return}
+ fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
+ if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)'].indexOf(k)<0)issues.push(k)
+ if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5)))issues.push('Conferir '+k)
+ if(k==='Resultado'&&!v)values[k]='SDG'
+ if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
+ })
+ if(s.ops.includes('D0')&&(!combo||implant)){
+ if(!values.Ciclicidade||!values.ECC||!(Number(values.ECC.replace(',','.'))>=1&&Number(values.ECC.replace(',','.'))<=5&&Number.isInteger(Number(values.ECC.replace(',','.'))*4))){alert('Confira o ECC de 1 a 5 em passos de 0,25 e a ciclicidade.');return}
+ if(values['Indução']!=='SIM')values['Protocolo de indução']=''
+ else if(!values['Protocolo de indução'])issues.push('Protocolo de indução')
+ if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
+ else if(!values['Ressincronização'])issues.push('Ressincronização')
+ if(values.Categoria&&['Primípara','Secundípara','Multípara'].includes(values.Categoria)&&!values['Último parto'])issues.push('Último parto')
+ if(s.service&&['Estado','Município','Estação','Regional'].some(k=>!s.service[k]))issues.push('Dados do serviço D0')
+ }
+ if(s.ops.some(x=>x.startsWith('DG'))){
+ if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
+ if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
+ else if(!values['Ciclicidade DG'])issues.push('Ciclicidade DG')
+ if(stage!=='final')values['Origem da prenhez']=''
+ else{
+ if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
+ else if(!values['Origem da prenhez'])issues.push('Origem da prenhez')
+ }}
+ if(values.Touro&&typeof bullIdentity==='function'){
+ const meta=bullIdentity('v'+fieldNames(s).indexOf('Touro'))
+ if(!meta.bullReg||!meta.bullCode)issues.push('Conferir registro e código do touro')
+ Object.assign(values,meta)
+ }
+ const events=askEvents(s,r,values),r2=rowAfter(r,events),was=active>=0&&inGroup(r,s),is=inGroup(r2,s),lotOnly=!is&&onlyLotDiffers(r2,s)
+ if(events.length)s.ident=(s.ident||[]).concat(events)
+ s.expected+=(is?1:0)-(was?1:0)
+ if(!is&&!lotOnly)issues.push('Fora do grupo')
+ if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
+ if(!z){z={};s.records.push(z)}
+ Object.assign(z,{id:r2[8],rfid:r2[4],local:r2[21],loteIA:values['Lote IATF']||r2[59],loteReprodutivo:reproductiveLot(r2),tipo:ask.strip.cat.v||r2[13],sexo:r2[1]})
+ if(lotOnly)z.deFora=true;else delete z.deFora
+ if(s.ops.includes('Parto')){const m=calfEvent(s,r2,values);if(m)issues.push(m)}
+ if(s.ops.includes('IATF')||s.ops.includes('Retirada')){
+ z.d0Ref=$('d0Ref')?.value||''
+ if(!z.d0Ref)issues.push('Vincular D0')
+ }
+ if(s.ops.some(k=>k.startsWith('DG'))){
+ z.dgStage=stage
+ if(combo){
+ z.newD0=implant
+ values.Conduta=implant?'Novo D0':values.Resultado==='Descarte'?'Descarte':'Só DG'
+ }
+ z.iaRef=$('iaRef')?.value||''
+ delete z.iaSnapshot
+ if(z.iaRef.startsWith('ficha:')){
+ const ia=cycles().find(t=>t.farm===s.farm&&t.envio===z.iaRef)
+ const item=ia?.records.find(x=>cycleMatch(s,z,ia,x))
+ if(item)z.iaSnapshot={date:ia.date,lot:item.loteIA,values:item.values}
+ }
+ if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
+ if(!z.iaRef)issues.push('Vincular IATF')
+ }
+ const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
+ z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
+ if(ask.rule!=null&&ask.rule!=='')s.guia={...guide(s),regras:{...guide(s).regras,[key(ask.casa)||'+sem']:ask.rule}}
+ const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id}}
+ if(put(next)){
+  if(events.length||s.ops.includes('Parto'))rebuild()
+  undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
+  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Conferir '+check.join(', '):''))
+ }
+}
+function sessionMark(s){return JSON.stringify({...s,guia:0})}
+function undoReady(){return !!undoData&&undoData.after===sessionMark(sessions[0])}
+// Desfazer devolve o registro, o lote e o cadastro, e reabre o animal com as respostas.
+function undoLast(){
+ if(!undoReady())return work()
+ const u=undoData,back=JSON.parse(u.before)
+ back.guia={...back.guia,modo:guide(sessions[0]).modo}
+ if(!put([back,...sessions.slice(1)]))return
+ undoData=null;rebuild();draftRow=u.draft
+ enter(u.j,{...u.opt,fill:u.z,sel:u.sel})
+}
+// Editar cadastro no meio do manejo não perde o que já foi respondido.
+function refreshAnimal(){
+ const s=sessions[0],values={},keep={d0Ref:$('d0Ref')?.value,iaRef:$('iaRef')?.value,dgStage:$('dgStage')?.value,newD0:$('withD0')?.value==='1'},more=$('capture')?.classList?.contains('more')
+ fieldNames(s).forEach((k,n)=>values[k]=$('v'+n).value)
+ if('Touro' in values&&typeof bullIdentity==='function')Object.assign(values,bullIdentity('v'+fieldNames(s).indexOf('Touro')))
+ const r=rowAt(ask.j),casa=homeLot(r,ask.k),strip=ask.strip
+ if(key(ask.lot)===key(ask.casa))ask.lot=casa
+ ask.casa=casa
+ if(!ask.mudou.cat&&r[13]&&(!s.ops.includes('D0')||lists.Categoria.includes(r[13])))strip.cat={v:r[13],o:'cad'}
+ if(!ask.mudou.raca&&r[14])strip.raca={v:r[14],o:'cad'}
+ ask.fill={values,...keep};ask.sel={strip};ask.redo=true
+ form(ask.j);syncStrip();dirty=true
+ if(more)toggleMore(true)
+}
+// Leitura do bastão fora de campo: no número entra na caixa; com animal aberto, avisa para confirmar antes.
+function catchScan(e){
+ if(page!=='work'||ed||e.ctrlKey||e.metaKey||e.altKey)return
+ const q=$('q'),inField=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||'')
+ if(q&&$('gate')&&!$('gate').hidden){if(!inField&&/^[0-9a-z]$/i.test(e.key)&&$('brBig'))focusQ();return}
+ if(!ask||!/^(\d|Enter)$/.test(e.key))return
+ const now=Date.now();if(now-scan.t>120)scan.v='';scan.t=now
+ if(e.key!=='Enter'){scan.v+=e.key;return}
+ const code=scan.v;scan.v='';if(!isChip(code))return
+ e.preventDefault();e.stopPropagation()
+ const r=rowAt(ask.j),f=e.target
+ if(inField&&String(f.value||'').endsWith(code)){f.value=f.value.slice(0,-15);paintOk()}
+ const same=chipKey(r[4])===code||ask.chip===code
+ if(!same)warn()
+ ask.alerts=ask.alerts.filter(t=>!/bastão/.test(t));if(!same)ask.alerts.push('O bastão leu outro chip. Confirme o '+(ask.id||r[8])+' antes.');paintStrip()
+}
+if(typeof document!=='undefined')document.addEventListener?.('keydown',catchScan,true)
 
 </script><script src="config.js"></script><script src="nuvem.js"></script></html>

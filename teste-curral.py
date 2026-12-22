@@ -13,7 +13,7 @@ function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
 function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.19</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
+ return '<div class="panel"><small class="gold">CURRAL · TESTE 1.20</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
  btn('DG + Ressincronização','setup();if(page===&quot;setup&quot;)dgCombo()')+btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
  '<p id="ready" role="status">Preparando uso offline…</p></div>'
 }
@@ -23,6 +23,7 @@ function quickStart(){
  const s={envio:crypto.randomUUID(),date:now.toLocaleDateString('sv-SE'),start:now.toLocaleTimeString('pt-BR'),farm:rows[0][0],team:'Teste',ops:['IATF'],filters:{},expected:rows.length,records:[]}
  if(!put([s,...sessions]))return
  }
+ if(!sessions[0].guia)setGuide({modo:'usual'})
  work()
  if(sessions[0].ops.includes('IATF'))openRow(lookup.A001)
 }

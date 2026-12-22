@@ -1492,7 +1492,7 @@ function chooseBull(input,i){
  $(input+'Hits').innerHTML=''
  const source=$(input+'Source')
  source.dataset.breed=b[5];source.dataset.center=b[0];source.dataset.link=b[4];source.innerHTML=fact('Registro',b[2])+fact('Código',b[3])+sourceLink(b)
- dirty=true
+ dirty=true;paintOk()
 }
 function bullIdentity(input){
  const source=$(input+'Source')
