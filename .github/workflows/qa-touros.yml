@@ -16,7 +16,7 @@ jobs:
           python build.py
           git diff --exit-code --stat dist/
           for f in teste*.cjs; do node "$f"; done
-      - name: Verificar a atualização móvel 1.15 para 1.16
+      - name: Verificar a atualização móvel 1.15 para 1.17
         run: |
           mkdir old114
           git fetch --depth=1 origin 9eb82efd20be7dce406a47da3f6404541ad6f5c6

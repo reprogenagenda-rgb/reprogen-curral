@@ -15,7 +15,7 @@ el('q').value='A001';run('search()');assert.match(el('result').innerHTML,/Pasto 
 el('q').value=run('rows.find(r=>r[4])[4]');run('search()');assert.equal(run('rows[active][4]'),el('q').value)
 run('saveRow()');assert.equal(before,writes)
 }
-consult();run('home();setup();toggle(2);toggle(4);toggle(5)');el('date').value='2026-12-18';el('team').value='Equipe A';run('start()');el('q').value='A001';run('search()');el('v0').value='';el('v1').value='440';el('v2').value='3';run('saveRow()')
+consult();run('home();setup();toggle(2);toggle(4);toggle(5)');el('date').value='2026-12-18';el('team').value='Equipe A';run('start()');el('q').value='A001';run('search()');el('v0').value='';el('iaRef').value='natural';el('v2').value='440';el('v3').value='3';run('saveRow()')
 assert.equal(run('sessions[0].records[0].values.Resultado'),'SDG')
 assert.equal(run('pending(sessions[0]).length'),1);run('home()');consult();run('home();work()');el('q').value='A001';run('search()');assert.match(el('result').innerHTML,/Já passou/);el('v0').value='1 · Prenhe';run('saveRow()');assert.equal(run('sessions[0].records.length'),1);assert.equal(run('pending(sessions[0]).length'),0);run('summary(0);finish();home()');assert(run('sessions[0].end'));console.log('OK · consulta sem gravação, RFID, três manejos, SDG, pendência, retomada, duplicidade, encerramento')
 run('home();setup();toggle(1)');el('team').value='Teste';run('start()');el('q').value='A001';run('search()')

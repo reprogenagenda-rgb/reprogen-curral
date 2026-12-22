@@ -1,0 +1,66 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict')
+const html=fs.readFileSync('dist/index.html','utf8')
+const [json,code]=html.split('application/json">')[1].split('</script><script>')
+const nodes={},el=id=>nodes[id]??={firstChild:{},focus(){},setAttribute(){},value:'',textContent:'',innerHTML:''}
+el('db').textContent=json
+const storage=new Map()
+const ctx=vm.createContext({crypto:require('node:crypto'),document:{getElementById:el,body:{classList:{toggle(){}}},querySelector:el},window:{scrollTo(){}},location:{pathname:'/'},navigator:{onLine:true},addEventListener(){},AbortSignal,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}})
+const run=s=>vm.runInContext(s,ctx)
+run(code.split('</script>')[0])
+ctx.window=ctx;ctx.scrollTo=()=>{};for(let f of ['config','nuvem'])run(fs.readFileSync('dist/'+f+'.js','utf8'))
+Object.assign(ctx,{URL,Blob,TextEncoder,clearTimeout,setTimeout,curralBulls:JSON.parse(fs.readFileSync('dist/catalogo.json','utf8'))})
+ctx.confirm=()=>true;ctx.alert=m=>{throw Error(m)}
+ctx.sent=[]
+run("storeKey='audit';activeBase='base1';profile={user:{id:'user'}};cloud=async(q,body)=>{sent.push(JSON.parse(JSON.stringify(body.dados)))}")
+async function go(ops,date,values){
+ run('setup()')
+ for(let op of ops)run('toggle('+op+')')
+ el("date").value=date;el("team").value='Responsável teste'
+ ;['2026','Pará','Irituia','Norte','L1'].forEach((x,i)=>el('svc'+i).value=x)
+ run('start();openRow(0)')
+ el('d0Ref').value=values.d0Ref||''
+ el('iaRef').value=values.iaRef||''
+ const keys=run('fieldNames(sessions[0])')
+ for(const [n,k] of keys.entries())el('v'+n).value=values[k]||''
+ if(ops.includes(1)){
+ el('v0Source').dataset={}
+ run("bullChoices=curralBulls.filter(b=>b[3]==='011AN02233');chooseBull('v0',0)")
+ }
+ run('saveRow();finish()')
+ await new Promise(r=>setTimeout(r,0))
+ assert.equal(run('sessions[0].records.length'),1)
+}
+;(async()=>{
+
+const d0={Protocolo:'5P','Uso do dispositivo':'Novo',Ciclicidade:'Cíclica',ECC:'3,25',Fabricante:'Teste',Categoria:'Primípara','Indução':'SIM','Protocolo de indução':'P4INJ','Último parto':'01/04/2026','Ordem IATF':'IATF1','Raça':'Nelore','Lote IATF':'L1'}
+await go([0],'2026-08-01',d0)
+const d0Ref=ctx.sent[0].envio
+await go([12],'2026-08-09',{d0Ref,'Dispositivo retirado':'SIM'})
+const ia={Cio:'CIO',GnRH:'SIM',Inseminador:'Teste',Partida:'0003',d0Ref}
+await go([1],'2026-08-11',ia)
+const iaRef=ctx.sent[2].envio
+await go([2],'2026-09-20',{iaRef,Resultado:'1 · Prenhe'})
+await go([3],'2026-11-19',{iaRef,Resultado:'0 · Vazia','Ciclicidade DG':'NÃO'})
+await go([0],'2026-11-22',{...d0,'Ordem IATF':'IATF2','Ressincronização':'R30'})
+await go([1],'2026-12-02',{...ia,d0Ref:ctx.sent[5].envio})
+await go([3],'2027-03-01',{iaRef:ctx.sent[6].envio,Resultado:'1 · Prenhe','Origem da prenhez':'IATF2'})
+assert.equal(ctx.sent.length,8)
+assert.equal(run('allSessions().length'),8)
+run("packages=sent.slice().reverse();const ev=rpEvents({h:{fazenda:rows[0][0]},animals:rows,sheets:[]})")
+assert.equal(run("ev[0].status"),'vazia')
+assert.equal(run("ev[0].initialDG.value"),'1 · Prenhe')
+assert.equal(run("ev[1].status"),'prenhe')
+assert.equal(run("ev[0].ecc"),'3,25')
+const line=run("conceptRows(sent[2],packages)[7]")
+assert.deepEqual(Array.from(line),['2026','PARA','IRITUIA','RESPONSAVEL TESTE','NORTE','FAZENDA MODELO','L1','A001','NELORE','PRIMIPARA','SIM','P4INJ','01/04/2026','IATF1','3,25','SIM','01/08/2026','5P','TESTE','NOVO','11/08/2026','CIO','SIM','POWERBALL','19786225','ABERDEEN ANGUS','ALTA GENETICS','0003','TESTE','NAO','20/09/2026','1','19/11/2026','0',''])
+assert.deepEqual(run("conceptRows(sent[0],packages)[7]"),line)
+assert.deepEqual(run("conceptRows(sent[2])[7]"),line)
+const second=run("conceptRows(sent[5],packages)[7]")
+assert.equal(second[13],'IATF2 R30')
+assert.equal(second[31],'')
+assert.equal(second[34],'IATF2')
+assert.equal(run("conceptRows(sent[2],packages.map(s=>s===sent[0]?{...s,farm:'B'}:s))[7][16]"),'')
+assert.equal(run("conceptRows(sent[2],[])[7][33]"),'')
+if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(await run("excelBook(conceptRows(sent[2],packages),'CONCEPT PLUS')").arrayBuffer()))
+console.log('OK · D0, retirada, IA, dois DG, duas rodadas, fazendas e 35 colunas')
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.16', windowsBuild=0
+const appVersion='1.17', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -304,7 +304,7 @@ function renderReport(){
  }).join('')
  const outcomes=data.map(r=>dgClass(r.values.Resultado)),positives=outcomes.filter(x=>x==='prenhe').length
  const result=s.ops.some(x=>/^DG/.test(x))?positives+' prenhes · '+outcomes.filter(x=>['vazia','descarte'].includes(x)).length+' vazias':s.ops.includes('IATF')?data.filter(r=>validBull(r.values.Touro)).length+' com touro':''
- return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros · '+esc(result)+'<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+'</details>'
+ return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros · '+esc(result)+'<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+(s.ops.some(k=>['IATF','D0'].includes(k))?btn('Excel Concept Plus · sessão completa','exportConcept('+i+',true)'):'')+'</details>'
  }).join('')
  $('totals').innerHTML='<div class="kpis">'+[['IATF lançadas',ia],['DG lançados',ndg],['Com pendência',issues],['A enviar · aparelho',queue().filter(s=>(!farm||s.farm===farm)).length]].map(([a,b])=>'<div class="panel"><small>'+a+'</small><b>'+num(b)+'</b></div>').join('')+'</div><h2>Prenhez entre DG conclusivos · '+(p+v?Math.round(100*p/(p+v))+'%':'—')+'</h2><div class="meter"><span style="width:'+100*p/(p+v||1)+'%"></span><i style="width:'+100*v/(p+v||1)+'%"></i></div><h2>Sessões recebidas</h2>'+(items||'<p>Nenhuma sessão encontrada. Encerre um manejo no Curral e sincronize usando esta conta.</p>')
 }
@@ -981,13 +981,22 @@ function rpEvents(m){
  for(const [id,items] of rpCurral(m)){
  for(const {s,z} of items){
  const v=z.values||{},updated=Date.parse(z.time)?z.time:Date.parse(s.end)?s.end:s.date
- if(s.ops.includes('IATF'))add({id,source:'curral',date:s.date,bull:v.Touro,tech:v.Inseminador,ecc:v.ECC,raw:z.loteIA,local:z.local,updated,dg:v.Resultado})
- if(s.ops.some(x=>/^DG/.test(x)))diag.push({id,d:dayStamp(s.date),updated,dg:v.Resultado})
+ if(s.ops.includes('IATF')){
+ const start=z.d0Ref&&items.find(a=>a.s.envio===z.d0Ref&&a.s.ops.includes('D0')&&a.s.date<=s.date&&cycleMatch(s,z,a.s,a.z))
+ const d=start?.z.values
+ add({id,source:'curral',envio:s.envio,date:s.date,bull:v.Touro,tech:v.Inseminador,ecc:d?.ECC||v.ECC,raw:d?.['Lote IATF']||z.loteIA,category:d?.Categoria,local:z.local,updated,dg:v.Resultado})
+ }
+ if(s.ops.some(x=>/^DG/.test(x)))diag.push({id,ref:z.iaRef,final:s.ops.includes('DG final'),d:dayStamp(s.date),updated,dg:v.Resultado})
  }}
  const events=[...map.values()].flat().filter(e=>validBull(e.bull)).sort((a,b)=>a.d-b.d)
  for(const q of diag.sort((a,b)=>a.d-b.d)){
- const e=events.findLast(x=>x.id===q.id&&x.d<=q.d)
- if(e&&(!e.result||Date.parse(q.updated)>=e.time)){e.dg=q.dg;e.result=dgClass(q.dg)||'pendente';e.dgDate=q.d;e.done=true}
+ if(q.ref==='')continue
+ const e=events.findLast(x=>x.id===q.id&&x.d<=q.d&&(q.ref===undefined||x.envio===q.ref))
+ if(e&&q.ref){
+ e[q.final?'finalDG':'initialDG']={date:q.d,value:q.dg}
+ if(e.finalDG&&!q.final)continue
+ }
+ if(e&&(q.ref||!e.result||Date.parse(q.updated)>=e.time)){e.dg=q.dg;e.result=dgClass(q.dg)||'pendente';e.dgDate=q.d;e.done=true}
  }
  const rounds=new Map()
  for(const [,batch] of groupByKey(events,e=>e.date)){
@@ -1218,35 +1227,58 @@ function selectors(r){
 
 const geneticsSites=[['Alta Genetics','touros.altagenetics.com.br'],['ABS Pecplan','touros.abspecplan.com.br'],['Semex','semex.com.br']]
 const conceptHeaders=["ANO", "ESTADO ", "MUNICIPIO", "RESPONSAVEL", "REGIONAL", "PROPRIEDADE", "LOTE IATF", "Nº DA MATRIZ (INDIVIDUAL)", "RAÇA", "CATEGORIA", "INDUÇÃO", "PROTOCOLO INDUÇÃO", "DATA OU MÊS DO PARTO", "1ª, 2ª OU 3ª IATF", "ECC", "CICLICIDADE D0", "DATA D0 (início)", "PROTOCOLO UTILIZADO", "FABRICANTE PROTOCOLO", "NÚMERO USO DISPOSITIVO", "DATA IA", "CIO", "GnRH IATF", "NOME TOURO", "COD TOURO", "RAÇA TOURO", "CENTRAL TOURO", "PARTIDA", "INSEMINADOR", "CICLICIDADE DG", "DATA DG 30 A 60D", "DG 30 a 60d", "DATA DG FINAL", "DG FINAL", "ORIGEM DA PRENHEZ FINAL"]
-function conceptRows(s){
+function conceptRows(s,history=sessions){
  const lines=Array.from({length:6},()=>[])
  lines.push(conceptHeaders)
+ const candidates=history.filter(t=>t.farm===s.farm&&!!t.base===!!s.base)
+ const byId=new Map()
+ for(const t of candidates)for(const z of t.records){
+  const k=key(z.id)
+  if(!byId.has(k))byId.set(k,[])
+  byId.get(k).push({t,z})
+ }
  for(const r of s.records){
-  const v=r.values,row=Array(35).fill('')
-  row[0]=s.date.slice(0,4)
-  row[5]=s.farm;row[6]=r.loteIA||r.loteReprodutivo;row[7]=r.id
-  row[8]=r.matrizRaca;row[9]=r.tipo
-  row[14]=v.ECC
-  if(s.ops.includes('D0')){
-   row[15]=({'Cíclica':'SIM','Anestro':'NAO'})[v.Ciclicidade]
-   row[16]=brDay(dayStamp(s.date));row[17]=v.Protocolo;row[19]=v['Uso do dispositivo']
-  }
-  row[20]=brDay(dayStamp(s.date))
-  row[21]=v.Cio;row[22]=v.GnRH;row[23]=v.Touro
-  // A legenda do Concept Plus define COD TOURO como registro.
-  row[24]=v.bullReg
-  row[25]=v.bullBreed;row[26]=v.bullCenter
-  row[27]=v.Partida;row[28]=v.Inseminador
-  lines.push(row.map(v=>rpPlain(v??'')))
+ const matches=(byId.get(key(r.id))||[]).filter(({t,z})=>cycleMatch(s,r,t,z))
+ const fromD0=s.ops.includes('D0')
+ const d0=fromD0?{t:s,z:r}:r.d0Ref&&matches.find(({t})=>t.envio===r.d0Ref&&t.ops.includes('D0')&&t.date<=s.date)
+ const ia=fromD0?s.envio&&matches.find(({t,z})=>z.d0Ref===s.envio&&t.ops.includes('IATF')&&t.date>=s.date):{t:s,z:r}
+ const d=d0?.z.values||{},svc=d0?.t.service||{},v=ia?.z.values||{},row=Array(35).fill('')
+ row[0]=svc['Estação']|| (d0?.t.date||s.date).slice(0,4)
+ row[1]=svc.Estado;row[2]=svc['Município'];row[3]=d0?.t.team||s.team;row[4]=svc.Regional
+ row[5]=s.farm;row[6]=d['Lote IATF']||d0?.z.loteIA||r.loteIA||r.loteReprodutivo;row[7]=r.id
+ row[8]=d['Raça']||r.matrizRaca;row[9]=d.Categoria
+ row[10]=d['Indução'];row[11]=d['Protocolo de indução'];row[12]=d['Último parto']
+ row[13]=[d['Ordem IATF'],d['Ressincronização']].filter(Boolean).join(' ')
+ row[14]=d.ECC||v.ECC
+ row[15]=({'Cíclica':'SIM','Anestro':'NAO'})[d.Ciclicidade]
+ if(d0)row[16]=brDay(dayStamp(d0.t.date))
+ row[17]=d.Protocolo;row[18]=d.Fabricante;row[19]=d['Uso do dispositivo']
+ if(ia)row[20]=brDay(dayStamp(ia.t.date))
+ row[21]=v.Cio;row[22]=v.GnRH;row[23]=v.Touro
+ row[24]=v.bullReg;row[25]=v.bullBreed;row[26]=v.bullCenter
+ row[27]=v.Partida;row[28]=v.Inseminador
+ if(ia?.t.envio){
+ const diagnoses=matches.filter(({t,z})=>z.iaRef===ia.t.envio&&t.date>=ia.t.date).sort((a,b)=>a.t.date.localeCompare(b.t.date))
+ for(const {t,z} of diagnoses){
+ const final=t.ops.includes('DG final')
+ if(!final&&!t.ops.includes('DG 30–60'))continue
+ const result=String(z.values.Resultado||'').match(/^[01]/)?.[0]
+ if(!result)continue
+ row[final?32:30]=brDay(dayStamp(t.date));row[final?33:31]=result
+ row[29]=result==='0'?z.values['Ciclicidade DG']:''
+ if(final)row[34]=result==='1'?z.values['Origem da prenhez']:''
+ }}
+ lines.push(row.map(v=>rpPlain(v??'')))
  }
  return lines
 }
-function exportConcept(i){
- const s=sessions[i]
- if(!s?.ops.includes('IATF')||!s.records.length)return alert('Não há lançamentos de IATF para exportar.')
- const lines=conceptRows(s)
- const missing=lines.slice(7).filter(r=>r.slice(23,27).some(v=>!v)).length
- if(!confirm('Exportar '+s.records.length+' lançamentos de IATF? '+missing+' com dados incompletos de touro. Confira a estação, a categoria e os campos ausentes antes da entrega. A planilha contém apenas esta sessão.'))return
+function exportConcept(i,desk=false){
+ const history=desk?packages:sessions,s=history[i]
+ if(!s?.records.length)return alert('Não há matrizes para exportar.')
+ const lines=conceptRows(s,history),records=lines.slice(7)
+ const missing=records.filter(r=>!r[16]||!r[20]||!r[23]||!r[24]).length
+ const pending=records.filter(r=>!r[33]).length
+ if(!confirm('Exportar '+records.length+' matrizes de '+s.farm+'? '+missing+' sem D0, IA ou identificação completa do touro. '+pending+' sem DG final conclusivo. Somente etapas vinculadas são reunidas. Confira os campos em branco.'))return
  const a=document.createElement('a')
  a.download='CONCEPT_PLUS_'+s.date+'.xlsx'
  a.href=URL.createObjectURL(excelBook(lines,'CONCEPT PLUS'));a.click()

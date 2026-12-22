@@ -10,6 +10,12 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.17
+
+No D0, preencha o serviço, defina o lote e toque em **Usar neste lote e recolher**. Ajustes na ficha de uma matriz valem para ela. Ao salvar, o cursor volta ao brinco vazio. Confira categoria e ordem manualmente.
+
+Abra uma sessão por etapa. Confira os vínculos entre D0, retirada, IATF e diagnósticos antes de exportar a ficha Concept Plus. Mantenha as sessões no mesmo aparelho durante o ciclo. Na IATF, guarde os touros antes de sair da rede. Se lançar só o nome, confira **Sessões e pendências** e complete a identificação antes de sincronizar.
+
 ## Primeiros passos
 
 1. No Android, abra o Curral no Chrome e selecione Instalar Curral ou use o menu do navegador.

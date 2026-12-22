@@ -20,6 +20,7 @@ jobs:
       - run: node teste-atualizacao.cjs
       - run: node teste-touros.cjs
       - run: node teste-concept.cjs
+      - run: node teste-ciclo.cjs
       - name: Testar atualização do celular a partir da versão 1.14
         run: |
           mkdir old114
@@ -27,6 +28,8 @@ jobs:
           for f in nuvem.js sw.js; do git show "FETCH_HEAD:dist/$f" > "old114/$f"; done
           python -m pip install playwright
           python teste-mobile.py
+          python teste-curral.py
+          python teste-previa.py
       - name: Publicar dist no ramo gh-pages
         shell: bash
         run: |
@@ -38,6 +41,10 @@ jobs:
           cd site
           git rm -rq --ignore-unmatch .
           for f in catalogo.json atualizar.html index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png; do cp "../dist/$f" .; done
+          mkdir -p teste-curral
+          cp ../previa/{index.html,sw.js,manifest.webmanifest,icon192.png,icon512.png,catalogo.json} teste-curral/
+          cp ../previa/index.html teste-curral/inicio.html
+          cp ../design/d0.html teste-curral/layout-d0.html
           touch .nojekyll
           git add -A
           if git diff --cached --quiet; then echo "Site já está nesta versão."; exit 0; fi
