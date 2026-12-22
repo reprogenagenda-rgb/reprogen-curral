@@ -183,6 +183,16 @@ body:has(.pesoFull[open]){overflow:hidden}
 .rpFoot summary{color:var(--muted);font-weight:600}.rpFoot p{margin:8px 0 0}
 @media(max-width:690px){.rpKpi{flex:1 1 140px;padding:12px 14px}.rpCard{padding:15px;flex-basis:100%}.rpFilters{width:100%}.rpFilters select{flex:1 1 140px;max-width:none;min-width:0}}
 @media print{.desk:has(.animalPaper) #repro{display:none!important}.rpFilters{display:none}}
+[hidden]{display:none!important}
+.dgTotals{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:10px 0;background:#191e25;padding:12px 0;border-radius:14px;text-align:center}
+.dgTotals span{font-size:12px;color:#bbc4cf}.dgTotals b{display:block;font-size:22px;color:white}
+.dgTotals span:nth-child(2) b{color:#65e1b0}.dgTotals span:nth-child(3) b{color:#ff8d87}.dgTotals span:last-child b{color:#ffba43}
+#dgButtons button:first-child{background:#102c24;color:#65e1b0;border-color:#277157}
+#dgButtons button:nth-child(2){background:#311e22;color:#ff8d87;border-color:#864346}
+#dgButtons button[aria-pressed=true],#dgAction button[aria-pressed=true]{background:#ffba43;color:#141518}
+#dgButtons button:first-child[aria-pressed=true]{background:#65e1b0;color:#102c24}
+#dgButtons button:nth-child(2)[aria-pressed=true]{background:#ff8d87;color:#311e22}
+#dgButtons button{min-height:60px;padding:8px;font-size:17px}
 
 *{box-sizing:border-box}body{--g:#ffb632;--muted:#b0b9c4;--green:#74e0bf;--line:#343b44;background:#101316;color:#f5f6f7;color-scheme:dark;margin:0;font:16px/1.42 Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:#191e24;min-height:48px;min-width:0;padding:11px;width:100%}button{font-weight:700;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.985)}button:disabled{opacity:.42;cursor:default}:focus-visible{outline:2px solid var(--g);outline-offset:2px}button svg,svg{vertical-align:middle;width:24px;height:24px;flex:none}a{color:var(--muted)}.bar,main{max-width:850px;margin:auto;padding:0 20px}header{background:#161a1f;border-bottom:1px solid var(--line)}.bar,.row,.brand,.line{display:flex;gap:12px;align-items:center}.row,.bar{justify-content:space-between}.bar{min-height:74px}.brand{font-size:21px;letter-spacing:-.7px;font-weight:1000;line-height:1;color:var(--g);gap:7px}.brand svg{width:39px;height:39px}.brand small{color:white;letter-spacing:4px;font-size:10px;display:block;margin-top:5px}.bar button,.back{width:auto;padding:8px 13px;font-size:14px}.bar button svg,.back svg{margin-right:5px;width:18px}main{padding-top:24px;padding-bottom:70px}.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#252a30,#1e252a);padding:25px;border-radius:20px;border:1px solid #373d44}.hero>svg{position:absolute;z-index:-1;right:0;bottom:0;width:55%;height:auto}.hero h1{margin:5px 0;font-size:30px;letter-spacing:-1px}.hero .nums{display:flex;gap:24px;margin-top:29px}.nums div{display:grid;gap:1px}.nums b{font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}.nums span{font-size:13px;color:#ced5db}small,.cap{color:var(--muted);font-size:11px;letter-spacing:1.4px;font-weight:700;text-transform:uppercase}.gold{color:var(--g)}.mint{color:var(--green)}h1,h2,h3,p{margin:0;overflow-wrap:anywhere}h1{font-size:26px;line-height:1.2;letter-spacing:-.7px}h2{font-size:21px;letter-spacing:-.45px;margin:24px 0 14px}h3{font-size:17px;margin-bottom:8px}p,.dim{font-size:14px;color:var(--muted);font-weight:400}.cards,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card,.panel,details{background:#1b2026;border:1px solid var(--line);border-radius:17px;padding:18px;margin:13px 0}.card{display:flex;align-items:center;gap:14px;text-align:left;margin:0;padding:20px 16px;min-height:135px}.card b{display:block;font-size:19px;letter-spacing:-.4px;margin-bottom:4px}.card>svg{margin-left:auto;width:19px}.symbol{display:grid;place-items:center;border-radius:14px;width:52px;height:52px;background:#162027;color:var(--g);flex:none}.symbol svg{width:28px;height:28px}.primary{background:var(--g);border-color:var(--g);color:#1c160d}.primary p{color:#443317}.read .symbol{background:#203b37;color:var(--green)}.read{border-color:#365951}.read>svg{color:var(--green)}.foot{text-align:center;margin:24px 0;color:var(--muted);font-size:13px}.foot a{display:inline-block;padding:10px}.item{display:flex;align-items:center;text-align:left;justify-content:space-between;background:none;gap:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 0;overflow-wrap:anywhere}.item:last-child{border-bottom:none}.item span{display:block}.item b{display:block}.top{margin-bottom:16px}.top p{margin-top:5px}.wide{grid-column:1/-1}.grid>*{min-width:0}.choice{display:flex;align-items:center;text-align:left;gap:9px;font-size:15px}.choice span{color:var(--muted);border:1px solid #616c77;border-radius:6px;width:22px;height:22px;display:grid;place-items:center;flex:none}.choice[aria-pressed=true]{color:var(--g);border-color:var(--g);background:#30291e}.choice[aria-pressed=true] span{background:var(--g);color:black;border:0}label{display:block;color:#c3cbd4;font-weight:600;font-size:14px}input,select{margin-top:5px;font-size:16px;font-weight:500;color:white;background:#12161b}summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}.stick{position:sticky;bottom:0;padding:9px 0 calc(9px + env(safe-area-inset-bottom));background:#101316;z-index:3}.stick button{min-height:54px}.search{display:flex;align-items:center;gap:6px;background:#15191d;border:1px solid var(--g);border-radius:14px;padding:4px 9px;margin:12px 0}.search input{margin:0;border:0;background:none;font-size:21px;font-weight:700;text-transform:uppercase;padding:5px;outline:none}.search input::placeholder{text-transform:none;font-size:16px}.search button{width:43px;flex:none;min-height:42px;padding:5px}.ro .search{border-color:var(--green)}.search:focus-within{box-shadow:0 0 0 2px #ffffff60}.fact{border-bottom:1px solid var(--line);padding:9px 0;font-size:14px}.fact b{max-width:55%;text-align:right;overflow-wrap:anywhere}.fact span{color:var(--muted)}.notice{padding:12px;background:#30291d;color:#ffcb6a;font-size:14px;border-radius:10px;margin:12px 0}.notice:empty{display:none}.ok{background:#19352d;color:var(--green)}.tag{color:var(--green);font-size:13px;font-weight:700}.sp{margin-top:13px}.sp+.sp{margin-top:9px}.panel h2{margin:4px 0 10px}.smallbtn{font-size:14px;min-height:45px}.sub{font-size:13px}.pill{border-radius:50px;padding:5px 10px;background:#233732;color:var(--green);font-weight:700;font-size:12px}.danger{color:#ffce84}#summary{overflow-wrap:anywhere}
 @media(max-width:650px){.bar,main{padding-left:14px;padding-right:14px}.bar{min-height:64px}main{padding-top:16px}.brand{font-size:18px}.brand svg{width:33px;height:33px}.hero{padding:18px 15px 20px}.hero>svg{width:64%;opacity:.86;right:-9%}.hero h1{font-size:24px}.hero .nums{gap:16px;margin-top:27px;text-shadow:0 1px 4px #111}.nums b{font-size:21px}.nums span{font-size:12px}.cards{grid-template-columns:1fr;gap:12px}.card{min-height:102px;padding:16px 13px;gap:12px}.symbol{width:46px;height:46px}.card b{font-size:18px}.card p{font-size:13px}h2{font-size:19px;margin:20px 0 12px}.panel,details{padding:13px}.grid{gap:9px}.choice{font-size:14px;padding:10px 7px;gap:6px}.top h1{font-size:23px}.top{gap:6px}.back{padding:6px 10px}.bar button{font-size:13px}.hero .cap{font-size:10px}.fact{font-size:13px}.foot{margin-top:16px}}
@@ -223,7 +233,7 @@ var fields=[
  ['Protocolo','Uso do dispositivo','Ciclicidade','Fabricante','Categoria','Indução','Protocolo de indução','Último parto','Ordem IATF','Ressincronização','ECC','Raça','Lote IATF'],
  ['Touro','Inseminador','Partida','Cio','GnRH'],
  ['Resultado','Ciclicidade DG'],['Resultado','Ciclicidade DG','Origem da prenhez'],['Peso (kg)'],['ECC'],['Peso (kg)','Destino'],['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto'],['Dia da ressinc','Uso do dispositivo'],['Fase estimada'],['Vacina','Dose da vacina'],['Vermífugo','Dose do vermífugo'],['Dispositivo retirado']];
-var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ressincronização':['R14','R22','R23','R30'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Dia da ressinc':['R14','R22','R23','R30'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea']};
+var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ressincronização':['R14','R22','R23','R30'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG','Descarte'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Dia da ressinc':['R14','R22','R23','R30'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea']};
 var catalog={42:'Lote reprodutivo',21:'Localidade atual',59:'Lote da estação de monta IA',1:'Sexo',65:'Último DG do cadastro'},counts={},legacy=[];
 try{sessions=JSON.parse(localStorage.getItem(storeKey)||'[]');legacy=JSON.parse(localStorage.getItem('rp-teste116-legacy')||'[]')}catch(e){}
 rows.forEach(function(r,j){lookup[key(r[8])]=j;if(r[4])lookup[key(r[4])]=j;Object.keys(catalog).forEach(function(k){var name=value(r,k),c=counts[k]||(counts[k]=Object.create(null));c[name]=(c[name]||0)+1})});
@@ -245,7 +255,7 @@ function home(){
  if(!leave())return;
  var s=sessions[0],ongoing=s&&!s.end;
  show('home',toolsBar()+'<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.length],['Fêmeas',counts[1]['FÊMEA']],['Machos',counts[1].MACHO]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
- btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(s.ops.join(' + '))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
+ btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
  btn('<span class="symbol">'+icon('find')+'</span><div><b>Só consultar</b><p>Busque por brinco ou RFID e veja a ficha sem alterar dados.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
@@ -282,22 +292,96 @@ function openRow(j,typed){
 function localDay(){
  var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)
 }
+// Uma passagem pode encerrar uma avaliação e abrir outro ciclo.
+var farmHistory=[],historyStatus=''
+function cycles(){
+ const local=new Set(sessions.map(t=>t.envio))
+ return sessions.concat(farmHistory.filter(t=>!local.has(t.envio)))
+}
+function hasD0(t,z){return t.ops.includes('D0')&&(!isDiagnosis(t.ops)||z.newD0===true||z.newD0==null&&/^0\s/.test(z.values.Resultado)&&!!z.values.Protocolo)}
+function finalExam(t,z){return z.dgStage?z.dgStage==='final':t.ops.includes('DG final')}
+function operationName(s){return isDiagnosis(s.ops)&&s.ops.includes('D0')?'DG + Ressincronização':s.ops.map(k=>k==='DG 30–60'?'Diagnóstico de gestação':k).join(' + ')}
+function dgCombo(){
+ for(const j of [...selection])toggle(j)
+ toggle(2);toggle(0)
+}
+function dgTotals(s){
+ const rows=s.records
+ const a=[rows.length,rows.filter(z=>/^1/.test(z.values.Resultado)).length,rows.filter(z=>/^0/.test(z.values.Resultado)).length,rows.filter(z=>hasD0(s,z)).length]
+ return '<div class="dgTotals">'+['Avaliadas','Prenhas','Vazias','Novos D0'].map((k,i)=>'<span><b>'+a[i]+'</b>'+k+'</span>').join('')+'</div>'
+}
+function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
+function dgPanel(s,z){
+ return '<div id="dgPast" class="gold"></div><h2>Resultado do diagnóstico</h2><div class="grid" id="dgButtons">'+
+ ['Prenha','Vazia','Reavaliar','Descarte'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
+ '</div><p id="dgAlert"></p><div id="dgAction" hidden><div class="grid">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div>'+
+ '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'+
+ '<details><summary id="dgStageLabel">Etapa do DG</summary><label>Destino no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label></details>'
+}
+function chooseDG(i){
+ const s=sessions[0],e=fieldEl(s,'Resultado')
+ e.value=['1 · Prenhe','0 · Vazia','SDG','Descarte'][i]
+ e.dispatchEvent(new Event('change',{bubbles:true}))
+}
+function implantMode(on){
+ $('withD0').value=on?'1':'0';dirty=true;refreshDG()
+}
+function refreshDG(){
+ const s=sessions[0],v=fieldEl(s,'Resultado').value,empty=v==='0 · Vazia',prior=$('dgPast').dataset.positive==='1'
+ const show=s.ops.includes('D0')&&empty,implant=show&&$('withD0').value==='1'
+ $('dgAction').hidden=!show
+ $('dgAction').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(implant===(j===0))))
+ $('dgButtons').querySelectorAll('button').forEach((b,j)=>{
+ if(!j)b.textContent=prior?'Permanece prenha':'Prenha'
+ b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
+ })
+ $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':''
+ const final=$('dgStage').value==='final'
+ $('dgStageLabel').textContent=(final?'DG final':'DG inicial')+' · alterar etapa'
+ const orig=fieldEl(s,'Origem da prenhez')
+ if(orig)orig.closest('label').hidden=!final||!v.startsWith('1')
+ fieldEl(s,'Ciclicidade DG').closest('label').hidden=implant||!v.startsWith('0')
+ $('implantBody').hidden=!implant
+ $('dgSave').textContent=implant?'Salvar DG + novo D0':v==='Descarte'?'Registrar descarte':'Salvar e próximo'
+}
+function updateExam(s,r,t,z){
+ const ref=$('iaRef').value,all=cycles()
+ const previous=ref&&ref!=='natural'?all.filter(u=>u.envio!==s.envio&&u.end&&u.date<=s.date&&isDiagnosis(u.ops)).flatMap(u=>u.records.filter(x=>x.iaRef===ref&&cycleMatch(s,r,u,x)&&/^[01]/.test(x.values.Resultado)).map(x=>({date:u.date,result:x.values.Resultado}))).sort((a,b)=>b.date.localeCompare(a.date))[0]:null
+ const old=previous?.result??z?.importDG??''
+ const positive=/^(1\b|prenhe|positivo)/i.test(old)
+ $('dgPast').dataset.positive=positive?'1':'0'
+ const day=d=>d.split('-').reverse().join('/')
+ const days=t?Math.round((Date.parse(s.date)-Date.parse(t.date))/86400000):0
+ $('dgPast').textContent=[t?days+' dias desde a IATF de '+day(t.date):'',old?'DG anterior · '+old+(previous?' · '+day(previous.date):' · ficha importada'):''].filter(Boolean).join(' • ')
+ $('dgStage').value=r.dgStage||(s.ops.includes('DG final')||previous||/^(1\b|0\b|prenhe|vazia|positivo|negativo)/i.test(old)?'final':'initial')
+ const source=(z?.d0Ref||undefined)&&all.find(u=>u.envio===z.d0Ref&&u.farm===s.farm)
+ const start=source&&source.records.find(x=>cycleMatch(s,r,source,x)&&hasD0(source,x))
+ const n=Number(start?.values['Ordem IATF']?.match(/\d+/)?.[0])
+ const order=fieldEl(s,'Ordem IATF')
+ if(order&&(!r.values||!hasD0(s,r)))order.value=n&&n<5?'IATF'+(n+1):s.defaults?.['Ordem IATF']||''
+ if(order)order.dispatchEvent(new Event('change'))
+ const result=fieldEl(s,'Resultado')
+ result.onchange=()=>implantMode(result.value==='0 · Vazia'&&!positive)
+ if(!r.values)$('withD0').value='0'
+ refreshDG()
+}
+
 function cycleMatch(s,r,t,z){
  return s.farm===t.farm&&!!s.base===!!t.base&&key(r.id)===key(z.id)&&(!r.rfid||!z.rfid||key(r.rfid)===key(z.rfid))
 }
 function cyclePick(s,r,op,ref){
- const list=[]
- for(const t of sessions){
+ const list=[],pool=cycles()
+ for(const t of pool){
   if(!t.envio||t.envio===s.envio||!t.end||!t.ops.includes(op)||t.date>s.date||t.farm!==s.farm)continue
   const z=t.records.find(z=>cycleMatch(s,r,t,z))
-  if(!z)continue
-  const used=sessions.some(u=>u.envio!==s.envio&&u.ops.includes(op==='D0'?(s.ops.includes('IATF')?'IATF':'Retirada'):(s.ops.includes('DG final')?'DG final':'DG 30–60'))&&u.records.some(x=>x[ref]===t.envio&&cycleMatch(s,r,u,x)))
-  if(used&&t.envio!==r[ref])continue
+  if(!z||op==='D0'&&!hasD0(t,z))continue
+  const used=op==='D0'&&pool.some(u=>u.envio!==s.envio&&u.ops.includes(s.ops.includes('IATF')?'IATF':'Retirada')&&u.records.some(x=>x[ref]===t.envio&&cycleMatch(s,r,u,x)))
+  if(op==='D0'&&used&&t.envio!==r[ref])continue
   const v=z.values
   const desc=op==='D0'?[v['Ordem IATF'],v.Protocolo&&'Protocolo '+v.Protocolo,v.ECC&&'ECC '+v.ECC]:[v.Touro,v.Inseminador]
   list.push([t.envio,[op,t.date.split('-').reverse().join('/'),z.loteIA||z.loteReprodutivo,...desc].filter(Boolean).join(' · ')])
  }
- list.sort((a,b)=>sessions.find(t=>t.envio===b[0]).date.localeCompare(sessions.find(t=>t.envio===a[0]).date))
+ list.sort((a,b)=>pool.find(t=>t.envio===b[0]).date.localeCompare(pool.find(t=>t.envio===a[0]).date))
  const chosen=r[ref]??(list.length===1?list[0][0]:'')
  return '<section class="panel"><label>Vincular ao '+op+' desta matriz<select id="'+ref+'">'+option('',list.length?'Sem vínculo · conferir':'Sem registro anterior neste aparelho',chosen)+(ref==='iaRef'?option('natural','Sem IATF · monta natural',chosen):'')+list.map(([k,v])=>option(k,v,chosen)).join('')+'</select></label><p id="'+ref+'Txt"></p></section>'
 }
@@ -312,15 +396,21 @@ function cycleInfo(s,r){
  const el=$(ref)
  if(!el||!el.options)continue
  el.onchange=()=>{
- const t=sessions.find(x=>x.envio===el.value)
+ const t=el.value&&el.value!=='natural'?cycles().find(x=>x.envio===el.value&&x.farm===s.farm):null
  const z=t?.records.find(z=>cycleMatch(s,r,t,z))
  const v=z?.values
  const details=!z?'Sem vínculo. Confira a data e o brinco.':[...Object.entries(v).filter(([k,v])=>v&&!['bullUrl','Porteira'].includes(k)).map(([k,v])=>k+' · '+v)]
- if(z&&ref==='iaRef'){
- for(const u of sessions)if(u.ops.includes('DG 30–60')&&u.date<=s.date){
- const x=u.records.find(x=>x.iaRef===t.envio&&cycleMatch(s,r,u,x))
- if(x)details.push('DG inicial · '+u.date.split('-').reverse().join('/')+' · '+x.values.Resultado)
- }}
+ if(ref==='iaRef'){
+ if($('dgPast').dataset.bound==='1'){
+ fieldEl(s,'Resultado').value=''
+ $('withD0').value='0'
+ fieldEl(s,'Ciclicidade DG').value=''
+ fieldEl(s,'Origem da prenhez').value=''
+ fieldEl(s,'Resultado').dispatchEvent(new Event('change'))
+ }
+ $('dgPast').dataset.bound='1'
+ updateExam(s,r,t,z)
+ }
  $(ref+'Txt').textContent=el.value==='natural'?'Diagnóstico sem inseminação vinculada':z?details.join('  •  '):details
  }
  el.onchange()
@@ -328,7 +418,7 @@ function cycleInfo(s,r){
 }
 const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
 function lotControls(s){
- const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||'','Ordem IATF':'IATF1'}
+ const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
  return '<details id="lotSettings" '+(s.defaults?'':'open')+'><summary>02 · Lote e protocolo · '+esc(data['Lote IATF']||'Definir')+'</summary><p>Estes dados se repetem. Ajustes na matriz valem só para ela.</p><div class="grid">'+d0Keys.map((k,i)=>{
  const v=data[k]||''
  return '<label>'+k+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="lot'+i+'" value="'+esc(v)+'">')+'</label>'
@@ -352,7 +442,7 @@ function confirmLot(useOther){
  if(useOther){
   if(!leave())return
   const next=JSON.parse(JSON.stringify(sessions))
-  next[0].defaults={'Lote IATF':lot,'Ordem IATF':'IATF1'}
+  next[0].defaults={'Lote IATF':lot,'Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
   if(put(next)){work('Confira o protocolo do novo lote antes de continuar.');$('lotSettings').open=true;$('lotSettings').scrollIntoView()}
   return
  }
@@ -380,12 +470,12 @@ function conditionalD0(s){
 }
 function serviceFields(){
  const last=sessions.find(s=>s.service)?.service||{}
- return '<details hidden id="d0Service" open><summary>01 · Serviço e fazenda · D0</summary><div class="grid">'+['Estação','Estado','Município','Regional','Lote IATF'].map((k,i)=>'<label>'+k+'<input id="svc'+i+'" value="'+esc(i===0?localDay().slice(0,4):i===4?'':last[k])+'"></label>').join('')+'</div></details>'
+ return '<details hidden id="d0Service" open><summary>01 · Serviço e fazenda · D0</summary><div class="grid">'+['Estação','Estado','Município','Regional'].map((k,i)=>'<label>'+k+'<input id="svc'+i+'" value="'+esc(i===0?localDay().slice(0,4):i===4?'':last[k])+'"></label>').join('')+'</div></details>'
 }
 function setup(){
  if(sessions.length&&!sessions[0].end)return work();
  filters={};selection=[];
- show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.')+'<div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+x+'</button>'}).join('')+'</div><details open><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
+ show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
 }
 function toggle(j){var idx=selection.indexOf(j);
  if(idx<0&&(j===2||j===3)&&selection.indexOf(5-j)>=0)toggle(5-j);
@@ -398,21 +488,22 @@ function preview(){
   if(!dg)slot.innerHTML=''
   else if(!$('f65'))slot.innerHTML=filterFields([65])
  }
- if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var n=rows.filter(function(r){return inside(r,filters)}).length;$('expected').textContent=num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return op[j]}).join(' + '):'Selecione uma atividade'}
+ if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var n=rows.filter(function(r){return inside(r,filters)}).length;$('expected').textContent=num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
 function start(){
  if(page!=='setup'||$('start').disabled)return;
  if(!$('date').value||!$('team').value.trim()){$('warning').textContent='Preencha a data e o responsável pela sessão.';return}
  var s={envio:crypto.randomUUID(),base:activeBase,date:$('date').value,team:$('team').value.trim(),farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)}).length,records:[]}
+ if(isDiagnosis(s.ops)&&s.ops.includes('D0')&&s.ops.length>2){$('warning').textContent='Use DG + D0 sem outras atividades nesta sessão.';return}
  if(s.ops.filter(k=>['D0','Retirada','IATF'].includes(k)).length>1||s.ops.includes('IATF')&&s.ops.some(k=>k.startsWith('DG'))){$('warning').textContent='Registre as etapas em sessões separadas para preservar cada data.';return}
- if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional','Lote IATF'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
+ if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
  if(put([s].concat(sessions)))work()
 }
 function previous(s,j){return s.records.filter(function(z){return z.id===rows[j][8]})[0]}
 function work(msg){
  var s=sessions[0];if(!s||s.end)return home();
- dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta</small>'+btn('Resumo','summary(0)','back')+'</div>'+'<details><summary>'+esc(s.ops.join(' + '))+' · '+s.records.length+' registrados</summary>'+fact('Fazenda',s.farm)+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+Object.keys(s.filters).map(function(k){return fact(catalog[k],s.filters[k])}).join('')+(s.service?Object.entries(s.service).filter(([k])=>k!=='Lote IATF').map(([k,v])=>fact(k,v)).join(''):'')+'</details>'+(s.ops.includes('D0')?lotControls(s):'')+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg){$('q').value='';$('q').focus()}
+ dirty=false;active=null;show('work','<div class="row"><small class="gold">Sessão aberta</small>'+btn('Resumo','summary(0)','back')+'</div>'+'<details><summary>'+esc(operationName(s))+' · '+s.records.length+' registrados</summary>'+fact('Fazenda',s.farm)+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+Object.keys(s.filters).map(function(k){return fact(catalog[k],s.filters[k])}).join('')+(s.service?Object.entries(s.service).filter(([k])=>k!=='Lote IATF').map(([k,v])=>fact(k,v)).join(''):'')+'</details>'+(s.ops.includes('D0')?lotControls(s):'')+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div id="feedback" class="notice ok">'+esc(msg||'')+'</div>'+searchBox()+'<div id="result"></div>');search();if(msg){$('q').value='';$('q').focus()}
 }
-function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(x)].forEach(function(k){if(names.indexOf(k)<0)names.push(k)})});return names.concat(['Porteira','Observação'])}
+function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(x)].forEach(function(k){if(names.indexOf(k)<0)names.push(k)})});if(isDiagnosis(s.ops)&&!names.includes('Origem da prenhez'))names.push('Origem da prenhez');return names.concat(['Porteira','Observação'])}
 function form(j,card){
  var s=sessions[0],r=rows[j],rec=previous(s,j),alerts=[],outside=!inside(r,s.filters)
  if(rec)alerts.push('Já passou nesta sessão. Confira o registro antes de editar.')
@@ -420,22 +511,26 @@ function form(j,card){
  if(r[1]==='MACHO'&&s.ops.some(function(x){return ['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto'].indexOf(x)>=0}))alerts.push('Macho identificado em manejo reprodutivo de fêmeas.')
  if(r[6])alerts.push('Advertência do cadastro · '+r[6])
  var last=s.records[s.records.length-1]
- var groups=[[],[],[]],missing=false,labels=[]
+ const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
+ var groups=[[],[],[],[],[],[]],missing=false,labels=[]
  fieldNames(s).forEach(function(k,n){
  var fixed=['Fabricante','Categoria','Indução','Protocolo de indução','Ordem IATF','Ressincronização','Uso do dispositivo','Touro','Inseminador','Partida','Protocolo','Vacina','Vermífugo','Dose da vacina','Dose do vermífugo'].indexOf(k)>=0;
  var v=rec?rec.values[k]||'':fixed&&last?last.values[k]||'':'',id='id="v'+n+'"',numeric=k.indexOf('(kg)')>=0||k==='ECC'
- if(!rec&&s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
+ if((!rec||combo&&!hasD0(s,rec))&&s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
  if(!rec&&k==='Raça')v=r[14]||v
  if(!rec&&k==='Categoria'&&lists.Categoria.includes(r[13]))v=r[13]
- if(!rec&&k==='Lote IATF')v=(s.defaults?.['Lote IATF']??s.service?.['Lote IATF'])||r[59]||reproductiveLot(r)
+ if(!rec&&k==='Lote IATF')v=(s.defaults?.['Lote IATF']??s.service?.['Lote IATF']??s.filters[59])||r[59]||reproductiveLot(r)
  if(!rec&&k==='Último parto')v=r[69]||''
- if(!rec&&k==='Ordem IATF'&&!v)v='IATF1'
+ if(!rec&&k==='Ordem IATF'&&!v&&!combo)v='IATF1'
  if(!rec&&k==='Último parto'){
  const latest=sessions.filter(x=>x.date<=s.date&&x.ops.includes('Parto')&&x.records.some(z=>key(z.id)===key(r[8]))).map(x=>x.date).sort().at(-1)
  if(latest&&(!v||latest>String(v).split('/').reverse().join('-')))v=latest.split('-').reverse().join('/')
  }
  if(s.ops.includes('D0')&&['Categoria','Uso do dispositivo','Ordem IATF','Ressincronização'].includes(k))fixed=false
  var group=fixed?0:['Porteira','Observação'].indexOf(k)>=0?2:1
+ if(dg&&['Resultado','Ciclicidade DG','Origem da prenhez'].includes(k))group=3
+ if(combo&&['ECC','Ciclicidade','Uso do dispositivo'].includes(k))group=4
+ if(combo&&['Ordem IATF','Ressincronização'].includes(k))group=5
  if(k==='Touro'&&typeof bullPicker==='function'){
   if(!v)missing=true
   else labels.push(k+' · '+v)
@@ -445,25 +540,31 @@ function form(j,card){
  if(fixed&&!v&&!['Ressincronização','Protocolo de indução'].includes(k))missing=true
  if(k==='Protocolo de indução'&&!v&&s.defaults?.['Indução']==='SIM')missing=true
  if(fixed&&v)labels.push(k+' · '+v)
- groups[group].push('<label class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'') +'>')+'</label>')
+ groups[group].push('<label '+(k==='Resultado'&&dg?'hidden ':'')+'class="'+(k==='Observação'?'wide':'')+'">'+k+(lists[k]?'<select '+id+'>'+option('','Selecione',v)+lists[k].map(function(x){return option(x,x,v)}).join('')+'</select>':'<input '+id+' value="'+esc(v)+'" '+(numeric?'inputmode="decimal"':'') +'>')+'</label>')
  if(s.ops.includes('D0')&&k==='ECC')groups[group].push('<div class="wide grid">'+['2.50','2.75','3.00','3.25','3.50','3.75','4.00'].map(x=>chipD0(n,x.replace('.',','),x)).join('')+'</div>')
- if(k==='Ciclicidade')groups[group].push('<div class="wide grid">'+chipD0(n,'Com CL','Cíclica')+chipD0(n,'Sem CL','Anestro')+'</div>')
+ if(k==='Ciclicidade'&&!combo)groups[group].push('<div class="wide grid">'+chipD0(n,'Com CL','Cíclica')+chipD0(n,'Sem CL','Anestro')+'</div>')
  })
  function block(i,label,opened){return groups[i].length?'<details '+(opened?'open':'')+'><summary>'+esc(label)+'</summary><div class="grid">'+groups[i].join('')+'</div></details>':''}
- $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+lotWarning(s,r,rec)+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()">'+cycleInputs(s,rec||{id:r[8],rfid:r[4]})+block(0,labels.length?labels.join(' • '):'Dados do grupo',missing||!!rec)+block(1,s.ops.includes('D0')?'03 · Matriz e implante':'Lançamento do animal',true)+block(2,'Porteira e observação',!!(rec&&(rec.values.Porteira||rec.values.Observação)))+'<p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
+ $('result').innerHTML=(alerts.length?'<div class="notice">'+alerts.map(esc).join('<br>')+'</div>':'')+card+(combo?'':lotWarning(s,r,rec))+'<form id="capture" oninput="dirty=true" onchange="dirty=true" onsubmit="event.preventDefault();saveRow()">'+cycleInputs(s,rec||{id:r[8],rfid:r[4]})+(dg?dgPanel(s,rec)+'<div class="grid">'+groups[3].join('')+'</div>':'')+
+ (combo?'<section id="implantBody" hidden><h2>Novo D0 · '+esc(s.date.split('-').reverse().join('/'))+'</h2>'+lotWarning(s,r,rec)+'<div class="grid">'+groups[4].join('')+groups[5].join('')+'</div>':'')+
+ block(0,labels.length?labels.join(' • '):'Dados do grupo',missing||!!rec)+block(1,combo?'Conferir dados da matriz':s.ops.includes('D0')?'03 · Matriz e implante':'Lançamento do animal',!combo)+(combo?'</section>':dg?'<div id="implantBody" hidden></div>':'')+block(2,'Porteira e observação',!!(rec&&(rec.values.Porteira||rec.values.Observação)))+'<p>Campos essenciais em branco vão para pendências.</p><div class="stick"><button id="dgSave" class="primary">'+(rec?'Atualizar registro':'Salvar e próximo')+'</button></div></form>'+btn('Ignorar leitura','clearQ()')
  conditionalD0(s)
  cycleInfo(s,rec||{id:r[8],rfid:r[4]})
 }
 function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rows[active],z=previous(s,active),values={},issues=[]
- fieldNames(s).forEach(function(k,n){var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
+ const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
+ const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
+ const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
+ if(combo&&!fieldEl(s,'Resultado').value){alert('Selecione o resultado do DG.');return}
+ fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
  if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)'].indexOf(k)<0)issues.push(k)
  if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5)))issues.push('Conferir '+k)
  if(k==='Resultado'&&!v)values[k]='SDG'
  if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
  })
- if(s.ops.includes('D0')){
+ if(s.ops.includes('D0')&&(!combo||implant)){
  if($('lotWarning')?.scrollIntoView){$('lotWarning').scrollIntoView();alert('Escolha o lote da matriz antes de salvar.');return}
  if(!values.Ciclicidade||!values.ECC||!(Number(values.ECC.replace(',','.'))>=1&&Number(values.ECC.replace(',','.'))<=5&&Number.isInteger(Number(values.ECC.replace(',','.'))*4))){alert('Confira o ECC de 1 a 5 em passos de 0,25 e a ciclicidade.');return}
  if(values['Indução']!=='SIM')values['Protocolo de indução']=''
@@ -475,9 +576,11 @@ function saveRow(){
  if(s.service&&['Estado','Município','Estação','Regional'].some(k=>!s.service[k]))issues.push('Dados do serviço D0')
  }
  if(s.ops.some(x=>x.startsWith('DG'))){
+ if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
  if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
  else if(!values['Ciclicidade DG'])issues.push('Ciclicidade DG')
- if(s.ops.includes('DG final')){
+ if(stage!=='final')values['Origem da prenhez']=''
+ else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
  else if(!values['Origem da prenhez'])issues.push('Origem da prenhez')
  }}
@@ -494,7 +597,20 @@ function saveRow(){
  if(!z.d0Ref)issues.push('Vincular D0')
  }
  if(s.ops.some(k=>k.startsWith('DG'))){
+ z.dgStage=stage
+ if(combo){
+ z.newD0=implant
+ z.loteIA=r[59]
+ values.Conduta=implant?'Novo D0':values.Resultado==='Descarte'?'Descarte':'Só DG'
+ }
  z.iaRef=$('iaRef')?.value||''
+ delete z.iaSnapshot
+ if(z.iaRef.startsWith('ficha:')){
+ const ia=cycles().find(t=>t.farm===s.farm&&t.envio===z.iaRef)
+ const item=ia?.records.find(x=>cycleMatch(s,z,ia,x))
+ if(item)z.iaSnapshot={date:ia.date,lot:item.loteIA,values:item.values}
+ }
+ if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
  if(!z.iaRef)issues.push('Vincular IATF')
  }
  if(values['Lote IATF'])z.loteIA=values['Lote IATF']
@@ -504,15 +620,16 @@ function saveRow(){
 function pending(s){return s.records.filter(function(r){return r.issues.length})}
 function historyPage(){
  if(!leave())return;
- show('history',pageHeading('Sessões e pendências','Apenas teste · ' + rows[0][0] + '')+'<div class="panel">'+(sessions.map(function(s,i){return btn('<div><b>'+esc(s.ops.join(' + '))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
+ show('history',pageHeading('Sessões e pendências','Apenas teste · ' + rows[0][0] + '')+'<div class="panel">'+(sessions.map(function(s,i){return btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
 }
 function summary(i){
  if(!leave())return;
  var s=sessions[i],p=pending(s),done=s.records.filter(function(z){return z.issues.indexOf('Fora do grupo')<0}).length
- show('summary',pageHeading('Resumo da sessão',s.ops.join(' + '))+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+fact('Previstos',num(s.expected))+fact('Registrados',s.records.length)+fact('Faltam no grupo',s.expected-done)+fact('Com pendências',p.length)+'</div>'+
+ show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+fact('Previstos',num(s.expected))+fact('Registrados',s.records.length)+fact('Faltam no grupo',s.expected-done)+fact('Com pendências',p.length)+'</div>'+
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
- ((s.ops.includes('IATF')||s.ops.includes('D0'))&&typeof exportConcept==='function'?btn('Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
+ (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
+ ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
  (typeof bullTasks==='function'?bullTasks(i):'')+'<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(z.id,z.issues.join(', ')):btn(esc(z.id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(z.id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(z.id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));if(typeof needsBull==='function'&&next[0].records.some(needsBull)){
@@ -567,7 +684,8 @@ function conceptRows(s,history=sessions){
  for(const r of s.records){
  const matches=(byId.get(key(r.id))||[]).filter(({t,z})=>cycleMatch(s,r,t,z))
  const fromD0=s.ops.includes('D0')
- const d0=fromD0?{t:s,z:r}:(r.d0Ref||undefined)&&matches.find(({t})=>t.envio===r.d0Ref&&t.ops.includes('D0')&&t.date<=s.date)
+ if(fromD0&&!hasD0(s,r))continue
+ const d0=fromD0?{t:s,z:r}:(r.d0Ref||undefined)&&matches.find(({t,z})=>t.envio===r.d0Ref&&hasD0(t,z)&&t.date<=s.date)
  const ia=fromD0?(s.envio||undefined)&&matches.find(({t,z})=>z.d0Ref===s.envio&&t.ops.includes('IATF')&&t.date>=s.date):{t:s,z:r}
  const d=d0?.z.values||{},svc=d0?.t.service||{},v=ia?.z.values||{},row=Array(35).fill('')
  row[0]=svc['Estação']|| (d0?.t.date||s.date).slice(0,4)
@@ -587,10 +705,11 @@ function conceptRows(s,history=sessions){
  if(ia?.t.envio){
  const diagnoses=matches.filter(({t,z})=>z.iaRef===ia.t.envio&&t.date>=ia.t.date).sort((a,b)=>a.t.date.localeCompare(b.t.date))
  for(const {t,z} of diagnoses){
- const final=t.ops.includes('DG final')
- if(!final&&!t.ops.includes('DG 30–60'))continue
+ const final=finalExam(t,z)
+ if(!isDiagnosis(t.ops))continue
  const result=String(z.values.Resultado||'').match(/^[01]/)?.[0]
  if(!result)continue
+ if(!final&&row[30])continue
  row[final?32:30]=brDay(dayStamp(t.date));row[final?33:31]=result
  row[29]=result==='0'?z.values['Ciclicidade DG']:''
  if(final)row[34]=result==='1'?z.values['Origem da prenhez']:''
@@ -599,15 +718,36 @@ function conceptRows(s,history=sessions){
  }
  return lines
 }
-function exportConcept(i,desk=false){
- const history=desk?packages:sessions,s=history[i]
+// Uma linha por IATF efetivamente vinculada ao diagnóstico desta sessão.
+function examBook(s,history){
+ const lines=Array.from({length:6},()=>[])
+ lines.push(conceptHeaders)
+ for(const z of s.records){
+  if(!z.iaRef||z.iaRef==='natural')continue
+  const t=history.find(t=>t.envio===z.iaRef&&t.farm===s.farm&&t.ops.includes('IATF')&&t.date<=s.date)
+  const r=t?.records.find(r=>cycleMatch(s,z,t,r))
+  if(!r&&z.iaSnapshot&&z.iaRef==='ficha:'+z.iaSnapshot.date&&z.iaSnapshot.date<=s.date){
+   const ia={envio:z.iaRef,farm:s.farm,base:s.base,date:z.iaSnapshot.date,ops:['IATF'],records:[{id:z.id,rfid:z.rfid,matrizRaca:z.matrizRaca,loteIA:z.iaSnapshot.lot,values:z.iaSnapshot.values}]}
+   lines.push(conceptRows(ia,history)[7]);continue
+  }
+  if(!r)continue
+  const row=conceptRows({...t,records:[r]},history)[7]
+  if(row)lines.push(row)
+ }
+ return lines
+}
+function exportConcept(i,desk=false,exam=false){
+ const history=desk?packages:cycles(),s=history[i]
  if(!s?.records.length)return alert('Não há matrizes para exportar.')
- const lines=conceptRows(s,history),records=lines.slice(7)
+ const lines=exam?examBook(s,history):conceptRows(s,history),records=lines.slice(7)
+ if(exam&&!records.length)return alert('Não há IATF vinculada disponível para este DG. Confira o histórico da fazenda.')
+ if(exam&&records.length<s.records.length&&!confirm((s.records.length-records.length)+' registros sem IATF disponível ficarão de fora. Exportar somente os vinculados?'))return
+ if(!records.length)return alert('Não há implantes nesta sessão. Exporte o DG pela IATF vinculada.')
  const missing=records.filter(r=>!r[16]||!r[20]||!r[23]||!r[24]).length
  const pending=records.filter(r=>!r[33]).length
  if(!confirm('Exportar '+records.length+' matrizes de '+s.farm+'? '+missing+' sem D0, IA ou identificação completa do touro. '+pending+' sem DG final conclusivo. Somente etapas vinculadas são reunidas. Confira os campos em branco.'))return
  const a=document.createElement('a')
- a.download='CONCEPT_PLUS_'+s.date+'.xlsx'
+ a.download='CONCEPT_PLUS_'+(exam?'DG_':'')+s.date+'.xlsx'
  a.href=URL.createObjectURL(excelBook(lines,'CONCEPT PLUS'));a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
@@ -730,8 +870,8 @@ function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
 function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.18</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
- btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
+ return '<div class="panel"><small class="gold">CURRAL · TESTE 1.19</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
+ btn('DG + Ressincronização','setup();if(page===&quot;setup&quot;)dgCombo()')+btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
  '<p id="ready" role="status">Preparando uso offline…</p></div>'
 }
 function quickStart(){
