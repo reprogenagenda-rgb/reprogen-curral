@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.17', windowsBuild=0
+const appVersion='1.18', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false

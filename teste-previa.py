@@ -15,7 +15,9 @@ with sync_playwright() as pw:
  p.get_by_text('Pronto para uso offline').wait_for()
  assert 'touro' not in p.locator('body').inner_text().lower()
  assert not p.locator('input[placeholder="Nome, registro ou código"]').count()
+ p.evaluate("rows[0][65]='Positivo';rows[0][67]='12/01/2026'")
  p.get_by_text('Testar IATF').click()
+ assert 'Positivo' not in p.locator('#result').text_content()
  for q in ['Powerball','IFG12770']:
   p.locator('#v0').fill(q)
   p.get_by_text('Guardar offline',exact=True).first.click()
@@ -51,6 +53,14 @@ with sync_playwright() as pw:
  c.set_offline(True)
  p.reload()
  p.get_by_text('Iniciar ciclo · D0').click()
+ assert not p.locator('#f65').count()
+ p.locator('#c2').click()
+ p.locator('#f65').select_option(index=1)
+ p.locator('#c3').click()
+ assert p.locator('#f65').is_visible()
+ p.locator('#c3').click()
+ assert not p.locator('#f65').count() and p.evaluate('!(65 in filters)')
+ p.evaluate("rows[0][65]='Positivo';rows[0][67]='12/01/2026'")
  p.locator('#team').fill('Teste')
  for i,v in enumerate(['2026','PA','Irituia','Norte','Grupo 1']):p.locator('#svc'+str(i)).fill(v)
  p.locator('#start').click()
@@ -59,6 +69,7 @@ with sync_playwright() as pw:
  for i,v in [(3,'Novo'),(4,'Nulípara'),(6,'NÃO')]:p.locator('#lot'+str(i)).select_option(v)
  p.get_by_text('Usar neste lote e recolher').click()
  p.locator('#q').fill('A001')
+ assert 'Positivo' not in p.locator('#result').text_content()
  p.locator('#v1').select_option('Usado1x')
  p.get_by_text('3,25',exact=True).click()
  p.get_by_text('Com CL',exact=True).click()
@@ -68,4 +79,14 @@ with sync_playwright() as pw:
  for i,v in [(0,'5P'),(1,'Novo'),(2,''),(10,''),(12,'Grupo 1')]:assert p.locator('#v'+str(i)).input_value()==v,i
  assert not errors,errors
  print('OK · D0 offline, brinco limpo e em foco, lote preservado e exceção individual')
+ p.get_by_text('Resumo',exact=True).first.click()
+ p.get_by_text('Encerrar sessão',exact=True).click()
+ p.evaluate('setup();toggle(2)')
+ p.locator('#team').fill('Teste')
+ p.locator('#start').click()
+ p.locator('#q').fill('A001')
+ assert 'DG do cadastro · Positivo · 12/01/2026' in p.locator('#result').inner_text()
+ assert p.locator('#v0').input_value()==''
+ assert not errors,errors
+ print('OK · DG somente no diagnóstico, sem herdar resultado antigo')
  b.close()

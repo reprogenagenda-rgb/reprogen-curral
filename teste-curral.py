@@ -13,7 +13,7 @@ function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
 function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.17</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
+ return '<div class="panel"><small class="gold">CURRAL · TESTE 1.18</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
  btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
  '<p id="ready" role="status">Preparando uso offline…</p></div>'
 }
@@ -49,9 +49,9 @@ m=json.loads((p/'manifest.webmanifest').read_text())
 m.update(name='REPROGEN Curral · Teste',short_name='Curral Teste',description='Manejo simulado de IATF')
 (out/'manifest.webmanifest').write_text(json.dumps(m))
 (out/'sw.js').write_text("""
-const name='rp-teste-117-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
+const name='rp-teste-118-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())))
-self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-116-v2').then(()=>self.clients.claim())))
+self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-117-v1').then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);u.search=''
  if(u.href===self.registration.scope)u.pathname+='index.html'
