@@ -56,7 +56,7 @@ function prepare(){
  const s=sessions[0],g=guide(s),d0=s.ops.includes('D0'),L=activeLot(s),k=lotKey(s)
  dirty=false;active=null;ask=null
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
- show('work','<section class="br brStart" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
+ show('work','<section class="br brStart'+(canSell(s)?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
  (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>':'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
  (s.ops.includes('IATF')?gnrhBox():'')+(canSell(s)?saleBox(s):'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
@@ -81,10 +81,10 @@ function isSold(s,z){return s.ops.includes('Venda')||z.values?.Venda==='SIM'}
 function sells(s){return canSell(s)&&(!!s.guia?.venda||s.records.some(z=>z.values.Venda==='SIM'))}
 function saleBox(s){
  const g=guide(s)
- return '<div class="brAsk brSale"><span class="brLab">Vai vender nesta pesagem?</span><div class="brPicks c3">'+saleWays.map(([v,t])=>'<button type="button" id="sale-'+v+'" onclick="pickSale(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="saleNote"></p>'+
+ return '<div class="brAsk brSale"><span class="brLab">Vai vender nesta pesagem?</span><div class="brPicks c3">'+saleWays.map(([v,t])=>'<button type="button" id="sale-'+v+'" onclick="pickSale(\''+v+'\',true)">'+t+'</button>').join('')+'</div></div><p class="brNote" id="saleNote"></p>'+
  '<div class="grid" id="saleMore"><label>Destino<select id="saleDest">'+option('','Selecione',g.destino||'')+lists['Destino da venda'].map(x=>option(x,x,g.destino||'')).join('')+'</select></label><label>Comprador<input id="saleBuyer" autocomplete="off" value="'+esc(g.comprador||'')+'"></label></div>'
 }
-function pickSale(v){prepare.venda=v;for(const [k,,d] of saleWays){$('sale-'+k).setAttribute('aria-pressed',String(k===v));if(k===v)$('saleNote').textContent=d}$('saleMore').hidden=!v}
+function pickSale(v,tap){prepare.venda=v;for(const [k,,d] of saleWays){$('sale-'+k).setAttribute('aria-pressed',String(k===v));if(k===v)$('saleNote').textContent=d}$('saleMore').hidden=!v;if(v&&tap)$('saleMore').scrollIntoView?.({block:'center'})}
 function saleAsk(n,v){return '<div class="brAsk" data-k="Venda"><div class="brPicks c2" role="group" aria-label="Venda">'+[['NÃO','Fica'],['SIM','Vendido']].map(([a,b])=>'<button type="button" data-n="'+n+'" data-v="'+a+'" aria-pressed="'+(a===v)+'" onclick="pickSold(this)">'+b+'</button>').join('')+'</div><input type="hidden" id="v'+n+'" value="'+v+'"></div>'}
 function pickSold(b){if($('v'+b.dataset.n).value!==b.dataset.v)pickV(b)}
 // Destino e comprador informados depois completam quem já foi vendido sem eles.
@@ -538,12 +538,12 @@ function form(j){
  const z0={...(fill||{}),id:r[8],rfid:r[4]},links=cycleInputs(s,z0),unsure=/data-many="1"/.test(links)
  const cards=Object.entries(groups).map(([k,g])=>'<details class="brCard"'+(g.missing?' open':'')+'><summary><span><small>'+groupAsks[k]+'</small><b>'+esc(g.text.join(' · ')||'Preencher uma vez')+'</b></span><em>Trocar</em></summary><div class="grid">'+g.html+'</div></details>').join('')
  if($('gate'))$('gate').hidden=true
- $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
+ $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure?links:'')+
- (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+(parts.sale||'')+'</div>':'')+'</div>'+
- '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
+ (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
+ '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
