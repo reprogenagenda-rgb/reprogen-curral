@@ -450,10 +450,10 @@ function weightAsk(n,k,v,r,solo){
  (solo?'<div class="brKeys">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>'<button type="button" aria-label="'+({',':'Vírgula','⌫':'Apagar'}[x]||x)+'" onpointerdown="event.preventDefault()" onclick="tapKg('+n+',\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+'</div>'
 }
 function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;paintOk();e.focus({preventScroll:true})}
-var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada','Causa da morte','Destino da venda']
+var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada','Causa da morte','Destino da venda','Comprador']
 var askLabels={'Ciclicidade':'Ciclicidade','Dia da ressinc':'Dia da ressincronização','Ciclicidade DG':'Está ciclando?','Fase estimada':'Fase estimada da gestação'}
 var askTexts={'Ciclicidade':{'Cíclica':'Com CL','Anestro':'Sem CL'},'Cio':{'CIO':'Com cio','NÃO CIO':'Sem cio','NA':'Não avaliado'},'GnRH':{'SIM':'Com GnRH','NÃO':'Sem GnRH'},'Dispositivo retirado':{'SIM':'Retirado','NÃO':'Não retirado'},'Ciclicidade DG':{'SIM':'Ciclando','NÃO':'Sem ciclar'}}
-var groupAsks={Touro:'Touro, inseminador e partida',Vacina:'Vacina e dose','Vermífugo':'Vermífugo e dose',Comprador:'Comprador'},groupOf={Comprador:'Comprador',Touro:'Touro',Inseminador:'Touro',Partida:'Touro',Vacina:'Vacina','Dose da vacina':'Vacina','Vermífugo':'Vermífugo','Dose do vermífugo':'Vermífugo'}
+var groupAsks={Touro:'Touro, inseminador e partida',Vacina:'Vacina e dose','Vermífugo':'Vermífugo e dose'},groupOf={Touro:'Touro',Inseminador:'Touro',Partida:'Touro',Vacina:'Vacina','Dose da vacina':'Vacina','Vermífugo':'Vermífugo','Dose do vermífugo':'Vermífugo'}
 function askField(s,n,k,v,r,solo){
  if(k==='ECC')return eccAsk(n,v)
  if(/\(kg\)$/.test(k))return weightAsk(n,k,v,r,solo)
@@ -475,7 +475,7 @@ function form(j){
  const fresh=fill?.values[k]===undefined
  let v=fresh?'':fill.values[k]
  if(fresh){
- if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda'].includes(k))v=last?.values[k]||''
+ if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
  if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
  }
  // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.

@@ -10,6 +10,15 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.25 · Morte e Venda tiram o animal do rebanho
+
+- **Dois manejos novos, Morte e Venda.** Vão sempre sozinhos na sessão. A morte pede a causa. A venda pede o destino, o comprador e o peso, que é opcional. Destino e comprador já vêm iguais no próximo animal.
+- **O animal sai da contagem e não some.** A base importada não muda. A ficha, a consulta e a Central mostram a data e o motivo da saída, com todo o histórico.
+- **Alerta em todos os manejos.** Quem já saiu e volta a ser digitado gera o aviso *Saiu do rebanho*. Dá para dizer que foi engano, e o animal volta, ou registrar assim mesmo, e fica para conferir. Nada bloqueia. Manejo com data anterior à saída não gera aviso.
+- **Voltar ao rebanho** também está na ficha do animal, no Curral e na Central.
+- **Peso fora do normal** (abaixo de 15 kg ou acima de 1.300 kg; ao nascer, abaixo de 10 kg ou acima de 80 kg) aparece no botão, por exemplo *Confirmar com 2.558 kg*, e entra nas informações pendentes.
+- Taxas de concepção e prenhez não mudam: a matriz vendida ou morta continua nas IATFs em que participou.
+
 ## Versão 1.24 · Troca de número pelo final e letras do rebanho automáticas
 
 - Em **Mudou de número**, o animal é achado também pelos algarismos finais do número antigo, e a tela mostra o antigo e o novo antes de confirmar.

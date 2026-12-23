@@ -264,8 +264,8 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brStrip small{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;line-height:1;color:var(--muted)}.brStrip small svg{width:16px;height:16px;color:#8df0c4}.brStrip b{font-size:clamp(20px,6.3cqw,25px);line-height:.95;letter-spacing:0}.brStrip b:not(.long){white-space:nowrap}.brStrip b.long{font-size:clamp(17px,5.2cqw,21px)}
 .brStrip .on{border-color:var(--g)}.brStrip .on small{color:var(--g)}
 .brAsk{display:block;margin:0;color:inherit}.brLab{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 4px 6px;font-size:17px;font-weight:600;color:#c9cfd6}.brLab small{font-size:16px;font-weight:500;color:var(--muted)}
-.brPicks{display:grid;gap:8px}.brPicks.c2{grid-template-columns:1fr 1fr}.brPicks.c3{grid-template-columns:repeat(3,1fr)}.brPicks.cl{grid-template-columns:1fr 1fr 92px}
-.brPicks button{min-height:60px;border:2px solid #3b444e;border-radius:16px;background:#1f252c;font-size:21px;padding:4px}.brPicks.c3 button{font-size:19px}.brPicks.cl button{min-height:clamp(60px,calc(var(--v)*9),78px);font-size:25px}.brPicks.cl button:last-child{font-size:16px}
+.brPicks{display:grid;gap:8px}.brAsk[data-k="Comprador"]{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:0}.brAsk[data-k="Comprador"] .brLab{margin:0}.brAsk[data-k="Comprador"] input{margin:0;min-height:56px;font-size:19px;font-weight:600}.brPicks.c2{grid-template-columns:1fr 1fr}.brPicks.c3{grid-template-columns:repeat(3,1fr)}.brPicks.cl{grid-template-columns:1fr 1fr 92px}
+.brPicks button{min-height:60px;border:2px solid #3b444e;border-radius:16px;background:#1f252c;font-size:21px;padding:4px}.brPicks.c3 button{font-size:19px}[data-k="Causa da morte"] .brPicks button{font-size:17px}.brPicks.cl button{min-height:clamp(60px,calc(var(--v)*9),78px);font-size:25px}.brPicks.cl button:last-child{font-size:16px}
 .br button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0f1215}
 [data-k=Ciclicidade] .brLab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .brEcc{display:grid;grid-template-columns:52px 1fr;align-items:center}.brEcc .brLab{margin:0;font-size:21px;font-weight:700}.brEcc .brPicks{grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr)}.brEcc .brPicks button{min-height:56px;border-radius:14px;font-size:21px}.brEcc .others,.brEcc.rest .main{display:none}.brEcc.rest .others{display:grid}.brEcc .brPicks button:not([data-v]){font-size:18px}
@@ -1496,10 +1496,10 @@ function weightAsk(n,k,v,r,solo){
  (solo?'<div class="brKeys">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>'<button type="button" aria-label="'+({',':'Vírgula','⌫':'Apagar'}[x]||x)+'" onpointerdown="event.preventDefault()" onclick="tapKg('+n+',\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+'</div>'
 }
 function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;paintOk();e.focus({preventScroll:true})}
-var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada','Causa da morte','Destino da venda']
+var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada','Causa da morte','Destino da venda','Comprador']
 var askLabels={'Ciclicidade':'Ciclicidade','Dia da ressinc':'Dia da ressincronização','Ciclicidade DG':'Está ciclando?','Fase estimada':'Fase estimada da gestação'}
 var askTexts={'Ciclicidade':{'Cíclica':'Com CL','Anestro':'Sem CL'},'Cio':{'CIO':'Com cio','NÃO CIO':'Sem cio','NA':'Não avaliado'},'GnRH':{'SIM':'Com GnRH','NÃO':'Sem GnRH'},'Dispositivo retirado':{'SIM':'Retirado','NÃO':'Não retirado'},'Ciclicidade DG':{'SIM':'Ciclando','NÃO':'Sem ciclar'}}
-var groupAsks={Touro:'Touro, inseminador e partida',Vacina:'Vacina e dose','Vermífugo':'Vermífugo e dose',Comprador:'Comprador'},groupOf={Comprador:'Comprador',Touro:'Touro',Inseminador:'Touro',Partida:'Touro',Vacina:'Vacina','Dose da vacina':'Vacina','Vermífugo':'Vermífugo','Dose do vermífugo':'Vermífugo'}
+var groupAsks={Touro:'Touro, inseminador e partida',Vacina:'Vacina e dose','Vermífugo':'Vermífugo e dose'},groupOf={Touro:'Touro',Inseminador:'Touro',Partida:'Touro',Vacina:'Vacina','Dose da vacina':'Vacina','Vermífugo':'Vermífugo','Dose do vermífugo':'Vermífugo'}
 function askField(s,n,k,v,r,solo){
  if(k==='ECC')return eccAsk(n,v)
  if(/\(kg\)$/.test(k))return weightAsk(n,k,v,r,solo)
@@ -1521,7 +1521,7 @@ function form(j){
  const fresh=fill?.values[k]===undefined
  let v=fresh?'':fill.values[k]
  if(fresh){
- if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda'].includes(k))v=last?.values[k]||''
+ if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
  if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
  }
  // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.
