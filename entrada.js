@@ -261,7 +261,7 @@ function summary(i){
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
- (typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+'<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+ pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 // Quem ainda não passou no manejo aberto.
 function missingList(s){
@@ -271,7 +271,7 @@ function missingList(s){
 }
 function registryLog(){const a=sessions.filter(isRegistry).flatMap(s=>s.ident).reverse();return a.length?'<details><summary>Atualizações de cadastro · '+a.length+'</summary>'+a.map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')+'</details>':''}
 function identSummary(s){return s.ident?.length?'<h2>Atualizações de cadastro · '+s.ident.length+'</h2><div class="panel">'+s.ident.map(e=>fact(e.motivo,identText(e))).join('')+'</div>':''}
-function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));if(typeof needsBull==='function'&&next[0].records.some(needsBull)){
+function finish(){var left=pending(sessions[0]).length;if(!sessions[0].end&&confirm('Encerrar esta sessão? '+(left?num(left)+(left>1?' animais ficam':' animal fica')+' com informação pendente. Dá para completar antes ou encerrar assim mesmo. ':'')+'Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));if(typeof needsBull==='function'&&next[0].records.some(needsBull)){
  if(!confirm('Existem touros pendentes. Encerrar e guardar a sessão neste aparelho até completar os touros?'))return
  next[0].holdBull=true
  }

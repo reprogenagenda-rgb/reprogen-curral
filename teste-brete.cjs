@@ -60,7 +60,7 @@ run('summary(0)');assert.match(el('app').innerHTML,/Ainda não passaram · 6/);a
 
 open(['DG 30–60']);el('dgPast').dataset={};read('3087');set({Resultado:'0 · Vazia','Ciclicidade DG':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem ciclicidade');set({'Ciclicidade DG':'SIM'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar')
 // Nada bloqueia: o botão diz o que falta e um toque salva com pendência. O Enter não salva incompleto.
-open(['Pesagem']);read('3087');set({'Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem peso');assert.match(el('dgSave').className,/pend/);run('confirmRow()');assert.equal(run('sessions[0].records.length'),0);run('confirmRow(true)');assert.deepEqual(rec().issues,['Peso (kg)']);assert.match(el('brSaved').innerHTML,/3087 salvo<small>Fica pendente: Peso/);assert.equal(el('brGo').textContent,'Digite o próximo número')
+open(['Pesagem']);read('3087');set({'Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem peso');assert.match(el('dgSave').className,/pend/);run('confirmRow()');assert.equal(run('sessions[0].records.length'),0);run('confirmRow(true)');assert.deepEqual(rec().issues,['Peso (kg)']);assert.match(el('brSaved').innerHTML,/3087 salvo<\/span>/);assert.doesNotMatch(el('brSaved').innerHTML,/pendente|Peso/);assert.equal(el('brGo').textContent,'Próximo número');run('summary(0)');assert.match(el('app').innerHTML,/Informações pendentes.*Peso \(kg\)<\/span><b>1 animal<.*Ver por animal · 1/)
 for(const [o,a] of Object.entries(answer)){
  open([o],A,o==='D0'?{'Lote IATF':A,'Uso do dispositivo':'Monodose',Categoria:'Multípara'}:undefined);if(o==='IATF')el('v0Source').dataset={};el('dgPast').dataset={}
  read('3087');set(Object.fromEntries(names().map(k=>[k,''])));run('confirmRow(true)');assert.equal(run('sessions[0].records.length'),1,o+' vazio');assert.equal(rec().id,'3087',o)
@@ -72,7 +72,7 @@ run("finish();home();setup();toggle(0)");assert.match(el('app').innerHTML,/id="t
 // D0: implante segue o anterior, categoria e raça vêm do cadastro.
 const D={'Lote IATF':A,Protocolo:'5P',Fabricante:'Z','Uso do dispositivo':'Monodose',Categoria:'Multípara','Raça':'','Indução':'NÃO','Ordem IATF':'IATF1'},ok={Ciclicidade:'Cíclica',ECC:'3.00'}
 open(['D0'],A,D)
-read('3087');assert.deepEqual(strip(),{cat:'Multípara',raca:'NELORE',impl:'Monodose'});set({Ciclicidade:'',ECC:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem CL e ECC');run('confirmRow();confirmRow()');assert.equal(run('sessions[0].records.length'),0);run('confirmRow(true)');assert(rec().issues.includes('ECC')&&rec().issues.includes('Ciclicidade'));assert.match(el('brSaved').innerHTML,/Fica pendente: Ciclicidade, ECC/);run('undoLast()');load()
+read('3087');assert.deepEqual(strip(),{cat:'Multípara',raca:'NELORE',impl:'Monodose'});set({Ciclicidade:'',ECC:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem CL e ECC');run('confirmRow();confirmRow()');assert.equal(run('sessions[0].records.length'),0);run('confirmRow(true)');assert(rec().issues.includes('ECC')&&rec().issues.includes('Ciclicidade'));run('undoLast()');load()
 set(ok);run("choosePick('impl','Usado2x')");run('confirmRow()');assert.equal(rec().values['Uso do dispositivo'],'Usado2x');assert.equal(rec().values.Protocolo,'5P');assert.equal(S().ident,undefined)
 read('3104');assert.deepEqual(strip(),{cat:'Primípara',raca:'NELORE',impl:'Usado2x*'});assert.match(notes(),/Implante segue Usado 2x/);run("choosePick('cat','Secundípara')");set(ok);run('confirmRow()')
 assert.equal(rec().values.Categoria,'Secundípara');assert.equal(cell('3104',13),'Secundípara');assert.equal(rec().values['Uso do dispositivo'],'Usado2x')
@@ -153,6 +153,16 @@ open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar')
  ctx.z={values:{}};assert.equal(exam(''),'46 dias da IATF de 06/11');assert.equal(exam('1 · Prenhe'),'46 dias da IATF de 06/11 | Parto em 23/08/2027')
  run("rows[find('3087')][14]='MURRAH'");assert.equal(exam('1 · Prenhe'),'46 dias da IATF de 06/11');run("rows[find('3087')][14]='NELORE'")
  ctx.t=ctx.z=undefined;assert.equal(exam('1 · Prenhe'),'');el('iaRef').value='';run('notThis()')
+}
+
+// Protocolo esquecido no início: completar no lote preenche quem já passou, sem trocar resposta dada.
+{
+ open(['D0'],A,{...D,Protocolo:'',Fabricante:'','Indução':''});read('3087');set(ok);run('confirmRow()');read('3104');set({...ok,Fabricante:'MSD'});run('confirmRow()')
+ assert(rec().issues.includes('Protocolo'));run('summary(0)');assert.match(el('app').innerHTML,/Protocolo<\/span><b>2 animais</);assert.match(el('app').innerHTML,/Fabricante<\/span><b>1 animal</);assert.match(el('app').innerHTML,/Completar o protocolo do lote/)
+ run('prepare()');el('lot1').value='11';el('lot2').value='AGENER';el('lot6').value='NÃO';run('beginWork()')
+ const [a,b]=plain(run('sessions[0].records'));assert.equal(a.values.Protocolo,'11');assert.equal(b.values.Protocolo,'11');assert.equal(a.values.Fabricante,'AGENER');assert.equal(b.values.Fabricante,'MSD');assert.equal(a.values['Indução'],'NÃO')
+ for(const z of [a,b])for(const k of ['Protocolo','Fabricante','Indução'])assert(!z.issues.includes(k),k)
+ run('summary(0)');assert.doesNotMatch(el('app').innerHTML,/Completar o protocolo do lote/)
 }
 
 // GnRH da IATF: uma escolha para o lote, sem mexer em registro já feito.

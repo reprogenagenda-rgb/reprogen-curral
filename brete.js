@@ -76,11 +76,28 @@ function gnrhFacts(s){
  const n=v=>s.records.filter(z=>(z.values.GnRH||'')===v).length,a=[['SIM','com'],['NÃO','sem'],['','não marcado']].filter(([v])=>n(v)).map(([v,t])=>num(n(v))+' '+t)
  return fact('GnRH na IATF',a.join(' · '))
 }
+// O que valia para o lote e ficou em branco é completado em quem já passou. Resposta já dada não muda.
+const lotKeys=['Protocolo','Fabricante','Indução','Protocolo de indução']
+function fillLot(s){
+ for(const z of s.records)if(hasD0(s,z))for(const k of lotKeys){
+  const v=s.defaults[k];if(!v||z.values[k]||k==='Protocolo de indução'&&z.values['Indução']!=='SIM')continue
+  z.values[k]=v;z.issues=z.issues.filter(x=>x!==k)
+  if(k==='Indução'&&v==='SIM'&&!z.issues.includes('Protocolo de indução'))z.issues.push('Protocolo de indução')
+ }
+}
+// Pendências só no resumo: o que faltou, em quantos, e a lista por animal.
+function pendingBox(s){
+ const p=pending(s);if(!p.length)return '<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
+ const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
+ const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k])
+ return '<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
+ (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+}
 function beginWork(){
  const next=JSON.parse(JSON.stringify(sessions)),s=next[0],lot=$('prLot')?.value,k=lotKey(s),now=activeLot(s)?.name||''
  s.guia={regras:{},...s.guia,modo:prepare.modo||'usual'}
  if(s.ops.includes('IATF'))s.guia.gnrh=prepare.gnrh||''
- if(s.ops.includes('D0')&&$('lot0'))s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]))
+ if(s.ops.includes('D0')&&$('lot0')){s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]));fillLot(s)}
  else if(!s.ops.includes('D0')&&lot!=null&&lot!==now){
   s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
   if(lot)s.filters[k]=lot
@@ -115,7 +132,7 @@ function work(msg){
  '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
  gateMsg='';$('q').value=''
  if(msg)$('feedback').textContent=msg
- $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,'')).replace(/ · (Fica pendente.*)/,'<small>$1</small>')+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
+ $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,''))+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
  paintGate();focusQ()
 }
 function focusQ(){const q=$('q');if(q?.focus)q.focus({preventScroll:true})}
@@ -132,7 +149,7 @@ function paintGate(){
  $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':more>0?'Mais '+num(more)+' parecido'+(more>1?'s':''):'')
  $('brHint').className=gateMsg?'bad':''
  if(q)$('brSaved').innerHTML=''
- $('brGo').className='brMain'+(ok?' ready':' long');$('brGo').textContent=ok?linking?'Ligar e continuar':'Continuar':chip?'Leia o chip':linking||renaming||!s.records.length?'Digite o número':'Digite o próximo número'
+ $('brGo').className='brMain'+(ok?' ready':' long');$('brGo').textContent=ok?linking?'Ligar e continuar':'Continuar':chip?'Leia o chip':linking||renaming||!s.records.length?'Digite o número':'Próximo número'
 }
 function typed(){gateMsg='';paintGate()}
 // Parecidos enquanto digita: um toque abre o animal sem terminar o número.
@@ -618,8 +635,7 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto'))rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  const check=issues.filter(x=>x!=='Dados do serviço D0').sort((a,b)=>d0Keys.includes(a)-d0Keys.includes(b)),more=check.length-2
-  work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.slice(0,2).join(', ')+(more>0?' e mais '+more:''):''))
+  work('✓ '+r2[8]+' salvo')
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}

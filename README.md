@@ -16,7 +16,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 - Corrigir um animal que já passou mantém o que foi gravado nele. O resumo da sessão conta quantas receberam, quantas não receberam e quantas ficaram sem marcar.
 - Nenhuma resposta é obrigatória para seguir. O botão mostra o que falta (**Confirmar sem CL e ECC**) e um toque salva. O que faltou fica nas pendências da sessão e pode ser completado depois. O Enter do teclado ou do bastão não salva animal incompleto.
 - A sessão começa mesmo sem o responsável, que vem preenchido com o do último manejo do aparelho.
-- Depois de salvar, o botão da tela do número diz **Digite o próximo número**, para não parecer travado.
+- A tela do número mostra só **salvo** e **Desfazer**. As pendências ficam no resumo da sessão, somadas por informação e com a lista por animal. No D0, **Completar o protocolo do lote** preenche o que ficou em branco em quem já passou.
 
 ## Versão 1.21 · Números parecidos ao digitar, busca pelo final do brinco e DG com parto previsto
 

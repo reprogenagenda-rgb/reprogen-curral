@@ -245,7 +245,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 #brBig.wait{flex-direction:column;font:700 31px/1.15 Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:0}#brBig.wait svg{width:82px;height:82px;color:var(--g)}
 #brHint{min-height:24px;padding:0 14px;color:var(--muted);text-align:center;font-weight:500}#brHint.bad{color:var(--g);font-weight:700;font-size:20px}
 #brSaved{position:absolute;top:10px;left:10px;right:10px;z-index:1;display:flex;justify-content:center}
-.brOk{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 16px;border-radius:14px;background:#12382a;color:#8df0c4;font-size:17px;font-weight:600}.brOk span{padding:9px 10px 9px 0;overflow-wrap:anywhere}.brOk small{display:block;margin-top:2px;font-size:15px;font-weight:500;color:#c9e8da}.brOk button{width:auto;min-height:44px;flex:none;border:0;border-radius:10px;background:#1b4d3a;color:#fff;font-size:17px;padding:0 14px}
+.brOk{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 16px;border-radius:14px;background:#12382a;color:#8df0c4;font-size:17px;font-weight:600}.brOk span{padding:9px 10px 9px 0;overflow-wrap:anywhere}.brOk button{width:auto;min-height:44px;flex:none;border:0;border-radius:10px;background:#1b4d3a;color:#fff;font-size:17px;padding:0 14px}
 #gate.typing .brBox{min-height:88px;gap:0}#gate.typing #brBig{font-size:min(20vw,11vh);font-size:clamp(56px,calc(var(--v)*12.5),112px);font-size:min(calc(84cqw / (var(--n,4) * .46)),clamp(56px,calc(var(--v)*12.5),112px));line-height:.86}#gate.typing #brHint{min-height:20px;font-size:16px}#gate.typing #brHint.bad{font-size:18px}
 #brHits{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:58px;gap:8px;min-height:124px;align-content:start}#brHits p{grid-column:1/-1;margin:0;align-self:center;text-align:center;font-size:18px;font-weight:600;color:var(--muted)}
 #brHits button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0;padding:2px 8px;border:2px solid #3b444e;border-radius:16px;background:#1f252c}#brHits b{font-size:31px;line-height:.92;letter-spacing:0;white-space:nowrap}#brHits b i{font-style:normal;color:var(--g)}#brHits .long b{font-size:23px}
@@ -566,7 +566,7 @@ function summary(i){
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
- (typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+'<h2>Pendências</h2>'+(p.map(function(z){return s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')}).join('')||'<p>Nenhuma pendência.</p>')+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+ pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 // Quem ainda não passou no manejo aberto.
 function missingList(s){
@@ -576,7 +576,7 @@ function missingList(s){
 }
 function registryLog(){const a=sessions.filter(isRegistry).flatMap(s=>s.ident).reverse();return a.length?'<details><summary>Atualizações de cadastro · '+a.length+'</summary>'+a.map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')+'</details>':''}
 function identSummary(s){return s.ident?.length?'<h2>Atualizações de cadastro · '+s.ident.length+'</h2><div class="panel">'+s.ident.map(e=>fact(e.motivo,identText(e))).join('')+'</div>':''}
-function finish(){if(!sessions[0].end&&confirm('Encerrar esta sessão? Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));if(typeof needsBull==='function'&&next[0].records.some(needsBull)){
+function finish(){var left=pending(sessions[0]).length;if(!sessions[0].end&&confirm('Encerrar esta sessão? '+(left?num(left)+(left>1?' animais ficam':' animal fica')+' com informação pendente. Dá para completar antes ou encerrar assim mesmo. ':'')+'Os lançamentos ficarão disponíveis no histórico deste aparelho.')){var next=JSON.parse(JSON.stringify(sessions));if(typeof needsBull==='function'&&next[0].records.some(needsBull)){
  if(!confirm('Existem touros pendentes. Encerrar e guardar a sessão neste aparelho até completar os touros?'))return
  next[0].holdBull=true
  }
@@ -1063,11 +1063,28 @@ function gnrhFacts(s){
  const n=v=>s.records.filter(z=>(z.values.GnRH||'')===v).length,a=[['SIM','com'],['NÃO','sem'],['','não marcado']].filter(([v])=>n(v)).map(([v,t])=>num(n(v))+' '+t)
  return fact('GnRH na IATF',a.join(' · '))
 }
+// O que valia para o lote e ficou em branco é completado em quem já passou. Resposta já dada não muda.
+const lotKeys=['Protocolo','Fabricante','Indução','Protocolo de indução']
+function fillLot(s){
+ for(const z of s.records)if(hasD0(s,z))for(const k of lotKeys){
+  const v=s.defaults[k];if(!v||z.values[k]||k==='Protocolo de indução'&&z.values['Indução']!=='SIM')continue
+  z.values[k]=v;z.issues=z.issues.filter(x=>x!==k)
+  if(k==='Indução'&&v==='SIM'&&!z.issues.includes('Protocolo de indução'))z.issues.push('Protocolo de indução')
+ }
+}
+// Pendências só no resumo: o que faltou, em quantos, e a lista por animal.
+function pendingBox(s){
+ const p=pending(s);if(!p.length)return '<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
+ const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
+ const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k])
+ return '<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
+ (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+}
 function beginWork(){
  const next=JSON.parse(JSON.stringify(sessions)),s=next[0],lot=$('prLot')?.value,k=lotKey(s),now=activeLot(s)?.name||''
  s.guia={regras:{},...s.guia,modo:prepare.modo||'usual'}
  if(s.ops.includes('IATF'))s.guia.gnrh=prepare.gnrh||''
- if(s.ops.includes('D0')&&$('lot0'))s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]))
+ if(s.ops.includes('D0')&&$('lot0')){s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]));fillLot(s)}
  else if(!s.ops.includes('D0')&&lot!=null&&lot!==now){
   s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
   if(lot)s.filters[k]=lot
@@ -1102,7 +1119,7 @@ function work(msg){
  '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
  gateMsg='';$('q').value=''
  if(msg)$('feedback').textContent=msg
- $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,'')).replace(/ · (Fica pendente.*)/,'<small>$1</small>')+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
+ $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,''))+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
  paintGate();focusQ()
 }
 function focusQ(){const q=$('q');if(q?.focus)q.focus({preventScroll:true})}
@@ -1119,7 +1136,7 @@ function paintGate(){
  $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':more>0?'Mais '+num(more)+' parecido'+(more>1?'s':''):'')
  $('brHint').className=gateMsg?'bad':''
  if(q)$('brSaved').innerHTML=''
- $('brGo').className='brMain'+(ok?' ready':' long');$('brGo').textContent=ok?linking?'Ligar e continuar':'Continuar':chip?'Leia o chip':linking||renaming||!s.records.length?'Digite o número':'Digite o próximo número'
+ $('brGo').className='brMain'+(ok?' ready':' long');$('brGo').textContent=ok?linking?'Ligar e continuar':'Continuar':chip?'Leia o chip':linking||renaming||!s.records.length?'Digite o número':'Próximo número'
 }
 function typed(){gateMsg='';paintGate()}
 // Parecidos enquanto digita: um toque abre o animal sem terminar o número.
@@ -1605,8 +1622,7 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto'))rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  const check=issues.filter(x=>x!=='Dados do serviço D0').sort((a,b)=>d0Keys.includes(a)-d0Keys.includes(b)),more=check.length-2
-  work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.slice(0,2).join(', ')+(more>0?' e mais '+more:''):''))
+  work('✓ '+r2[8]+' salvo')
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}
