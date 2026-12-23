@@ -111,12 +111,12 @@ function rebuild(){
 var gone=new Map(),backWord='Voltou ao rebanho'
 function exitsOf(p,list){
  const out=new Map(),at=(t,z)=>z.time||t.end||t.date
- for(const t of list)if(t.ops&&isExit(t.ops))for(const z of t.records||[]){
+ for(const t of list)for(const z of t.records||[]){
+  const tipo=!t.ops?'':t.ops.includes('Morte')?'Morte':isSold(t,z)?'Venda':'';if(!tipo)continue
   const j=p.ids.get(key(z.id));if(j===undefined)continue
   const r=p.rows[j],v=z.values||{},old=out.get(j),time=at(t,z)
   if(z.rfid&&r[4]&&chipKey(z.rfid)!==chipKey(r[4])||old&&old.time>time)continue
-  const tipo=t.ops.includes('Morte')?'Morte':'Venda'
-  out.set(j,{tipo,date:t.date,time,envio:t.envio,info:(tipo==='Morte'?[v['Causa da morte']]:[v['Destino da venda'],v.Comprador]).filter(Boolean).join(' · ')})
+  out.set(j,{tipo,date:t.date,time,envio:t.envio,info:(tipo==='Morte'?[v['Causa da morte']]:[v['Destino da venda'],v.Comprador,v['Peso (kg)']&&v['Peso (kg)']+' kg']).filter(Boolean).join(' · ')})
  }
  for(const [j,g] of [...out])if((p.trail.get(j)||[]).some(e=>e.motivo===backWord&&e.time>g.time))out.delete(j)
  return out

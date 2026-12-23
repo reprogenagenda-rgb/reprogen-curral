@@ -58,10 +58,11 @@ function prepare(){
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
  show('work','<section class="br brStart" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
  (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>':'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
- (s.ops.includes('IATF')?gnrhBox():'')+
+ (s.ops.includes('IATF')?gnrhBox():'')+(canSell(s)?saleBox(s):'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
  prepare.modo=g.modo
  if(s.ops.includes('IATF'))pickGnrh(g.gnrh||'')
+ if(canSell(s))pickSale(g.venda||'')
 }
 function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
 // GnRH na IATF: escolhido uma vez para o lote. '' repete o animal anterior.
@@ -72,6 +73,34 @@ function gnrhOf(cio){return {'CIO':'NÃO','NÃO CIO':'SIM'}[cio]||''}
 function gnrhByCio(s,k){
  const names=fieldNames(s),e=k==='Cio'&&s.guia?.gnrh==='SEMCIO'&&$('v'+names.indexOf('GnRH'))
  if(e)e.value=gnrhOf($('v'+names.indexOf('Cio')).value)
+}
+// Venda na balança: escolhida uma vez para a sessão. No animal, um toque separa quem fica de quem vai.
+const saleWays=[['','Não','Só pesar.'],['ALGUNS','Alguns','Cada animal vem como Fica. Toque em Vendido em quem vai.'],['TODOS','Todos','Cada animal já vem como Vendido. Toque em Fica em quem não vai.']]
+function canSell(s){return !isExit(s.ops)&&s.ops.some(k=>k==='Pesagem'||k==='Desmama')}
+function isSold(s,z){return s.ops.includes('Venda')||z.values?.Venda==='SIM'}
+function sells(s){return canSell(s)&&(!!s.guia?.venda||s.records.some(z=>z.values.Venda==='SIM'))}
+function saleBox(s){
+ const g=guide(s)
+ return '<div class="brAsk brSale"><span class="brLab">Vai vender nesta pesagem?</span><div class="brPicks c3">'+saleWays.map(([v,t])=>'<button type="button" id="sale-'+v+'" onclick="pickSale(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="saleNote"></p>'+
+ '<div class="grid" id="saleMore"><label>Destino<select id="saleDest">'+option('','Selecione',g.destino||'')+lists['Destino da venda'].map(x=>option(x,x,g.destino||'')).join('')+'</select></label><label>Comprador<input id="saleBuyer" autocomplete="off" value="'+esc(g.comprador||'')+'"></label></div>'
+}
+function pickSale(v){prepare.venda=v;for(const [k,,d] of saleWays){$('sale-'+k).setAttribute('aria-pressed',String(k===v));if(k===v)$('saleNote').textContent=d}$('saleMore').hidden=!v}
+function saleAsk(n,v){return '<div class="brAsk" data-k="Venda"><div class="brPicks c2" role="group" aria-label="Venda">'+[['NÃO','Fica'],['SIM','Vendido']].map(([a,b])=>'<button type="button" data-n="'+n+'" data-v="'+a+'" aria-pressed="'+(a===v)+'" onclick="pickSold(this)">'+b+'</button>').join('')+'</div><input type="hidden" id="v'+n+'" value="'+v+'"></div>'}
+function pickSold(b){if($('v'+b.dataset.n).value!==b.dataset.v)pickV(b)}
+// Destino e comprador informados depois completam quem já foi vendido sem eles.
+function fillSale(s){
+ for(const z of s.records)if(z.values.Venda==='SIM'){
+  if(s.guia.destino&&!z.values['Destino da venda']){z.values['Destino da venda']=s.guia.destino;z.issues=z.issues.filter(x=>x!=='Destino da venda')}
+  if(s.guia.comprador&&!z.values.Comprador)z.values.Comprador=s.guia.comprador
+ }
+}
+function saleFacts(s){
+ const all=s.records.filter(z=>isSold(s,z));if(!all.length)return ''
+ const by={};for(const z of all)(by[z.values.Comprador||'']??=[]).push(z)
+ const text=a=>{const kg=a.map(z=>Number(String(z.values['Peso (kg)']||'').replace(',','.'))).filter(x=>x>0),t=kg.reduce((x,y)=>x+y,0),f=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:1})
+  return num(a.length)+(a.length>1?' animais':' animal')+(kg.length?' · '+f(t)+' kg · média '+f(t/kg.length)+' kg':'')+(kg.length&&kg.length<a.length?' · '+num(a.length-kg.length)+' sem peso':'')}
+ const names=Object.keys(by)
+ return fact('Vendidos',text(all))+(names.length>1?names.map(k=>fact(k||'Sem comprador',text(by[k]))).join(''):'')
 }
 function gnrhFacts(s){
  if(!s.ops.includes('IATF')||!s.records.length)return ''
@@ -91,21 +120,22 @@ function fillLot(s){
 function pendingBox(s){
  const p=pending(s);if(!p.length)return '<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
  const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
- const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k])
+ const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k]),sale=!s.end&&canSell(s)&&n['Destino da venda']
  return '<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
- (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+ (lot?btn('Completar o protocolo do lote','prepare()'):'')+(sale?btn('Completar o destino da venda','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
 }
 function beginWork(){
  const next=JSON.parse(JSON.stringify(sessions)),s=next[0],lot=$('prLot')?.value,k=lotKey(s),now=activeLot(s)?.name||''
  s.guia={regras:{},...s.guia,modo:prepare.modo||'usual'}
  if(s.ops.includes('IATF'))s.guia.gnrh=prepare.gnrh||''
+ if(canSell(s)){s.guia.venda=prepare.venda||'';if(s.guia.venda){s.guia.destino=$('saleDest').value;s.guia.comprador=$('saleBuyer').value.trim();fillSale(s)}}
  if(s.ops.includes('D0')&&$('lot0')){s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]));fillLot(s)}
  else if(!s.ops.includes('D0')&&!isExit(s.ops)&&lot!=null&&lot!==now){
   s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
   if(lot)s.filters[k]=lot
-  s.expected=rows.filter(r=>inside(r,s.filters)&&alive(r)).length
+  const past=new Set(s.records.map(z=>key(nowOf(z).id)));s.expected=rows.filter(r=>inside(r,s.filters)&&(alive(r)||past.has(key(r[8])))).length
  }
- if(put(next))work()
+ if(put(next)){if(canSell(next[0]))rebuild();work()}
 }
 const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
 function lotControls(s){
@@ -470,7 +500,7 @@ function form(j){
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))ask.alerts.push('Macho em manejo de fêmeas')
  if(r[6])ask.alerts.push('Aviso do cadastro: '+r[6])
  const parts={main:'',dg:'',implant:'',extra:'',hidden:''},groups={}
- const asks=names.filter(k=>mainAsks.includes(k)),solo=!dg&&asks.length===1&&asks[0]==='Peso (kg)'
+ const sale=sells(s),soldKeys=['Destino da venda','Comprador'],asks=names.filter(k=>mainAsks.includes(k)&&!(sale&&soldKeys.includes(k))),solo=!dg&&asks.length===1&&asks[0]==='Peso (kg)'
  names.forEach((k,n)=>{
  const fresh=fill?.values[k]===undefined
  let v=fresh?'':fill.values[k]
@@ -489,6 +519,8 @@ function form(j){
  if(latest&&(!v||latest>String(v).split('/').reverse().join('-')))v=latest.split('-').reverse().join('/')
  }
  if(fresh&&k==='Ordem IATF'&&!v&&!combo)v='IATF1'
+ if(k==='Venda'){parts.sale=saleAsk(n,v||(s.guia?.venda==='TODOS'?'SIM':'NÃO'));return}
+ if(sale&&soldKeys.includes(k)&&!v)v=(k==='Comprador'?s.guia.comprador:s.guia.destino)||''
  const strip=Object.entries(stripFields).find(x=>x[1]===k)?.[0]
  if(strip){parts.hidden+='<input type="hidden" id="v'+n+'" value="'+esc(strip==='lote'?ask.lot:ask.strip[strip].v)+'">';return}
  if(k==='Resultado'){parts.hidden+='<input type="hidden" id="v'+n+'" value="'+esc(v)+'">';return}
@@ -500,7 +532,7 @@ function form(j){
  g.html+=k==='Touro'&&typeof bullPicker==='function'?bullPicker('v'+n,(fill||last)?.values||{}):'<label>'+k+'<input id="v'+n+'" value="'+esc(v)+'"></label>'
  return
  }
- if(mainAsks.includes(k)){const h=askField(s,n,k,v,r,solo);if(combo&&['ECC','Ciclicidade'].includes(k))parts.implant+=h;else parts.main+=h;return}
+ if(mainAsks.includes(k)&&!(sale&&soldKeys.includes(k))){const h=askField(s,n,k,v,r,solo);if(combo&&['ECC','Ciclicidade'].includes(k))parts.implant+=h;else parts.main+=h;return}
  parts.extra+='<label>'+k+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="v'+n+'" value="'+esc(v)+'">')+'</label>'
  })
  const z0={...(fill||{}),id:r[8],rfid:r[4]},links=cycleInputs(s,z0),unsure=/data-many="1"/.test(links)
@@ -510,7 +542,7 @@ function form(j){
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure?links:'')+
- (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
+ (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+(parts.sale||'')+'</div>':'')+'</div>'+
  '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
@@ -534,7 +566,7 @@ function lacking(){
  if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','origem da prenhez')
  if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
  else if(s.ops.includes('ECC'))need('ECC','ECC')
- for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição'],['Causa da morte','causa'],['Destino da venda','destino']])if(k!=='Peso (kg)'||!s.ops.includes('Venda'))need(k,t)
+ for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição'],['Causa da morte','causa'],['Destino da venda','destino']])if((k!=='Peso (kg)'||!s.ops.includes('Venda'))&&!(k==='Destino da venda'&&sells(s)))need(k,t)
  return miss
 }
 function paintOk(){
@@ -542,7 +574,7 @@ function paintOk(){
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  const kg=oddWeight(s)
  b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
- b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg+' kg':ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg+' kg':ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  fitAnimal()
 }
@@ -600,7 +632,8 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
- fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
+ const sale=sells(s),out=sale&&$('v'+fieldNames(s).indexOf('Venda')).value==='SIM'
+ fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim();if(sale&&k==='Venda')v=out?'SIM':'NÃO';if(sale&&!out&&['Destino da venda','Comprador'].includes(k)){values[k]='';return}var num=Number(v.replace(',','.'));values[k]=v
  if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)','Comprador'].indexOf(k)<0&&!(k==='Peso (kg)'&&s.ops.includes('Venda')))issues.push(k)
  if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||oddKg(k,num)||k==='ECC'&&(num<1||num>5||!Number.isInteger(num*4))))issues.push('Conferir '+k)
  if(k==='Resultado'&&!v)values[k]='SDG'
@@ -663,9 +696,9 @@ function saveRow(){
  if(ask.rule!=null&&ask.rule!=='')s.guia={...guide(s),regras:{...guide(s).regras,[key(ask.casa)||'+sem']:ask.rule}}
  const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora}}
  if(put(next)){
-  if(events.length||s.ops.includes('Parto')||isExit(s.ops))rebuild()
+  if(events.length||s.ops.includes('Parto')||isExit(s.ops)||sale)rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  work('✓ '+r2[8]+(isExit(s.ops)?', '+s.ops[0].toLowerCase()+' registrada':' salvo'))
+  work('✓ '+r2[8]+(isExit(s.ops)?', '+s.ops[0].toLowerCase()+' registrada':out?' vendido':' salvo'))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}

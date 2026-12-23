@@ -100,6 +100,24 @@ ctx.VOLTA=run("bringBack(find('4530'))")
 assert.equal(off('4530'),null);run('home()');assert.equal(total(),9);assert(run('sessions[0].ops[0]')==='Cadastro')
 next('Venda',null,'2026-12-24');read('4521');assert.equal(alerta(),'');set({'Destino da venda':'Leilão'});run('confirmRow()');assert.equal(off('4521').info,'Leilão');run('finish()')
 next('Pesagem',null,'2026-12-20');read('4521');assert.equal(alerta(),'');run('notThis()');assert.equal(run('pastBox(find("4521"))').includes('conta de novo no rebanho'),true)
+// Venda dentro da pesagem: escolhida uma vez, o animal sai com o peso da balança.
+const val=k=>el('v'+names().indexOf(k)).value,sale=(v,d,c)=>{run('prepare()');run("pickSale('"+v+"')");el('saleDest').value=d||'';el('saleBuyer').value=c||'';el('prLot').value=S().filters[59]||'';run('beginWork()')}
+open(['Pesagem']);assert.equal(names().includes('Venda'),false);read('3087');assert.doesNotMatch(el('result').innerHTML,/Vendido/);run('notThis()')
+sale('ALGUNS','Abate','Frigorífico A');assert.deepEqual(names(),['Peso (kg)','Venda','Destino da venda','Comprador','Porteira','Observação'])
+read('3087');assert.match(el('result').innerHTML,/class="br brAnimal solo"/);assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'400'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');run('confirmRow()');assert.equal(off('3087'),null);assert.equal(rec().values.Comprador,'');assert.deepEqual(rec().issues,[])
+read('3104');assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'430,5',Venda:'SIM'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar venda');run('confirmRow()');assert.match(el('brSaved').innerHTML,/3104 vendido/);assert.equal(off('3104').info,'Abate · Frigorífico A · 430,5 kg');assert.equal(count(),'2 de 6')
+read('0308');set({'Peso (kg)':'469.5',Venda:'SIM',Comprador:'Fazenda B'});run('confirmRow()');read('3082');assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'',Venda:'SIM',Comprador:'Fazenda B'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem peso');run('confirmRow(true)');assert.deepEqual(rec().issues,['Peso (kg)'])
+run('summary(0)');assert.match(el('app').innerHTML,/<span>Vendidos<\/span><b>3 animais · 900 kg · média 450 kg · 1 sem peso/);assert.match(el('app').innerHTML,/<span>Fazenda B<\/span><b>2 animais · 469,5 kg/);assert.match(el('app').innerHTML,/<span>Faltam no grupo<\/span><b>2</)
+// Engano: reabrir e marcar Fica devolve o animal. Desligar a venda na sessão não apaga quem já foi.
+run('work()');read('3104');assert.equal(alerta(),'');assert.equal(val('Venda'),'SIM');set({Venda:'NÃO'});run('confirmRow()');assert.equal(off('3104'),null)
+sale('');assert.equal(off('0308').tipo,'Venda');assert.equal(names().includes('Venda'),true);read('0308');assert.equal(val('Comprador'),'Fazenda B');run('confirmRow()');assert.equal(off('0308').tipo,'Venda')
+run('finish();home()');assert.equal(total(),8)
+// Todos vendidos: já vem marcado. Destino informado depois completa quem ficou sem.
+open(['Pesagem']);sale('TODOS');read('3087');assert.equal(val('Venda'),'SIM');set({'Peso (kg)':'400'});run('confirmRow()');assert.deepEqual(rec().issues,['Destino da venda']);run('summary(0)');assert.match(el('app').innerHTML,/Completar o destino da venda/)
+sale('TODOS','Leilão','C');assert.deepEqual(rec().issues,[]);assert.equal(off('3087').info,'Leilão · C · 400 kg');assert.equal(S().expected,6)
+open(['Desmama']);sale('ALGUNS');read('4521');act('Manter');assert(names().includes('Venda'));open(['Pesagem','ECC']);sale('ALGUNS');read('3087');set({'Peso (kg)':'400',ECC:'3.00',Venda:'SIM'});run('confirmRow()');assert.equal(off('3087').tipo,'Venda')
+open(['IATF']);assert.equal(run('canSell(sessions[0])'),false);assert.equal(run('saleFacts(sessions[0])'),'')
+
 // Peso fora do normal avisa no botão, salva e fica para conferir.
 open(['Pesagem']);read('3087');set({'Peso (kg)':'2558'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar com 2.558 kg');assert.match(el('dgSave').className,/pend/);run('confirmRow()');assert.deepEqual(rec().issues,['Conferir Peso (kg)'])
 read('3104');set({'Peso (kg)':'1300'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');run('confirmRow()');assert.deepEqual(rec().issues,[])
