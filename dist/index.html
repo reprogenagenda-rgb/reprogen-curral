@@ -339,7 +339,7 @@ function home(){
  if(!leave())return;
  var s=sessions[0],ongoing=s&&!s.end;
  show('home',toolsBar()+'<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.length],['Fêmeas',counts[1]['FÊMEA']],['Machos',counts[1].MACHO]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
- btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
+ btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s)+' de '+shortDay(s.date))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
  btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha completa e edite o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
@@ -558,6 +558,19 @@ function historyPage(){
  if(!leave())return;
  show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div class="panel">'+(sessions.map(function(s,i){return isRegistry(s)?'':btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+registryLog()+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
 }
+function shortDay(d){return d.split('-').reverse().slice(0,2).join('/')}
+// Sessão ainda aberta só existe neste aparelho: a data pode ser corrigida e o teste, apagado.
+function openTools(s){return s.end?'':'<details><summary>Corrigir a data ou apagar a sessão</summary><label>Data do manejo<input id="sDate" type="date" value="'+esc(s.date)+'"></label>'+btn('Salvar a data','saveDate()')+btn('Apagar esta sessão','dropSession()','danger')+'</details>'}
+function saveDate(){
+ var d=$('sDate').value,old=sessions[0].date;if(!d||d===old||sessions[0].end)return
+ var next=JSON.parse(JSON.stringify(sessions));next[0].date=d;(next[0].ident||[]).forEach(function(e){if(e.date===old)e.date=d})
+ if(put(next)){undoData=null;rebuild();summary(0)}
+}
+function dropSession(){
+ var s=sessions[0],n=s.records.length;if(s.end)return
+ if(!confirm('Apagar esta sessão? '+(n?num(n)+(n>1?' animais registrados':' animal registrado')+' nela e as mudanças de cadastro feitas nela saem deste aparelho. ':'')+'Não dá para desfazer.'))return
+ if(put(sessions.slice(1))){dirty=false;undoData=null;rebuild();home()}
+}
 function summary(i){
  if(!leave())return;
  var s=sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
@@ -566,7 +579,7 @@ function summary(i){
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
- pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+ pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+openTools(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 // Quem ainda não passou no manejo aberto.
 function missingList(s){
@@ -1050,13 +1063,14 @@ function prepare(){
  if(s.ops.includes('IATF'))pickGnrh(g.gnrh||'')
 }
 function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
-// GnRH na IATF: escolhido uma vez para o lote. '' pergunta em cada animal.
-const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Uma a uma','Você marca em cada animal.']]
+// GnRH na IATF: escolhido uma vez para o lote. '' repete o animal anterior.
+const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Igual à anterior','Marque na primeira. As próximas já vêm iguais.']]
 function gnrhBox(){return '<div class="brAsk"><span class="brLab">GnRH na hora da IATF</span><div class="brPicks c3">'+gnrhWays.map(([v,t])=>'<button type="button" id="gnrh-'+v+'" onclick="pickGnrh(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="gnrhNote"></p>'}
 function pickGnrh(v){prepare.gnrh=v;for(const [k,,d] of gnrhWays){$('gnrh-'+k).setAttribute('aria-pressed',String(k===v));if(k===v)$('gnrhNote').textContent=d}}
+function gnrhOf(cio){return {'CIO':'NÃO','NÃO CIO':'SIM'}[cio]||''}
 function gnrhByCio(s,k){
  const names=fieldNames(s),e=k==='Cio'&&s.guia?.gnrh==='SEMCIO'&&$('v'+names.indexOf('GnRH'))
- if(e)e.value={'CIO':'NÃO','NÃO CIO':'SIM'}[$('v'+names.indexOf('Cio')).value]||''
+ if(e)e.value=gnrhOf($('v'+names.indexOf('Cio')).value)
 }
 function gnrhFacts(s){
  if(!s.ops.includes('IATF')||!s.records.length)return ''
@@ -1112,7 +1126,7 @@ function work(msg){
  if(!s.guia)return prepare()
  dirty=false;active=null;ask=null
  const L=activeLot(s)
- show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
+ show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(s.date===localDay()?'':' de '+shortDay(s.date))+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
  '<div class="brBox" onclick="focusQ()"><div id="brSaved"></div><div id="brBig" class="num" aria-hidden="true"></div><div id="brHint" role="status"></div><input id="q" inputmode="none" aria-label="Número do animal" autocomplete="off" autocapitalize="characters" enterkeyhint="go" oninput="typed()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();search()}"></div>'+
  '<div id="brHits" role="group" aria-label="Números parecidos" hidden></div>'+
  '<div class="brKeys">'+['1','2','3','4','5','6','7','8','9','ABC','0','⌫'].map(k=>'<button type="button" data-k="'+k+'" aria-label="'+({ABC:'Letras','⌫':'Apagar'}[k]||k)+'" onpointerdown="event.preventDefault()" onclick="tapKey(\''+k+'\')">'+k+'</button>').join('')+'</div>'+
@@ -1448,7 +1462,11 @@ function form(j){
  if(groupOf[k]||['Destino','Dia da ressinc'].includes(k))v=last?.values[k]||''
  if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
  }
- if(fresh&&k==='GnRH'&&s.guia?.gnrh==='SIM')v='SIM'
+ // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.
+ if(fresh&&s.ops.includes('IATF')&&(k==='Cio'||k==='GnRH')){
+  const way=k==='GnRH'?s.guia?.gnrh:''
+  v=way==='SIM'?'SIM':way==='SEMCIO'?gnrhOf(last?.values.Cio):last?.values[k]||''
+ }
  if(fresh&&k==='Último parto'){
  v=r[69]||''
  const latest=sessions.filter(x=>x.date<=s.date&&x.ops.includes('Parto')&&x.records.some(z=>key(nowOf(z).id)===key(r[8]))).map(x=>x.date).sort().at(-1)

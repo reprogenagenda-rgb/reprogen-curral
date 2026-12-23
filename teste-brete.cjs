@@ -176,7 +176,19 @@ open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar')
  read('3104');tap('GnRH','NÃO');set(ia);run('confirmRow()');assert.equal(rec().values.GnRH,'NÃO');read('3104');assert.equal(G(),'NÃO');run('notThis()')
  read('0308');assert.equal(G(),'SIM');run('notThis()');run('summary(0)');assert.match(el('app').innerHTML,/GnRH na IATF<\/span><b>1 com · 1 sem</)
  start('SEMCIO');read('3087');assert.equal(G(),'');tap('Cio','NÃO CIO');assert.equal(G(),'SIM');tap('Cio','CIO');assert.equal(G(),'NÃO');tap('Cio','NA');assert.equal(G(),'');tap('GnRH','SIM');assert.equal(G(),'SIM');run('notThis()')
- start('');read('3087');tap('Cio','NÃO CIO');assert.equal(G(),'');run('notThis()')
+ run("confirmRow(true)");read('3104');const C=()=>el('v'+names().indexOf('Cio')).value
+ run('notThis()');start('SEMCIO');read('3087');tap('Cio','NÃO CIO');set(ia);run('confirmRow()');read('3104');assert.equal(C(),'NÃO CIO');assert.equal(G(),'SIM');tap('Cio','CIO');assert.equal(G(),'NÃO');run('confirmRow()');read('0308');assert.equal(C(),'CIO');assert.equal(G(),'NÃO');run('notThis()')
+ // Repete o anterior; quem muda passa a valer para o próximo; observação não repete; correção mantém o que foi gravado.
+ start('');read('3087');assert.equal(C()+G(),'');tap('Cio','NA');assert.equal(G(),'');tap('GnRH','SIM');set({...ia,Partida:'7','Observação':'manca'});run('confirmRow()')
+ read('3104');assert.equal(C(),'NA');assert.equal(G(),'SIM');for(const [k,v] of Object.entries({...ia,Partida:'7','Observação':'',Porteira:''}))assert.equal(el('v'+names().indexOf(k)).value,v,k)
+ run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');tap('Cio','CIO');tap('GnRH','NÃO');run('confirmRow()');read('0308');assert.equal(C(),'CIO');assert.equal(G(),'NÃO');run('confirmRow()')
+ read('3087');assert.equal(C(),'NA');assert.equal(G(),'SIM');run('notThis()')
+ start('SIM');read('3087');tap('GnRH','NÃO');set(ia);run('confirmRow()');read('3104');assert.equal(G(),'SIM');run('notThis()')
+ open(['ECC']);read('3087');set({ECC:'3.00'});run('confirmRow()');read('3104');assert.equal(el('v'+names().indexOf('ECC')).value,'');run('notThis()')
+ // Sessão aberta: data corrigida e sessão de teste apagada, com o cadastro de volta.
+ open(['Pesagem'],A);read('4521');act('Passar');set(base);run('confirmRow()');assert.equal(cell('4521',59),A);run('summary(0)');assert.match(el('app').innerHTML,/Corrigir a data ou apagar/)
+ el('sDate').value='2026-12-23';run('saveDate()');assert.equal(S().date,'2026-12-23');assert(S().ident.every(e=>e.date==='2026-12-23'));run('work()');assert.match(el('app').innerHTML,/Pesagem de 23\/12/);run('home()');assert.match(el('app').innerHTML,/Pesagem de 23\/12 · 1 registrados/)
+ run('dropSession()');assert.equal(run('sessions.length'),0);assert.equal(cell('4521',59),B);assert.match(el('app').innerHTML,/Iniciar manejo/)
  open(['Pesagem']);assert.equal(S().guia.gnrh,undefined);run('summary(0)');assert.doesNotMatch(el('app').innerHTML,/GnRH/)
 }
 

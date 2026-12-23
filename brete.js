@@ -63,13 +63,14 @@ function prepare(){
  if(s.ops.includes('IATF'))pickGnrh(g.gnrh||'')
 }
 function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
-// GnRH na IATF: escolhido uma vez para o lote. '' pergunta em cada animal.
-const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Uma a uma','Você marca em cada animal.']]
+// GnRH na IATF: escolhido uma vez para o lote. '' repete o animal anterior.
+const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Igual à anterior','Marque na primeira. As próximas já vêm iguais.']]
 function gnrhBox(){return '<div class="brAsk"><span class="brLab">GnRH na hora da IATF</span><div class="brPicks c3">'+gnrhWays.map(([v,t])=>'<button type="button" id="gnrh-'+v+'" onclick="pickGnrh(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="gnrhNote"></p>'}
 function pickGnrh(v){prepare.gnrh=v;for(const [k,,d] of gnrhWays){$('gnrh-'+k).setAttribute('aria-pressed',String(k===v));if(k===v)$('gnrhNote').textContent=d}}
+function gnrhOf(cio){return {'CIO':'NÃO','NÃO CIO':'SIM'}[cio]||''}
 function gnrhByCio(s,k){
  const names=fieldNames(s),e=k==='Cio'&&s.guia?.gnrh==='SEMCIO'&&$('v'+names.indexOf('GnRH'))
- if(e)e.value={'CIO':'NÃO','NÃO CIO':'SIM'}[$('v'+names.indexOf('Cio')).value]||''
+ if(e)e.value=gnrhOf($('v'+names.indexOf('Cio')).value)
 }
 function gnrhFacts(s){
  if(!s.ops.includes('IATF')||!s.records.length)return ''
@@ -125,7 +126,7 @@ function work(msg){
  if(!s.guia)return prepare()
  dirty=false;active=null;ask=null
  const L=activeLot(s)
- show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
+ show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(s.date===localDay()?'':' de '+shortDay(s.date))+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
  '<div class="brBox" onclick="focusQ()"><div id="brSaved"></div><div id="brBig" class="num" aria-hidden="true"></div><div id="brHint" role="status"></div><input id="q" inputmode="none" aria-label="Número do animal" autocomplete="off" autocapitalize="characters" enterkeyhint="go" oninput="typed()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();search()}"></div>'+
  '<div id="brHits" role="group" aria-label="Números parecidos" hidden></div>'+
  '<div class="brKeys">'+['1','2','3','4','5','6','7','8','9','ABC','0','⌫'].map(k=>'<button type="button" data-k="'+k+'" aria-label="'+({ABC:'Letras','⌫':'Apagar'}[k]||k)+'" onpointerdown="event.preventDefault()" onclick="tapKey(\''+k+'\')">'+k+'</button>').join('')+'</div>'+
@@ -461,7 +462,11 @@ function form(j){
  if(groupOf[k]||['Destino','Dia da ressinc'].includes(k))v=last?.values[k]||''
  if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
  }
- if(fresh&&k==='GnRH'&&s.guia?.gnrh==='SIM')v='SIM'
+ // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.
+ if(fresh&&s.ops.includes('IATF')&&(k==='Cio'||k==='GnRH')){
+  const way=k==='GnRH'?s.guia?.gnrh:''
+  v=way==='SIM'?'SIM':way==='SEMCIO'?gnrhOf(last?.values.Cio):last?.values[k]||''
+ }
  if(fresh&&k==='Último parto'){
  v=r[69]||''
  const latest=sessions.filter(x=>x.date<=s.date&&x.ops.includes('Parto')&&x.records.some(z=>key(nowOf(z).id)===key(r[8]))).map(x=>x.date).sort().at(-1)

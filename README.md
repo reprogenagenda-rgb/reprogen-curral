@@ -10,9 +10,15 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.23 · Na IATF, o animal já abre com as respostas do anterior
+
+- Touro, inseminador, partida, cio e GnRH já vêm marcados como no animal anterior. Se for igual, basta confirmar. Se mudar, o próximo segue o novo. Com o GnRH em **Em todas**, uma exceção não passa para o próximo.
+- Porteira e observação continuam em branco, porque são de cada animal. Nos outros manejos, peso, ECC, CL e resultado do DG também não se repetem.
+- A sessão aberta mostra a data quando não é de hoje. No resumo, dá para corrigir a data ou apagar a sessão enquanto ela não foi encerrada.
+
 ## Versão 1.22 · Nenhum manejo trava por falta de informação e GnRH marcado uma vez para o lote
 
-- No início da IATF, a tela pergunta como marcar o GnRH: **Em todas**, **Só sem cio** ou **Uma a uma**. Em todas, cada animal já abre com GnRH marcado. Em **Só sem cio**, a resposta do cio marca com ou sem GnRH. Nos dois casos dá para trocar no animal.
+- No início da IATF, a tela pergunta como marcar o GnRH: **Em todas**, **Só sem cio** ou **Igual à anterior**. Em todas, cada animal já abre com GnRH marcado. Em **Só sem cio**, a resposta do cio marca com ou sem GnRH. Nos dois casos dá para trocar no animal.
 - Corrigir um animal que já passou mantém o que foi gravado nele. O resumo da sessão conta quantas receberam, quantas não receberam e quantas ficaram sem marcar.
 - Nenhuma resposta é obrigatória para seguir. O botão mostra o que falta (**Confirmar sem CL e ECC**) e um toque salva. O que faltou fica nas pendências da sessão e pode ser completado depois. O Enter do teclado ou do bastão não salva animal incompleto.
 - A sessão começa mesmo sem o responsável, que vem preenchido com o do último manejo do aparelho.
