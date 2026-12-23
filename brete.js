@@ -115,7 +115,7 @@ function work(msg){
  '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
  gateMsg='';$('q').value=''
  if(msg)$('feedback').textContent=msg
- $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,''))+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
+ $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,'')).replace(/ · (Fica pendente.*)/,'<small>$1</small>')+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
  paintGate();focusQ()
 }
 function focusQ(){const q=$('q');if(q?.focus)q.focus({preventScroll:true})}
@@ -132,7 +132,7 @@ function paintGate(){
  $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':more>0?'Mais '+num(more)+' parecido'+(more>1?'s':''):'')
  $('brHint').className=gateMsg?'bad':''
  if(q)$('brSaved').innerHTML=''
- $('brGo').className='brMain'+(ok?' ready':'');$('brGo').textContent=linking?'Ligar e continuar':'Continuar'
+ $('brGo').className='brMain'+(ok?' ready':' long');$('brGo').textContent=ok?linking?'Ligar e continuar':'Continuar':chip?'Leia o chip':linking||renaming||!s.records.length?'Digite o número':'Digite o próximo número'
 }
 function typed(){gateMsg='';paintGate()}
 // Parecidos enquanto digita: um toque abre o animal sem terminar o número.
@@ -279,7 +279,7 @@ function startNew(id,code){
 function enter(j,opt={}){
  const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
  active=j;dirty=false
- ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,skip:false}
+ ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null}
  if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
  if(L&&!rec&&!opt.sel&&j>=0&&key(casa)!==key(L.name)){
   const rule=guide(s).regras[key(casa)||'+sem']
@@ -397,7 +397,7 @@ function picks(n,k,opts,v,cls,label){
  return '<div class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(label||k)+'</span><div class="brPicks '+cls+'">'+opts.map(([val,txt])=>'<button type="button" data-n="'+n+'" data-v="'+esc(val)+'" aria-pressed="'+(val===v)+'" onclick="pickV(this)">'+esc(txt||val)+'</button>').join('')+'</div><input type="hidden" id="v'+n+'" value="'+esc(v)+'"></div>'
 }
 function pickV(b){
- const e=$('v'+b.dataset.n);e.value=e.value===b.dataset.v?'':b.dataset.v;dirty=true;ask.skip=false
+ const e=$('v'+b.dataset.n);e.value=e.value===b.dataset.v?'':b.dataset.v;dirty=true
  gnrhByCio(sessions[0],fieldNames(sessions[0])[b.dataset.n])
  e.dispatchEvent(new Event('change',{bubbles:true}));syncPicks();paintOk()
 }
@@ -412,10 +412,10 @@ function eccAsk(n,v){
 }
 function weightAsk(n,k,v,r,solo){
  const last=k==='Peso (kg)'&&r[51]?'Último '+esc(r[51])+' kg':''
- return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="ask.skip=false;paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
+ return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
  (solo?'<div class="brKeys">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>'<button type="button" aria-label="'+({',':'Vírgula','⌫':'Apagar'}[x]||x)+'" onpointerdown="event.preventDefault()" onclick="tapKg('+n+',\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+'</div>'
 }
-function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;ask.skip=false;paintOk();e.focus({preventScroll:true})}
+function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;paintOk();e.focus({preventScroll:true})}
 var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada']
 var askLabels={'Ciclicidade':'Ciclicidade','Dia da ressinc':'Dia da ressincronização','Ciclicidade DG':'Está ciclando?','Fase estimada':'Fase estimada da gestação'}
 var askTexts={'Ciclicidade':{'Cíclica':'Com CL','Anestro':'Sem CL'},'Cio':{'CIO':'Com cio','NÃO CIO':'Sem cio','NA':'Não avaliado'},'GnRH':{'SIM':'Com GnRH','NÃO':'Sem GnRH'},'Dispositivo retirado':{'SIM':'Retirado','NÃO':'Não retirado'},'Ciclicidade DG':{'SIM':'Ciclando','NÃO':'Sem ciclar'}}
@@ -473,7 +473,7 @@ function form(j){
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure?links:'')+
  (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
- '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow()">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
+ '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
@@ -487,24 +487,23 @@ function animalFacts(s,r,j){
 }
 function toggleMore(on){$('capture').classList?.toggle('more',on);window.scrollTo(0,0)}
 
-// O botão diz o que falta. D0 exige CL e ECC. Nos demais, um segundo toque salva com pendência.
+// Nada bloqueia: o botão diz o que falta e salva assim mesmo. O que faltou vira pendência da sessão.
 function lacking(){
- const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),implant=implantOn(s)
- const hard=[],soft=[],need=(k,t,list)=>{if(v(k)==='')list.push(t)}
- if(dg)need('Resultado','o resultado',combo?hard:soft)
- if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','a ciclicidade',soft)
- if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','a origem da prenhez',soft)
- if(s.ops.includes('D0')&&(!combo||implant)){need('Ciclicidade','CL',hard);need('ECC','ECC',hard)}
- else if(s.ops.includes('ECC'))need('ECC','ECC',soft)
- for(const [k,t] of [['Peso (kg)','o peso'],['Dispositivo retirado','a retirada'],['Dia da ressinc','o dia da ressinc'],['Touro','o touro'],['Inseminador','o inseminador'],['Vacina','a vacina'],['Vermífugo','o vermífugo'],['Sexo da cria','o sexo'],['Condição','a condição']])need(k,t,soft)
- return {hard,soft}
+ const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),implant=implantOn(s)
+ const miss=[],need=(k,t)=>{if(v(k)==='')miss.push(t)}
+ if(dg)need('Resultado','resultado')
+ if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
+ if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','origem da prenhez')
+ if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
+ else if(s.ops.includes('ECC'))need('ECC','ECC')
+ for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição']])need(k,t)
+ return miss
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
- const s=sessions[0],m=lacking(),miss=m.hard.concat(m.soft),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
- const pend=!m.hard.length&&ask.skip&&miss.length
- b.className='brMain'+(miss.length?pend?' pend':'':' ready')+(ask.j<0||implant||pend||miss.length?' long':'')
- b.textContent=pend?'Salvar com pendência':miss.length?'Falta '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):ask.j<0?'Cadastrar e confirmar':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
+ b.className='brMain'+(miss.length?' pend':' ready')+(ask.j<0||implant||miss.length?' long':'')
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):ask.j<0?'Cadastrar e confirmar':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  fitAnimal()
 }
@@ -516,13 +515,9 @@ function fitAnimal(){
  const col=document.querySelector('.brMainCol'),over=innerWidth<900?document.documentElement.scrollHeight-innerHeight:col.scrollHeight-col.clientHeight
  if(over>0)h.style.fontSize=Math.max(68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
 }
-function confirmRow(){
- const m=lacking()
- if(m.hard.length||m.soft.length&&!ask.skip){
-  if(!m.hard.length)ask.skip=true
-  paintOk();const f=$('capture').querySelector?.('details.brCard[open] input,.brKg input');if(f&&!m.hard.length)f.focus({preventScroll:true})
-  return
- }
+// O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
+function confirmRow(tap){
+ if(!tap&&lacking().length){paintOk();document.activeElement?.blur?.();return}
  saveRow()
 }
 function commonType(r){const n={};for(const x of rows)if(x[13]&&key(x[1])===key(r[1]))n[x[13]]=(n[x[13]]||0)+1;return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||null}
@@ -559,15 +554,13 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
- if(combo&&!fieldEl(s,'Resultado').value){alert('Selecione o resultado do DG.');return}
  fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
  if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)'].indexOf(k)<0)issues.push(k)
- if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5)))issues.push('Conferir '+k)
+ if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5||!Number.isInteger(num*4))))issues.push('Conferir '+k)
  if(k==='Resultado'&&!v)values[k]='SDG'
  if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
  })
  if(s.ops.includes('D0')&&(!combo||implant)){
- if(!values.Ciclicidade||!values.ECC||!(Number(values.ECC.replace(',','.'))>=1&&Number(values.ECC.replace(',','.'))<=5&&Number.isInteger(Number(values.ECC.replace(',','.'))*4))){alert('Confira o ECC de 1 a 5 em passos de 0,25 e a ciclicidade.');return}
  if(values['Indução']!=='SIM')values['Protocolo de indução']=''
  else if(!values['Protocolo de indução'])issues.push('Protocolo de indução')
  if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
@@ -625,7 +618,7 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto'))rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Conferir '+check.join(', '):''))
+  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.join(', '):''))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}

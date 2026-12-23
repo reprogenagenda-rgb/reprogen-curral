@@ -58,14 +58,21 @@ run('setWay("chip")');assert.equal(run('undoReady()'),false)
 read(chip(4521));assert.equal(alerta(),'');assert.match(notes(),/Já passou neste manejo/);set({'Peso (kg)':'333'});run('confirmRow()');assert.equal(run('sessions[0].records.length'),3);assert.equal(run("sessions[0].records[0].values['Peso (kg)']"),'333')
 run('summary(0)');assert.match(el('app').innerHTML,/Ainda não passaram · 6/);assert.match(el('app').innerHTML,/De outro lote/);run('work()')
 
-open(['DG 30–60']);el('dgPast').dataset={};read('3087');set({Resultado:'0 · Vazia','Ciclicidade DG':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Falta a ciclicidade');set({'Ciclicidade DG':'SIM'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar')
-// Falta de resposta: primeiro avisa, depois salva com pendência. No D0 não salva.
-open(['Pesagem']);read('3087');set({'Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Falta o peso');run('confirmRow()');assert.equal(run('sessions[0].records.length'),0);assert.equal(el('dgSave').textContent,'Salvar com pendência');run('confirmRow()');assert.deepEqual(rec().issues,['Peso (kg)'])
+open(['DG 30–60']);el('dgPast').dataset={};read('3087');set({Resultado:'0 · Vazia','Ciclicidade DG':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem ciclicidade');set({'Ciclicidade DG':'SIM'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar')
+// Nada bloqueia: o botão diz o que falta e um toque salva com pendência. O Enter não salva incompleto.
+open(['Pesagem']);read('3087');set({'Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem peso');assert.match(el('dgSave').className,/pend/);run('confirmRow()');assert.equal(run('sessions[0].records.length'),0);run('confirmRow(true)');assert.deepEqual(rec().issues,['Peso (kg)']);assert.match(el('brSaved').innerHTML,/3087 salvo<small>Fica pendente: Peso/);assert.equal(el('brGo').textContent,'Digite o próximo número')
+for(const [o,a] of Object.entries(answer)){
+ open([o],A,o==='D0'?{'Lote IATF':A,'Uso do dispositivo':'Monodose',Categoria:'Multípara'}:undefined);if(o==='IATF')el('v0Source').dataset={};el('dgPast').dataset={}
+ read('3087');set(Object.fromEntries(names().map(k=>[k,''])));run('confirmRow(true)');assert.equal(run('sessions[0].records.length'),1,o+' vazio');assert.equal(rec().id,'3087',o)
+ run('finish()');assert(S().end,o)
+}
+open(['DG 30–60','D0'],A);el('dgPast').dataset={};el('withD0').value='0';read('3087');set({Resultado:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem resultado');run('confirmRow(true)');assert.equal(rec().values.Resultado,'SDG');assert.equal(rec().newD0,false)
+run("finish();home();setup();toggle(0)");assert.match(el('app').innerHTML,/id="team"[^>]*value="T"/);el('team').value='';el('date').value='';run('start()');assert.equal(S().team,'Não informado');assert.match(S().date,/^\d{4}-\d\d-\d\d$/)
 
 // D0: implante segue o anterior, categoria e raça vêm do cadastro.
 const D={'Lote IATF':A,Protocolo:'5P',Fabricante:'Z','Uso do dispositivo':'Monodose',Categoria:'Multípara','Raça':'','Indução':'NÃO','Ordem IATF':'IATF1'},ok={Ciclicidade:'Cíclica',ECC:'3.00'}
 open(['D0'],A,D)
-read('3087');assert.deepEqual(strip(),{cat:'Multípara',raca:'NELORE',impl:'Monodose'});set({Ciclicidade:'',ECC:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Falta CL e ECC');run('confirmRow();confirmRow()');assert.equal(run('sessions[0].records.length'),0)
+read('3087');assert.deepEqual(strip(),{cat:'Multípara',raca:'NELORE',impl:'Monodose'});set({Ciclicidade:'',ECC:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem CL e ECC');run('confirmRow();confirmRow()');assert.equal(run('sessions[0].records.length'),0);run('confirmRow(true)');assert(rec().issues.includes('ECC')&&rec().issues.includes('Ciclicidade'));run('undoLast()');load()
 set(ok);run("choosePick('impl','Usado2x')");run('confirmRow()');assert.equal(rec().values['Uso do dispositivo'],'Usado2x');assert.equal(rec().values.Protocolo,'5P');assert.equal(S().ident,undefined)
 read('3104');assert.deepEqual(strip(),{cat:'Primípara',raca:'NELORE',impl:'Usado2x*'});assert.match(notes(),/Implante segue Usado 2x/);run("choosePick('cat','Secundípara')");set(ok);run('confirmRow()')
 assert.equal(rec().values.Categoria,'Secundípara');assert.equal(cell('3104',13),'Secundípara');assert.equal(rec().values['Uso do dispositivo'],'Usado2x')

@@ -245,7 +245,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 #brBig.wait{flex-direction:column;font:700 31px/1.15 Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:0}#brBig.wait svg{width:82px;height:82px;color:var(--g)}
 #brHint{min-height:24px;padding:0 14px;color:var(--muted);text-align:center;font-weight:500}#brHint.bad{color:var(--g);font-weight:700;font-size:20px}
 #brSaved{position:absolute;top:10px;left:10px;right:10px;z-index:1;display:flex;justify-content:center}
-.brOk{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 16px;border-radius:14px;background:#12382a;color:#8df0c4;font-size:17px;font-weight:600}.brOk span{padding:9px 10px 9px 0;overflow-wrap:anywhere}.brOk button{width:auto;min-height:44px;flex:none;border:0;border-radius:10px;background:#1b4d3a;color:#fff;font-size:17px;padding:0 14px}
+.brOk{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 16px;border-radius:14px;background:#12382a;color:#8df0c4;font-size:17px;font-weight:600}.brOk span{padding:9px 10px 9px 0;overflow-wrap:anywhere}.brOk small{display:block;margin-top:2px;font-size:15px;font-weight:500;color:#c9e8da}.brOk button{width:auto;min-height:44px;flex:none;border:0;border-radius:10px;background:#1b4d3a;color:#fff;font-size:17px;padding:0 14px}
 #gate.typing .brBox{min-height:88px;gap:0}#gate.typing #brBig{font-size:min(20vw,11vh);font-size:clamp(56px,calc(var(--v)*12.5),112px);font-size:min(calc(84cqw / (var(--n,4) * .46)),clamp(56px,calc(var(--v)*12.5),112px));line-height:.86}#gate.typing #brHint{min-height:20px;font-size:16px}#gate.typing #brHint.bad{font-size:18px}
 #brHits{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:58px;gap:8px;min-height:124px;align-content:start}#brHits p{grid-column:1/-1;margin:0;align-self:center;text-align:center;font-size:18px;font-weight:600;color:var(--muted)}
 #brHits button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0;padding:2px 8px;border:2px solid #3b444e;border-radius:16px;background:#1f252c}#brHits b{font-size:31px;line-height:.92;letter-spacing:0;white-space:nowrap}#brHits b i{font-style:normal;color:var(--g)}#brHits .long b{font-size:23px}
@@ -298,7 +298,8 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
  .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
  .brStart .brWays{grid-template-columns:1fr 1fr}
 }
-@media(max-width:359px){.brMode button{font-size:16px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}
+@media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}}
+@media(max-width:359px){.brMode button{font-size:15px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}
 body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
 .central #app{max-width:none;padding:22px 3%}
 .central .desk *{min-width:0;overflow-wrap:anywhere}
@@ -672,7 +673,7 @@ function serviceFields(){
 function setup(){
  if(sessions.length&&!sessions[0].end)return work();
  filters={};selection=[];
- show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
+ show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
 }
 function toggle(j){var idx=selection.indexOf(j);
  if(idx<0&&(j===2||j===3)&&selection.indexOf(5-j)>=0)toggle(5-j);
@@ -686,10 +687,11 @@ function preview(){
   else if(!$('f65'))slot.innerHTML=filterFields([65])
  }
  if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var n=rows.filter(function(r){return inside(r,filters)}).length;$('expected').textContent=num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
+// O responsável repete o do último manejo deste aparelho.
+function lastTeam(){var s=sessions.find(function(x){return !isRegistry(x)&&x.team&&x.team!=='Não informado'});return s?s.team:''}
 function start(){
  if(page!=='setup'||$('start').disabled)return;
- if(!$('date').value||!$('team').value.trim()){$('warning').textContent='Preencha a data e o responsável pela sessão.';return}
- var s={envio:crypto.randomUUID(),base:activeBase,date:$('date').value,team:$('team').value.trim(),farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)}).length,records:[]}
+ var s={envio:crypto.randomUUID(),base:activeBase,date:$('date').value||localDay(),team:$('team').value.trim()||'Não informado',farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)}).length,records:[]}
  if(isDiagnosis(s.ops)&&s.ops.includes('D0')&&s.ops.length>2){$('warning').textContent='Use DG + D0 sem outras atividades nesta sessão.';return}
  if(s.ops.filter(k=>['D0','Retirada','IATF'].includes(k)).length>1||s.ops.includes('IATF')&&s.ops.some(k=>k.startsWith('DG'))){$('warning').textContent='Registre as etapas em sessões separadas para preservar cada data.';return}
  if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
@@ -1246,7 +1248,7 @@ function work(msg){
  '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
  gateMsg='';$('q').value=''
  if(msg)$('feedback').textContent=msg
- $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,''))+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
+ $('brSaved').innerHTML=msg?'<div class="brOk"><span>'+esc(msg.replace(/^✓ /,'')).replace(/ · (Fica pendente.*)/,'<small>$1</small>')+'</span>'+(undoReady()?btn('Desfazer','undoLast()'):'')+'</div>':''
  paintGate();focusQ()
 }
 function focusQ(){const q=$('q');if(q?.focus)q.focus({preventScroll:true})}
@@ -1263,7 +1265,7 @@ function paintGate(){
  $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':more>0?'Mais '+num(more)+' parecido'+(more>1?'s':''):'')
  $('brHint').className=gateMsg?'bad':''
  if(q)$('brSaved').innerHTML=''
- $('brGo').className='brMain'+(ok?' ready':'');$('brGo').textContent=linking?'Ligar e continuar':'Continuar'
+ $('brGo').className='brMain'+(ok?' ready':' long');$('brGo').textContent=ok?linking?'Ligar e continuar':'Continuar':chip?'Leia o chip':linking||renaming||!s.records.length?'Digite o número':'Digite o próximo número'
 }
 function typed(){gateMsg='';paintGate()}
 // Parecidos enquanto digita: um toque abre o animal sem terminar o número.
@@ -1410,7 +1412,7 @@ function startNew(id,code){
 function enter(j,opt={}){
  const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
  active=j;dirty=false
- ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,skip:false}
+ ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null}
  if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
  if(L&&!rec&&!opt.sel&&j>=0&&key(casa)!==key(L.name)){
   const rule=guide(s).regras[key(casa)||'+sem']
@@ -1528,7 +1530,7 @@ function picks(n,k,opts,v,cls,label){
  return '<div class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(label||k)+'</span><div class="brPicks '+cls+'">'+opts.map(([val,txt])=>'<button type="button" data-n="'+n+'" data-v="'+esc(val)+'" aria-pressed="'+(val===v)+'" onclick="pickV(this)">'+esc(txt||val)+'</button>').join('')+'</div><input type="hidden" id="v'+n+'" value="'+esc(v)+'"></div>'
 }
 function pickV(b){
- const e=$('v'+b.dataset.n);e.value=e.value===b.dataset.v?'':b.dataset.v;dirty=true;ask.skip=false
+ const e=$('v'+b.dataset.n);e.value=e.value===b.dataset.v?'':b.dataset.v;dirty=true
  gnrhByCio(sessions[0],fieldNames(sessions[0])[b.dataset.n])
  e.dispatchEvent(new Event('change',{bubbles:true}));syncPicks();paintOk()
 }
@@ -1543,10 +1545,10 @@ function eccAsk(n,v){
 }
 function weightAsk(n,k,v,r,solo){
  const last=k==='Peso (kg)'&&r[51]?'Último '+esc(r[51])+' kg':''
- return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="ask.skip=false;paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
+ return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
  (solo?'<div class="brKeys">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>'<button type="button" aria-label="'+({',':'Vírgula','⌫':'Apagar'}[x]||x)+'" onpointerdown="event.preventDefault()" onclick="tapKg('+n+',\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+'</div>'
 }
-function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;ask.skip=false;paintOk();e.focus({preventScroll:true})}
+function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;paintOk();e.focus({preventScroll:true})}
 var mainAsks=['Ciclicidade','ECC','Peso (kg)','Destino','Cio','GnRH','Dia da ressinc','Dispositivo retirado','Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto','Fase estimada']
 var askLabels={'Ciclicidade':'Ciclicidade','Dia da ressinc':'Dia da ressincronização','Ciclicidade DG':'Está ciclando?','Fase estimada':'Fase estimada da gestação'}
 var askTexts={'Ciclicidade':{'Cíclica':'Com CL','Anestro':'Sem CL'},'Cio':{'CIO':'Com cio','NÃO CIO':'Sem cio','NA':'Não avaliado'},'GnRH':{'SIM':'Com GnRH','NÃO':'Sem GnRH'},'Dispositivo retirado':{'SIM':'Retirado','NÃO':'Não retirado'},'Ciclicidade DG':{'SIM':'Ciclando','NÃO':'Sem ciclar'}}
@@ -1604,7 +1606,7 @@ function form(j){
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure?links:'')+
  (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
- '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow()">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
+ '<div class="brFoot"><button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
@@ -1618,24 +1620,23 @@ function animalFacts(s,r,j){
 }
 function toggleMore(on){$('capture').classList?.toggle('more',on);window.scrollTo(0,0)}
 
-// O botão diz o que falta. D0 exige CL e ECC. Nos demais, um segundo toque salva com pendência.
+// Nada bloqueia: o botão diz o que falta e salva assim mesmo. O que faltou vira pendência da sessão.
 function lacking(){
- const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),implant=implantOn(s)
- const hard=[],soft=[],need=(k,t,list)=>{if(v(k)==='')list.push(t)}
- if(dg)need('Resultado','o resultado',combo?hard:soft)
- if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','a ciclicidade',soft)
- if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','a origem da prenhez',soft)
- if(s.ops.includes('D0')&&(!combo||implant)){need('Ciclicidade','CL',hard);need('ECC','ECC',hard)}
- else if(s.ops.includes('ECC'))need('ECC','ECC',soft)
- for(const [k,t] of [['Peso (kg)','o peso'],['Dispositivo retirado','a retirada'],['Dia da ressinc','o dia da ressinc'],['Touro','o touro'],['Inseminador','o inseminador'],['Vacina','a vacina'],['Vermífugo','o vermífugo'],['Sexo da cria','o sexo'],['Condição','a condição']])need(k,t,soft)
- return {hard,soft}
+ const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),implant=implantOn(s)
+ const miss=[],need=(k,t)=>{if(v(k)==='')miss.push(t)}
+ if(dg)need('Resultado','resultado')
+ if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
+ if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','origem da prenhez')
+ if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
+ else if(s.ops.includes('ECC'))need('ECC','ECC')
+ for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição']])need(k,t)
+ return miss
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
- const s=sessions[0],m=lacking(),miss=m.hard.concat(m.soft),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
- const pend=!m.hard.length&&ask.skip&&miss.length
- b.className='brMain'+(miss.length?pend?' pend':'':' ready')+(ask.j<0||implant||pend||miss.length?' long':'')
- b.textContent=pend?'Salvar com pendência':miss.length?'Falta '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):ask.j<0?'Cadastrar e confirmar':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
+ b.className='brMain'+(miss.length?' pend':' ready')+(ask.j<0||implant||miss.length?' long':'')
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):ask.j<0?'Cadastrar e confirmar':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  fitAnimal()
 }
@@ -1647,13 +1648,9 @@ function fitAnimal(){
  const col=document.querySelector('.brMainCol'),over=innerWidth<900?document.documentElement.scrollHeight-innerHeight:col.scrollHeight-col.clientHeight
  if(over>0)h.style.fontSize=Math.max(68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
 }
-function confirmRow(){
- const m=lacking()
- if(m.hard.length||m.soft.length&&!ask.skip){
-  if(!m.hard.length)ask.skip=true
-  paintOk();const f=$('capture').querySelector?.('details.brCard[open] input,.brKg input');if(f&&!m.hard.length)f.focus({preventScroll:true})
-  return
- }
+// O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
+function confirmRow(tap){
+ if(!tap&&lacking().length){paintOk();document.activeElement?.blur?.();return}
  saveRow()
 }
 function commonType(r){const n={};for(const x of rows)if(x[13]&&key(x[1])===key(r[1]))n[x[13]]=(n[x[13]]||0)+1;return Object.entries(n).sort((a,b)=>b[1]-a[1])[0]?.[0]||null}
@@ -1690,15 +1687,13 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
- if(combo&&!fieldEl(s,'Resultado').value){alert('Selecione o resultado do DG.');return}
  fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim(),num=Number(v.replace(',','.'));values[k]=v
  if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)'].indexOf(k)<0)issues.push(k)
- if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5)))issues.push('Conferir '+k)
+ if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||k==='ECC'&&(num<1||num>5||!Number.isInteger(num*4))))issues.push('Conferir '+k)
  if(k==='Resultado'&&!v)values[k]='SDG'
  if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
  })
  if(s.ops.includes('D0')&&(!combo||implant)){
- if(!values.Ciclicidade||!values.ECC||!(Number(values.ECC.replace(',','.'))>=1&&Number(values.ECC.replace(',','.'))<=5&&Number.isInteger(Number(values.ECC.replace(',','.'))*4))){alert('Confira o ECC de 1 a 5 em passos de 0,25 e a ciclicidade.');return}
  if(values['Indução']!=='SIM')values['Protocolo de indução']=''
  else if(!values['Protocolo de indução'])issues.push('Protocolo de indução')
  if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
@@ -1756,7 +1751,7 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto'))rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Conferir '+check.join(', '):''))
+  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.join(', '):''))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}
