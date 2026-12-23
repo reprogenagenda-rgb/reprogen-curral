@@ -118,6 +118,22 @@ run("showUpdated(find('3087'),'x')");load();assert.equal(el('v0').value,'450');a
 // DG + D0: a troca de lote vale mesmo sem novo implante.
 open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar');set({Resultado:'1 · Prenhe'});el('withD0').value='0';run('confirmRow()');assert.equal(cell('4530',59),A);assert.equal(rec().newD0,false);assert.equal(rec().values.Protocolo,undefined)
 
+// DG: touro e parto previsto (290 dias) da IATF vinculada. Vazia tira a previsão; búfala não recebe previsão de bovino.
+{
+ open(['DG 30–60']);el('dgPast').dataset={};read('3087')
+ for(const k of ['dgButtons','dgAction'])el(k).querySelectorAll=()=>[]
+ ctx.Event=class{};for(const k of ['v-1',...names().map((k,i)=>'v'+i)])Object.assign(el(k),{dispatchEvent(){},closest:()=>({})})
+ ctx.t={envio:'ia1',date:'2026-11-06'};ctx.z={values:{Touro:'BOEING'},importDG:'PRENHE'}
+ const line=()=>el('dgPast').innerHTML.replace(/<\/span><span>/g,' | ').replace(/<[^>]+>/g,'')
+ const exam=v=>{set({Resultado:v});run("$('iaRef').value='ia1';updateExam(sessions[0],{id:'3087'},t,z)");return line()}
+ assert.equal(exam(''),'46 dias da IATF de 06/11 · BOEING | DG do cadastro: prenhe · Parto em 23/08/2027')
+ assert.equal(exam('1 · Prenhe'),'46 dias da IATF de 06/11 · BOEING | DG do cadastro: prenhe · Parto em 23/08/2027')
+ assert.equal(exam('0 · Vazia'),'46 dias da IATF de 06/11 · BOEING | DG do cadastro: prenhe')
+ ctx.z={values:{}};assert.equal(exam(''),'46 dias da IATF de 06/11');assert.equal(exam('1 · Prenhe'),'46 dias da IATF de 06/11 | Parto em 23/08/2027')
+ run("rows[find('3087')][14]='MURRAH'");assert.equal(exam('1 · Prenhe'),'46 dias da IATF de 06/11');run("rows[find('3087')][14]='NELORE'")
+ ctx.t=ctx.z=undefined;assert.equal(exam('1 · Prenhe'),'');el('iaRef').value='';run('notThis()')
+}
+
 // A Central recebe a sessão e mostra o lote novo.
 ;(async()=>{
 open(['Pesagem']);read('4522');act('Passar');set(base);run('confirmRow();finish()')

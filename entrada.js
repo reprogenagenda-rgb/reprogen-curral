@@ -107,6 +107,7 @@ function chooseDG(i){
 function implantMode(on){
  $('withD0').value=on?'1':'0';dirty=true;refreshDG()
 }
+var examLine={ia:'',dg:'',due:''}
 function refreshDG(){
  const s=sessions[0],v=fieldEl(s,'Resultado').value,empty=v==='0 · Vazia',prior=$('dgPast').dataset.positive==='1'
  const show=s.ops.includes('D0')&&empty,implant=show&&$('withD0').value==='1'
@@ -117,6 +118,8 @@ function refreshDG(){
  b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
  })
  $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':''
+ const born=examLine.due&&(v?v.startsWith('1'):prior)?'Parto em '+examLine.due:''
+ $('dgPast').innerHTML=[examLine.ia,[examLine.dg,born].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')
  const final=$('dgStage').value==='final'
  const orig=fieldEl(s,'Origem da prenhez')
  if(orig)wrapOf(orig).hidden=!final||!v.startsWith('1')
@@ -132,7 +135,10 @@ function updateExam(s,r,t,z){
  $('dgPast').dataset.positive=positive?'1':'0'
  const day=d=>d.split('-').reverse().join('/')
  const days=t?Math.round((Date.parse(s.date)-Date.parse(t.date))/86400000):0
- $('dgPast').textContent=[t?days+' dias desde a IATF de '+day(t.date):'',old?'DG anterior · '+old+(previous?' · '+day(previous.date):' · ficha importada'):''].filter(Boolean).join(' • ')
+ const said=positive?'prenhe':/^(0\b|vazia|negativo)/i.test(old)?'vazia':old
+ // Gestação bovina de 290 dias, a mesma da Central. Búfala tem gestação mais longa: sem previsão aqui.
+ const due=t&&!/B[UÚ]FAL|BUBAL|MURRAH|JAFARABADI|MEDITERR|CARABAO/.test(key(r[14]||r.matrizRaca||rowAt(ask?.j??-1)?.[14]||''))?day(new Date(Date.parse(t.date)+290*864e5).toISOString().slice(0,10)):''
+ examLine={ia:t?days+' dias da IATF de '+day(t.date).slice(0,5)+(z?.values?.Touro?' · '+z.values.Touro:''):'',dg:old?'DG '+(previous?'de '+day(previous.date).slice(0,5):'do cadastro')+': '+said:'',due}
  $('dgStage').value=r.dgStage||(s.ops.includes('DG final')||previous||/^(1\b|0\b|prenhe|vazia|positivo|negativo)/i.test(old)?'final':'initial')
  const source=(z?.d0Ref||undefined)&&all.find(u=>u.envio===z.d0Ref&&u.farm===s.farm)
  const start=source&&source.records.find(x=>cycleMatch(s,r,source,x)&&hasD0(source,x))

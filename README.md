@@ -15,6 +15,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 - Digitar o final do brinco encontra o animal. Se houver só um com três ou mais algarismos, ele abre e o número inteiro aparece para conferir. Se houver vários, o aplicativo pergunta, com os do lote do manejo primeiro. O ID secundário exato também é aceito.
 - Número parecido com o de um animal do rebanho nunca vira cadastro novo sem confirmação.
 - O **Tipo** do cadastro (Reprodução, Engorda) deixa de ser trocado pela categoria. A categoria da matriz fica no histórico e volta nos manejos seguintes. Bases que já trazem categorias nesse campo continuam como antes.
+- No DG, a tela mostra os dias desde a IATF, o touro, o DG anterior e o parto previsto (290 dias, como na Central). A previsão some se o resultado for Vazia e não aparece para raças de búfalo.
 
 ## Versão 1.20 · Tela do brete em todos os manejos
 

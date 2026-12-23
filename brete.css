@@ -32,7 +32,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brMain.ready{background:var(--g);color:var(--ink)}.brMain.pend{background:#3a2c12;color:var(--g);border:2px solid var(--g)}.brMain.long{font-size:25px}
 .brWho{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .brWho h1{margin:0;font-size:min(46vw,25vh);font-size:min(calc(92cqw / (var(--n,4) * .46)),calc(var(--v)*25));line-height:.9;letter-spacing:-1px;overflow-wrap:anywhere}
-#brNotes p,#dgPast{margin:7px 0 0;font-size:19px;font-weight:600;color:var(--g)}#brNotes .ok,#dgPast.ok{color:#8df0c4;background:none;border:0;padding:0}#brNotes .bad{color:#ffb08a}#dgPast:empty{display:none}
+#brNotes p,#dgPast{margin:7px 0 0;font-size:19px;font-weight:600;color:var(--g)}#brNotes .ok,#dgPast.ok{color:#8df0c4;background:none;border:0;padding:0}#brNotes .bad{color:#ffb08a}#dgPast:empty{display:none}#dgPast span{display:block}#dgPast span+span{margin-top:1px;font-size:min(17px,4.35vw)}.tight #dgPast span+span{font-size:15px}.tight #dgPast{font-size:16px}
 .brLotBtn{display:flex;align-items:center;gap:9px;background:#171b20!important;border:2px solid #171b20!important;border-radius:14px!important;padding:6px 14px!important;text-align:left}.brLotBtn.on{border-color:var(--g)!important}.brLotBtn span{overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 .brAnimal .brTop{align-items:flex-start}
 .brMainCol{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}.brBody{display:flex;flex-direction:column;gap:10px}
@@ -47,7 +47,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 [data-k=Ciclicidade] .brLab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .brEcc{display:grid;grid-template-columns:52px 1fr;align-items:center}.brEcc .brLab{margin:0;font-size:21px;font-weight:700}.brEcc .brPicks{grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr)}.brEcc .brPicks button{min-height:56px;border-radius:14px;font-size:21px}.brEcc .others,.brEcc.rest .main{display:none}.brEcc.rest .others{display:grid}.brEcc .brPicks button:not([data-v]){font-size:18px}
 #dgButtons button{min-height:clamp(74px,calc(var(--v)*11),100px);font-size:27px;border-radius:18px}#dgButtons button.two{font-size:21px}#dgAlert{margin:8px 0 0;color:var(--g);font-weight:600}#dgAlert:empty{display:none}#dgAction{margin-top:10px}
-.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgAction .brPicks button{min-height:52px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
+.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgButtons button.two{font-size:14px}.tight #dgAction .brPicks button{min-height:52px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
 #implantBody{display:flex;flex-direction:column;gap:10px}
 .brKgBox{display:flex;align-items:baseline;gap:10px;border:2px solid #3b444e;border-radius:18px;background:#12161b;padding:2px 18px}.brKgBox:focus-within{border-color:var(--g)}.brKgBox input{border:0;background:none;padding:0;font-size:62px;line-height:1.1;min-height:74px;text-align:center;outline:0}.brKgBox span{font-size:22px;font-weight:600;color:var(--muted)}
 .brKg.solo{display:flex;flex-direction:column;gap:9px}.brKg.solo .brLab{margin:0 4px -3px}.brKg.solo .brKeys button{min-height:clamp(42px,calc(var(--v)*6.2),60px)}
