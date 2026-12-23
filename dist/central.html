@@ -307,6 +307,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 #yieldBox{grid-column:1/-1;display:grid;grid-template-columns:1fr 110px;align-items:center;gap:10px}#yieldBox[hidden]{display:none}
 .brStart.sell{gap:9px}.brStart.sell h1{font-size:27px}.brStart.sell .brWays{gap:8px}.brStart.sell .brWay{min-height:100px;gap:3px;border-radius:20px}.brStart.sell .brWay b{font-size:48px}.brStart.sell .brWay:last-child b{font-size:29px}.brStart.sell .brWay strong{font-size:20px}.brStart.sell .brWay span{display:none}
 @media(max-height:720px){.brAnimal.sale .brKeys button{min-height:38px}.brAnimal.sale .brStrip button{min-height:48px}.brFoot .brPicks button{min-height:46px}.brAnimal.sale .brKgBox input{min-height:54px}.brSaleForm{gap:8px}.brSaleForm .brPicks button{min-height:46px}.brSaleForm .brCheck{min-height:44px}.brSaleForm input,.brSaleForm select{min-height:44px}.brSaleLine{min-height:30px;margin-top:2px;font-size:16px}.brAnimal.sale .brMore{min-height:32px}.brAnimal.sale .brFoot .brMain{min-height:56px}.brAnimal.sale .brStrip button{min-height:44px}.brAnimal.sale .brTop{min-height:40px}.brStart.sell .brWay{min-height:78px}}
+@media(max-height:660px){.brAnimal.sale{gap:5px}.brAnimal.sale .brKeys button{min-height:35px}.brAnimal.sale .brStrip button{min-height:40px;padding:2px 10px}.brAnimal.sale .brKgBox input{min-height:46px}.brAnimal.sale .brMainCol,.brAnimal.sale .brBody{gap:6px}.brAnimal.sale .brFoot .brPicks button{min-height:42px}.brAnimal.sale .brMore{min-height:28px}}
 body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
 .central #app{max-width:none;padding:22px 3%}
 .central .desk *{min-width:0;overflow-wrap:anywhere}
@@ -1858,7 +1859,7 @@ function fitAnimal(){
  if(!h?.style||typeof innerWidth==='undefined'||typeof getComputedStyle!=='function')return
  h.style.fontSize=''
  const col=document.querySelector('.brMainCol'),over=innerWidth<900?document.documentElement.scrollHeight-innerHeight:col.scrollHeight-col.clientHeight
- if(over>0)h.style.fontSize=Math.max(68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
+ if(over>0)h.style.fontSize=Math.max(innerHeight<660?54:68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
 }
 // O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
 function confirmRow(tap){

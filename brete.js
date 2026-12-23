@@ -659,7 +659,7 @@ function fitAnimal(){
  if(!h?.style||typeof innerWidth==='undefined'||typeof getComputedStyle!=='function')return
  h.style.fontSize=''
  const col=document.querySelector('.brMainCol'),over=innerWidth<900?document.documentElement.scrollHeight-innerHeight:col.scrollHeight-col.clientHeight
- if(over>0)h.style.fontSize=Math.max(68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
+ if(over>0)h.style.fontSize=Math.max(innerHeight<660?54:68,parseFloat(getComputedStyle(h).fontSize)-over/.9)+'px'
 }
 // O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
 function confirmRow(tap){
