@@ -79,5 +79,5 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
  .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
  .brStart .brWays{grid-template-columns:1fr 1fr}
 }
-@media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}}
+@media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}.brFoot .brMain.pend{font-size:25px}}
 @media(max-width:359px){.brMode button{font-size:15px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}

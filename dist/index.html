@@ -298,7 +298,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
  .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
  .brStart .brWays{grid-template-columns:1fr 1fr}
 }
-@media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}}
+@media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}.brFoot .brMain.pend{font-size:25px}}
 @media(max-width:359px){.brMode button{font-size:15px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
@@ -1605,7 +1605,8 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto'))rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.join(', '):''))
+  const check=issues.filter(x=>x!=='Dados do serviço D0').sort((a,b)=>d0Keys.includes(a)-d0Keys.includes(b)),more=check.length-2
+  work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.slice(0,2).join(', ')+(more>0?' e mais '+more:''):''))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}

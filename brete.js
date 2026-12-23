@@ -618,7 +618,8 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto'))rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  const check=issues.filter(x=>x!=='Dados do serviço D0');work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.join(', '):''))
+  const check=issues.filter(x=>x!=='Dados do serviço D0').sort((a,b)=>d0Keys.includes(a)-d0Keys.includes(b)),more=check.length-2
+  work('✓ '+r2[8]+' salvo'+(check.length?' · Fica pendente: '+check.slice(0,2).join(', ')+(more>0?' e mais '+more:''):''))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}
