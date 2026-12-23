@@ -14,6 +14,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 - Touro, inseminador, partida, cio e GnRH já vêm marcados como no animal anterior. Se for igual, basta confirmar. Se mudar, o próximo segue o novo. Com o GnRH em **Em todas**, uma exceção não passa para o próximo.
 - Porteira e observação continuam em branco, porque são de cada animal. Nos outros manejos, peso, ECC, CL e resultado do DG também não se repetem.
+- Touro salvo só pelo nome é completado uma vez no resumo e vale para todas as matrizes da sessão com aquele nome.
 - A sessão aberta mostra a data quando não é de hoje. No resumo, dá para corrigir a data ou apagar a sessão enquanto ela não foi encerrada.
 
 ## Versão 1.22 · Nenhum manejo trava por falta de informação e GnRH marcado uma vez para o lote

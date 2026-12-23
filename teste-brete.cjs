@@ -185,6 +185,11 @@ open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar')
  read('3087');assert.equal(C(),'NA');assert.equal(G(),'SIM');run('notThis()')
  start('SIM');read('3087');tap('GnRH','NÃO');set(ia);run('confirmRow()');read('3104');assert.equal(G(),'SIM');run('notThis()')
  open(['ECC']);read('3087');set({ECC:'3.00'});run('confirmRow()');read('3104');assert.equal(el('v'+names().indexOf('ECC')).value,'');run('notThis()')
+ // Touro só com o nome: completa uma vez para todas as matrizes dele, sem mexer nas de outro touro.
+ start('');for(const [id,b] of [['3087','Touro A'],['3104','touro a'],['0308','Touro B']]){read(id);set({Touro:b,Inseminador:'I',Cio:'CIO',GnRH:'SIM'});run('confirmRow()')}
+ run('summary(0)');assert.match(el('app').innerHTML,/Completar touro · Touro A · 2 matrizes/);assert.match(el('app').innerHTML,/Completar touro · Touro B · 0308/);assert.equal(el('app').innerHTML.match(/Completar touro · /g).length,2)
+ el('fixSource').dataset={};el('fix').value='Touro A';el('fixReg').value='REG1';el('fixCode').value='COD1';run('completeBull(0,0)')
+ assert.deepEqual(plain(run("sessions[0].records.map(z=>[z.values.bullCode||'',needsBull(z)])")),[['COD1',false],['COD1',false],['',true]])
  // Sessão aberta: data corrigida e sessão de teste apagada, com o cadastro de volta.
  open(['Pesagem'],A);read('4521');act('Passar');set(base);run('confirmRow()');assert.equal(cell('4521',59),A);run('summary(0)');assert.match(el('app').innerHTML,/Corrigir a data ou apagar/)
  el('sDate').value='2026-12-23';run('saveDate()');assert.equal(S().date,'2026-12-23');assert(S().ident.every(e=>e.date==='2026-12-23'));run('work()');assert.match(el('app').innerHTML,/Pesagem de 23\/12/);run('home()');assert.match(el('app').innerHTML,/Pesagem de 23\/12 · 1 registrados/)

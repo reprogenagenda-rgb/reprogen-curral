@@ -1410,11 +1410,18 @@ function keepBull(i){
 }
 function needsBull(r){return r.issues.includes(bullIssue)||r.issues.includes('Touro')}
 function bullTasks(i){
- return sessions[i].records.map((r,j)=>!needsBull(r)?'':btn('Completar touro · '+esc(r.values.Touro||'Sem nome')+' · '+esc(r.id),'fixBull('+i+','+j+')','item')).join('')
+ const all=sessions[i].records
+ return all.map((r,j)=>{
+  if(!needsBull(r))return ''
+  const same=sameBull(all,r);if(same[0]!==r)return ''
+  return btn('Completar touro · '+esc(r.values.Touro||'Sem nome')+' · '+(same.length>1?num(same.length)+' matrizes':esc(r.id)),'fixBull('+i+','+j+')','item')
+ }).join('')
 }
+// Mesmo nome na mesma sessão é o mesmo touro. Sem nome, cada matriz é completada à parte.
+function sameBull(list,r){const k=key(r.values.Touro);return k?list.filter(z=>needsBull(z)&&key(z.values.Touro)===k):[r]}
 function fixBull(i,j){
- const r=sessions[i].records[j]
- show('bull',pageHeading('Completar touro','Matriz '+r.id+' · '+sessions[i].date)+'<section class="panel">'+bullPicker('fix',r.values)+btn('Salvar identificação','completeBull('+i+','+j+')','primary')+btn('Voltar','dirty=false;summary('+i+')')+'</section>')
+ const r=sessions[i].records[j],n=sameBull(sessions[i].records,r).length
+ show('bull',pageHeading('Completar touro',(n>1?'Vale para '+num(n)+' matrizes':'Matriz '+r.id)+' · '+sessions[i].date)+'<section class="panel">'+bullPicker('fix',r.values)+btn('Salvar identificação','completeBull('+i+','+j+')','primary')+btn('Voltar','dirty=false;summary('+i+')')+'</section>')
  lookupBull('fix')
 }
 function completeBull(i,j){
@@ -1423,9 +1430,11 @@ function completeBull(i,j){
  const next=JSON.parse(JSON.stringify(sessions)),s=next[i],z=s.records[j]
  if(sending||localStorage.getItem(storeKey+s.envio))return alert('A sessão já foi enviada ou está em envio. Confira na Central.')
  if(JSON.stringify(sessions)!==JSON.stringify(allSessions().filter(inFarm)))return alert('Os dados mudaram. Reabra o aplicativo.')
- Object.assign(z.values,meta,{Touro:name})
- z.issues=z.issues.filter(t=>t!==bullIssue&&t!=='Touro')
- z.time=new Date().toISOString()
+ for(const x of sameBull(s.records,z)){
+  Object.assign(x.values,meta,{Touro:name})
+  x.issues=x.issues.filter(t=>t!==bullIssue&&t!=='Touro')
+  x.time=new Date().toISOString()
+ }
  if(put(next)){dirty=false;summary(i);if(s.end)sendPending()}
 }
 function bullPicker(input,prior){
