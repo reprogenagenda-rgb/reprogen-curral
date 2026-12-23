@@ -10,7 +10,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
-## Versão 1.21 · Busca pelo final do brinco (em teste)
+## Versão 1.21 · Números parecidos ao digitar, busca pelo final do brinco e DG com parto previsto
 
 - Enquanto o número é digitado, até quatro parecidos aparecem entre a caixa e o teclado, com a parte digitada em destaque. Vêm primeiro os do lote que ainda não passaram, depois os que já passaram e por fim os de outros lotes. Um toque abre o animal, com o mesmo alerta de lote. No ID eletrônico a busca é pelos seis últimos números do chip.
 - Digitar o final do brinco encontra o animal. Se houver só um com três ou mais algarismos, ele abre e o número inteiro aparece para conferir. Se houver vários, o aplicativo pergunta, com os do lote do manejo primeiro. O ID secundário exato também é aceito.
