@@ -100,38 +100,43 @@ ctx.VOLTA=run("bringBack(find('4530'))")
 assert.equal(off('4530'),null);run('home()');assert.equal(total(),9);assert(run('sessions[0].ops[0]')==='Cadastro')
 next('Venda',null,'2026-12-24');read('4521');assert.equal(alerta(),'');set({'Destino da venda':'Leilão'});run('confirmRow()');assert.equal(off('4521').info,'Leilão');run('finish()')
 next('Pesagem',null,'2026-12-20');read('4521');assert.equal(alerta(),'');run('notThis()');assert.equal(run('pastBox(find("4521"))').includes('conta de novo no rebanho'),true)
-// Venda dentro da pesagem: escolhida uma vez, o animal sai com o peso da balança.
-const val=k=>el('v'+names().indexOf(k)).value,sale=(v,d,c,p,u,y)=>{run('prepare()');run("pickSale('"+v+"')");el('salePrice').value=p||'';el('saleUnit').value=u||'kg';el('saleYield').value=y||'50';el('saleDest').value=d||'';el('saleBuyer').value=c||'';el('prLot').value=S().filters[59]||'';run('beginWork()')}
-open(['Pesagem']);assert.equal(names().includes('Venda'),false);read('3087');assert.doesNotMatch(el('result').innerHTML,/Vendido/);run('notThis()')
-sale('ALGUNS','Abate','Frigorífico A');assert.deepEqual(names(),['Peso (kg)','Venda','Destino da venda','Comprador','Preço','Porteira','Observação'])
-read('3087');assert.match(el('result').innerHTML,/class="br brAnimal solo sale"/);assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'400'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');run('confirmRow()');assert.equal(off('3087'),null);assert.equal(rec().values.Comprador,'');assert.deepEqual(rec().issues,[])
-read('3104');assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'430,5',Venda:'SIM'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar venda');run('confirmRow()');assert.match(el('brSaved').innerHTML,/3104 vendido/);assert.equal(off('3104').info,'Abate · Frigorífico A · 430,5 kg');assert.equal(count(),'2 de 6')
-read('0308');set({'Peso (kg)':'469.5',Venda:'SIM',Comprador:'Fazenda B'});run('confirmRow()');read('3082');assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'',Venda:'SIM',Comprador:'Fazenda B'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem peso');run('confirmRow(true)');assert.deepEqual(rec().issues,['Peso (kg)'])
-run('summary(0)');assert.match(el('app').innerHTML,/<span>Vendidos<\/span><b>3 animais · 900 kg · média 450 kg · 1 sem peso/);assert.match(el('app').innerHTML,/<span>Fazenda B<\/span><b>2 animais · 469,5 kg/);assert.match(el('app').innerHTML,/<span>Faltam no grupo<\/span><b>2</)
-// Engano: reabrir e marcar Fica devolve o animal. Desligar a venda na sessão não apaga quem já foi.
-run('work()');read('3104');assert.equal(alerta(),'');assert.equal(val('Venda'),'SIM');set({Venda:'NÃO'});run('confirmRow()');assert.equal(off('3104'),null)
-sale('');assert.equal(off('0308').tipo,'Venda');assert.equal(names().includes('Venda'),true);read('0308');assert.equal(val('Comprador'),'Fazenda B');run('confirmRow()');assert.equal(off('0308').tipo,'Venda')
+// Venda na pesagem: Fica ou Vender em cada animal, sem escolher nada antes. O peso da balança é o da venda.
+ctx.Event=class{}
+const val=k=>el('v'+names().indexOf(k)).value,toca=v=>{ctx.B={dataset:{n:String(names().indexOf('Venda')),v}};el('v'+names().indexOf('Venda')).dispatchEvent=()=>{};run('pickSold(B)')}
+const dados=(d,c,p,u,y,todos)=>{el('saleBuyer').value=c||'';el('salePrice').value=p||'';el('saleUnit').value=u||'kg';el('saleYield').value=y||'50';run('saleForm.destino='+JSON.stringify(d||''));if(todos!==undefined)run('saleForm.todos='+todos);run('doneSale()')}
+const aberto=()=>/Dados da venda/.test(el('brPick').innerHTML)
+open(['Pesagem']);assert.doesNotMatch(el('app').innerHTML,/Vai vender/);assert.deepEqual(names(),['Peso (kg)','Venda','Destino da venda','Comprador','Preço','Porteira','Observação'])
+read('3087');assert.match(el('result').innerHTML,/class="br brAnimal solo sale"/);assert.match(el('result').innerHTML,/>Fica<\/button>.*>Vender<\/button>/);assert.equal(val('Venda'),'NÃO');set({'Peso (kg)':'400'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');assert.equal(el('saleLine').hidden,true);run('confirmRow()');assert.equal(off('3087'),null);assert.deepEqual(rec().values,{'Peso (kg)':'400',Porteira:'','Observação':''});assert.deepEqual(rec().issues,[])
+// Primeiro toque em Vender pede os dados uma vez. Depois só marca.
+read('3104');toca('SIM');assert.equal(aberto(),true);dados('Abate','Frigorífico A','9,50');assert.equal(aberto(),false);set({'Peso (kg)':'430,5'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar venda');assert.equal(el('saleLine').textContent,'Abate · Frigorífico A · R$ 9,50 por kg');run('confirmRow()')
+assert.match(el('brSaved').innerHTML,/3104 vendido/);assert.match(off('3104').info,/^Abate · Frigorífico A · 430,5 kg · R\$\s4\.089,75$/);assert.equal(count(),'2 de 6');assert.equal(rec().values['Preço por'],'kg')
+read('0308');assert.equal(val('Venda'),'NÃO');toca('SIM');assert.equal(aberto(),false);assert.equal(val('Venda'),'SIM');assert.equal(val('Comprador'),'Frigorífico A');toca('SIM');assert.equal(aberto(),true)
+// Outro comprador vale deste animal em diante e não mexe em quem já foi.
+ctx.confirm=t=>{ctx.asked=t;return false};dados('Abate','Fazenda B','10');assert.match(ctx.asked,/no animal já vendido/);set({'Peso (kg)':'469.5'});run('confirmRow()');assert.equal(rec().values.Comprador,'Fazenda B');assert.equal(plain(S().records)[1].values.Comprador,'Frigorífico A');assert.equal(plain(S().records)[1].values['Preço'],'9,50')
+read('3082');toca('SIM');assert.equal(val('Comprador'),'Fazenda B');set({'Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem peso');run('confirmRow(true)');assert.deepEqual(rec().issues,['Peso (kg)'])
+run('summary(0)');assert.match(el('app').innerHTML,/<span>Vendidos<\/span><b>3 animais · 900 kg · média 450 kg · 1 sem peso/);assert.match(el('app').innerHTML,/<span>Fazenda B<\/span><b>2 animais · 469,5 kg · média 469,5 kg · 1 sem peso · R\$\s4\.695,00</);assert.match(el('app').innerHTML,/<span>Valor da venda<\/span><b>R\$\s8\.784,75 · média R\$\s4\.392,38 · 1 sem valor</);assert.match(el('app').innerHTML,/<span>Faltam no grupo<\/span><b>2</)
+// Engano: reabrir e tocar em Fica devolve o animal e limpa a venda.
+run('work()');read('3104');assert.equal(alerta(),'');assert.equal(val('Venda'),'SIM');toca('NÃO');run('confirmRow()');assert.equal(off('3104'),null);assert.equal(plain(S().records)[1].values.Comprador,undefined);read('3087');assert.equal(val('Venda'),'NÃO');run('notThis()')
 run('finish();home()');assert.equal(total(),8)
-// Todos vendidos: já vem marcado. Destino informado depois completa quem ficou sem.
-open(['Pesagem']);sale('TODOS');read('3087');assert.equal(val('Venda'),'SIM');set({'Peso (kg)':'400'});run('confirmRow()');assert.deepEqual(rec().issues,['Destino da venda']);run('summary(0)');assert.match(el('app').innerHTML,/Completar o destino da venda/)
-sale('TODOS','Leilão','C');assert.deepEqual(rec().issues,[]);assert.equal(off('3087').info,'Leilão · C · 400 kg');assert.equal(S().expected,6)
-open(['Desmama']);sale('ALGUNS');read('4521');act('Manter');assert(names().includes('Venda'));open(['Pesagem','ECC']);sale('ALGUNS');read('3087');set({'Peso (kg)':'400',ECC:'3.00',Venda:'SIM'});run('confirmRow()');assert.equal(off('3087').tipo,'Venda')
-open(['IATF']);assert.equal(run('canSell(sessions[0])'),false);assert.equal(run('saleFacts(sessions[0])'),'')
-
-// Preço por quilo, arroba ou cabeça. O valor sai do peso da balança.
+// Todos vendidos: os próximos já vêm marcados. Quem ficou continua como Fica ao corrigir e ao desfazer.
+open(['Pesagem']);read('3087');toca('SIM');dados('','','','','',true);set({'Peso (kg)':'400'});run('paintOk()');assert.equal(el('saleLine').textContent,'Informar destino, comprador e preço');run('confirmRow()');assert.deepEqual(rec().issues,['Destino da venda'])
+read('3104');assert.equal(val('Venda'),'SIM');toca('NÃO');set({'Peso (kg)':'390'});run('confirmRow()');run('undoLast()');load();assert.equal(val('Venda'),'NÃO');run('confirmRow()');read('3104');assert.equal(val('Venda'),'NÃO');run('notThis()')
+// Destino, comprador e preço informados depois completam quem já foi sem eles.
+ctx.confirm=()=>true;read('0308');toca('SIM');dados('Leilão','C','300','@','52',true);assert.deepEqual(plain(S().records)[0].issues,[]);assert.match(off('3087').info,/^Leilão · C · 400 kg · R\$\s4\.160,00$/);assert.equal(el('saleLine').textContent,'Leilão · C · R$ 300 por @');set({'Peso (kg)':'500'});run('confirmRow()');assert.equal(rec().values['Rendimento (%)'],'52');assert.equal(S().expected,6)
+run('summary(0)');assert.match(el('app').innerHTML,/<span>Arrobas<\/span><b>31,2 @ · rendimento 52%/);assert.match(el('app').innerHTML,/<span>Valor da venda<\/span><b>R\$\s9\.360,00/)
+// Preço mudado no meio: o sim atualiza os já vendidos, na unidade nova.
+run('work()');read('3082');toca('SIM');dados('Leilão','C','10','kg');assert.deepEqual(plain(S().records).filter(z=>z.values.Venda).map(z=>[z.values['Preço'],z.values['Preço por'],z.values['Rendimento (%)']]),[['10','kg',null],['10','kg',null]].map(x=>x.map(y=>y??undefined)));run('notThis()')
+// Corrigir um animal vendido trocando só a unidade grava a unidade nova.
+ctx.confirm=()=>false;read('3087');toca('SIM');dados('Leilão','C','10','cabeça');run('confirmRow()');assert.equal(plain(S().records)[0].values['Preço por'],'cabeça');assert.equal(plain(S().records)[2].values['Preço por'],'kg');ctx.confirm=()=>true
+// Conta do preço, de forma independente.
 assert.deepEqual(['9,50','9.5','R$ 1.250,00','3.500','','abc','-2'].map(x=>run('brNum('+JSON.stringify(x)+')')),[9.5,9.5,1250,3500,0,0,0])
 const worth=v=>{ctx.V=v;return Math.round(run('saleValue(V)')*100)/100}
 assert.equal(worth({'Preço':'9,50','Preço por':'kg','Peso (kg)':'402'}),3819);assert.equal(worth({'Preço':'300','Preço por':'@','Rendimento (%)':'50','Peso (kg)':'450'}),4500);assert.equal(worth({'Preço':'300','Preço por':'@','Rendimento (%)':'54','Peso (kg)':'500'}),5400)
 assert.equal(worth({'Preço':'3.500','Preço por':'cabeça'}),3500);assert.equal(worth({'Preço':'9','Preço por':'kg','Peso (kg)':''}),0);assert.equal(worth({'Peso (kg)':'400'}),0)
-open(['Pesagem']);sale('TODOS','Abate','A','9,50');read('3087');assert.equal(val('Preço'),'9,50');set({'Peso (kg)':'402'});run('confirmRow()');assert.equal(rec().values['Preço por'],'kg');assert.equal(rec().values['Rendimento (%)'],undefined);assert.match(off('3087').info,/Abate · A · 402 kg · R\$\s3\.819,00/)
-read('3104');set({'Peso (kg)':'400',Comprador:'B','Preço':'10'});run('confirmRow()');read('0308');assert.equal(val('Comprador'),'A');assert.equal(val('Preço'),'9,50');set({'Peso (kg)':'398',Venda:'NÃO'});run('confirmRow()');assert.equal(rec().values['Preço'],'');assert.equal(rec().values['Preço por'],undefined)
-run('summary(0)');assert.match(el('app').innerHTML,/<span>Valor da venda<\/span><b>R\$\s7\.819,00 · média R\$\s3\.909,50</);assert.match(el('app').innerHTML,/<span>B<\/span><b>1 animal · 400 kg · média 400 kg · R\$\s4\.000,00</);assert.doesNotMatch(el('app').innerHTML,/Arrobas/)
-// Preço corrigido no meio: pergunta e atualiza os já vendidos. Recusar mantém o preço de cada um.
-ctx.confirm=t=>{ctx.asked=t;return false};sale('TODOS','Abate','A','300','@','52');assert.match(ctx.asked,/2 animais já vendidos/);assert.equal(plain(S().records).filter(z=>z.values['Preço por']==='kg').length,2)
-read('3082');set({'Peso (kg)':'450'});run('confirmRow()');assert.equal(rec().values['Preço por'],'@');assert.equal(rec().values['Rendimento (%)'],'52');read('3087');assert.equal(val('Preço'),'9,50');run('confirmRow()');assert.equal(plain(S().records)[0].values['Preço por'],'kg')
-ctx.confirm=()=>true;sale('TODOS','Abate','A','310','@','50');assert.equal(plain(S().records).filter(z=>z.values['Preço']==='310'&&z.values['Rendimento (%)']==='50').length,3);run('summary(0)');assert.match(el('app').innerHTML,/<span>Arrobas<\/span><b>41,73 @ · rendimento 50%/)
-// Sem preço nada falta. Preço que não é número fica para conferir.
-open(['Pesagem']);sale('TODOS','Abate','A');read('3087');set({'Peso (kg)':'400','Preço':'x'});run('confirmRow()');assert.deepEqual(rec().issues,['Conferir preço']);run('summary(0)');assert.doesNotMatch(el('app').innerHTML,/Valor da venda/);sale('TODOS','Abate','A','9');assert.deepEqual(rec().issues,[])
+open(['Pesagem']);read('3087');toca('SIM');dados('Abate','A','x');set({'Peso (kg)':'400'});run('confirmRow()');assert.deepEqual(rec().issues,['Conferir preço']);read('3104');toca('SIM');toca('SIM');dados('Abate','A','9');assert.deepEqual(plain(S().records)[0].issues,[]);run('notThis()')
+// Desmama e pesagem com outra atividade também vendem. Etapas de protocolo, não.
+open(['Desmama']);read('4521');act('Manter');assert(names().includes('Venda'));open(['Pesagem','ECC']);read('3087');toca('SIM');dados('Abate');set({'Peso (kg)':'400',ECC:'3.00'});run('confirmRow()');assert.equal(off('3087').tipo,'Venda')
+for(const o of [['IATF'],['ECC'],['Retirada','Pesagem']]){open(o);assert.equal(run('canSell(sessions[0])'),false,o)}
 // Venda sem balança: por cabeça.
 open(['Venda'],null);run('prepare()');el('salePrice').value='3.500';el('saleUnit').value='cabeça';run('beginWork()');read('3087');assert.equal(val('Preço'),'3.500');set({'Destino da venda':'Leilão','Peso (kg)':''});run('confirmRow()');assert.deepEqual(rec().issues,[]);assert.match(off('3087').info,/Leilão · R\$\s3\.500,00/)
 el('salePrice').value='';el('saleUnit').value=''
