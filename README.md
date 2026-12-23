@@ -14,7 +14,8 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 - **Dois manejos novos, Morte e Venda.** Vão sempre sozinhos na sessão. A morte pede a causa. A venda pede o destino, o comprador e o peso, que é opcional. Destino e comprador já vêm iguais no próximo animal.
 - **Venda dentro da pesagem.** Ao começar uma Pesagem ou Desmama, a pergunta *Vai vender nesta pesagem?* tem três respostas: *Não*, e a tela continua igual; *Alguns*, e cada animal ganha os botões *Fica* e *Vendido*; *Todos*, e já vêm como vendidos. Destino e comprador se informam uma vez. O peso da balança é o peso da venda.
-- **O resumo soma a venda:** animais, quilos e média, separados por comprador quando há mais de um. Marcou errado, é só abrir o animal e tocar em *Fica*.
+- **Preço por quilo, por arroba ou por cabeça**, informado uma vez e opcional. A arroba usa 15 kg de carcaça e o rendimento informado, que começa em 50%. Cada venda guarda o preço, a unidade e o rendimento daquele dia. Se o preço mudar no meio, o Curral pergunta se vale também para os já vendidos.
+- **O resumo soma a venda:** animais, quilos, média, arrobas e valor, separados por comprador quando há mais de um. Marcou errado, é só abrir o animal e tocar em *Fica*.
 - **O animal sai da contagem e não some.** A base importada não muda. A ficha, a consulta e a Central mostram a data e o motivo da saída, com todo o histórico.
 - **Alerta em todos os manejos.** Quem já saiu e volta a ser digitado gera o aviso *Saiu do rebanho*. Dá para dizer que foi engano, e o animal volta, ou registrar assim mesmo, e fica para conferir. Nada bloqueia. Manejo com data anterior à saída não gera aviso.
 - **Voltar ao rebanho** também está na ficha do animal, no Curral e na Central.

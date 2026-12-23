@@ -116,7 +116,7 @@ function exitsOf(p,list){
   const j=p.ids.get(key(z.id));if(j===undefined)continue
   const r=p.rows[j],v=z.values||{},old=out.get(j),time=at(t,z)
   if(z.rfid&&r[4]&&chipKey(z.rfid)!==chipKey(r[4])||old&&old.time>time)continue
-  out.set(j,{tipo,date:t.date,time,envio:t.envio,info:(tipo==='Morte'?[v['Causa da morte']]:[v['Destino da venda'],v.Comprador,v['Peso (kg)']&&v['Peso (kg)']+' kg']).filter(Boolean).join(' · ')})
+  out.set(j,{tipo,date:t.date,time,envio:t.envio,info:(tipo==='Morte'?[v['Causa da morte']]:[v['Destino da venda'],v.Comprador,v['Peso (kg)']&&v['Peso (kg)']+' kg',money(saleValue(v))]).filter(Boolean).join(' · ')})
  }
  for(const [j,g] of [...out])if((p.trail.get(j)||[]).some(e=>e.motivo===backWord&&e.time>g.time))out.delete(j)
  return out
