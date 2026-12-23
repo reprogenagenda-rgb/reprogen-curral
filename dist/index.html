@@ -241,11 +241,15 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brBox:focus-within{border-color:#66717d}
 .brBox #q{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;border-radius:0;font-size:16px;caret-color:transparent}
 #brBig{font-size:min(46vw,24vh);font-size:min(calc(84cqw / (var(--n,4) * .46)),calc(var(--v)*24));line-height:1;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
-#brBig.empty{height:1em;color:#3b444e}#brBig.empty i{width:15cqw;height:20px;background:currentColor}
+#brBig.empty{height:40px;color:#3b444e}#brBig.empty i{width:15cqw;height:20px;background:currentColor}
 #brBig.wait{flex-direction:column;font:700 31px/1.15 Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:0}#brBig.wait svg{width:82px;height:82px;color:var(--g)}
 #brHint{min-height:24px;padding:0 14px;color:var(--muted);text-align:center;font-weight:500}#brHint.bad{color:var(--g);font-weight:700;font-size:20px}
 #brSaved{position:absolute;top:10px;left:10px;right:10px;z-index:1;display:flex;justify-content:center}
 .brOk{display:flex;align-items:center;gap:12px;padding:4px 6px 4px 16px;border-radius:14px;background:#12382a;color:#8df0c4;font-size:17px;font-weight:600}.brOk span{padding:9px 10px 9px 0;overflow-wrap:anywhere}.brOk button{width:auto;min-height:44px;flex:none;border:0;border-radius:10px;background:#1b4d3a;color:#fff;font-size:17px;padding:0 14px}
+#gate.typing .brBox{min-height:88px;gap:0}#gate.typing #brBig{font-size:min(20vw,11vh);font-size:clamp(56px,calc(var(--v)*12.5),112px);font-size:min(calc(84cqw / (var(--n,4) * .46)),clamp(56px,calc(var(--v)*12.5),112px));line-height:.86}#gate.typing #brHint{min-height:20px;font-size:16px}#gate.typing #brHint.bad{font-size:18px}
+#brHits{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:58px;gap:8px;min-height:124px;align-content:start}#brHits p{grid-column:1/-1;margin:0;align-self:center;text-align:center;font-size:18px;font-weight:600;color:var(--muted)}
+#brHits button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:0;padding:2px 8px;border:2px solid #3b444e;border-radius:16px;background:#1f252c}#brHits b{font-size:31px;line-height:.92;letter-spacing:0;white-space:nowrap}#brHits b i{font-style:normal;color:var(--g)}#brHits .long b{font-size:23px}
+#brHits small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:1.1;color:#8df0c4}#brHits .out,#brHits .done{background:none}#brHits .out small,#brHits .done small{color:var(--muted)}#brHits .done b,#brHits .done i{color:var(--muted)}#brHits .same{border-color:var(--g)}
 .brKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.brKeys button{min-height:clamp(46px,calc(var(--v)*8.2),72px);border:0;border-radius:16px;background:#1f252c;font-size:32px;font-weight:600;padding:0}.brKeys [data-k=ABC]{font-size:21px}
 .brMain{min-height:clamp(64px,calc(var(--v)*11),96px);border:0;border-radius:22px;background:#2b323a;color:#c9cfd6;font-size:31px;padding:8px 12px}
 .brMain.ready{background:var(--g);color:var(--ink)}.brMain.pend{background:#3a2c12;color:var(--g);border:2px solid var(--g)}.brMain.long{font-size:25px}
@@ -285,7 +289,11 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brStart h1{font-size:32px;line-height:1.1;margin:4px 2px}.brWays{display:grid;gap:12px}.brWay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:3px solid #3b444e;border-radius:26px;background:#1f252c}.brWay b{font-size:72px;line-height:.95;white-space:nowrap}.brWay:last-child b{font-size:min(38px,10.4vw)}.brWay strong{font-size:25px}.brWay span{font-size:17px;font-weight:500}.brStart .stick{margin-top:auto}.brStart .stick .brMain{width:100%}.brField{font-size:18px}.brNote{margin:4px 2px;color:#c9cfd6}.brStart .brTop{justify-content:flex-start}.brStart section p{margin:2px 0 12px}.brStart section{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
 .brAsks{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:10px}.brAsks>.brAsk{grid-column:1/-1;min-width:0}.brAsks>[data-k="Brinco da cria"],.brAsks>[data-k="Peso ao nascer (kg)"]{grid-column:auto}.brAsks>[data-k="Peso ao nascer (kg)"] .brKgBox{padding:2px 12px}.brAsks>[data-k="Peso ao nascer (kg)"] input{font-size:34px;min-height:52px}
 @media(max-height:760px){.brAnimal{gap:7px}.brMainCol,.brBody,.brAsks{gap:8px}.brLab{margin-bottom:4px}.brPicks{gap:7px}.brPicks button,.brPicks.cl button{min-height:52px}.brStrip button{min-height:60px;padding:4px 10px}.brEcc .brPicks button{min-height:46px}#dgButtons button{min-height:62px}.brCard>summary{min-height:62px;padding:6px 8px 6px 16px}.brCard em{padding:11px 14px}.brFoot .brMain{min-height:68px;font-size:31px}.brMore{min-height:38px}.brKgBox input{min-height:58px;font-size:48px}.brAsk>input{min-height:52px}}
-@media(max-height:720px){.br{gap:7px}.brTop{min-height:44px}.brTop button{min-height:42px}.brMode button{min-height:44px}.brKeys{gap:6px}.brKeys button{min-height:42px;font-size:26px}.brMain{min-height:56px;font-size:26px}.brFoot .brMain{min-height:60px;font-size:28px}.brStrip button{min-height:56px}.brPicks{gap:6px}.brPicks button,.brPicks.cl button{min-height:50px}.brEcc .brPicks button{min-height:44px}#dgButtons button{min-height:56px}.brActs{gap:7px}.brActs button{min-height:60px}.brActs button.slim{min-height:48px}.brActs button.first{min-height:66px}.brActs .brCheck{min-height:44px}.brKg.solo .brKeys button{min-height:40px}.brOpts button{min-height:60px}.brKeep{min-height:62px!important}}
+@media(max-height:619px){#brHits{grid-template-columns:repeat(4,1fr);grid-auto-rows:52px;gap:6px;min-height:52px}#brHits button{padding:2px;border-radius:13px}#brHits b{font-size:26px}#brHits .long b{font-size:18px}#brHits small{display:none}}
+@media(max-height:840px){#gate .brLink{min-height:54px;padding-block:3px}#gate .brLink b{font-size:18px}#gate .brLink div{font-size:15px}}
+@media(min-height:721px) and (max-height:800px){#gate{gap:7px}#gate .brTop{min-height:44px}#gate .brMode button{min-height:46px}#gate .brKeys{gap:7px}#brHits{grid-auto-rows:54px;gap:7px;min-height:115px}}
+@media(min-height:620px) and (max-height:720px){#brHits{grid-auto-rows:52px;gap:6px;min-height:110px}}
+@media(max-height:720px){.br{gap:7px}.brTop{min-height:44px}.brTop button{min-height:42px}.brMode button{min-height:44px}.brKeys{gap:6px}.brKeys button{min-height:clamp(42px,calc(var(--v)*7),52px);font-size:26px}.brMain{min-height:56px;font-size:26px}.brFoot .brMain{min-height:60px;font-size:28px}.brStrip button{min-height:56px}.brPicks{gap:6px}.brPicks button,.brPicks.cl button{min-height:50px}.brEcc .brPicks button{min-height:44px}#dgButtons button{min-height:56px}.brActs{gap:7px}.brActs button{min-height:60px}.brActs button.slim{min-height:48px}.brActs button.first{min-height:66px}.brActs .brCheck{min-height:44px}.brKg.solo .brKeys button{min-height:40px}.brOpts button{min-height:60px}.brKeep{min-height:62px!important}}
 @media(min-width:900px){
  .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
  .brStart .brWays{grid-template-columns:1fr 1fr}
@@ -1071,6 +1079,7 @@ function work(msg){
  const L=activeLot(s)
  show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
  '<div class="brBox" onclick="focusQ()"><div id="brSaved"></div><div id="brBig" class="num" aria-hidden="true"></div><div id="brHint" role="status"></div><input id="q" inputmode="none" aria-label="Número do animal" autocomplete="off" autocapitalize="characters" enterkeyhint="go" oninput="typed()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();search()}"></div>'+
+ '<div id="brHits" role="group" aria-label="Números parecidos" hidden></div>'+
  '<div class="brKeys">'+['1','2','3','4','5','6','7','8','9','ABC','0','⌫'].map(k=>'<button type="button" data-k="'+k+'" aria-label="'+({ABC:'Letras','⌫':'Apagar'}[k]||k)+'" onpointerdown="event.preventDefault()" onclick="tapKey(\''+k+'\')">'+k+'</button>').join('')+'</div>'+
  '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
  gateMsg='';$('q').value=''
@@ -1088,13 +1097,58 @@ function paintGate(){
  big.className='num'+(q?'':chip?' wait':' empty')
  big.innerHTML=q?esc(n):chip?'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M14 70 44 40"/><circle cx="52" cy="32" r="10" fill="currentColor" stroke="none"/><path d="M50 10a22 22 0 0 1 24 24"/><path d="M34 14a22 22 0 0 0-3 14"/><path d="M56 53a22 22 0 0 0 14-3"/></svg><strong>Passe o bastão</strong>':'<i></i><i></i><i></i><i></i>'
  big.style?.setProperty?.('--n',String(Math.max(4,n.length)))
- const ok=chip?d.length>=6:!!q.trim()
- $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':'')
+ const ok=chip?d.length>=6:!!q.trim(),more=paintHits(q.trim(),chip)-4
+ $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':more>0?'Mais '+num(more)+' parecido'+(more>1?'s':''):'')
  $('brHint').className=gateMsg?'bad':''
  if(q)$('brSaved').innerHTML=''
  $('brGo').className='brMain'+(ok?' ready':'');$('brGo').textContent=linking?'Ligar e continuar':'Continuar'
 }
 function typed(){gateMsg='';paintGate()}
+// Parecidos enquanto digita: um toque abre o animal sem terminar o número.
+var gateHits=[]
+function paintHits(q,chip){
+ const s=sessions[0],k=chip?q.replace(/[\s.\-]/g,''):key(q),L=activeLot(s),box=$('brHits'),all=q?chip?similarChips(k):similar(k):[]
+ gateHits=all.slice(0,4)
+ box.hidden=!q;$('gate').classList?.toggle('typing',!!q)
+ box.innerHTML=gateHits.map((h,n)=>{
+  const row=rows[h.i],home=homeLot(row,L?.k??lotKey(s)),small=chip?'Chip '+tail(row[4]):h.done?'Já passou':L&&h.group?'Deste '+lotWord(L.k):home||'Sem '+lotWord(L?.k??lotKey(s))
+  const at=chip||h.kind===.5?-1:h.kind===2?h.id.lastIndexOf(k):h.id.indexOf(k)
+  const label=at<0?esc(h.id):esc(h.id.slice(0,at))+'<i>'+esc(h.id.slice(at,at+k.length))+'</i>'+esc(h.id.slice(at+k.length))
+  return '<button type="button" class="'+[h.done?'done':h.group?'':'out',h.kind===0&&'same',h.id.length>7&&'long'].filter(Boolean).join(' ')+'" aria-label="'+esc('Abrir '+h.id+', '+small)+'" onpointerdown="event.preventDefault()" onclick="openHit('+n+')"><b class="num">'+label+'</b><small>'+esc(small)+'</small></button>'
+ }).join('')||'<p>Nenhum '+(chip?'chip':'número')+' parecido</p>'
+ return all.length
+}
+function openHit(n){
+ const h=gateHits[n];if(!h)return
+ const j=rows[h.i]&&key(rows[h.i][8])===h.id?h.i:lookup[h.id]
+ return j===undefined?paintGate():openFound(j)
+}
+function openFound(j){
+ if(renaming)return enter(j,{id:renaming})
+ if(linking&&rows[j][4])return swapAlert(j,linking)
+ return enter(j,linking?{chip:linking}:{})
+}
+function bare(v){return key(v).replace(/^0+(?=.)/,'')}
+// Ordem: número exato, depois quem é do grupo e ainda não passou, quem já passou e por fim os de fora.
+// Em cada parte: começa com o que foi digitado, termina com ele ou contém.
+function similar(k){
+ if(!k||/^\d{9,}$/.test(k))return []
+ const two=k.length>1,b=bare(k)
+ return ranked(r=>{const id=key(r[8]);return id===k?0:bare(id)===b?.5:id.startsWith(k)?1:two&&(id.endsWith(k)||key(r[36])===k)?2:two&&id.includes(k)?3:9})
+}
+function similarChips(d){
+ if(!/^\d{2,14}$/.test(d))return []
+ return ranked(r=>{if(!r[4])return 9;const c=chipKey(r[4]);return c.slice(-6).startsWith(d)?1:c.endsWith(d)?2:9})
+}
+function ranked(kindOf){
+ const s=sessions[0],done=new Set(s.records.map(z=>key(nowOf(z).id))),list=[]
+ rows.forEach((r,i)=>{
+  const kind=kindOf(r);if(kind===9)return
+  const id=key(r[8]),h={i,id,kind,group:inGroup(r,s),done:done.has(id)}
+  h.n=kind<1?kind:kind+(h.done?10:0)+(h.group?0:20)+(linking&&r[4]?5:0);list.push(h)
+ })
+ return list.sort((a,b)=>a.n-b.n||a.id.length-b.id.length||(a.id<b.id?-1:a.id>b.id?1:0))
+}
 function tapKey(k){
  const q=$('q')
  if(k==='ABC'){q.inputMode='text';q.blur();q.focus();return}
@@ -1125,11 +1179,7 @@ function readNumber(q){
   if(hits.length===1)return enter(hits[0],{via:'Lido pelo chip '+tail(rows[hits[0]][4])})
   return pickAlert(q,hits.length?hits:j===undefined?[]:[j],hits.length?'Mais de um chip termina assim':'Nenhum chip termina assim')
  }
- if(j!==undefined){
-  if(renaming)return enter(j,{id:renaming})
-  if(linking&&rows[j][4])return swapAlert(j,linking)
-  return enter(j,linking?{chip:linking}:{})
- }
+ if(j!==undefined)return openFound(j)
  if(renaming)return gateFail('Não encontrei o número '+key(q)+'.')
  const old=plan.former.get(key(q))
  if(old)return formerAlert(old,'O número '+key(q))
@@ -1138,13 +1188,12 @@ function readNumber(q){
  if(near.sure&&!linking)return enter(near.list[0],{via:'Achado pelo final '+key(q)})
  return near.list.length?partAlert(key(q),near.list):unknownAlert(key(q))
 }
-// Final do brinco primeiro, depois qualquer parte. Quem é do grupo do manejo vem na frente.
+// Abre sozinho só quando não há dúvida: mesmo número sem os zeros da frente, ou um único final sem outro que comece igual.
 function partMatches(k){
- const s=sessions[0],ends=[],has=[],twin=[]
- if(k.length<2)return {list:[],sure:false}
- rows.forEach((r,i)=>{const id=key(r[8]);if(id.endsWith(k))ends.push(i);else if(r[36]&&key(r[36])===k)twin.push(i);else if(k.length>2&&id.includes(k))has.push(i)})
- const first=a=>a.filter(i=>inGroup(rows[i],s)).concat(a.filter(i=>!inGroup(rows[i],s))),exact=twin.concat(ends)
- return {list:exact.length?first(exact):first(has),sure:exact.length===1&&k.length>2}
+ const all=similar(k),of=n=>all.filter(h=>h.kind===n),zero=of(.5),ends=of(2)
+ const one=zero.length?zero:of(1).length||k.length<3?[]:ends
+ const list=(one.length===1?one.concat(all.filter(h=>h!==one[0])):all).map(h=>h.i)
+ return {list,sure:one.length===1}
 }
 function partAlert(id,list){
  const s=sessions[0],code=linking||null,more=list.length-5
@@ -1179,13 +1228,11 @@ function swapAlert(j,code){
  alertBox({title:'Alerta: já tem chip',big:r[8],head:'Chip '+tail(r[4]),sub:'Trocar pelo chip '+tail(code)+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
 }
 function unknownAlert(id){
- const s=sessions[0],code=linking||null,bad=tagProblem(id,-1),bare=v=>key(v).replace(/^0+(?=.)/,'')
- const like=rows.flatMap((r,i)=>bare(r[8])===bare(id)||id.length>1&&key(r[8]).startsWith(id)?[i]:[]).sort((a,b)=>(bare(rows[b][8])===bare(id))-(bare(rows[a][8])===bare(id))).slice(0,2)
+ const s=sessions[0],code=linking||null,bad=tagProblem(id,-1)
  // Número parecido com o de outro animal sempre pergunta.
- if(guide(s).regras['+novo']&&!bad&&!like.length&&!partMatches(id).list.length)return startNew(id,code)
+ if(guide(s).regras['+novo']&&!bad&&!similar(id).length)return startNew(id,code)
  markSame.on=false
  alertBox({title:'Alerta: não está no rebanho',big:id,sub:bad||'Confira o brinco antes de continuar.',back:'Corrigir',actions:[
- ...like.map(i=>({label:'É o '+rows[i][8],small:lotLabel(rows[i]),run:()=>code&&rows[i][4]?swapAlert(i,code):enter(i,{chip:code})})),
  !bad&&{label:'É animal novo',small:'Cadastra junto com o manejo',run:()=>{if(markSame.on)setGuide({regras:{...guide(sessions[0]).regras,'+novo':'novo'}});startNew(id,code)}},
  !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;showGateOrWork();paintGate()}}],same:bad?'':'Os próximos que não estiverem no rebanho também são novos'})
 }

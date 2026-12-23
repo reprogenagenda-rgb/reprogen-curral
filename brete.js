@@ -94,6 +94,7 @@ function work(msg){
  const L=activeLot(s)
  show('work','<section class="br" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<button type="button" class="brWhat" onclick="prepare()">'+esc(operationName(s)+(L?', '+L.name:''))+'</button><span id="brCount">'+countText(s)+'</span></div><div id="brWayBar"></div>'+
  '<div class="brBox" onclick="focusQ()"><div id="brSaved"></div><div id="brBig" class="num" aria-hidden="true"></div><div id="brHint" role="status"></div><input id="q" inputmode="none" aria-label="Número do animal" autocomplete="off" autocapitalize="characters" enterkeyhint="go" oninput="typed()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();search()}"></div>'+
+ '<div id="brHits" role="group" aria-label="Números parecidos" hidden></div>'+
  '<div class="brKeys">'+['1','2','3','4','5','6','7','8','9','ABC','0','⌫'].map(k=>'<button type="button" data-k="'+k+'" aria-label="'+({ABC:'Letras','⌫':'Apagar'}[k]||k)+'" onpointerdown="event.preventDefault()" onclick="tapKey(\''+k+'\')">'+k+'</button>').join('')+'</div>'+
  '<button type="button" id="brGo" class="brMain" onclick="search()">Continuar</button></section><section id="result"></section><div id="feedback" role="status" hidden></div>')
  gateMsg='';$('q').value=''
@@ -111,13 +112,58 @@ function paintGate(){
  big.className='num'+(q?'':chip?' wait':' empty')
  big.innerHTML=q?esc(n):chip?'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M14 70 44 40"/><circle cx="52" cy="32" r="10" fill="currentColor" stroke="none"/><path d="M50 10a22 22 0 0 1 24 24"/><path d="M34 14a22 22 0 0 0-3 14"/><path d="M56 53a22 22 0 0 0 14-3"/></svg><strong>Passe o bastão</strong>':'<i></i><i></i><i></i><i></i>'
  big.style?.setProperty?.('--n',String(Math.max(4,n.length)))
- const ok=chip?d.length>=6:!!q.trim()
- $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':'')
+ const ok=chip?d.length>=6:!!q.trim(),more=paintHits(q.trim(),chip)-4
+ $('brHint').textContent=gateMsg||(chip?q?d.length<6?'Faltam '+(6-d.length)+' números do final do chip':'':'ou digite os 6 últimos números':more>0?'Mais '+num(more)+' parecido'+(more>1?'s':''):'')
  $('brHint').className=gateMsg?'bad':''
  if(q)$('brSaved').innerHTML=''
  $('brGo').className='brMain'+(ok?' ready':'');$('brGo').textContent=linking?'Ligar e continuar':'Continuar'
 }
 function typed(){gateMsg='';paintGate()}
+// Parecidos enquanto digita: um toque abre o animal sem terminar o número.
+var gateHits=[]
+function paintHits(q,chip){
+ const s=sessions[0],k=chip?q.replace(/[\s.\-]/g,''):key(q),L=activeLot(s),box=$('brHits'),all=q?chip?similarChips(k):similar(k):[]
+ gateHits=all.slice(0,4)
+ box.hidden=!q;$('gate').classList?.toggle('typing',!!q)
+ box.innerHTML=gateHits.map((h,n)=>{
+  const row=rows[h.i],home=homeLot(row,L?.k??lotKey(s)),small=chip?'Chip '+tail(row[4]):h.done?'Já passou':L&&h.group?'Deste '+lotWord(L.k):home||'Sem '+lotWord(L?.k??lotKey(s))
+  const at=chip||h.kind===.5?-1:h.kind===2?h.id.lastIndexOf(k):h.id.indexOf(k)
+  const label=at<0?esc(h.id):esc(h.id.slice(0,at))+'<i>'+esc(h.id.slice(at,at+k.length))+'</i>'+esc(h.id.slice(at+k.length))
+  return '<button type="button" class="'+[h.done?'done':h.group?'':'out',h.kind===0&&'same',h.id.length>7&&'long'].filter(Boolean).join(' ')+'" aria-label="'+esc('Abrir '+h.id+', '+small)+'" onpointerdown="event.preventDefault()" onclick="openHit('+n+')"><b class="num">'+label+'</b><small>'+esc(small)+'</small></button>'
+ }).join('')||'<p>Nenhum '+(chip?'chip':'número')+' parecido</p>'
+ return all.length
+}
+function openHit(n){
+ const h=gateHits[n];if(!h)return
+ const j=rows[h.i]&&key(rows[h.i][8])===h.id?h.i:lookup[h.id]
+ return j===undefined?paintGate():openFound(j)
+}
+function openFound(j){
+ if(renaming)return enter(j,{id:renaming})
+ if(linking&&rows[j][4])return swapAlert(j,linking)
+ return enter(j,linking?{chip:linking}:{})
+}
+function bare(v){return key(v).replace(/^0+(?=.)/,'')}
+// Ordem: número exato, depois quem é do grupo e ainda não passou, quem já passou e por fim os de fora.
+// Em cada parte: começa com o que foi digitado, termina com ele ou contém.
+function similar(k){
+ if(!k||/^\d{9,}$/.test(k))return []
+ const two=k.length>1,b=bare(k)
+ return ranked(r=>{const id=key(r[8]);return id===k?0:bare(id)===b?.5:id.startsWith(k)?1:two&&(id.endsWith(k)||key(r[36])===k)?2:two&&id.includes(k)?3:9})
+}
+function similarChips(d){
+ if(!/^\d{2,14}$/.test(d))return []
+ return ranked(r=>{if(!r[4])return 9;const c=chipKey(r[4]);return c.slice(-6).startsWith(d)?1:c.endsWith(d)?2:9})
+}
+function ranked(kindOf){
+ const s=sessions[0],done=new Set(s.records.map(z=>key(nowOf(z).id))),list=[]
+ rows.forEach((r,i)=>{
+  const kind=kindOf(r);if(kind===9)return
+  const id=key(r[8]),h={i,id,kind,group:inGroup(r,s),done:done.has(id)}
+  h.n=kind<1?kind:kind+(h.done?10:0)+(h.group?0:20)+(linking&&r[4]?5:0);list.push(h)
+ })
+ return list.sort((a,b)=>a.n-b.n||a.id.length-b.id.length||(a.id<b.id?-1:a.id>b.id?1:0))
+}
 function tapKey(k){
  const q=$('q')
  if(k==='ABC'){q.inputMode='text';q.blur();q.focus();return}
@@ -148,11 +194,7 @@ function readNumber(q){
   if(hits.length===1)return enter(hits[0],{via:'Lido pelo chip '+tail(rows[hits[0]][4])})
   return pickAlert(q,hits.length?hits:j===undefined?[]:[j],hits.length?'Mais de um chip termina assim':'Nenhum chip termina assim')
  }
- if(j!==undefined){
-  if(renaming)return enter(j,{id:renaming})
-  if(linking&&rows[j][4])return swapAlert(j,linking)
-  return enter(j,linking?{chip:linking}:{})
- }
+ if(j!==undefined)return openFound(j)
  if(renaming)return gateFail('Não encontrei o número '+key(q)+'.')
  const old=plan.former.get(key(q))
  if(old)return formerAlert(old,'O número '+key(q))
@@ -161,13 +203,12 @@ function readNumber(q){
  if(near.sure&&!linking)return enter(near.list[0],{via:'Achado pelo final '+key(q)})
  return near.list.length?partAlert(key(q),near.list):unknownAlert(key(q))
 }
-// Final do brinco primeiro, depois qualquer parte. Quem é do grupo do manejo vem na frente.
+// Abre sozinho só quando não há dúvida: mesmo número sem os zeros da frente, ou um único final sem outro que comece igual.
 function partMatches(k){
- const s=sessions[0],ends=[],has=[],twin=[]
- if(k.length<2)return {list:[],sure:false}
- rows.forEach((r,i)=>{const id=key(r[8]);if(id.endsWith(k))ends.push(i);else if(r[36]&&key(r[36])===k)twin.push(i);else if(k.length>2&&id.includes(k))has.push(i)})
- const first=a=>a.filter(i=>inGroup(rows[i],s)).concat(a.filter(i=>!inGroup(rows[i],s))),exact=twin.concat(ends)
- return {list:exact.length?first(exact):first(has),sure:exact.length===1&&k.length>2}
+ const all=similar(k),of=n=>all.filter(h=>h.kind===n),zero=of(.5),ends=of(2)
+ const one=zero.length?zero:of(1).length||k.length<3?[]:ends
+ const list=(one.length===1?one.concat(all.filter(h=>h!==one[0])):all).map(h=>h.i)
+ return {list,sure:one.length===1}
 }
 function partAlert(id,list){
  const s=sessions[0],code=linking||null,more=list.length-5
@@ -202,13 +243,11 @@ function swapAlert(j,code){
  alertBox({title:'Alerta: já tem chip',big:r[8],head:'Chip '+tail(r[4]),sub:'Trocar pelo chip '+tail(code)+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
 }
 function unknownAlert(id){
- const s=sessions[0],code=linking||null,bad=tagProblem(id,-1),bare=v=>key(v).replace(/^0+(?=.)/,'')
- const like=rows.flatMap((r,i)=>bare(r[8])===bare(id)||id.length>1&&key(r[8]).startsWith(id)?[i]:[]).sort((a,b)=>(bare(rows[b][8])===bare(id))-(bare(rows[a][8])===bare(id))).slice(0,2)
+ const s=sessions[0],code=linking||null,bad=tagProblem(id,-1)
  // Número parecido com o de outro animal sempre pergunta.
- if(guide(s).regras['+novo']&&!bad&&!like.length&&!partMatches(id).list.length)return startNew(id,code)
+ if(guide(s).regras['+novo']&&!bad&&!similar(id).length)return startNew(id,code)
  markSame.on=false
  alertBox({title:'Alerta: não está no rebanho',big:id,sub:bad||'Confira o brinco antes de continuar.',back:'Corrigir',actions:[
- ...like.map(i=>({label:'É o '+rows[i][8],small:lotLabel(rows[i]),run:()=>code&&rows[i][4]?swapAlert(i,code):enter(i,{chip:code})})),
  !bad&&{label:'É animal novo',small:'Cadastra junto com o manejo',run:()=>{if(markSame.on)setGuide({regras:{...guide(sessions[0]).regras,'+novo':'novo'}});startNew(id,code)}},
  !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;showGateOrWork();paintGate()}}],same:bad?'':'Os próximos que não estiverem no rebanho também são novos'})
 }

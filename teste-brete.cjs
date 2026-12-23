@@ -88,6 +88,20 @@ read('3463');assert.match(alerta(),/Qual é o animal/);assert.match(alerta(),/52
 read('3460');assert.equal(alerta(),'');assert.equal(run('rows[ask.j][8]'),'423460');run('notThis()')
 read('346');assert.match(alerta(),/423460/);act('Nenhum destes');assert.match(alerta(),/não está no rebanho/);run('notThis()')
 read('9999');assert.equal(run('ask.j'),-1);run('notThis()');assert.equal(run('rows.length'),total)
+// Parecidos enquanto digita: do lote primeiro, quem já passou depois, os de fora por fim. Um toque abre.
+{const type=q=>{el('q').value=q;run('typed()');return plain(run('gateHits.map(h=>h.id)'))},text=()=>el('brHits').innerHTML.replace(/<i>|<\/i>/g,'').replace(/<[^>]+>/g,'|')
+open(['Pesagem']);assert.deepEqual(type('30'),['3082','3087','0308','4530']);assert.match(el('brHits').innerHTML,/<i>30<\/i>82/);assert.match(text(),/Deste lote/)
+assert.deepEqual(type('45'),['4521','4522','4530']);assert.match(text(),/Novilhas 02/)
+type('3087');run('openHit(0)');load();assert.equal(run('rows[ask.j][8]'),'3087');set(base);run('confirmRow()')
+assert.deepEqual(type('30'),['3082','0308','3087','4530']);assert.match(text(),/Já passou/)
+assert.deepEqual(type('999'),[]);assert.match(text(),/Nenhum número parecido/);assert.deepEqual(type(''),[]);assert.equal(el('brHits').hidden,true)
+assert.equal(type('2').length>4,false);assert.equal(type('346').length,3);assert.deepEqual(type('076000011'),[])
+// Final igual a um animal, mas começo igual a outros: pergunta em vez de abrir sozinho.
+read('308');assert.equal(run('rows[ask.j][8]'),'0308');run('notThis()');read('52');assert.match(alerta(),/Qual é o animal/);run('notThis()')
+type('4521');run('openHit(0)');assert.match(alerta(),/Alerta: outro lote/);run('notThis()')
+run('setWay("chip")');assert.deepEqual(type('0030'),['3082']);assert.match(text(),/Chip 003 082/);run('setWay("usual")')
+run("linking='076000000099999';paintGate()");assert.deepEqual(type('30'),['0308','3082','3087','4530']);run('openHit(0)');load();assert.equal(run('ask.chip'),'076000000099999');run('linking="";notThis()')
+}
 // Tipo do cadastro não vira categoria: ela fica no histórico e aparece no manejo seguinte.
 ctx.herd=herdPlus.map(r=>{r=r.slice();r[13]=r[1]==='MACHO'?'REPRODUTOR':'REPRODUÇÃO';return r})
 open(['Pesagem']);read('423460');assert.equal(strip().cat,'');assert.deepEqual(plain(run("pickList('cat')")),plain(run('lists.Categoria')));run("choosePick('cat','Primípara')");set(base);run('confirmRow()');assert.equal(cell('423460',13),'REPRODUÇÃO');assert.equal(S().ident,undefined);assert.equal(rec().categoria,'Primípara');run('finish();setup()')

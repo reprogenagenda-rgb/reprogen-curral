@@ -12,6 +12,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 ## Versão 1.21 · Busca pelo final do brinco (em teste)
 
+- Enquanto o número é digitado, até quatro parecidos aparecem entre a caixa e o teclado, com a parte digitada em destaque. Vêm primeiro os do lote que ainda não passaram, depois os que já passaram e por fim os de outros lotes. Um toque abre o animal, com o mesmo alerta de lote. No ID eletrônico a busca é pelos seis últimos números do chip.
 - Digitar o final do brinco encontra o animal. Se houver só um com três ou mais algarismos, ele abre e o número inteiro aparece para conferir. Se houver vários, o aplicativo pergunta, com os do lote do manejo primeiro. O ID secundário exato também é aceito.
 - Número parecido com o de um animal do rebanho nunca vira cadastro novo sem confirmação.
 - O **Tipo** do cadastro (Reprodução, Engorda) deixa de ser trocado pela categoria. A categoria da matriz fica no histórico e volta nos manejos seguintes. Bases que já trazem categorias nesse campo continuam como antes.
