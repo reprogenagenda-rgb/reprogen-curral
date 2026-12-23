@@ -349,26 +349,39 @@ function unknownBox(q){
  return '<div class="panel"><h3>Brinco '+esc(key(q))+' não encontrado</h3><p>Confira o número antes de continuar.</p>'+btn('Animal já cadastrado que mudou de número','renameFrom()')+btn('Cadastrar animal novo','newAnimal()','primary')+'<div id="idMsg" class="gold" role="alert"></div></div>'
 }
 function linkTo(code){
- const p=tagPlan(),id=key($('linkId').value),j=p.ids.get(id),old=p.former.get(id)
+ const p=tagPlan(),id=key($('linkId').value),j=byEnding(p,id),old=p.former.get(id)
  if(!id||isChip(id))return idFail('Informe o número do brinco visual.')
  if(j!==undefined)return openEditor(j,{rfid:code})
  if(old)return idFail(esc('O número '+id+' hoje é '+p.rows[old.j][8]+'.')+btn('Abrir o '+esc(p.rows[old.j][8]),'openEditor('+old.j+',{rfid:&quot;'+code+'&quot;})'))
  idFail('<p>O brinco '+esc(id)+' não está no rebanho.</p>'+btn('Cadastrar animal novo com este chip','newAnimal(&quot;'+code+'&quot;)'))
 }
+// Letras que quase todo o rebanho usa na frente do número. Quem digita só os algarismos não precisa delas.
+function herdPrefix(){
+ const n={},all=tagPlan().rows
+ all.forEach(r=>{const m=key(r[8]).match(/^([A-Z]{1,4}[ -]?)\d+$/);if(m)n[m[1]]=(n[m[1]]||0)+1})
+ const top=Object.entries(n).sort((a,b)=>b[1]-a[1])[0]
+ return top&&top[1]>=all.length*.8?top[0]:''
+}
+function fullId(v){const id=key(v);return /^\d{1,8}$/.test(id)?herdPrefix()+id:id}
+// Número inteiro ou, quando só um animal termina assim, os algarismos finais.
+function byEnding(p,q){
+ const k=key(q),j=p.ids.get(k);if(j!==undefined||k.length<3)return j
+ const list=p.rows.flatMap((r,i)=>key(r[8]).endsWith(k)?[i]:[]);return list.length===1?list[0]:undefined
+}
 function renameFrom(){
- const id=key(seekBox().value),bad=tagProblem(id,-1)
+ const id=fullId(seekBox().value),bad=tagProblem(id,-1)
  if(bad)return idFail(esc(bad))
  spot().innerHTML='<div class="panel"><h3>Novo número · '+esc(id)+'</h3><label>Qual era o número antigo? Também vale ler o chip.<input id="oldId" autocomplete="off" autocapitalize="characters"></label>'+btn('Abrir o cadastro','openRenamed(&quot;'+esc(id)+'&quot;)','primary')+btn('Voltar',inDesk()?'searchHerd()':'search()')+'<div id="idMsg" class="gold" role="alert"></div></div>'
  $('oldId').focus()
 }
 function openRenamed(id){
- const p=tagPlan(),q=$('oldId').value,j=isChip(q)?p.chips.get(chipKey(q)):p.ids.get(key(q))
- if(j===undefined)return idFail('Não encontrei esse número nem esse chip.')
+ const p=tagPlan(),q=$('oldId').value,j=isChip(q)?p.chips.get(chipKey(q)):byEnding(p,q)
+ if(j===undefined)return idFail('Não encontrei esse número nem esse chip. Digite o número inteiro.')
  openEditor(j,{id})
 }
 function groupFilters(){const s=sessions[0];return !inDesk()&&s&&!s.end?s.filters:{}}
 function newAnimal(code){
- const id=code?key($('linkId').value):key(seekBox().value),bad=tagProblem(id,-1)
+ const id=fullId(code?$('linkId').value:seekBox().value),bad=tagProblem(id,-1)
  if(bad)return idFail(esc(bad))
  openEditor(-1,{id,rfid:code})
 }

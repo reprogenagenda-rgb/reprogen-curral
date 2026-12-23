@@ -131,6 +131,24 @@ run("setWay('usual')");read('6000');act('Mudou de número');assert.equal(run('re
 read('3104');assert.match(alerta(),/Hoje é o 6000/);run('notThis()')
 assert.equal(run("previous(sessions[0],find('6000')).id"),'6000')
 
+// Rebanho com letras na frente: o número antigo é achado pelo final e o número novo já vem com as letras.
+{
+ const base=ctx.herd,V='LOTE V'
+ ctx.herd=['VV 2893','VV 2894','VV 2896','VV 3158','VV 13158','VV 4001','VV 4002','VV 4003','AM 5005'].map(id=>row(id,null,'Nulípara',V));open(['Pesagem'],V)
+ assert.equal(run('herdPrefix()'),'VV ');const kg=()=>{set({'Peso (kg)':'300'});run('confirmRow()')}
+ read('9002');assert.match(alerta(),/VV 9002/);act('Mudou de número');assert.equal(run('renaming'),'VV 9002');read('2896');assert.equal(run('rows[ask.j][8]'),'VV 2896');assert.match(notes(),/Era o VV 2896. Passa a ser o VV 9002/);kg();assert.equal(rec().id,'VV 9002');assert.equal(run("find('VV 2896')"),undefined);assert.equal(run('renaming'),'')
+ read('9004');act('Mudou de número');read('7777');assert.match(el('brHint').textContent,/Não encontrei o número 7777/);assert.equal(run('renaming'),'VV 9004');read('158');act('VV 3158');assert.match(notes(),/Era o VV 3158. Passa a ser o VV 9004/);kg();assert.equal(rec().id,'VV 9004')
+ read('9005');act('Mudou de número');read('158');assert.equal(run('rows[ask.j][8]'),'VV 13158');assert.match(notes(),/Era o VV 13158/);run('notThis()');run('dropLink()')
+ read('9003');act('É animal novo');assert.equal(run('ask.j'),-1);kg();assert.equal(rec().id,'VV 9003')
+ read('9006');act('O número é só 9006');assert.doesNotMatch(alerta(),/VV 9006/);act('É animal novo');kg();assert.equal(rec().id,'9006')
+ read('AM 77');assert.match(alerta(),/>AM 77</);assert.doesNotMatch(alerta(),/O número é só/);run('notThis()')
+ // Consulta fora do manejo: acha pelo final e não oferece cadastro novo de quem já existe.
+ run('finish();home();readOnly()');const busca=q=>{el('q').value=q;run('search()');return plain(run('matches.map(i=>rows[i][8])'))}
+ assert.deepEqual(busca('2893'),['VV 2893']);assert.match(el('result').innerHTML,/1 animais.*VV 2893/);assert.doesNotMatch(el('result').innerHTML,/animal novo/);assert.deepEqual(busca('400').slice(0,3),['VV 4001','VV 4002','VV 4003']);assert.deepEqual(busca('8888'),[]);assert.match(el('result').innerHTML,/não encontrado/)
+ assert.equal(run("fullId('8888')"),'VV 8888');assert.equal(run("fullId('AM 8')"),'AM 8');assert.equal(run("rows[byEnding(plan,'2893')][8]"),'VV 2893');assert.equal(run("byEnding(plan,'400')"),undefined);assert.equal(run("byEnding(plan,'01')"),undefined)
+ ctx.herd=base;open(['Pesagem']);assert.equal(run('herdPrefix()'),'');assert.equal(run("fullId('77')"),'77')
+}
+
 // Sem lote escolhido não há alerta. Dá para escolher no início.
 open(['Pesagem'],null);read('4521');assert.equal(alerta(),'');run('notThis()');run('prepare()');el('prLot').value=B;run('beginWork()');assert.equal(run('sessions[0].expected'),3);read('3087');assert.match(alerta(),/Este manejo é do Novilhas 02/);run('notThis();prepare()');el('prLot').value='';run('beginWork()');assert.equal(run('sessions[0].expected'),10);read('3087');assert.equal(alerta(),'')
 // Lote trocado em Editar cadastro no meio do manejo mantém as respostas e acerta a contagem.

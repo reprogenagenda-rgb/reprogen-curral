@@ -52,7 +52,9 @@ function search(){
  var q=key($('q').value),j=find(q)
  active=null;limit=25;matches=[];
  if(j!==undefined&&inside(rows[j],filters)){openRow(j,true);return}
- rows.forEach(function(r,i){if(!inside(r,filters))return;if(!q||key(r[8]).indexOf(q)===0||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
+ rows.forEach(function(r,i){if(!inside(r,filters))return;var at=key(r[8]).indexOf(q);if(!q||at===0||at>0&&q.length>1||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
+ // Quem começa ou termina com o que foi digitado vem primeiro.
+ if(q){var edge=[],mid=[];matches.forEach(function(i){var id=key(rows[i][8]);(id.indexOf(q)===0||id.slice(-q.length)===q?edge:mid).push(i)});matches=edge.concat(mid)}
  renderList()
 }
 function renderList(){var typed=$('q').value.trim();

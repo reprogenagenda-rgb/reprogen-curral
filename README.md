@@ -10,6 +10,12 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.24 · Troca de número pelo final e letras do rebanho automáticas
+
+- Em **Mudou de número**, o animal é achado também pelos algarismos finais do número antigo, e a tela mostra o antigo e o novo antes de confirmar.
+- **Consultar animal** também acha por qualquer parte do número, para não cadastrar como novo quem já existe.
+- Quando pelo menos 80% do rebanho usa as mesmas letras na frente do número, o animal novo e o número novo já vêm com elas. Dá para escolher só os algarismos.
+
 ## Versão 1.23 · Na IATF, o animal já abre com as respostas do anterior
 
 - Touro, inseminador, partida, cio e GnRH já vêm marcados como no animal anterior. Se for igual, basta confirmar. Se mudar, o próximo segue o novo. Com o GnRH em **Em todas**, uma exceção não passa para o próximo.

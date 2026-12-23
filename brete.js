@@ -229,10 +229,13 @@ function readNumber(q){
   return pickAlert(q,hits.length?hits:j===undefined?[]:[j],hits.length?'Mais de um chip termina assim':'Nenhum chip termina assim')
  }
  if(j!==undefined)return openFound(j)
- if(renaming)return gateFail('Não encontrei o número '+key(q)+'.')
- const old=plan.former.get(key(q))
+ const old=plan.former.get(key(q)),near=partMatches(key(q))
+ if(renaming){
+  // O número antigo também é achado pelo final. A tela mostra o antigo e o novo para conferir.
+  if(near.sure)return enter(near.list[0],{id:renaming})
+  return near.list.length?partAlert(key(q),near.list):gateFail('Não encontrei o número '+key(q)+'.')
+ }
  if(old)return formerAlert(old,'O número '+key(q))
- const near=partMatches(key(q))
  // Um só animal com esse final abre direto. O número inteiro aparece grande para conferir.
  if(near.sure&&!linking)return enter(near.list[0],{via:'Achado pelo final '+key(q)})
  return near.list.length?partAlert(key(q),near.list):unknownAlert(key(q))
@@ -247,8 +250,8 @@ function partMatches(k){
 function partAlert(id,list){
  const s=sessions[0],code=linking||null,more=list.length-5
  alertBox({quiet:true,title:'Qual é o animal?',big:id,sub:more>0?'Mais '+num(more)+' com esse número. Digite mais um algarismo para reduzir.':'',back:'Corrigir',actions:[
- ...list.slice(0,5).map(i=>({label:rows[i][8],small:[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
- {label:'Nenhum destes',run:()=>unknownAlert(id)}]})
+ ...list.slice(0,5).map(i=>({label:rows[i][8],small:[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>renaming?enter(i,{id:renaming}):code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
+ {label:'Nenhum destes',run:()=>renaming?gateFail('Confira o número antigo.'):unknownAlert(id)}]})
 }
 function showGate(){$('result').innerHTML='';$('gate').hidden=false;active=null;ask=null;gateMsg='';$('q').value='';paintGate();focusQ()}
 function notThis(){dirty=false;showGateOrWork()}
@@ -276,14 +279,15 @@ function swapAlert(j,code){
  const r=rows[j]
  alertBox({title:'Alerta: já tem chip',big:r[8],head:'Chip '+tail(r[4]),sub:'Trocar pelo chip '+tail(code)+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
 }
-function unknownAlert(id){
- const s=sessions[0],code=linking||null,bad=tagProblem(id,-1)
+function unknownAlert(typed,plainId){
+ const s=sessions[0],code=linking||null,pre=!plainId&&/^\d{1,8}$/.test(typed)?herdPrefix():'',id=pre+typed,bad=tagProblem(id,-1)
  // Número parecido com o de outro animal sempre pergunta.
- if(guide(s).regras['+novo']&&!bad&&!similar(id).length)return startNew(id,code)
+ if(guide(s).regras['+novo']&&!bad&&!similar(typed).length)return startNew(id,code)
  markSame.on=false
  alertBox({title:'Alerta: não está no rebanho',big:id,sub:bad||'Confira o brinco antes de continuar.',back:'Corrigir',actions:[
  !bad&&{label:'É animal novo',small:'Cadastra junto com o manejo',run:()=>{if(markSame.on)setGuide({regras:{...guide(sessions[0]).regras,'+novo':'novo'}});startNew(id,code)}},
- !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;showGateOrWork();paintGate()}}],same:bad?'':'Os próximos que não estiverem no rebanho também são novos'})
+ !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;showGateOrWork();paintGate()}},
+ pre&&{label:'O número é só '+typed,small:'Sem '+pre.trim()+' na frente',run:()=>unknownAlert(typed,true)}],same:bad?'':'Os próximos que não estiverem no rebanho também são novos'})
 }
 function startNew(id,code){
  const s=sessions[0],last=s.records.at(-1),L=activeLot(s),near=last&&rows[lookup[key(nowOf(last).id)]]
@@ -358,7 +362,7 @@ function paintStrip(){
  const notes=[]
  if(ask.via)notes.push(['ok','✓ '+ask.via])
  if(ask.chip&&ask.j>=0)notes.push(['on',(rowAt(ask.j)[4]?'Troca pelo chip ':'Liga o chip ')+tail(ask.chip)])
- if(ask.id)notes.push(['on','Passa a ser o '+ask.id])
+ if(ask.id)notes.push(['on','Era o '+rowAt(ask.j)[8]+'. Passa a ser o '+ask.id])
  if(lotChanged)notes.push(['on',ask.casa?(ask.same?'Também sai do ':'Sai do ')+ask.casa:'Entra no '+ask.lot])
  else if(L&&ask.j>=0&&key(ask.lot)!==key(L.name)&&!ask.rec)notes.push(['on',ask.casa?(ask.same?'Também segue no ':'Segue no ')+ask.casa:'Segue sem '+w])
  if(ask.j<0)notes.push(['ok','Animal novo'+(st.de&&['cat','raca','impl'].some(k=>st[k].o==='ant')?', igual ao '+st.de:'')])
