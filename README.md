@@ -20,6 +20,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 - **Alerta em todos os manejos.** Quem já saiu e volta a ser digitado gera o aviso *Saiu do rebanho*. Dá para dizer que foi engano, e o animal volta, ou registrar assim mesmo, e fica para conferir. Nada bloqueia. Manejo com data anterior à saída não gera aviso.
 - **Voltar ao rebanho** também está na ficha do animal, no Curral e na Central.
 - **Peso fora do normal** (abaixo de 15 kg ou acima de 1.300 kg; ao nascer, abaixo de 10 kg ou acima de 80 kg) aparece no botão, por exemplo *Confirmar com 2.558 kg*, e entra nas informações pendentes.
+- **Menu da Central** volta a mostrar todos os itens em telas de 1.000 a 1.200 de largura, como tablet deitado e janela menor no Windows.
 - Taxas de concepção e prenhez não mudam: a matriz vendida ou morta continua nas IATFs em que participou.
 
 ## Versão 1.24 · Troca de número pelo final e letras do rebanho automáticas
