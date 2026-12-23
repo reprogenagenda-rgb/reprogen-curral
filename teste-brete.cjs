@@ -34,7 +34,7 @@ const base={'Peso (kg)':'450'}
 
 // Todos os manejos abrem o animal, avisam o lote e gravam a troca no cadastro.
 const answer={'D0':{Ciclicidade:'Cíclica',ECC:'3.00'},'IATF':{Touro:'Touro A',Inseminador:'I',Cio:'CIO'},'DG 30–60':{Resultado:'1 · Prenhe'},'DG final':{Resultado:'0 · Vazia','Ciclicidade DG':'SIM'},Pesagem:base,ECC:{ECC:'3.25'},Desmama:{...base,Destino:'Recria'},Parto:{'Brinco da cria':'C1','Sexo da cria':'Fêmea','Condição':'Viva'},Ressinc:{'Dia da ressinc':'R22'},Aborto:{'Fase estimada':'90 dias'},Vacina:{Vacina:'Aftosa'},'Vermífugo':{'Vermífugo':'X'},Retirada:{'Dispositivo retirado':'SIM'}}
-assert.deepEqual(Object.keys(answer).sort(),plain(run('op')).sort())
+assert.deepEqual(Object.keys(answer).concat('Morte','Venda').sort(),plain(run('op')).sort())
 for(const [o,a] of Object.entries(answer)){
  open([o],A,o==='D0'?{'Lote IATF':A,'Uso do dispositivo':'Monodose',Categoria:'Multípara'}:undefined)
  if(o==='IATF')el('v0Source').dataset={}
@@ -68,6 +68,41 @@ for(const [o,a] of Object.entries(answer)){
 }
 open(['DG 30–60','D0'],A);el('dgPast').dataset={};el('withD0').value='0';read('3087');set({Resultado:''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem resultado');run('confirmRow(true)');assert.equal(rec().values.Resultado,'SDG');assert.equal(rec().newD0,false)
 run("finish();home();setup();toggle(0)");assert.match(el('app').innerHTML,/id="team"[^>]*value="T"/);el('team').value='';el('date').value='';run('start()');assert.equal(S().team,'Não informado');assert.match(S().date,/^\d{4}-\d\d-\d\d$/)
+
+// Morte e venda: o animal sai do rebanho, avisa nos outros manejos e nada bloqueia.
+const total=()=>Number(el('app').innerHTML.match(/<b>(\d+)<\/b><span>Animais/)[1]),off=id=>plain(run("goneOf(rows[find('"+id+"')])"))||null
+const hist=(from=1)=>run('farmHistory=sessions.slice('+from+').concat(farmHistory||[])')
+open(['Pesagem','Morte'],null);assert.deepEqual(plain(S().ops),['Morte']);open(['Morte','ECC'],null);assert.deepEqual(plain(S().ops),['ECC'])
+open(['Morte']);assert.deepEqual(plain(S().filters),{});assert.equal(run('activeLot(sessions[0])'),null);assert.equal(count(),'0 mortes')
+read('4522');assert.equal(alerta(),'');assert.deepEqual(names(),['Causa da morte','Porteira','Observação']);run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar sem causa')
+set({'Causa da morte':'Raio'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar morte');run('confirmRow()')
+assert.equal(count(),'1 morte');assert.match(el('brSaved').innerHTML,/4522, morte registrada/);assert.deepEqual(rec().issues,[]);assert.equal(off('4522').tipo,'Morte');assert.equal(off('4522').info,'Raio');assert.equal(run('rows.length'),10)
+read('4522');assert.equal(alerta(),'');assert.match(notes(),/Já passou neste manejo/);run('notThis()')
+run('undoData&&work()');read('4530');run('confirmRow(true)');assert.deepEqual(rec().issues,['Causa da morte']);run('undoLast()');assert.equal(off('4530'),null);run('notThis()')
+run('summary(0)');assert.doesNotMatch(el('app').innerHTML,/Previstos|Faltam no grupo|Ainda não passaram/);assert.match(el('app').innerHTML,/Registrados/);run('finish();home()');assert.equal(total(),9)
+// Venda repete destino e comprador. O peso é opcional.
+function next(op,lot,date){run('setup()');run('toggle(op.indexOf('+JSON.stringify(op)+'))');if(lot){ctx.lot=lot;run('filters[59]=lot')}el('date').value=date||'2026-12-23';el('team').value='T';run('start()');el('prLot').value=lot||'';run('beginWork()')}
+next('Venda');read('4530');set({'Destino da venda':'Abate',Comprador:'Frigorífico A','Peso (kg)':''});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar venda');run('confirmRow()');assert.deepEqual(rec().issues,[]);assert.equal(off('4530').info,'Abate · Frigorífico A')
+read('4521');assert.equal(el('v'+names().indexOf('Destino da venda')).value,'Abate');assert.equal(el('v'+names().indexOf('Comprador')).value,'Frigorífico A');assert.equal(el('v'+names().indexOf('Peso (kg)')).value,'');set({'Peso (kg)':'380'});run('confirmRow()');assert.equal(count(),'2 vendas');run('finish();home()');assert.equal(total(),7)
+// Consulta mostra a saída e continua com o histórico.
+run('readOnly()');el('q').value='4530';run('search()');assert.match(el('result').innerHTML,/Vendido em 23\/12\/2026<\/b><br>Abate · Frigorífico A/);assert.match(el('result').innerHTML,/Foi engano/)
+el('q').value='45';run('search()');assert.match(el('result').innerHTML,/Morte em 22\/12\/2026/)
+// Outro manejo: não conta como esperado, aparece por último entre os parecidos e gera alerta.
+next('Pesagem',B);assert.equal(count(),'0 de 0'.replace('0 de 0','0 de '+S().expected));assert.equal(S().expected,0)
+el('q').value='45';run('typed()');assert.match(el('brHits').innerHTML,/Vendido em 23\/12\/2026/)
+read('4522');assert.match(alerta(),/saiu do rebanho/);assert.match(alerta(),/Morte em 22\/12\/2026/);act('Registrar assim mesmo');assert.match(notes(),/Continua fora do rebanho/);set(base);run('confirmRow()');assert.deepEqual(rec().issues,['Conferir saída do rebanho']);assert.equal(off('4522').tipo,'Morte')
+read('4522');assert.equal(alerta(),'');set({'Peso (kg)':'333'});run('confirmRow()');assert.deepEqual(rec().issues,['Conferir saída do rebanho'])
+read('4521');act('Está no rebanho');assert.match(notes(),/Volta ao rebanho/);set(base);run('confirmRow()');assert.equal(off('4521'),null);assert.deepEqual(rec().issues,[]);assert.match(S().ident.at(-1).motivo,/Voltou ao rebanho/)
+run('undoLast()');load();assert.equal(off('4521').tipo,'Venda');assert.match(notes(),/Volta ao rebanho/);run('confirmRow(true)');assert.equal(off('4521'),null)
+run('finish();home()');assert.equal(total(),8)
+// Volta pela consulta e nova saída depois da volta. Manejo com data anterior à saída não avisa.
+ctx.VOLTA=run("bringBack(find('4530'))")
+assert.equal(off('4530'),null);run('home()');assert.equal(total(),9);assert(run('sessions[0].ops[0]')==='Cadastro')
+next('Venda',null,'2026-12-24');read('4521');assert.equal(alerta(),'');set({'Destino da venda':'Leilão'});run('confirmRow()');assert.equal(off('4521').info,'Leilão');run('finish()')
+next('Pesagem',null,'2026-12-20');read('4521');assert.equal(alerta(),'');run('notThis()');assert.equal(run('pastBox(find("4521"))').includes('conta de novo no rebanho'),true)
+// Peso fora do normal avisa no botão, salva e fica para conferir.
+open(['Pesagem']);read('3087');set({'Peso (kg)':'2558'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar com 2.558 kg');assert.match(el('dgSave').className,/pend/);run('confirmRow()');assert.deepEqual(rec().issues,['Conferir Peso (kg)'])
+read('3104');set({'Peso (kg)':'1300'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');run('confirmRow()');assert.deepEqual(rec().issues,[])
 
 // D0: implante segue o anterior, categoria e raça vêm do cadastro.
 const D={'Lote IATF':A,Protocolo:'5P',Fabricante:'Z','Uso do dispositivo':'Monodose',Categoria:'Multípara','Raça':'','Indução':'NÃO','Ordem IATF':'IATF1'},ok={Ciclicidade:'Cíclica',ECC:'3.00'}
@@ -220,5 +255,13 @@ open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar')
 open(['Pesagem']);read('4522');act('Passar');set(base);run('confirmRow();finish()')
 ctx.pack=plain(run('sessions'));run("central=true;deskPage='ident';inspected={h:{envio:'b1',fazenda:'F',criado:'2026-12-01'},base:herd,animals:herd,sheets:[]};packages=received=pack;syncIdentity();herdDashboard();drawIdentity()")
 assert.equal(run("inspected.animals.find(r=>r[8]==='4522')[59]"),A);el('animalSearch').value='4522';run('searchHerd()');assert.match(el('animalFile').innerHTML,/Lote: Novilhas 02 → Multíparas 01/);assert.doesNotMatch(el('animalFile').innerHTML,/Lote reprodutivo: Novilhas/)
-console.log('OK · 13 manejos com alerta e troca de lote, repetição, D0, animal novo, chip, número novo, desfazer, contagem e Central')
+// Central: a saída aparece na busca, na ficha e no resumo da fazenda, e pode ser desfeita de lá.
+open(['Venda'],null);read('4530');set({'Destino da venda':'Abate',Comprador:'Frigorífico A','Peso (kg)':'410'});run('confirmRow()');read('4522');set({'Destino da venda':'Leilão'});run('confirmRow();finish()')
+ctx.pack=plain(run('sessions'));el('animalSearch').value='';for(const k of ['db1','db21','db43','measurements'])el(k).value=''
+run("central=true;deskPage='ident';inspected={h:{envio:'b1',fazenda:'F',criado:'2026-12-01'},base:herd,animals:herd,sheets:[]};packages=received=pack;syncIdentity();herdDashboard()")
+assert.equal(run('inspected.gone.size'),2);assert.equal(run('inspected.filtered.length'),8);assert.match(run('herdSummary({a:[]})'),/8 animais no rebanho · 2 vendas · /)
+el('animalSearch').value='4530';run('searchHerd()');assert.match(el('herdList').innerHTML,/Vendido em 22\/12\/2026 · Abate · Frigorífico A/);assert.match(el('animalFile').innerHTML,/Foi engano/)
+ctx.sent=[];run("cloud=async(q,b)=>{sent.push(b)};deskData=async()=>{};indexWeights=()=>{};reproPanel=()=>{}");await run("bringBack(inspected.animals.findIndex(r=>r[8]==='4530'))")
+assert.equal(run('sent.length'),1);assert.equal(run('sent[0].dados.ident[0].motivo'),'Voltou ao rebanho');assert.equal(run('inspected.gone.size'),1);assert.match(el('animalFile').innerHTML,/voltou ao rebanho/)
+console.log('OK · 15 manejos com alerta e troca de lote, repetição, D0, animal novo, chip, número novo, desfazer, contagem e Central')
 })().catch(e=>{console.error(e.stack);process.exitCode=1})

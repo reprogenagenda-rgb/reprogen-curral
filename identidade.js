@@ -101,10 +101,37 @@ function rebuild(){
  plan=identityPlan(baseRows,sessions.concat(farmHistory||[]).flatMap(t=>t.ident||[]))
  rows=plan.rows;farmPast=(farmHistory||[]).map(t=>followAnimals(t,plan))
  lookup=Object.create(null);counts={}
+ gone=exitsOf(plan,cycles().filter(t=>t.farm===rows[0]?.[0]))
  rows.forEach((r,j)=>{
   lookup[key(r[8])]=j;if(r[4])lookup[chipKey(r[4])]=j
-  Object.keys(catalog).forEach(k=>{const name=value(r,k),c=counts[k]||(counts[k]=Object.create(null));c[name]=(c[name]||0)+1})
+  if(!gone.has(j))Object.keys(catalog).forEach(k=>{const name=value(r,k),c=counts[k]||(counts[k]=Object.create(null));c[name]=(c[name]||0)+1})
  })
+}
+// Saída do rebanho: nasce do lançamento de Morte ou Venda. O cadastro e o histórico ficam.
+var gone=new Map(),backWord='Voltou ao rebanho'
+function exitsOf(p,list){
+ const out=new Map(),at=(t,z)=>z.time||t.end||t.date
+ for(const t of list)if(t.ops&&isExit(t.ops))for(const z of t.records||[]){
+  const j=p.ids.get(key(z.id));if(j===undefined)continue
+  const r=p.rows[j],v=z.values||{},old=out.get(j),time=at(t,z)
+  if(z.rfid&&r[4]&&chipKey(z.rfid)!==chipKey(r[4])||old&&old.time>time)continue
+  const tipo=t.ops.includes('Morte')?'Morte':'Venda'
+  out.set(j,{tipo,date:t.date,time,envio:t.envio,info:(tipo==='Morte'?[v['Causa da morte']]:[v['Destino da venda'],v.Comprador]).filter(Boolean).join(' · ')})
+ }
+ for(const [j,g] of [...out])if((p.trail.get(j)||[]).some(e=>e.motivo===backWord&&e.time>g.time))out.delete(j)
+ return out
+}
+function goneOf(r){const p=tagPlan(),j=p?.ids.get(key(r[8]));return j===undefined?undefined:(inDesk()?inspected.gone:gone)?.get(j)}
+function alive(r){return !goneOf(r)}
+function goneText(g){return (g.tipo==='Morte'?'Morte em ':'Vendido em ')+g.date.split('-').reverse().join('/')}
+function goneBox(j){
+ const g=goneOf(tagPlan().rows[j])
+ return g?'<div class="notice"><b>'+esc(goneText(g))+'</b>'+(g.info?'<br>'+esc(g.info):'')+'</div>'+btn('Foi engano. Voltar ao rebanho','bringBack('+j+')','sp')+'<div id="idMsg" class="gold" role="alert"></div>':''
+}
+async function bringBack(j){
+ const r=tagPlan().rows[j],now={id:r[8],rfid:r[4]||null}
+ if(!confirm('O '+r[8]+' volta a contar no rebanho?'))return
+ if(await commitIdentity([newEvent('dados',now,now,backWord,{campos:{}})]))showUpdated(j,'O '+r[8]+' voltou ao rebanho')
 }
 function find(q){return lookup[isChip(q)?chipKey(q):key(q)]}
 function nowOf(z){return currentIdentity(plan,z.id,z.rfid,z.time||'')}
@@ -129,6 +156,7 @@ function identText(e){
  if(e.tipo==='novo')return 'Cadastro do '+e.depois.id+(e.depois.rfid?' · chip '+e.depois.rfid:' · sem chip')
  if(e.tipo==='numero')return 'Nº '+e.antes.id+' → '+e.depois.id
  if(e.tipo==='retirar')return 'Chip '+e.antes.rfid+' retirado do '+e.antes.id
+ if(e.motivo===backWord)return e.antes.id+' conta de novo no rebanho'
  if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).filter(([k])=>+k!==42||!(59 in e.campos)).map(([k,[a,b]])=>fieldLabel(+k)+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
  if(!e.depois.rfid)return 'Chip '+e.antes.rfid+' perdido · '+e.antes.id+' sem chip'
  return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+' ligado ao '+e.depois.id
@@ -168,7 +196,7 @@ async function commitIdentity(events){
   if(s){
    s.ident=(s.ident||[]).concat(events)
   }else next.unshift(registryPack(rows[0][0],typeof activeBase!=='undefined'?activeBase:'',events))
-  const size=()=>rows.filter(r=>inGroup(r,sessions[0])).length,had=open?size():0
+  const size=()=>rows.filter(r=>inGroup(r,sessions[0])&&alive(r)).length,had=open?size():0
   if(!put(next))return false
   rebuild()
   // Animal novo ou mudança de lote altera quantos são esperados no manejo aberto.
@@ -201,7 +229,7 @@ function ageText(v){
 }
 // Resumo da ficha na consulta. A mãe abre com um toque.
 function glance(j){
- const p=tagPlan(),r=p.rows[j],dam=r[28]?p.ids.get(key(r[28])):undefined,calves=p.rows.filter(x=>x[28]&&key(x[28])===key(r[8])).length
+ const p=tagPlan(),r=p.rows[j],dam=r[28]?p.ids.get(key(r[28])):undefined,calves=p.rows.filter(x=>x[28]&&key(x[28])===key(r[8])&&alive(x)).length
  const tile=(a,b,cls)=>'<div class="tile '+(cls||'')+'"><small>'+a+'</small><b>'+b+'</b></div>'
  return '<div class="glance">'+tile('Chip eletrônico',esc(r[4]||'Sem chip'),'wide'+(r[4]?' on':''))+tile('Idade',esc(ageText(r[10])||'Não informada'))+tile('Último peso',r[51]?esc(r[51])+' kg':'—')+
  (dam===undefined?tile('Mãe',esc(r[28]||'Não informada')):btn('<small>Mãe</small><b>'+esc(r[28])+' ›</b>','openRow('+dam+')','tile'))+tile('Crias no rebanho',String(calves))+'</div>'

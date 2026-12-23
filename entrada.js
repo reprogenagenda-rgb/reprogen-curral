@@ -8,12 +8,12 @@ function icon(k){var paths={home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 
 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
 function btn(label,fn,cls){return '<button type="button" class="'+(cls||'')+'" onclick="'+fn+'">'+label+'</button>'}
 var db=JSON.parse($('db').textContent),cols=db[0],rows=db[1],lookup=Object.create(null),storeKey='rp-modelo-sessoes-1',sessions=[],page='',current=null,selection=[],matches=[],limit=25,filters={},draft={},dirty=false,active=null;
-var op=['D0','IATF','DG 30–60','DG final','Pesagem','ECC','Desmama','Parto','Ressinc','Aborto','Vacina','Vermífugo','Retirada'];
+var op=['D0','IATF','DG 30–60','DG final','Pesagem','ECC','Desmama','Parto','Ressinc','Aborto','Vacina','Vermífugo','Retirada','Morte','Venda'];
 var fields=[
  ['Protocolo','Uso do dispositivo','Ciclicidade','Fabricante','Categoria','Indução','Protocolo de indução','Último parto','Ordem IATF','Ressincronização','ECC','Raça','Lote IATF'],
  ['Touro','Inseminador','Partida','Cio','GnRH'],
- ['Resultado','Ciclicidade DG'],['Resultado','Ciclicidade DG','Origem da prenhez'],['Peso (kg)'],['ECC'],['Peso (kg)','Destino'],['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto'],['Dia da ressinc','Uso do dispositivo'],['Fase estimada'],['Vacina','Dose da vacina'],['Vermífugo','Dose do vermífugo'],['Dispositivo retirado']];
-var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ressincronização':['R14','R22','R23','R30'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG','Descarte'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Dia da ressinc':['R14','R22','R23','R30'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea']};
+ ['Resultado','Ciclicidade DG'],['Resultado','Ciclicidade DG','Origem da prenhez'],['Peso (kg)'],['ECC'],['Peso (kg)','Destino'],['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto'],['Dia da ressinc','Uso do dispositivo'],['Fase estimada'],['Vacina','Dose da vacina'],['Vermífugo','Dose do vermífugo'],['Dispositivo retirado'],['Causa da morte'],['Destino da venda','Comprador','Peso (kg)']];
+var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ressincronização':['R14','R22','R23','R30'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG','Descarte'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Dia da ressinc':['R14','R22','R23','R30'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea'],'Causa da morte':['Doença','Acidente','Parto','Cobra','Raio','Intoxicação','Outra','Não sei'],'Destino da venda':['Abate','Engorda','Reprodução','Leilão']};
 var catalog={42:'Lote reprodutivo',21:'Localidade atual',59:'Lote da estação de monta IA',1:'Sexo',65:'Último DG do cadastro'},counts={},legacy=[];
 try{sessions=JSON.parse(localStorage.getItem(storeKey)||'[]');legacy=JSON.parse(localStorage.getItem('rp-cp-20261218-local')||'[]')}catch(e){}
 function reproductiveLot(r){
@@ -33,7 +33,7 @@ function scene(){return '<svg viewBox="0 0 360 168" aria-hidden="true"><defs><li
 function home(){
  if(!leave())return;
  var s=sessions[0],ongoing=s&&!s.end;
- show('home','<div class="hero">'+scene()+'<div class="cap gold">Dados fictícios</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.length],['Fêmeas',counts[1]['FÊMEA']],['Machos',counts[1].MACHO]].map(function(x){return '<div><b>'+num(x[1])+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
+ show('home','<div class="hero">'+scene()+'<div class="cap gold">Dados fictícios</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.filter(alive).length],['Fêmeas',counts[1]['FÊMEA']||0],['Machos',counts[1].MACHO||0]].map(function(x){return '<div><b>'+num(x[1])+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
  btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s)+' de '+shortDay(s.date))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
  btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha completa e edite o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
@@ -59,11 +59,13 @@ function search(){
 }
 function renderList(){var typed=$('q').value.trim();
  if(!matches.length&&typed){$('result').innerHTML=unknownBox(typed);return}
- $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+'Resultado com os filtros atuais'+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
+ $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+'Resultado com os filtros atuais'+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(goneOf(r)?'<span class="gold noChip">'+esc(goneText(goneOf(r)))+'</span>':r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
+// Morte e venda tiram o animal do rebanho. Vão sempre sozinhas na sessão.
+function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
  var r=rows[j]
- return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+glance(j)+pastBox(j)+'</div>'
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)
@@ -224,10 +226,11 @@ function serviceFields(){
 function setup(){
  if(sessions.length&&!sessions[0].end)return work();
  filters={};selection=[];
- show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
+ show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open id="groupBox"><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
 }
 function toggle(j){var idx=selection.indexOf(j);
  if(idx<0&&(j===2||j===3)&&selection.indexOf(5-j)>=0)toggle(5-j);
+ if(idx<0)selection.slice().forEach(function(k){if(isExit([op[j]])||isExit([op[k]]))toggle(k)});
  if(idx>=0)selection.splice(idx,1);else selection.push(j);var b=$('c'+j);b.setAttribute('aria-pressed',idx<0?'true':'false');b.firstChild.textContent=idx<0?'✓':'';preview()}
 function preview(){
  const dg=isDiagnosis(selection.map(i=>op[i])),slot=$('dgFilter')
@@ -237,12 +240,12 @@ function preview(){
   if(!dg)slot.innerHTML=''
   else if(!$('f65'))slot.innerHTML=filterFields([65])
  }
- if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var n=rows.filter(function(r){return inside(r,filters)}).length;$('expected').textContent=num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
+ if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var exit=isExit(selection.map(i=>op[i])),n=rows.filter(function(r){return (exit||inside(r,filters))&&alive(r)}).length;if($('groupBox'))$('groupBox').hidden=exit;$('expected').textContent=exit?'O animal sai do rebanho e continua na consulta, com o histórico.':num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
 // O responsável repete o do último manejo deste aparelho.
 function lastTeam(){var s=sessions.find(function(x){return !isRegistry(x)&&x.team&&x.team!=='Não informado'});return s?s.team:''}
 function start(){
  if(page!=='setup'||$('start').disabled)return;
- var s={date:$('date').value||localDay(),team:$('team').value.trim()||'Não informado',farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)}).length,records:[]}
+ var s={date:$('date').value||localDay(),team:$('team').value.trim()||'Não informado',farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:isExit(selection.map(i=>op[i]))?{}:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)&&alive(r)}).length,records:[]}
  if(isDiagnosis(s.ops)&&s.ops.includes('D0')&&s.ops.length>2){$('warning').textContent='Use DG + D0 sem outras atividades nesta sessão.';return}
  if(s.ops.filter(k=>['D0','Retirada','IATF'].includes(k)).length>1||s.ops.includes('IATF')&&s.ops.some(k=>k.startsWith('DG'))){$('warning').textContent='Registre as etapas em sessões separadas para preservar cada data.';return}
  if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
@@ -271,7 +274,7 @@ function dropSession(){
 function summary(i){
  if(!leave())return;
  var s=sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
- show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+fact('Previstos',num(s.expected))+fact('Registrados',s.records.length)+gnrhFacts(s)+fact('Faltam no grupo',Math.max(0,s.expected-done))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
+ show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+(isExit(s.ops)?'':fact('Previstos',num(s.expected)))+fact('Registrados',s.records.length)+gnrhFacts(s)+(isExit(s.ops)?'':fact('Faltam no grupo',Math.max(0,s.expected-done)))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
@@ -280,8 +283,8 @@ function summary(i){
 }
 // Quem ainda não passou no manejo aberto.
 function missingList(s){
- if(s.end||isRegistry(s))return ''
- const past=new Set(s.records.map(z=>key(nowOf(z).id))),list=rows.flatMap((r,j)=>inGroup(r,s)&&!past.has(key(r[8]))?[j]:[])
+ if(s.end||isRegistry(s)||isExit(s.ops))return ''
+ const past=new Set(s.records.map(z=>key(nowOf(z).id))),list=rows.flatMap((r,j)=>inGroup(r,s)&&alive(r)&&!past.has(key(r[8]))?[j]:[])
  return list.length?'<details><summary>Ainda não passaram · '+num(list.length)+'</summary>'+list.slice(0,60).map(j=>btn('<div><b>'+esc(rows[j][8])+'</b><span class="dim">'+esc(lotLabel(rows[j]))+'</span></div>'+icon('go'),'work();openRow('+j+')','item')).join('')+(list.length>60?'<p>Mostrando os primeiros 60.</p>':'')+'</details>':''
 }
 function registryLog(){const a=sessions.filter(isRegistry).flatMap(s=>s.ident).reverse();return a.length?'<details><summary>Atualizações de cadastro · '+a.length+'</summary>'+a.map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')+'</details>':''}

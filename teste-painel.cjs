@@ -37,7 +37,7 @@ run("inspected=sample;herdOptions=[sample.h];reproPanel()")
 for(const topic of ['date','status','lot','bull','cat','ret','month','round','tech'])
  assert(el('repro').innerHTML.includes('id="chart-'+topic+'"'))
 run("inspected={animals:[],h:{fazenda:'B'}};reproPanel()")
-assert.match(el('repro').innerHTML,/animais cadastrados/)
+assert.match(el('repro').innerHTML,/animais no rebanho/)
 assert.doesNotMatch(el('repro').innerHTML,/0 de 0 fêmeas/)
 async function testCloud(){
  run("profile={user:{id:'u'}};currentSession=async()=>({user:profile.user,access_token:'mock'});deskData=async()=>{}")

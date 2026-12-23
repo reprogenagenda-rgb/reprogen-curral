@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.24', windowsBuild=0
+const appVersion='1.25', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -309,7 +309,7 @@ function renderReport(){
  return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.loteReprodutivo||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+'</div>'
  }).join('')
  const outcomes=data.map(r=>dgClass(r.values.Resultado)),positives=outcomes.filter(x=>x==='prenhe').length
- const result=s.ops.some(x=>/^DG/.test(x))?positives+' prenhes · '+data.filter(z=>/^0/.test(z.values.Resultado)).length+' vazias'+(s.ops.includes('D0')?' · '+data.filter(z=>hasD0(s,z)).length+' novos D0':''):s.ops.includes('IATF')?data.filter(r=>validBull(r.values.Touro)).length+' com touro':''
+ const result=s.ops.some(x=>/^DG/.test(x))?positives+' prenhes · '+data.filter(z=>/^0/.test(z.values.Resultado)).length+' vazias'+(s.ops.includes('D0')?' · '+data.filter(z=>hasD0(s,z)).length+' novos D0':''):s.ops.includes('IATF')?data.filter(r=>validBull(r.values.Touro)).length+' com touro':isExit(s.ops)?exitWords(data.map(()=>({tipo:s.ops[0]}))).slice(0,-3):''
  return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros · '+esc(result)+'<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+(isDiagnosis(s.ops)?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',true,true)'):'')+(s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z))?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Excel Concept Plus · sessão completa','exportConcept('+i+',true)'):'')+'</details>'
  }).join('')
  $('totals').innerHTML='<div class="kpis">'+[['IATF lançadas',ia],['DG lançados',ndg],['Com pendência',issues],['A enviar · aparelho',queue().filter(s=>(!farm||s.farm===farm)).length]].map(([a,b])=>'<div class="panel"><small>'+a+'</small><b>'+num(b)+'</b></div>').join('')+'</div><h2>Prenhez entre DG conclusivos · '+(p+v?Math.round(100*p/(p+v))+'%':'—')+'</h2><div class="meter"><span style="width:'+100*p/(p+v||1)+'%"></span><i style="width:'+100*v/(p+v||1)+'%"></i></div><h2>Sessões recebidas</h2>'+(items||'<p>Nenhuma sessão encontrada. Encerre um manejo no Curral e sincronize usando esta conta.</p>')
@@ -709,7 +709,7 @@ async function loadFichas(farm,owner,local){
 function herdSummary(r){
  const missing=r.a.filter(e=>!e.r)
  const m=inspected,coverage=m.animals.filter(x=>x[61]).length,dg=m.animals.filter(x=>x[65]).length
- return '<div class="farm113"><strong>'+esc(m.h.fazenda)+'</strong> · '+num(m.animals.length)+' animais cadastrados · '+num(coverage)+' com data de cobertura · '+num(dg)+' com último DG<br><span>'+esc(m.iaStatus||'Fichas locais')+' · '+num(r.a.length)+' IATF com touro no recorte</span>'+(missing.length?btn(num(missing.length)+' lançamentos sem brinco correspondente · Conferir',choice('Sem vínculo no cadastro',missing),'legend gold'):'')+'</div>'
+ return '<div class="farm113"><strong>'+esc(m.h.fazenda)+'</strong> · '+num(m.animals.length-(m.gone?.size||0))+' animais no rebanho · '+exitWords([...(m.gone?.values()||[])])+num(coverage)+' com data de cobertura · '+num(dg)+' com último DG<br><span>'+esc(m.iaStatus||'Fichas locais')+' · '+num(r.a.length)+' IATF com touro no recorte</span>'+(missing.length?btn(num(missing.length)+' lançamentos sem brinco correspondente · Conferir',choice('Sem vínculo no cadastro',missing),'legend gold'):'')+'</div>'
 }
 function roundView(r){
  const origin=new Set(r.a.filter(e=>e.round===1).map(e=>e.id))
@@ -775,6 +775,7 @@ function syncIdentity(){
  m.plan=identityPlan(m.base,received.filter(mine).flatMap(t=>t.ident||[]))
  m.animals=m.plan.rows;m.hist=null
  packages=received.map(t=>mine(t)?followAnimals(t,m.plan):t)
+ m.gone=exitsOf(m.plan,packages.filter(mine))
  drawIdentity()
 }
 const identKept=()=>JSON.parse(localStorage.getItem(storeKey+'.identKept')||'[]')
@@ -831,7 +832,7 @@ function filterHerd(){
  const model=inspected,selected=[1,21,43].map(k=>[k,$('db'+k).value])
  model.focus=null;$('animalFile').innerHTML=''
  const howMany=$('measurements').value
- const arr=model.filtered=model.animals.filter((r,i)=>(!howMany||String(model.weightClass[i])===howMany)&&selected.every(([k,v])=>!v||String(value(r,k))===v))
+ const arr=model.filtered=model.animals.filter((r,i)=>alive(r)&&(!howMany||String(model.weightClass[i])===howMany)&&selected.every(([k,v])=>!v||String(value(r,k))===v))
  renderLot();searchHerd()
 }
 function searchHerd(){
@@ -1004,7 +1005,7 @@ function animalReport(i,scroll=true){
  inspected.focus=i
  const events=packages.filter(s=>s.base&&s.farm===r[0]).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||chipKey(z.rfid)===chipKey(r[4]))).map(z=>({s,z}))).sort((a,b)=>a.s.date.localeCompare(b.s.date))
  const facts=keys=>keys.filter(k=>r[k]!=null&&r[k]!=='').map(k=>fact(cols[k],r[k])).join('')
- file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+(inspected.plan?editButton(inspected.animals.indexOf(r)):'')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],lotLabel(r)].filter(Boolean).join(' · '))+'</p><p>'+esc(r[4]?'Chip '+r[4]:'Sem chip eletrônico')+'</p>'+(inspected.plan?flash()+pastBox(inspected.animals.indexOf(r)):'')+timeline(r)+'<div>'+weightPerformance(historyFor(r,events))+'</div><div class="columns"><div>'+facts([4,10,27,28,42,59])+'</div><div>'+facts([61,65,67,69,71])+'</div></div>'+'<h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
+ file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+(inspected.plan?editButton(inspected.animals.indexOf(r)):'')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],lotLabel(r)].filter(Boolean).join(' · '))+'</p><p>'+esc(r[4]?'Chip '+r[4]:'Sem chip eletrônico')+'</p>'+(inspected.plan?flash()+goneBox(inspected.animals.indexOf(r))+pastBox(inspected.animals.indexOf(r)):'')+timeline(r)+'<div>'+weightPerformance(historyFor(r,events))+'</div><div class="columns"><div>'+facts([4,10,27,28,42,59])+'</div><div>'+facts([61,65,67,69,71])+'</div></div>'+'<h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
  [['Cadastro e genealogia',0,48],['Pesagens',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(([t,a,b])=>'<details><summary>'+t+'</summary>'+facts(Array.from({length:b-a},(_,j)=>a+j))+'</details>').join('')+'<p>Cadastro importado em '+new Date(inspected.h.criado).toLocaleDateString('pt-BR')+' e lançamentos recebidos. O gráfico liga apenas as medições disponíveis.</p></article>'
  if(scroll)file.scrollIntoView({block:'start'})
 }
@@ -1249,7 +1250,12 @@ function weightSummary(pos,start){
  }).join('')
 }
 function weightGroup(i){const [l,g]=JSON.parse(inspected.groups[i][0]);$('db21').value=l;$('db43').value=g;filterHerd();window.scrollTo(0,0)}
+function exitWords(a){
+ const d=a.filter(g=>g.tipo==='Morte').length,v=a.length-d
+ return (d?num(d)+(d>1?' mortes':' morte')+' · ':'')+(v?num(v)+(v>1?' vendas':' venda')+' · ':'')
+}
 function rowInfo(r){
+ const out=goneOf(r);if(out)return goneText(out)+(out.info?' · '+out.info:'')
  const e=inspected.latest?.get(key(r[8]))
  return e?[statusText(e),e.lot,e.bull].join(' · '):[r[65],lotLabel(r)].filter(Boolean).join(' · ')
 }
