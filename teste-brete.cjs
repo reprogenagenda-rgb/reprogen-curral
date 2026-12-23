@@ -192,7 +192,7 @@ open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar')
  assert.deepEqual(plain(run("sessions[0].records.map(z=>[z.values.bullCode||'',needsBull(z)])")),[['COD1',false],['COD1',false],['',true]])
  // Sessão aberta: data corrigida e sessão de teste apagada, com o cadastro de volta.
  open(['Pesagem'],A);read('4521');act('Passar');set(base);run('confirmRow()');assert.equal(cell('4521',59),A);run('summary(0)');assert.match(el('app').innerHTML,/Corrigir a data ou apagar/)
- el('sDate').value='2026-12-23';run('saveDate()');assert.equal(S().date,'2026-12-23');assert(S().ident.every(e=>e.date==='2026-12-23'));run('work()');assert.match(el('app').innerHTML,/Pesagem de 23\/12/);run('home()');assert.match(el('app').innerHTML,/Pesagem de 23\/12 · 1 registrados/)
+ el('sDate').value='2026-01-15';run('saveDate()');assert.equal(S().date,'2026-01-15');assert(S().ident.every(e=>e.date==='2026-01-15'));run('work()');assert.match(el('app').innerHTML,/Pesagem de 15\/01/);run('home()');assert.match(el('app').innerHTML,/Pesagem de 15\/01 · 1 registrados/)
  run('dropSession()');assert.equal(run('sessions.length'),0);assert.equal(cell('4521',59),B);assert.match(el('app').innerHTML,/Iniciar manejo/)
  open(['Pesagem']);assert.equal(S().guia.gnrh,undefined);run('summary(0)');assert.doesNotMatch(el('app').innerHTML,/GnRH/)
 }
