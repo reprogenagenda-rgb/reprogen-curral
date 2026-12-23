@@ -148,6 +148,21 @@ open(['DG 30–60','D0'],A,D);el('dgPast').dataset={};read('4530');act('Passar')
  ctx.t=ctx.z=undefined;assert.equal(exam('1 · Prenhe'),'');el('iaRef').value='';run('notThis()')
 }
 
+// GnRH da IATF: uma escolha para o lote, sem mexer em registro já feito.
+{
+ const G=()=>el('v'+names().indexOf('GnRH')).value,ia={Touro:'Touro A',Inseminador:'I'},b=(k,v)=>({dataset:{n:String(names().indexOf(k)),v}})
+ const tap=(k,v)=>{ctx.b=b(k,v);const e=el('v'+names().indexOf(k));e.dispatchEvent=()=>{};run('pickV(b)')}
+ ctx.Event=class{}
+ const start=m=>{open(['IATF']);el('v0Source').dataset={};run('prepare()');run("pickGnrh('"+m+"')");el('prLot').value=A;run('beginWork()')}
+ open(['IATF']);el('v0Source').dataset={};read('3087');assert.equal(G(),'');run('notThis()')
+ start('SIM');assert.equal(S().guia.gnrh,'SIM');read('3087');assert.equal(G(),'SIM');set({...ia,Cio:'CIO'});run('confirmRow()');assert.equal(rec().values.GnRH,'SIM')
+ read('3104');tap('GnRH','NÃO');set(ia);run('confirmRow()');assert.equal(rec().values.GnRH,'NÃO');read('3104');assert.equal(G(),'NÃO');run('notThis()')
+ read('0308');assert.equal(G(),'SIM');run('notThis()');run('summary(0)');assert.match(el('app').innerHTML,/GnRH na IATF<\/span><b>1 com · 1 sem</)
+ start('SEMCIO');read('3087');assert.equal(G(),'');tap('Cio','NÃO CIO');assert.equal(G(),'SIM');tap('Cio','CIO');assert.equal(G(),'NÃO');tap('Cio','NA');assert.equal(G(),'');tap('GnRH','SIM');assert.equal(G(),'SIM');run('notThis()')
+ start('');read('3087');tap('Cio','NÃO CIO');assert.equal(G(),'');run('notThis()')
+ open(['Pesagem']);assert.equal(S().guia.gnrh,undefined);run('summary(0)');assert.doesNotMatch(el('app').innerHTML,/GnRH/)
+}
+
 // A Central recebe a sessão e mostra o lote novo.
 ;(async()=>{
 open(['Pesagem']);read('4522');act('Passar');set(base);run('confirmRow();finish()')

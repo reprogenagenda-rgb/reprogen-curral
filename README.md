@@ -10,6 +10,11 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.22 · GnRH da IATF marcado uma vez para o lote
+
+- No início da IATF, a tela pergunta como marcar o GnRH: **Em todas**, **Só sem cio** ou **Uma a uma**. Em todas, cada animal já abre com GnRH marcado. Em **Só sem cio**, a resposta do cio marca com ou sem GnRH. Nos dois casos dá para trocar no animal.
+- Corrigir um animal que já passou mantém o que foi gravado nele. O resumo da sessão conta quantas receberam, quantas não receberam e quantas ficaram sem marcar.
+
 ## Versão 1.21 · Números parecidos ao digitar, busca pelo final do brinco e DG com parto previsto
 
 - Enquanto o número é digitado, até quatro parecidos aparecem entre a caixa e o teclado, com a parte digitada em destaque. Vêm primeiro os do lote que ainda não passaram, depois os que já passaram e por fim os de outros lotes. Um toque abre o animal, com o mesmo alerta de lote. No ID eletrônico a busca é pelos seis últimos números do chip.
