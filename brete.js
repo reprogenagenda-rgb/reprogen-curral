@@ -1,6 +1,6 @@
 // Tela do brete · um animal por vez, com o mesmo passo a passo em todos os manejos.
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
-var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={},scan={t:0,v:''}
+var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
 var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
@@ -56,14 +56,14 @@ function prepare(){
  const s=sessions[0],g=guide(s),d0=s.ops.includes('D0'),L=activeLot(s),k=lotKey(s)
  dirty=false;active=null;ask=null
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
- show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
+ show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div><div id="rdBox" role="status" hidden></div><button type="button" id="rdBtn" class="brSaleLine" onclick="testReader()" hidden>Testar bastão</button>'+
  (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
  (s.ops.includes('IATF')?gnrhBox():'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
- prepare.modo=g.modo
+ prepare.modo=g.modo;reader.test=false;reader.odd='';paintReader()
  if(s.ops.includes('IATF'))pickGnrh(g.gnrh||'')
 }
-function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
+function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m));paintReader()}
 // GnRH na IATF: escolhido uma vez para o lote. '' repete o animal anterior.
 const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Igual à anterior','Marque na primeira. As próximas já vêm iguais.']]
 function gnrhBox(){return '<div class="brAsk"><span class="brLab">GnRH na hora da IATF</span><div class="brPicks c3">'+gnrhWays.map(([v,t])=>'<button type="button" id="gnrh-'+v+'" onclick="pickGnrh(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="gnrhNote"></p>'}
@@ -306,7 +306,7 @@ function gateFail(text){warn();gateMsg=text;$('q').value='';paintGate();focusQ()
 
 // O número ou o chip lido leva ao animal ou a um alerta.
 function readNumber(q){
- q=String(q||'').trim();if(!q)return
+ q=String(q||'').trim();q=readChip(q)||q;if(!q)return
  const s=sessions[0],g=guide(s),d=q.replace(/[\s.\-]/g,'')
  if(isChip(q)){
   const code=chipKey(q),j=lookup[code],old=plan.former.get(code)
@@ -726,6 +726,7 @@ function fitAnimal(){
 }
 // O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
 function confirmRow(tap){
+ if(ask&&chipInKg(sessions[0]))return
  if(!tap&&lacking().length){paintOk();document.activeElement?.blur?.();return}
  saveRow()
 }
@@ -862,20 +863,3 @@ function refreshAnimal(){
  form(ask.j);syncStrip();dirty=true
  if(more)toggleMore(true)
 }
-// Leitura do bastão fora de campo: no número entra na caixa; com animal aberto, avisa para confirmar antes.
-function catchScan(e){
- if(page!=='work'||ed||e.ctrlKey||e.metaKey||e.altKey)return
- const q=$('q'),inField=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||'')
- if(q&&$('gate')&&!$('gate').hidden){if(!inField&&/^[0-9a-z]$/i.test(e.key)&&$('brBig'))focusQ();return}
- if(!ask||!/^(\d|Enter)$/.test(e.key))return
- const now=Date.now();if(now-scan.t>120)scan.v='';scan.t=now
- if(e.key!=='Enter'){scan.v+=e.key;return}
- const code=scan.v;scan.v='';if(!isChip(code))return
- e.preventDefault();e.stopPropagation()
- const r=rowAt(ask.j),f=e.target
- if(inField&&String(f.value||'').endsWith(code)){f.value=f.value.slice(0,-15);paintOk()}
- const same=chipKey(r[4])===code||ask.chip===code
- if(!same)warn()
- ask.alerts=ask.alerts.filter(t=>!/bastão/.test(t));if(!same)ask.alerts.push('O bastão leu outro chip. Confirme o '+(ask.id||r[8])+' antes.');paintStrip()
-}
-if(typeof document!=='undefined')document.addEventListener?.('keydown',catchScan,true)

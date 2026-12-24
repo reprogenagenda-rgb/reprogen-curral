@@ -335,5 +335,16 @@ nova[10]='22/01/2026';open(['Parto'],null);read('4522');assert.match(alerta(),/T
 // Na Central, o pedido aparece na sessão recebida.
 run('finish()');ctx.pack=plain(run('sessions'));for(const k of ['farmFilter','term','activity112','month112'])el(k).value='';run('packages=received=pack;renderReport()');assert.match(el('items').innerHTML||Object.values(nodes).map(x=>x.innerHTML).join(''),/4522<\/b> · Pedido de edição[\s\S]*O parto de 22\/12\/2026 não entrou/)
 ;[c[10],c[28],v[69],nova[10]]=old}
+
+// Bastão: qualquer formato vira o mesmo chip de 15 números, e o chip nunca vira peso.
+const C82=chip(3082),lido=v=>{ctx.V=v;return run('readChip(V)')}
+for(const v of [C82,'076 000000003082','076.000000003082','LA 076 000000003082','BR'+C82,'0'+C82,'10000000'+C82,' '+C82+' '])assert.equal(lido(v),C82,v)
+for(const v of ['3082','VV 3082','07600000000308','450'+C82,'8000F58000000001','',null])assert.equal(lido(v),'',String(v))
+for(const v of ['450'+C82,'450 076 000000003082','450LA'+C82,'450 '+C82])assert.deepEqual(plain(run('splitKg('+JSON.stringify(v)+')')),{code:C82,before:'450'},v)
+for(const v of ['450','450,5','1300'])assert.equal(run('splitKg('+JSON.stringify(v)+')'),null)
+open(['Pesagem']);read('LA 076 000000003082');assert.equal(run('ask.j'),run("find('3082')"))
+el('v0').value='450'+chip(4521);run('confirmRow(true)')
+assert.deepEqual([el('v0').value,S().records.length,/outro chip/.test(run('ask.alerts.join()'))],['450',0,true])
+run('confirmRow(true)');assert.deepEqual([rec().id,rec().values['Peso (kg)']],['3082','450'])
 console.log('OK · 15 manejos com alerta e troca de lote, repetição, D0, animal novo, chip, número novo, desfazer, contagem e Central')
 })().catch(e=>{console.error(e.stack);process.exitCode=1})

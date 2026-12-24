@@ -19,7 +19,7 @@ for row in rows:
         if not isinstance(value,str) or value.strip().upper() in ids:
             raise ValueError('Identificador repetido ou fora do formato de texto.')
         ids.add(value.strip().upper())
-code=read('entrada.js').replace('IDENTIDADE',read('identidade.js')+'\n'+read('brete.js'),1)
+code=read('entrada.js').replace('IDENTIDADE',read('identidade.js')+'\n'+read('brete.js')+'\n'+read('bastao.js'),1)
 if private:
     code=code.replace('rp-modelo-sessoes-1','rp-local-'+hashlib.sha256(raw.encode()).hexdigest()[:16]).replace('Dados fictícios','Base local')
 dest=base/('privado/REPROGEN.html' if private else 'dist/index.html')

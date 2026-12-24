@@ -10,6 +10,19 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.31 · Bastão em qualquer formato e botão Testar bastão
+
+O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as teclas rápidas e transforma a leitura em um chip só.
+
+- Aceita 15 números com espaço, ponto, letras na frente (LA, BR), zeros na frente e o formato ISO longo. Funciona com Enter, com Tab, com dois Enter ou sem nada no fim, e também com bastão lento.
+- **O chip nunca entra no peso.** Com o animal aberto, a leitura sai do campo, o que a pessoa digitou fica e nada é salvo sozinho. Se for o chip de outro animal, aparece o aviso. O **Confirmar** confere de novo antes de gravar.
+- O espaço e o Enter do bastão não apertam o botão que ficou selecionado nem escolhem opção em aviso.
+- No início do manejo, com **ID eletrônico** marcado, **Testar bastão** mostra o último chip lido, a hora e o animal. Se vier em outro formato, mostra o que chegou e o que ajustar. Passar o bastão nessa tela já marca o ID eletrônico.
+- **Consultar animal** lê sem tocar na caixa. Com o cadastro aberto, o chip vai para o campo do chip.
+- O navegador não informa se o Bluetooth está conectado. Quem confirma é a leitura.
+
+O teste com o navegador fica em `teste-bastao.py`.
+
 ## Versão 1.30 · Parto só com o tempo fisiológico da matriz
 
 - **Não aceita parto com menos de 270 dias do anterior**, porque não cabe outra gestação. Até 3 dias é o mesmo parto, de gêmeos. Também não aceita mãe com menos de 15 meses. É a única exceção à regra de que nada impede o manejo.

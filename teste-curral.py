@@ -5,7 +5,7 @@ out=Path('previa')
 out.mkdir(exist_ok=True)
 s=(p/'nuvem.js').read_text()
 def take(a,b):return s[s.index(a):s.index(b,s.index(a))]
-js=take('function dayStamp','function historyFor')+take('function excelBook','function excelCut')+take('const geneticsSites=','function searchGenetics')
+js=take('function weightNumber','function indexWeights')+take('function excelBook','function excelCut')+take('const geneticsSites=','function searchGenetics')
 js+='\n'.join(x for x in s.splitlines() if x.startswith(('function rpPlain(','function bullCode(')))
 js+="""
 const sending=false,activeBase=''
@@ -13,7 +13,7 @@ function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
 function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.30</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
+ return '<div class="panel"><small class="gold">CURRAL · TESTE 1.31</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
  btn('DG + Ressincronização','setup();if(page===&quot;setup&quot;)dgCombo()')+btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
  '<p id="ready" role="status">Preparando uso offline…</p></div>'
 }

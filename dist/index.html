@@ -296,7 +296,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 @media(max-height:720px){.br{gap:7px}.brTop{min-height:44px}.brTop button{min-height:42px}.brMode button{min-height:44px}.brKeys{gap:6px}.brKeys button{min-height:clamp(42px,calc(var(--v)*7),52px);font-size:26px}.brMain{min-height:56px;font-size:26px}.brFoot .brMain{min-height:60px;font-size:28px}.brStrip button{min-height:56px}.brPicks{gap:6px}.brPicks button,.brPicks.cl button{min-height:50px}.brEcc .brPicks button{min-height:44px}#dgButtons button{min-height:56px}.brActs{gap:7px}.brActs button{min-height:60px}.brActs button.slim{min-height:48px}.brActs button.first{min-height:66px}.brActs .brCheck{min-height:44px}.brKg.solo .brKeys button{min-height:40px}.brOpts button{min-height:60px}.brKeep{min-height:62px!important}}
 @media(min-width:900px){
  .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
- .brStart .brWays{grid-template-columns:1fr 1fr}
+ .brStart .brWays{grid-template-columns:1fr 1fr}.brStart .brWay:last-child b{font-size:31px}
 }
 @media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}.brFoot .brMain.pend{font-size:25px}}
 @media(max-width:359px){.brMode button{font-size:15px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}
@@ -304,6 +304,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brFoot .brAsk{margin:0 0 7px}.brFoot .brPicks button{min-height:52px;font-size:21px}.brAnimal.sale .brKeys button{min-height:42px}.brAnimal.sale .brKgBox input{min-height:62px}.brAnimal.sale .brFoot .brMain{min-height:62px}
 .brSaleLine{width:100%;min-height:40px;margin-top:6px;padding:4px 8px;border:0;background:none;color:var(--g);font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}.brSaleLine[hidden]{display:none}
 .brSaleForm{display:grid;gap:12px;margin-bottom:14px}.brSaleForm .brPicks button{min-height:56px}.brSaleForm .grid{gap:10px}.brSaleForm label{margin:0;min-width:0}.brSaleForm .wide{grid-column:1/-1}.brSaleForm input,.brSaleForm select{width:100%;min-width:0;box-sizing:border-box}.brSaleForm .brCheck{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:54px;border:0;background:none;text-align:left;padding:4px}.brSaleForm .brCheck i{border-color:#8a949f}.brSaleForm .brCheck[aria-checked=true] i{background:#0f7a4d;border-color:#0f7a4d}.brPickBox .brSaleForm+.brMain{width:100%;position:sticky;bottom:6px;min-height:66px}
+.rdBox{display:grid;gap:4px;padding:14px 16px;border:2px solid #3b444e;border-radius:18px;background:#1f252c;font-size:17px;line-height:1.35}.rdBox[hidden]{display:none}.rdBox b{font-size:20px;line-height:1.2}.rdBox span{color:#c9cfd6;overflow-wrap:anywhere}.rdBox.good{border-color:#1b6b4c;background:#12382a}.rdBox.good b{color:#8df0c4}.rdBox.odd{border-color:var(--g)}.rdBox.odd b{color:var(--g)}
 #yieldBox{grid-column:1/-1;display:grid;grid-template-columns:1fr 110px;align-items:center;gap:10px}#yieldBox[hidden]{display:none}
 .brStart.sell{gap:9px}.brStart.sell h1{font-size:27px}.brStart.sell .brWays{gap:8px}.brStart.sell .brWay{min-height:100px;gap:3px;border-radius:20px}.brStart.sell .brWay b{font-size:48px}.brStart.sell .brWay:last-child b{font-size:29px}.brStart.sell .brWay strong{font-size:20px}.brStart.sell .brWay span{display:none}
 @media(max-height:720px){.brAnimal.sale .brKeys button{min-height:38px}.brAnimal.sale .brStrip button{min-height:48px}.brFoot .brPicks button{min-height:46px}.brAnimal.sale .brKgBox input{min-height:54px}.brSaleForm{gap:8px}.brSaleForm .brPicks button{min-height:46px}.brSaleForm .brCheck{min-height:44px}.brSaleForm input,.brSaleForm select{min-height:44px}.brSaleLine{min-height:30px;margin-top:2px;font-size:16px}.brAnimal.sale .brMore{min-height:32px}.brAnimal.sale .brFoot .brMain{min-height:56px}.brAnimal.sale .brStrip button{min-height:44px}.brAnimal.sale .brTop{min-height:40px}.brStart.sell .brWay{min-height:78px}}
@@ -1059,7 +1060,7 @@ rebuild()
 
 // Tela do brete · um animal por vez, com o mesmo passo a passo em todos os manejos.
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
-var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={},scan={t:0,v:''}
+var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
 var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
@@ -1115,14 +1116,14 @@ function prepare(){
  const s=sessions[0],g=guide(s),d0=s.ops.includes('D0'),L=activeLot(s),k=lotKey(s)
  dirty=false;active=null;ask=null
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
- show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
+ show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div><div id="rdBox" role="status" hidden></div><button type="button" id="rdBtn" class="brSaleLine" onclick="testReader()" hidden>Testar bastão</button>'+
  (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
  (s.ops.includes('IATF')?gnrhBox():'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
- prepare.modo=g.modo
+ prepare.modo=g.modo;reader.test=false;reader.odd='';paintReader()
  if(s.ops.includes('IATF'))pickGnrh(g.gnrh||'')
 }
-function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
+function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m));paintReader()}
 // GnRH na IATF: escolhido uma vez para o lote. '' repete o animal anterior.
 const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Igual à anterior','Marque na primeira. As próximas já vêm iguais.']]
 function gnrhBox(){return '<div class="brAsk"><span class="brLab">GnRH na hora da IATF</span><div class="brPicks c3">'+gnrhWays.map(([v,t])=>'<button type="button" id="gnrh-'+v+'" onclick="pickGnrh(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="gnrhNote"></p>'}
@@ -1365,7 +1366,7 @@ function gateFail(text){warn();gateMsg=text;$('q').value='';paintGate();focusQ()
 
 // O número ou o chip lido leva ao animal ou a um alerta.
 function readNumber(q){
- q=String(q||'').trim();if(!q)return
+ q=String(q||'').trim();q=readChip(q)||q;if(!q)return
  const s=sessions[0],g=guide(s),d=q.replace(/[\s.\-]/g,'')
  if(isChip(q)){
   const code=chipKey(q),j=lookup[code],old=plan.former.get(code)
@@ -1785,6 +1786,7 @@ function fitAnimal(){
 }
 // O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
 function confirmRow(tap){
+ if(ask&&chipInKg(sessions[0]))return
  if(!tap&&lacking().length){paintOk();document.activeElement?.blur?.();return}
  saveRow()
 }
@@ -1921,22 +1923,117 @@ function refreshAnimal(){
  form(ask.j);syncStrip();dirty=true
  if(more)toggleMore(true)
 }
-// Leitura do bastão fora de campo: no número entra na caixa; com animal aberto, avisa para confirmar antes.
-function catchScan(e){
- if(page!=='work'||ed||e.ctrlKey||e.metaKey||e.altKey)return
- const q=$('q'),inField=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||'')
- if(q&&$('gate')&&!$('gate').hidden){if(!inField&&/^[0-9a-z]$/i.test(e.key)&&$('brBig'))focusQ();return}
- if(!ask||!/^(\d|Enter)$/.test(e.key))return
- const now=Date.now();if(now-scan.t>120)scan.v='';scan.t=now
- if(e.key!=='Enter'){scan.v+=e.key;return}
- const code=scan.v;scan.v='';if(!isChip(code))return
- e.preventDefault();e.stopPropagation()
- const r=rowAt(ask.j),f=e.target
- if(inField&&String(f.value||'').endsWith(code)){f.value=f.value.slice(0,-15);paintOk()}
- const same=chipKey(r[4])===code||ask.chip===code
- if(!same)warn()
- ask.alerts=ask.alerts.filter(t=>!/bastão/.test(t));if(!same)ask.alerts.push('O bastão leu outro chip. Confirme o '+(ask.id||r[8])+' antes.');paintStrip()
+
+// Bastão leitor. Ele chega pelo Bluetooth como um teclado: as teclas rápidas são juntadas e viram um chip só,
+// com espaço, letras ou zeros na frente, com ou sem Enter no fim. O chip nunca fica no campo que estava aberto.
+var reader={keys:'',t:0,start:0,el:null,was:'',timer:0,end:0,last:null,test:false,odd:''}
+const readerGap=400,readerWait=350
+// 15 números, depois de tirar separadores, até 4 letras (LA, BR) e o 1 e os zeros do formato ISO longo.
+function readChip(v){
+ const d=String(v??'').toUpperCase().replace(/[\s.:\-]/g,'').replace(/^[A-Z]{1,4}/,'')
+ return d.match(/^1?0*(\d{15})$/)?.[1]||''
 }
-if(typeof document!=='undefined')document.addEventListener?.('keydown',catchScan,true)
+// Peso e leitura grudados: nenhum peso tem 15 algarismos, então o final é o chip e o começo é o peso.
+function splitKg(v){
+ const m=String(v??'').match(/^(.*?)[a-z]{0,4}\s?(\d{3}[\s.\-]?\d{12})$/i)
+ return m?{code:readChip(m[2]),before:m[1].trim()}:null
+}
+function kgField(el){return !!el?.closest?.('.brKgBox')}
+function textField(el){return /^(INPUT|SELECT|TEXTAREA)$/.test(el?.tagName||'')}
+function heard(){
+ const {keys,el,start,t}=reader,code=readChip(keys)
+ if(kgField(el))return code?{code,before:''}:splitKg(keys)
+ if(!code)return null
+ // Em campo de texto só conta o que veio rápido demais para uma pessoa digitar.
+ if(textField(el)&&!['q','ed4','linkId'].includes(el.id)&&(t-start)/(keys.length-1)>100)return null
+ return {code,before:''}
+}
+function catchWand(e){
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+ const now=Date.now(),k=String(e.key||''),stop=()=>{e.preventDefault();e.stopPropagation()}
+ if(k==='Enter'||k==='Tab'){
+  // Alguns bastões mandam dois Enter. O segundo não pode confirmar o animal.
+  if(!reader.keys&&now-reader.end<readerGap)return stop()
+  if(now-reader.t<=readerGap&&(finishRead()||reader.test&&oddRead()))return stop()
+  reader.keys='';return
+ }
+ if(!/^[0-9a-z .:\-]$/i.test(k)){if(k!=='Shift')reader.keys='';return}
+ if(!reader.keys||now-reader.t>readerGap)Object.assign(reader,{keys:'',start:now,el:e.target,was:textField(e.target)?String(e.target.value||''):''})
+ reader.t=now;reader.keys+=k
+ // O espaço no meio do chip não aperta o botão que ficou selecionado.
+ if(k===' '&&/\d $/.test(reader.keys)&&!textField(e.target))e.preventDefault()
+ if(!textField(e.target)&&/^[0-9a-z]$/i.test(k)&&!ed){
+  if(page==='work'&&$('gate')&&!$('gate').hidden&&$('brBig'))focusQ()
+  else if(page==='read'&&$('q')?.focus){$('q').focus();$('q').select?.()}
+ }
+ clearTimeout(reader.timer)
+ if(heard())reader.timer=setTimeout(finishRead,readerWait)
+ else if(reader.test&&reader.keys.length>7)reader.timer=setTimeout(oddRead,readerWait)
+}
+function finishRead(){
+ clearTimeout(reader.timer)
+ const h=heard(),{el,was,keys}=reader
+ if(!h)return false
+ reader.keys=''
+ const used=deliverChip(h.code,()=>{if(textField(el)&&el.id!=='q'){el.value=was+h.before;paintOk()}},keys)
+ if(used)reader.end=Date.now()
+ return used
+}
+// Cada tela dá um destino ao chip. Falso deixa a tecla seguir o caminho normal.
+function deliverChip(code,restore,raw){
+ if(ed){restore();$('ed4').value=code;checkEditor();return true}
+ if(page==='read'){
+  const j=find(code);restore();$('q').value=code
+  if(j!==undefined)openRow(j,true);else search()
+  if($('linkId'))$('linkId').focus();else{$('q').focus();$('q').select?.()}
+  return true
+ }
+ if(page!=='work')return false
+ if($('gate')&&!$('gate').hidden){
+  if($('brBig')){$('q').value=code;readNumber(code);return true}
+  if(!$('rdBox'))return false
+  restore();reader.last={code,raw,time:new Date().toTimeString().slice(0,5).replace(':','h')};reader.odd='';reader.test=true
+  pickWay('chip');return true
+ }
+ restore()
+ if(ask&&$('brStrip'))readInForm(code)
+ return true
+}
+// Com o animal aberto, a leitura do mesmo chip só confirma. A de outro avisa, sem mexer no que foi lançado.
+function readInForm(code){
+ const r=rowAt(ask.j),same=chipKey(r[4])===code||ask.chip===code,own=t=>!/^Leu outro chip/.test(t)
+ if(!same)warn()
+ ask.alerts=ask.alerts.filter(own)
+ ask.via=same?'Lido pelo chip '+tail(code):''
+ if(!same)ask.alerts.push('Leu outro chip. Confirme o '+(ask.id||r[8])+'.')
+ paintStrip();paintOk()
+}
+// Última barreira, para o aparelho que não avisa cada tecla: chip no peso não é gravado.
+function chipInKg(s){
+ for(const [n,k] of fieldNames(s).entries()){
+  const el=/\(kg\)$/.test(k)?$('v'+n):null,h=el&&splitKg(el.value)
+  if(h?.code){el.value=h.before;readInForm(h.code);return true}
+ }
+ return false
+}
+// Testar bastão, no início do manejo. O navegador não conta se o Bluetooth está ligado: quem prova é a leitura.
+function testReader(){reader.test=true;reader.last=null;reader.odd='';document.activeElement?.blur?.();paintReader()}
+function oddRead(){
+ clearTimeout(reader.timer)
+ if(!reader.test||reader.keys.length<8||!$('rdBox')||textField(reader.el))return false
+ reader.odd=reader.keys.trim();reader.keys='';reader.end=Date.now();reader.last=null;paintReader();return true
+}
+function paintReader(){
+ const box=$('rdBox');if(!box)return
+ const chip=prepare.modo==='chip',L=reader.last,j=L?find(L.code):undefined
+ $('rdBtn').hidden=!chip||reader.test&&!L&&!reader.odd;$('rdBtn').textContent=reader.test?'Testar de novo':'Testar bastão'
+ box.hidden=!chip||!reader.test
+ box.className='rdBox'+(L?' good':reader.odd?' odd':'')
+ box.innerHTML=L?'<b>✓ O bastão está funcionando</b><span>Chip '+L.code.replace(/(\d{3})(?=\d)/g,'$1 ')+', às '+L.time+'</span><span>'+(j===undefined?'Ainda sem animal. No manejo, ele pede o brinco para ligar.':'É o '+esc(rows[j][8])+'.')+'</span>':
+ reader.odd?'<b>O bastão chegou, mas não como chip</b><span>Veio: '+esc(reader.odd.slice(0,30))+'</span><span>No bastão, escolha o número decimal, com 15 algarismos.</span>':
+ '<b>Passe o bastão em um brinco</b><span>Se nada aparecer: ligue o Bluetooth do celular, conecte o bastão e deixe nele o modo teclado (HID).</span>'
+ if(L||reader.odd)box.scrollIntoView?.({block:'center'})
+}
+if(typeof document!=='undefined')document.addEventListener?.('keydown',catchWand,true)
 
 </script><script src="config.js"></script><script src="nuvem.js"></script></html>
