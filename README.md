@@ -10,6 +10,15 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.29 · Aviso de peso impossível para a idade
+
+- **Peso que não combina com o animal aparece no botão**, com o motivo: *Confirmar com 500 kg aos 3 meses* ou *Confirmar com 687 kg, antes 487 kg*. Entra nas informações pendentes. Nunca impede de salvar.
+- **Pela idade**, quando há nascimento no cadastro: acima de 60 kg mais 1,8 kg por dia de vida, ou abaixo de 60 kg depois de 6 meses, 100 kg depois de 1 ano e 180 kg depois de 2 anos.
+- **Pelo último peso:** subiu mais de 30 kg mais 2,5 kg por dia, ou caiu mais de 30% em até 180 dias.
+- Continua valendo o limite geral: abaixo de 15 kg ou acima de 1.300 kg; ao nascer, abaixo de 10 kg ou acima de 80 kg.
+
+A conta está em `oddForAnimal`, no `brete.js`, e é a mesma do servidor do WhatsApp. Execute `node teste-brete.cjs`.
+
 ## Versão 1.28 · Entradas do WhatsApp com aviso e confirmação, e cadastro de quem lança
 
 - **Aviso em todas as telas da Central.** Quando chega lançamento pelo WhatsApp, aparece uma faixa no topo, com a quantidade, quem mandou e a hora. O menu mostra o contador. A Central busca sozinha enquanto está aberta.

@@ -145,6 +145,12 @@ el('salePrice').value='';el('saleUnit').value=''
 open(['Pesagem']);read('3087');set({'Peso (kg)':'2558'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar com 2.558 kg');assert.match(el('dgSave').className,/pend/);run('confirmRow()');assert.deepEqual(rec().issues,['Conferir Peso (kg)'])
 read('3104');set({'Peso (kg)':'1300'});run('paintOk()');assert.equal(el('dgSave').textContent,'Confirmar');run('confirmRow()');assert.deepEqual(rec().issues,[])
 
+// Peso impossível para a idade, ou muito longe do último, também avisa e fica para conferir.
+{const r=ctx.herd.find(x=>x[8]==='3104'),c=ctx.herd.find(x=>x[8]==='4521'),v=ctx.herd.find(x=>x[8]==='0308'),pesa=(id,kg)=>{read(id);set({'Peso (kg)':kg});run('paintOk()');const t=el('dgSave').textContent;run('confirmRow()');return [t,rec().issues.includes('Conferir Peso (kg)')]}
+c[10]='10/09/2026';r[10]='05/11/2019';r[50]='01/12/2026';r[51]='487';v[50]='01/12/2026';v[51]='467'
+for(const [id,kg,t,odd] of [['4521','500','Confirmar com 500 kg aos 3 meses',true],['4521','150','Confirmar',false],['3104','48','Confirmar com 48 kg aos 7 anos',true],['3104','687','Confirmar com 687 kg, antes 487 kg',true],['3104','250','Confirmar com 250 kg, antes 487 kg',true],['3104','495','Confirmar',false],['0308','650','Confirmar com 650 kg, antes 467 kg',true],['3082','700','Confirmar',false]]){open(['Pesagem'],null);assert.deepEqual(pesa(id,kg),[t,odd],id+' '+kg)}
+c[10]=r[10]=r[50]=r[51]=v[50]=v[51]=null}
+
 // D0: implante segue o anterior, categoria e raça vêm do cadastro.
 const D={'Lote IATF':A,Protocolo:'5P',Fabricante:'Z','Uso do dispositivo':'Monodose',Categoria:'Multípara','Raça':'','Indução':'NÃO','Ordem IATF':'IATF1'},ok={Ciclicidade:'Cíclica',ECC:'3.00'}
 open(['D0'],A,D)

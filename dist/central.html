@@ -1865,15 +1865,31 @@ function paintOk(){
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  const kg=oddWeight(s)
  b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
- b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg+' kg':ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  paintSale()
  fitAnimal()
 }
 // Peso fora do normal quase sempre é dedo a mais ou a menos. Avisa no botão e segue.
-function oddKg(k,n){return k==='Peso (kg)'?n<15||n>1300:k==='Peso ao nascer (kg)'&&(n<10||n>80)}
+function oddKg(k,n){
+ if(k==='Peso ao nascer (kg)')return n<10||n>80?' ':''
+ if(k!=='Peso (kg)')return ''
+ return n<15||n>1300?' ':oddForAnimal(n)
+}
+// A mesma conta do servidor do WhatsApp. A folga é grande: só pega o que não existe, como um zero a mais.
+function oddForAnimal(n){
+ const r=active===null?null:rowAt(active),s=sessions[0],day=864e5
+ if(!r||!s||!ask||typeof dayStamp==='undefined')return ''
+ const at=dayStamp(s.date),born=dayStamp(r[10]),age=at===null||born===null||born>at?-1:(at-born)/day
+ if(age>=0&&n>60+1.8*age||age>180&&n<(age>730?180:age>365?100:60))return ' aos '+(age<31?age+(age===1?' dia':' dias'):age<730?Math.floor(age/30.44)+(age<61?' mês':' meses'):Math.floor(age/365.25)+' anos')
+ // O histórico não muda enquanto o animal está na tela.
+ const past=ask.pesos=ask.pesos||historyFor(r,sessions.slice(1).flatMap(x=>x.records.filter(z=>key(z.id)===key(r[8])).map(z=>({s:x,z})))),last=past.filter(p=>!p.conflict&&p.d<at).pop()
+ if(!last)return ''
+ const d=(at-last.d)/day
+ return n>last.kg+30+2.5*d||d<=180&&n<last.kg*.7?', antes '+last.kg.toLocaleString('pt-BR')+' kg':''
+}
 function oddWeight(s){
- for(const k of fieldNames(s)){const v=/\(kg\)$/.test(k)?String($('v'+fieldNames(s).indexOf(k))?.value||'').trim():'',n=Number(v.replace(',','.'));if(v&&n>0&&oddKg(k,n))return n.toLocaleString('pt-BR')}
+ for(const k of fieldNames(s)){const v=/\(kg\)$/.test(k)?String($('v'+fieldNames(s).indexOf(k))?.value||'').trim():'',n=Number(v.replace(',','.')),why=v&&n>0?oddKg(k,n):'';if(why)return n.toLocaleString('pt-BR')+' kg'+why.trimEnd()}
  return ''
 }
 // O número encolhe só o necessário para tudo caber sem rolar.
