@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.27', windowsBuild=0
+const appVersion='1.28', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -158,7 +158,7 @@ function request(path,data,token){
 function logout(){
  closePlot()
  herdReview=null;waiting=[]
- deskVersion++;reviewVersion++;inspected=null;packages=[];farmHistory=[];historyStatus=''
+ deskVersion++;reviewVersion++;inspected=null;packages=[];farmHistory=[];historyStatus='';team=[];teamFree=[];teamEdit=null;waItems=[];waSeen='';waReady=false;clearInterval(waTimer);waTimer=0
  const token=profile.access_token
  localStorage.removeItem(authKey)
  request('/auth/v1/logout?scope=local',{},token).catch(()=>{}).finally(()=>location.reload())
@@ -236,29 +236,36 @@ async function deskData(slot,data){
  }
  })
 }
-const areas=[['overview','Visão geral','home'],['performance','Desempenho','list'],['find','Consultar animal','find'],['sessions','Manejos do Curral','clip'],['farms','Fazendas','farm'],['import','Importar','up']]
+const areas=[['overview','Visão geral','home'],['team','WhatsApp','chat'],['performance','Desempenho','list'],['find','Consultar animal','find'],['sessions','Manejos do Curral','clip'],['farms','Fazendas','farm'],['import','Importar','up']]
 function deskNav(name){
  deskPage=name
  for(const [k] of areas){
  const item=$('nav-'+k)
  if(item)item.setAttribute('aria-current',name===k?'page':'false')
  }
- for(const section of ['overview','farms','sessions','import']){
+ for(const section of ['overview','farms','sessions','team','import']){
  const panel=$('desk-'+section)
  if(panel)panel.hidden=section!==(['performance','find'].includes(name)?'overview':name)
  }
  $('deskTitle').textContent=areas.find(a=>a[0]===name)[1]
  if($('repro')){$('repro').hidden=name!=='overview';$('study').hidden=name==='overview'&&!!inspected;$('study').className=name;if(name==='overview'&&inspected)reproPanel();if(name==='find'&&inspected&&$('animalSearch'))searchHerd()}
  window.scrollTo(0,0)
+ for(const el of [$('farmPick'),$('deskSaved'),$('deskTime')])if(el?.style)el.style.display=name==='team'?'none':''
+ paintWa()
+ if(name==='team')waPage()
  if(name==="import"){showQueue();renderImport();importMode(false)}
  if(name==='find'&&$('animalSearch')){$('animalSearch').focus()}
+}
+function applySessions(result){
+ packages=received=result;loadedSessions=true
+ if(inspected){syncIdentity();const tag=inspected.matches?.[inspected.focus]?.[8];indexWeights(inspected);filterHerd();reproPanel();if(tag){const i=inspected.matches.findIndex(r=>r[8]===tag);if(i>=0)animalReport(i,false)}}
 }
 async function dashboard(){
  const id=++deskVersion,owner=userId()
  packages=[];received=[];loadedSessions=false;inspected=null;reviewVersion++
- const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+'</button>').join('')
- show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar dados','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><div class="updates">'+updatePanel()+'</div><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
- deskNav('overview')
+ const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+(k==='team'?'<b class="waBadge" id="waBadge" hidden></b>':'')+'</button>').join('')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div id="waAlert" aria-live="polite"></div><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar dados','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><div class="updates">'+updatePanel()+'</div><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-team" hidden></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ deskNav('overview');startWa()
  showQueue();if(herdReview&&herdReview.owner===owner)drawReview()
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
  let result=[],batch,stamp,stored=false,live=false
@@ -283,8 +290,7 @@ async function dashboard(){
  return
  }
  $('deskTime').textContent=(live?'Sessões atualizadas':'Cópia local das sessões')+' · '+new Date(stamp).toLocaleString('pt-BR')+(stored?'':' · sem cópia offline')
- packages=received=result;loadedSessions=true
- if(inspected){syncIdentity();const tag=inspected.matches?.[inspected.focus]?.[8];indexWeights(inspected);filterHerd();reproPanel();if(tag){const i=inspected.matches.findIndex(r=>r[8]===tag);if(i>=0)animalReport(i,false)}}
+ applySessions(result)
  $('report').innerHTML='<div class="columns"><label>Fazenda<select id="farmFilter" onchange="renderReport()"><option value="">Todas</option>'+[...new Set(packages.map(s=>s.farm))].map(v=>option(v,v)).join('')+'</select></label><label>Brinco, RFID ou lote<input type="search" id="term" oninput="renderReport()" placeholder="Buscar nos lançamentos"></label><label>Atividade<select id="activity112" onchange="renderReport()"><option value="">Todas</option>'+[...new Set(packages.filter(s=>!isRegistry(s)).flatMap(s=>s.ops))].map(v=>option(v,v)).join('')+'</select></label><label>Mês<input type="month" id="month112" onchange="renderReport()"></label></div><div id="totals"></div>'
  if(inspected)syncReportFarm(inspected.h.fazenda);else renderReport()
 }
@@ -409,6 +415,184 @@ function activate(packet){
  activeBase=packet.envio;baseRows=rows=packet.dados[1]
  sessions=allSessions().filter(inFarm)
  rebuild()
+}
+// WhatsApp · quem pode lançar, em qual fazenda e o quê. O servidor confere este cadastro a cada mensagem.
+const teamKinds=[['Parto','Parto'],['Morte','Morte'],['Venda','Venda'],['Aborto','Aborto'],['Pesagem','Peso']]
+let team=[],teamFree=[],teamEdit=null,teamBusy=false
+function phoneKey(v){const m=String(v||'').replace(/\D/g,'').match(/^(?:55)?([1-9]\d)9?([6-9]\d{7})$/);return m?'55'+m[1]+'9'+m[2]:''}
+function phoneText(v){return String(v||'').replace(/^55(\d\d)(\d{5})(\d{4})$/,'($1) $2-$3')}
+function wordList(a){return a.join(', ').replace(/, ([^,]*)$/,' e $1')}
+// Entradas do WhatsApp: aviso em todas as telas, confirmação e recebimento.
+const waKinds={Parto:'Parto',Morte:'Morte',Venda:'Venda',Aborto:'Aborto',Pesagem:'Peso'}
+let waItems=[],waTab='in',waTimer=0,waSeen='',waReady=false,waLoading=false,waWork='',waNote=''
+function teamRoot(){return waTab==='people'?$('waBody'):null}
+function waOpen(x){return x.situacao==='aguarda'||x.situacao==='duvida'||x.situacao==='confirmada'&&!x.vista}
+function waTitle(x){return x.evento?(waKinds[x.evento]||x.evento)+' · '+x.animais.join(', '):'Não entendi a mensagem'}
+function waWhen(v){const d=new Date(v),same=d.toLocaleDateString('sv-SE')===localDay();return (same?'hoje':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))+', '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function startWa(){
+ loadWa()
+ if(!waTimer&&typeof setInterval==='function')waTimer=setInterval(()=>{if(central&&profile&&!document.hidden)loadWa()},20000)
+}
+if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',()=>{if(waTimer&&!document.hidden)loadWa()})
+async function loadWa(){
+ const owner=userId()
+ if(!central||!profile||waLoading||navigator.onLine===false)return
+ waLoading=true
+ try{
+  const list=await teamCloud('rp_whatsapp_entradas?select=envio,fazenda,nome,origem,texto,resumo,evento,animais,situacao,confirmou,vista,criado,resolvido&situacao=neq.descartada&order=criado.desc&limit=80')
+  if(owner!==userId()||!central||!$('waAlert'))return
+  const mark=JSON.stringify(list),old=new Set(waItems.map(x=>x.envio)),fresh=waReady&&list.some(x=>!old.has(x.envio))
+  waItems=list;waReady=true
+  if(mark!==waSeen){waSeen=mark;paintWa();if(deskPage==='team'&&waTab==='in')drawWa()}
+  if(fresh)navigator.vibrate?.(200)
+  if(loadedSessions&&list.some(x=>x.situacao==='confirmada'&&!received.some(t=>t.envio===x.envio)))await newSessions(owner)
+ }catch{if(deskPage==='team'&&waTab==='in'&&!waReady&&$('waBody'))$('waBody').innerHTML='<div class="notice">Não foi possível buscar as entradas. Esta tela precisa de internet.</div>'+btn('Tentar de novo','loadWa()')}
+ finally{waLoading=false}
+}
+// Lançamento confirmado entra na Central sem precisar tocar em Atualizar dados.
+async function newSessions(owner=userId()){
+ const id=deskVersion,result=[];let batch
+ do{batch=await cloud('?tipo=eq.sessao&select=dados&order=criado.desc,envio.desc&limit=100&offset='+result.length);result.push(...batch.map(p=>p.dados))}while(batch.length===100)
+ if(id!==deskVersion||owner!==userId()||!central||!$('report'))return
+ const stamp=new Date().toISOString();try{await deskData('sessions',{result,stamp})}catch{}
+ if(id!==deskVersion||owner!==userId())return
+ applySessions(result);$('deskTime').textContent='Sessões atualizadas · '+new Date(stamp).toLocaleString('pt-BR')
+ if($('farmFilter'))renderReport()
+}
+function paintWa(){
+ const open=waItems.filter(waOpen),n=open.length,ask=open.filter(x=>x.situacao==='aguarda').length,odd=open.filter(x=>x.situacao==='duvida').length,b=$('waBadge'),x=open[0]
+ if(b){b.hidden=!n;b.textContent=n>99?'99+':n}
+ if(typeof document.title==='string')document.title=(n?'('+n+') ':'')+'REPROGEN Central'
+ if(!$('waAlert'))return
+ $('waAlert').innerHTML=n&&deskPage!=='team'?btn(icon('chat')+'<span><b>'+num(n)+(n>1?' entradas novas':' entrada nova')+' pelo WhatsApp</b><small>'+esc([ask?num(ask)+' para confirmar':'',odd?num(odd)+' não entendida'+(odd>1?'s':''):''].filter(Boolean).join(' · ')||'Confirmada por quem mandou')+'</small><small>'+esc(waTitle(x)+' · '+x.nome+' · '+waWhen(x.criado))+'</small></span>'+icon('go'),"waTab='in';deskNav('team')",'waBar'):''
+}
+function waPage(){
+ const n=waItems.filter(waOpen).length
+ $('desk-team').innerHTML='<div class="waTabs" role="tablist">'+[['in','Entradas'+(n?' ('+n+')':'')],['people','Pessoas']].map(([k,t])=>'<button type="button" role="tab" id="waTab-'+k+'" aria-selected="'+(waTab===k)+'" onclick="waTab=&quot;'+k+'&quot;;waNote=&quot;&quot;;waPage()">'+t+'</button>').join('')+'</div><div id="waBody"></div>'
+ if(waTab==='people')return openTeam()
+ drawWa();loadWa()
+}
+function waCard(x){
+ const i=waItems.indexOf(x),kind=x.evento||'Duvida',busy=waWork===x.envio,mine=x.situacao==='confirmada'
+ return '<article class="panel waCard wa'+esc(kind)+'"><div class="waHead"><span class="waKind">'+esc(waKinds[x.evento]||'Não entendi')+'</span><time>'+esc(waWhen(x.criado))+'</time></div>'+
+ (x.evento?'<h2>'+esc(x.animais.join(', '))+'</h2>':'')+'<p class="waLines">'+esc(x.resumo).replace(/\n/g,'<br>')+'</p>'+
+ '<blockquote>'+(x.origem==='audio'?'<small>Áudio</small>':'')+'“'+esc(x.texto)+'”</blockquote><p class="waWho"><b>'+esc(x.nome)+'</b> · '+esc(x.fazenda)+'</p>'+
+ '<p class="waState'+(mine?' ok':x.situacao==='duvida'?' odd':'')+'">'+(mine?'✓ '+esc(x.confirmou||x.nome)+' confirmou. Já está no rebanho.':x.situacao==='aguarda'?'Falta confirmar. Ainda não entrou no rebanho.':'Nada foi gravado. Fale com quem mandou.')+'</p>'+
+ '<div class="teamBtns">'+(busy?'<button disabled>Salvando…</button>':mine?btn('Recebido','waReceive('+i+')','primary')+btn('Ver animal','waAnimal('+i+')'):x.situacao==='aguarda'?btn('Confirmar','waResolve('+i+',&quot;confirmar&quot;)','primary')+btn('Descartar','waResolve('+i+',&quot;descartar&quot;)'):btn('Já resolvi','waResolve('+i+',&quot;descartar&quot;)','primary'))+'</div></article>'
+}
+function drawWa(){
+ const root=$('waBody')
+ if(!root||waTab!=='in')return
+ if($('waTab-in')){const n=waItems.filter(waOpen).length;$('waTab-in').textContent='Entradas'+(n?' ('+n+')':'')}
+ if(!waReady){root.innerHTML='<p>Buscando entradas…</p>';return}
+ const ask=waItems.filter(x=>x.situacao==='aguarda'),odd=waItems.filter(x=>x.situacao==='duvida'),fresh=waItems.filter(x=>x.situacao==='confirmada'&&!x.vista),old=waItems.filter(x=>x.situacao==='confirmada'&&x.vista)
+ const part=(t,l,extra='')=>l.length?'<div class="waPart"><h2>'+t+' <span>'+num(l.length)+'</span></h2>'+extra+'</div><div class="teamList">'+l.map(waCard).join('')+'</div>':''
+ root.innerHTML=(waNote?'<div class="notice" role="status">'+esc(waNote)+'</div>':'')+part('Para confirmar',ask)+part('Não entendidas',odd)+part('Confirmadas agora',fresh,fresh.length>1?btn('Receber todas','waReceive(-1)','sp'):'')+
+ (ask.length+odd.length+fresh.length?'':'<div class="panel waEmpty">'+icon('chat')+'<p><b>Nenhuma entrada nova.</b><br>O que chegar pelo WhatsApp aparece aqui sozinho.</p></div>')+
+ (old.length?'<div class="waPart"><h2>Já recebidas <span>'+num(old.length)+'</span></h2></div><div class="panel waOld">'+old.map(x=>{const i=waItems.indexOf(x);return '<details><summary><b>'+esc(waTitle(x))+'</b><small>'+esc(x.nome+' · '+waWhen(x.criado))+'</small></summary><p>'+esc(x.fazenda)+'<br>'+esc(x.resumo).replace(/\n/g,'<br>')+'</p><p>“'+esc(x.texto)+'”</p><div class="teamBtns">'+btn('Ver animal','waAnimal('+i+')')+btn('Desfazer','waResolve('+i+',&quot;desfazer&quot;)')+'</div></details>'}).join('')+'</div>':'')
+}
+async function waAct(x,job,done){
+ if(waWork)return
+ waWork=x?.envio||'todas';waNote='';drawWa()
+ try{await job();waNote=done}catch{waNote='Não foi salvo. Confira a internet e tente de novo.'}
+ finally{waWork=''}
+ waSeen='';drawWa();await loadWa();drawWa()
+}
+function waResolve(i,what){
+ const x=waItems[i];if(!x)return
+ if(what==='desfazer'&&!confirm('Desfazer '+waTitle(x)+'? O lançamento sai do rebanho.')||what==='descartar'&&x.situacao==='aguarda'&&!confirm('Descartar '+waTitle(x)+'? Não entra no rebanho.'))return
+ return waAct(x,async()=>{
+  const got=await teamCloud('rpc/rp_whatsapp_resolver','POST',{p_envio:x.envio,p_acao:what})
+  if(got!=={confirmar:'confirmada',descartar:'descartada',desfazer:'desfeita'}[what])throw Error()
+  if(what==='desfazer')await newSessions()
+ },waTitle(x)+({confirmar:' confirmado. Já está no rebanho.',descartar:x.situacao==='duvida'?'. Marcado como resolvido.':' descartado.',desfazer:' desfeito.'})[what])
+}
+function waReceive(i){
+ const list=i<0?waItems.filter(x=>x.situacao==='confirmada'&&!x.vista):[waItems[i]].filter(Boolean)
+ if(list.length)return waAct(list.length===1?list[0]:null,async()=>{if(!(await teamCloud('rp_whatsapp_entradas?envio=in.('+list.map(x=>x.envio).join(',')+')','PATCH',{vista:true})).length)throw Error()},list.length>1?num(list.length)+' entradas recebidas.':waTitle(list[0])+' recebido.')
+}
+async function waAnimal(i){
+ const x=waItems[i],t=received.find(t=>t.envio===x?.envio),tag=t?.records?.[0]?.id||x?.animais?.[0],farm=herdOptions.findIndex(h=>h.fazenda===x?.fazenda)
+ if(!tag||farm<0)return
+ if(inspected?.h.fazenda!==x.fazenda)await inspectFarm(farm)
+ if(!inspected||!$('animalSearch'))return
+ deskNav('find');$('animalSearch').value=tag;searchHerd();if(inspected.matches?.length)animalReport(0)
+}
+async function teamCloud(path,method='GET',body){
+ const a=await currentSession()
+ const r=await fetch('https://wvllsdbpujfzpnwincot.supabase.co/rest/v1/'+path,{method,headers:{apikey:'sb_publishable_uvVY-OzCaA-egEqYtObBqA_X8AarmrX',Authorization:'Bearer '+a.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)})
+ if(!r.ok||userId()!==a.user.id)throw Error()
+ return r.json()
+}
+async function openTeam(note=''){
+ const owner=userId(),root=teamRoot()
+ if(!root)return
+ if(!team.length&&!teamEdit)root.innerHTML='<p>Buscando cadastros…</p>'
+ try{
+  if(navigator.onLine===false)throw Error()
+  const [people,free]=await Promise.all([teamCloud('rp_whatsapp_operadores?select=numero,nome,fazendas,pode,ativo&dono=is.false&order=nome.asc'),teamCloud('rp_whatsapp_fazendas?select=fazenda&order=fazenda.asc')])
+  if(owner!==userId()||!teamRoot())return
+  team=people;teamFree=free.map(x=>x.fazenda);drawTeam(note)
+ }catch{if(owner===userId()&&teamRoot()&&!teamEdit)teamRoot().innerHTML='<div class="notice">Não foi possível buscar os cadastros. Esta tela precisa de internet.</div>'+btn('Tentar de novo','openTeam()')}
+}
+function drawTeam(note=''){
+ if(teamEdit)return drawTeamForm()
+ const list=team.filter(p=>p.ativo)
+ if(!teamRoot())return
+ teamRoot().innerHTML=(note?'<div class="notice" role="status">'+esc(note)+'</div>':'')+
+ '<p>Quem está aqui lança por mensagem, direto na fazenda dele. Número sem cadastro não recebe resposta.</p>'+
+ '<p class="teamFree"><b>'+(teamFree.length?'Já grava: '+esc(wordList(teamFree)):'Nenhuma fazenda grava ainda')+'.</b> As outras aceitam o cadastro, mas a gravação ainda não foi liberada.</p>'+
+ btn('Cadastrar pessoa','editTeam(-1)','primary')+
+ (list.length?'<div class="teamList">'+list.map(p=>{
+  const wait=p.fazendas.filter(f=>!teamFree.includes(f)),i=team.indexOf(p)
+  return '<div class="panel teamCard"><h2>'+esc(p.nome)+'</h2><p class="gold">'+esc(phoneText(p.numero))+'</p>'+fact(p.fazendas.length>1?'Fazendas':'Fazenda',wordList(p.fazendas))+fact('Pode lançar',p.pode.length===teamKinds.length?'Tudo':wordList(teamKinds.filter(([k])=>p.pode.includes(k)).map(([,t])=>t.toLowerCase())))+
+  (wait.length?'<p class="teamWait">Ainda não grava'+(wait.length<p.fazendas.length?' na '+esc(wordList(wait)):'')+'</p>':'')+'<div class="teamBtns">'+btn('Editar','editTeam('+i+')')+btn('Remover','removeTeam('+i+')')+'</div></div>'
+ }).join('')+'</div>':'<div class="panel"><p>Ninguém cadastrado ainda. O seu número já lança e não precisa entrar aqui.</p></div>')
+}
+function editTeam(i){
+ const p=team[i]
+ teamEdit=p?{old:p.numero,nome:p.nome,numero:phoneText(p.numero),fazendas:[...p.fazendas],pode:[...p.pode]}:{old:'',nome:'',numero:'',fazendas:[],pode:teamKinds.map(([k])=>k)}
+ drawTeamForm()
+}
+function teamFarms(){return [...new Set([...herdOptions.map(h=>h.fazenda),...(teamEdit?.fazendas||[])])]}
+function drawTeamForm(){
+ const e=teamEdit,box=(id,label,on)=>'<label class="chk"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'><span>'+label+'</span></label>',farms=teamFarms()
+ if(!teamRoot())return
+ teamRoot().innerHTML='<section class="panel teamForm"><h2>'+(e.old?'Editar cadastro':'Cadastrar pessoa')+'</h2><label>Nome<input id="tmName" maxlength="60" autocomplete="off" value="'+esc(e.nome)+'"></label><label>WhatsApp com DDD<input id="tmPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="91 98888-7777" value="'+esc(e.numero)+'"'+(e.old?' readonly':'')+'></label>'+
+ (e.old?'<p>Para trocar o número, remova este cadastro e faça outro.</p>':'')+
+ '<fieldset><legend>Fazenda</legend>'+(farms.map((f,i)=>box('tmF'+i,esc(f)+(teamFree.includes(f)?'':'<small> · ainda não grava</small>'),e.fazendas.includes(f))).join('')||'<p>Nenhuma fazenda na nuvem. Adicione em Importar.</p>')+'</fieldset>'+
+ '<fieldset><legend>Pode lançar</legend><div class="chkRow">'+teamKinds.map(([k,t])=>box('tmK'+k,t,e.pode.includes(k))).join('')+'</div></fieldset>'+
+ '<div class="notice" id="tmMsg" role="alert"></div><div class="teamBtns">'+btn('Salvar','saveTeam()','primary')+btn('Cancelar','teamEdit=null;drawTeam()')+'</div></section>'
+}
+async function saveTeam(){
+ if(teamBusy||!teamEdit)return
+ const e=teamEdit,say=t=>{if($('tmMsg'))$('tmMsg').textContent=t},nome=$('tmName').value.replace(/\s+/g,' ').trim(),numero=e.old||phoneKey($('tmPhone').value)
+ const fazendas=teamFarms().filter((f,i)=>$('tmF'+i).checked),pode=teamKinds.map(([k])=>k).filter(k=>$('tmK'+k).checked)
+ Object.assign(e,{nome,fazendas,pode});if(!e.old)e.numero=$('tmPhone').value
+ if(!nome)return say('Informe o nome.')
+ if(!numero)return say('Confira o WhatsApp. Use o DDD e o número, por exemplo 91 98888-7777.')
+ if(!fazendas.length)return say('Escolha a fazenda.')
+ if(!pode.length)return say('Marque o que a pessoa pode lançar.')
+ const known=team.find(p=>p.numero===numero)
+ if(!e.old&&known?.ativo)return say('Este número já está cadastrado como '+known.nome+'. Volte à lista e toque em Editar.')
+ teamBusy=true;say('Salvando…')
+ try{
+  const data={nome,fazendas,pode,ativo:true},saved=known?await teamCloud('rp_whatsapp_operadores?numero=eq.'+numero+'&dono=is.false','PATCH',data):await teamCloud('rp_whatsapp_operadores','POST',{numero,...data})
+  if(saved.length!==1)throw Error()
+  if(teamEdit===e)teamEdit=null
+  await openTeam(nome+(e.old?' atualizado.':' cadastrado. Peça para mandar a primeira mensagem.'))
+ }catch{say('Não foi salvo. Confira a internet e tente de novo.')}
+ finally{teamBusy=false}
+}
+async function removeTeam(i){
+ const p=team[i]
+ if(teamBusy||!p||!confirm('Remover '+p.nome+'? O número para de lançar na hora. O que já foi lançado continua guardado.'))return
+ teamBusy=true
+ try{
+  if((await teamCloud('rp_whatsapp_operadores?numero=eq.'+p.numero+'&dono=is.false','PATCH',{ativo:false})).length!==1)throw Error()
+  await openTeam(p.nome+' removido.')
+ }catch{drawTeam('Não foi removido. Confira a internet e tente de novo.')}
+ finally{teamBusy=false}
 }
 let herdReview=null,waiting=[],reviewBusy=false
 async function pendingReviews(id=''){

@@ -10,6 +10,18 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.28 · Entradas do WhatsApp com aviso e confirmação, e cadastro de quem lança
+
+- **Aviso em todas as telas da Central.** Quando chega lançamento pelo WhatsApp, aparece uma faixa no topo, com a quantidade, quem mandou e a hora. O menu mostra o contador. A Central busca sozinha enquanto está aberta.
+- **Tela WhatsApp, logo depois da Visão geral.** Na aba *Entradas*, cada lançamento é um cartão com o tipo, o número do animal, o que foi entendido e a frase que a pessoa mandou, por texto ou áudio.
+- **Nada entra no rebanho sem confirmação.** Quem mandou confirma na própria conversa, ou o responsável confirma na Central. *Recebido* tira do aviso. *Descartar* e *Desfazer* pedem certeza.
+- **Mensagem não entendida também aparece**, com a pergunta que o sistema fez.
+- **Aba *Pessoas*:** nome, celular com DDD, fazendas e o que cada um pode lançar (parto, morte, venda, aborto e peso). O número é a identidade da pessoa. Remover vale na hora e não apaga o que já foi lançado.
+- A tela mostra quais fazendas já gravam. Nas outras, o cadastro é aceito e a gravação espera a liberação, feita só no servidor.
+- Precisa de internet. Entradas e celulares não ficam guardados no aparelho.
+
+As funções começam em `startWa` e `openTeam`, no `dist/nuvem.js`. As tabelas e a função que confirma estão em `supabase/migrations/20261224170000_whatsapp_operadores.sql`. Cada conta vê e muda só o que é dela. Execute `node teste-central.cjs`.
+
 ## Versão 1.27 · O Curral recebe os lançamentos feitos fora do aparelho
 
 - Ao baixar ou reabrir a fazenda com internet, o Curral traz também morte, venda, pesagem, parto, aborto e os demais manejos enviados por outro aparelho. Antes só vinham D0, IATF, diagnóstico e mudanças de cadastro.

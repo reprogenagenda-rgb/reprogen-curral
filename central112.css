@@ -144,3 +144,26 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
 .farm113{line-height:1.6;background:#161b20;padding:14px 18px;border-left:3px solid #ffb632;border-radius:9px;margin-top:18px}
 .farm113 span{color:#74e0bf}
 .drill .farm113,#chart-round .rr i:after,#chart-month .rr i:after{display:none}
+
+.teamList{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:16px}
+.central .desk .teamCard{margin:0;padding:18px;display:flex;flex-direction:column}
+.teamCard h2{margin:0;font-size:20px}.teamCard .gold{margin:2px 0 10px}.teamWait{margin:10px 0 0;font-size:14px;color:#ffc766}.teamFree{margin:8px 0 16px}.central .desk #desk-team>.primary{max-width:360px}
+.teamBtns{display:flex;gap:10px;margin-top:auto;padding-top:14px}.central .desk .teamBtns button{flex:1;margin:0}
+.teamForm{max-width:560px}.teamForm h2{margin-top:0}.teamForm fieldset{border:0;padding:0;margin:18px 0 0}.teamForm legend{padding:0;margin-bottom:6px;color:var(--muted)}
+.central .desk .chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 0;cursor:pointer;color:inherit}
+.central .desk .chk input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--g)}
+.chkRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+
+.central .desk .waBar{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:14px 16px;text-align:left;background:#ffb632;color:#1a1206;border:0;border-radius:14px}
+.central .desk .waBar:hover{background:#ffc35a}.waBar svg{width:28px;height:28px;flex:none}.waBar span{flex:1;display:grid;gap:2px}.waBar b{font-size:17px;line-height:1.25}.waBar small{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:inherit}
+.waBadge{display:inline-block;margin-left:8px;min-width:22px;padding:1px 7px;border-radius:11px;background:#ffb632;color:#1a1206;font-size:13px;line-height:20px;text-align:center}.waBadge[hidden]{display:none}
+.waTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:460px;padding:5px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;background:#14181d}
+.central .desk .waTabs button{margin:0;border:0;background:none;color:var(--muted)}.central .desk .waTabs button[aria-selected=true]{background:#2c3540;color:#fff}
+.waPart{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.waPart:first-child{margin-top:0}.waPart h2{margin:0;font-size:19px}.waPart h2 span{color:var(--muted);font-weight:500}.central .desk .waPart button{width:auto;margin:0}
+.central .desk .waCard{margin:0;padding:18px;display:flex;flex-direction:column;border-left:5px solid var(--k,#9aa7b4)}
+.waParto{--k:#74e0bf}.waMorte{--k:#ff8d7e}.waVenda{--k:#ffb632}.waAborto{--k:#f59bd0}.waPesagem{--k:#8fc4ff}.waHead{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.waKind{color:var(--k,#c3ccd5);font-weight:700;font-size:16px}.waCard h2{margin:2px 0 4px;font-size:34px;line-height:1.1;letter-spacing:-.5px}
+.waCard p{margin:0}.waCard .waLines{font-size:16px;color:#f5f6f7}.waCard blockquote{margin:12px 0;padding:10px 12px;border-radius:10px;background:#101418;color:#d5dbe1;font-size:15px}.waCard blockquote small{display:block;margin-bottom:2px;color:var(--muted)}
+.waCard .waWho{font-size:15px}.waCard .waState{margin-top:4px;font-size:14px;color:#ffc766}.waCard .waState.ok{color:#74e0bf}.waCard .waState.odd{color:#ff8d7e}
+.waEmpty{display:flex;align-items:center;gap:14px}.waEmpty svg{width:30px;flex:none;color:var(--muted)}.waEmpty p{margin:0}
+.central .desk .waOld{padding:4px 16px;margin-top:12px}.central .desk .waOld details{padding:12px 0;margin:0;border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}.waOld details:last-child{border-bottom:0}.waOld summary b{display:block}.waOld summary small{color:var(--muted);font-size:14px;letter-spacing:0;text-transform:none}.waOld p{margin:8px 0 0}

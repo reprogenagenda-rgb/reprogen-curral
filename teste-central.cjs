@@ -25,3 +25,23 @@ assert.doesNotMatch(run("weightPerformance([{d:0,kg:100},{d:864000000,kg:105,con
 run("packages=[{base:'a',farm:'outra',records:[{id:base[1][0][8],values:{Obs:'NÃO EXIBIR'}}]}];inspected.matches=base[1];animalReport(0,false)")
 assert.doesNotMatch(el('animalFile').innerHTML,/NÃO EXIBIR/)
 console.log('OK · busca, filtro, cálculo, pesos divergentes, isolamento por fazenda')
+// WhatsApp: número sempre no mesmo formato, texto protegido e aviso de fazenda que ainda não grava.
+const same=(a,b)=>assert.deepEqual(JSON.parse(JSON.stringify(a)),b)
+same(['91 98888-7777','(91) 8888-7777','+55 91 98888-7777','55 98888-7777','98888-7777','91 3333-4444',''].map(v=>run('phoneKey('+JSON.stringify(v)+')')),['5591988887777','5591988887777','5591988887777','5555988887777','','',''])
+run("team=[{numero:'5591988887777',nome:'Ana <b>',fazendas:['A','B'],pode:['Parto','Morte'],ativo:true},{numero:'5591977776666',nome:'Fora',fazendas:['A'],pode:['Parto'],ativo:false}];teamFree=['A'];teamEdit=null;waTab='people';drawTeam()")
+const people=el('waBody').innerHTML
+assert.match(people,/Ana &lt;b>/);assert.match(people,/\(91\) 98888-7777/);assert.match(people,/parto e morte/);assert.match(people,/Ainda não grava na B/);assert.doesNotMatch(people,/Fora/)
+run("herdOptions=[{fazenda:'A'},{fazenda:'C'}];editTeam(0)")
+same(run('teamFarms()'),['A','C','B']);assert.match(el('waBody').innerHTML,/readonly/)
+console.log('OK · cadastro de quem lança pelo WhatsApp')
+// Entradas: aviso com a contagem, texto protegido e o que ainda não foi confirmado separado do que já entrou.
+const entry=(envio,situacao,o={})=>({envio,situacao,fazenda:'A',nome:'Zé <i>',origem:'texto',texto:'3083 morreu',resumo:'Causa: acidente\nData: 24/12/2026',evento:'Morte',animais:['3083'],confirmou:null,vista:false,criado:'2026-12-24T16:31:00Z',...o})
+ctx.entries=[entry('1','aguarda',{origem:'audio'}),entry('2','duvida',{evento:null,animais:[],resumo:'Qual é o número?'}),entry('3','confirmada',{confirmou:'Zé'}),entry('4','confirmada',{vista:true})]
+run("teamEdit=null;waItems=entries;waReady=true;deskPage='overview';paintWa()")
+assert.match(el('waAlert').innerHTML,/3 entradas novas pelo WhatsApp/);assert.match(el('waAlert').innerHTML,/1 para confirmar · 1 não entendida/);assert.equal(el('waBadge').textContent,3)
+run("deskPage='team';waTab='in';paintWa();drawWa()")
+assert.equal(el('waAlert').innerHTML,'')
+const box=el('waBody').innerHTML
+assert.match(box,/Para confirmar <span>1</);assert.match(box,/Não entendidas <span>1</);assert.match(box,/Confirmadas agora <span>1</);assert.match(box,/Já recebidas <span>1</)
+assert.match(box,/Ainda não entrou no rebanho/);assert.match(box,/<small>Áudio<\/small>/);assert.doesNotMatch(box,/Zé <i>/);assert.match(box,/Qual é o número\?/)
+console.log('OK · aviso e entradas do WhatsApp')
