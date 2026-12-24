@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.25', windowsBuild=0
+const appVersion='1.27', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -365,7 +365,8 @@ function herdCache(data,farm){
 }
 // Histórico de consulta separado da fila de envios do aparelho.
 function fieldCycles(farm,remote,sheets){
- const records=remote.filter(t=>t.farm===farm&&t.base&&t.end&&t.envio&&(t.ident?.length||t.ops.some(k=>k==='D0'||k==='IATF'||k.startsWith('DG'))))
+ // Todo manejo com animal ou cadastro vem junto: morte, venda, parto e peso lançados em outro aparelho ou pelo WhatsApp.
+ const records=remote.filter(t=>t.farm===farm&&t.base&&t.end&&t.envio&&(t.ident?.length||t.records?.length))
  const imported=new Map(),seen=new Set(),conflicts=new Set()
  for(const row of sheets){
   const stamp=dayStamp(row.date)
