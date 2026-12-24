@@ -454,6 +454,29 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
 .farm113{line-height:1.6;background:#161b20;padding:14px 18px;border-left:3px solid #ffb632;border-radius:9px;margin-top:18px}
 .farm113 span{color:#74e0bf}
 .drill .farm113,#chart-round .rr i:after,#chart-month .rr i:after{display:none}
+
+.teamList{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:16px}
+.central .desk .teamCard{margin:0;padding:18px;display:flex;flex-direction:column}
+.teamCard h2{margin:0;font-size:20px}.teamCard .gold{margin:2px 0 10px}.teamWait{margin:10px 0 0;font-size:14px;color:#ffc766}.teamFree{margin:8px 0 16px}.central .desk #desk-team>.primary{max-width:360px}
+.teamBtns{display:flex;gap:10px;margin-top:auto;padding-top:14px}.central .desk .teamBtns button{flex:1;margin:0}
+.teamForm{max-width:560px}.teamForm h2{margin-top:0}.teamForm fieldset{border:0;padding:0;margin:18px 0 0}.teamForm legend{padding:0;margin-bottom:6px;color:var(--muted)}
+.central .desk .chk{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 0;cursor:pointer;color:inherit}
+.central .desk .chk input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--g)}
+.chkRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+
+.central .desk .waBar{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:14px 16px;text-align:left;background:#ffb632;color:#1a1206;border:0;border-radius:14px}
+.central .desk .waBar:hover{background:#ffc35a}.waBar svg{width:28px;height:28px;flex:none}.waBar span{flex:1;display:grid;gap:2px}.waBar b{font-size:17px;line-height:1.25}.waBar small{font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:inherit}
+.waBadge{display:inline-block;margin-left:8px;min-width:22px;padding:1px 7px;border-radius:11px;background:#ffb632;color:#1a1206;font-size:13px;line-height:20px;text-align:center}.waBadge[hidden]{display:none}
+.waTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:460px;padding:5px;margin-bottom:18px;border:1px solid var(--line);border-radius:14px;background:#14181d}
+.central .desk .waTabs button{margin:0;border:0;background:none;color:var(--muted)}.central .desk .waTabs button[aria-selected=true]{background:#2c3540;color:#fff}
+.waPart{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}.waPart:first-child{margin-top:0}.waPart h2{margin:0;font-size:19px}.waPart h2 span{color:var(--muted);font-weight:500}.central .desk .waPart button{width:auto;margin:0}
+.central .desk .waCard{margin:0;padding:18px;display:flex;flex-direction:column;border-left:5px solid var(--k,#9aa7b4)}
+.waParto{--k:#74e0bf}.waMorte{--k:#ff8d7e}.waVenda{--k:#ffb632}.waAborto{--k:#f59bd0}.waPesagem{--k:#8fc4ff}.waHead{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:14px}
+.waKind{color:var(--k,#c3ccd5);font-weight:700;font-size:16px}.waCard h2{margin:2px 0 4px;font-size:34px;line-height:1.1;letter-spacing:-.5px}
+.waCard p{margin:0}.waCard .waLines{font-size:16px;color:#f5f6f7}.waCard blockquote{margin:12px 0;padding:10px 12px;border-radius:10px;background:#101418;color:#d5dbe1;font-size:15px}.waCard blockquote small{display:block;margin-bottom:2px;color:var(--muted)}
+.waCard .waWho{font-size:15px}.waCard .waState{margin-top:4px;font-size:14px;color:#ffc766}.waCard .waState.ok{color:#74e0bf}.waCard .waState.odd{color:#ff8d7e}
+.waEmpty{display:flex;align-items:center;gap:14px}.waEmpty svg{width:30px;flex:none;color:var(--muted)}.waEmpty p{margin:0}
+.central .desk .waOld{padding:4px 16px;margin-top:12px}.central .desk .waOld details{padding:12px 0;margin:0;border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}.waOld details:last-child{border-bottom:0}.waOld summary b{display:block}.waOld summary small{color:var(--muted);font-size:14px;letter-spacing:0;text-transform:none}.waOld p{margin:8px 0 0}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CENTRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -463,7 +486,7 @@ function $(id){return document.getElementById(id)}
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function key(v){return String(v||'').trim().toUpperCase()}
 function num(n){return n.toLocaleString('pt-BR')}
-function icon(k){var paths={home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
+function icon(k){var paths={chat:'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
 function btn(label,fn,cls){return '<button type="button" class="'+(cls||'')+'" onclick="'+fn+'">'+label+'</button>'}
 var db=JSON.parse($('db').textContent),cols=db[0],rows=db[1],lookup=Object.create(null),storeKey='rp-modelo-sessoes-1',sessions=[],page='',current=null,selection=[],matches=[],limit=25,filters={},draft={},dirty=false,active=null;
