@@ -10,6 +10,15 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.27 · O Curral recebe os lançamentos feitos fora do aparelho
+
+- Ao baixar ou reabrir a fazenda com internet, o Curral traz também morte, venda, pesagem, parto, aborto e os demais manejos enviados por outro aparelho. Antes só vinham D0, IATF, diagnóstico e mudanças de cadastro.
+- Animal morto ou vendido em outro celular sai da contagem e gera o aviso *Saiu do rebanho*, igual ao que já acontecia na Central.
+- Sessão sem animal e sem mudança de cadastro continua de fora.
+- A versão 1.26 não foi publicada.
+
+O filtro fica em `fieldCycles`, no `dist/nuvem.js`. Execute `node teste-ciclo.cjs`.
+
 ## Versão 1.25 · Morte e Venda tiram o animal do rebanho
 
 - **Dois manejos novos, Morte e Venda.** Vão sempre sozinhos na sessão. A morte pede a causa. A venda pede o destino, o comprador e o peso, que é opcional. Destino e comprador já vêm iguais no próximo animal.

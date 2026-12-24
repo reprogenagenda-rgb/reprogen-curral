@@ -13,7 +13,7 @@ function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
 function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.25</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
+ return '<div class="panel"><small class="gold">CURRAL · TESTE 1.27</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
  btn('DG + Ressincronização','setup();if(page===&quot;setup&quot;)dgCombo()')+btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
  '<p id="ready" role="status">Preparando uso offline…</p></div>'
 }

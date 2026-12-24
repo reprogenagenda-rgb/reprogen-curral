@@ -65,6 +65,16 @@ assert.equal(run("conceptRows(sent[2],packages.map(s=>s===sent[0]?{...s,farm:'B'
 assert.equal(run("conceptRows(sent[2],[])[7][33]"),'')
 if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(await run("excelBook(conceptRows(sent[2],packages),'CONCEPT PLUS')").arrayBuffer()))
 console.log('OK · D0, retirada, IA, dois DG, duas rodadas, fazendas e 35 colunas')
+// Morte, venda, peso e parto lançados em outro aparelho chegam junto com a fazenda.
+run(`{
+ const farm='MODELO',base='ref',row=(id,sexo='FÊMEA')=>{const r=Array(72).fill(null);r[0]=farm;r[1]=sexo;r[8]=id;return r}
+ const pack=(op,id,values,o={})=>({farm,base,envio:'fora-'+op+id,date:'2026-12-24',start:'2026-12-24T10:00:00.000Z',end:'2026-12-24T10:00:00.000Z',team:'Outro celular',ops:[op],filters:{},records:id?[{id,rfid:null,time:'2026-12-24T10:00:00.000Z',issues:[],values}]:[],...o})
+ const remote=[pack('Morte','M1',{'Causa da morte':'Cobra'}),pack('Venda','M2',{'Destino da venda':'Abate','Preço':'3.500','Preço por':'cabeça'}),pack('Pesagem','M3',{'Peso (kg)':'452'}),pack('Parto','M4',{'Sexo da cria':'Fêmea'}),pack('Aborto','M5',{}),pack('Pesagem','',{}),pack('Morte','M3',{},{farm:'OUTRA'})]
+ activate({envio:base,dados:[cols,['M1','M2','M3','M4','M5'].map(id=>row(id))],history:fieldCycles(farm,remote,[])})
+ globalThis.fora=[farmHistory.map(t=>t.ops[0]).join(),rows.filter(alive).map(r=>r[8]).join(),goneText(goneOf(rows[0])),goneText(goneOf(rows[1])),rows.length]
+}`)
+assert.deepEqual(Array.from(ctx.fora),['Morte,Venda,Pesagem,Parto,Aborto','M3,M4,M5','Morte em 24/12/2026','Vendido em 24/12/2026',5])
+console.log('OK · lançamentos de outro aparelho no Curral')
 })().catch(e=>{console.error(e);process.exitCode=1})
 for(const op of ['D0','IATF']){
  const sample={farm:'Simulação',date:'2026-01-02',ops:[op],envio:'',records:[{id:'A10',d0Ref:'',values:{}}]}
