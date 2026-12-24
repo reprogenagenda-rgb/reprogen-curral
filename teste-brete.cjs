@@ -346,5 +346,26 @@ open(['Pesagem']);read('LA 076 000000003082');assert.equal(run('ask.j'),run("fin
 el('v0').value='450'+chip(4521);run('confirmRow(true)')
 assert.deepEqual([el('v0').value,S().records.length,/outro chip/.test(run('ask.alerts.join()'))],['450',0,true])
 run('confirmRow(true)');assert.deepEqual([rec().id,rec().values['Peso (kg)']],['3082','450'])
+
+ctx.setTimeout??=()=>0;ctx.clearTimeout??=()=>{}
+// Balança: formatos publicados pelos fabricantes e os mais comuns. Texto que não é peso não vira peso.
+const pesa=v=>{ctx.V=v;const r=run('readScale(V)');return r?[r.kg,r.stable,r.chip]:null},P03=(kg,b)=>'\x02*'+String.fromCharCode(b)+'`'+String(kg).padStart(6)+'000000'
+for(const [v,q] of [
+ [P03(452,0x30),[452,true,'']],[P03(452,0x38),[452,false,'']],[P03(12,0x32),[0,true,'']],['\x02+0`  4525000000',[452.5,true,'']],
+ ['                452,0 kg G',[452,null,'']],['A0452.50',[452.5,null,'']],['[452.5',[452.5,null,'']],['ST,GS,+  452.0kg',[452,true,'']],['US,GS,+  448.0kg',[448,false,'']],
+ ['S S      452,0 kg',[452,true,'']],['S D      448,0 kg',[448,false,'']],['452',[452,null,'']],['000000 000452',[452,null,'']],['-3,5 kg',[0,null,'']],
+ ['LA 982 000123456789',[null,null,'982000123456789']],['982000123456789,452.5',[452.5,null,'982000123456789']],['24/12/2026 19:40 452,0 kg',[452,null,'']],
+ ['123456789012',null],['1000 lb',null],['12 34 56',null],['99999',null],['pronto',null]])assert.deepEqual(pesa(v),q,JSON.stringify(v))
+ctx.linhas=[];run("var f=lineReader(l=>linhas.push(l))");for(const c of ['\x02123456789012\r\n\x02       ','         452,0 kg G\r\n\x03','[45','1.5][','452.0]'])run('f('+JSON.stringify(c)+')')
+assert.deepEqual(ctx.linhas.map(l=>pesa(l)?.[0]??null),[null,452,451.5,452])
+// O peso do animal anterior não passa para o próximo.
+run('var T=Date.now();scale.on=1');const sobe=(kg,n=5,passo=350)=>run('for(let i=0;i<'+n+';i++)scaleKg('+kg+',null,T+='+passo+')');open(['Pesagem']);read('3082');sobe(452,3);assert.equal(el('v0').value,'');sobe(452);assert.deepEqual([el('v0').value,run('scaleText()')],['452','✓ da balança'])
+run('confirmRow(true)');assert.deepEqual([rec().values['Peso (kg)'],rec().pesoDe],['452','Balança'])
+el('v0').value='';read('3087');el('v0').value='';sobe(452);assert.deepEqual([el('v0').value,run('scaleText()')],['','espere a balança esvaziar'])
+sobe(4,1);sobe(300,1);sobe(410,1);sobe(388.5);assert.equal(el('v0').value,'388,5')
+for(const passo of [100,500,700,1400]){sobe(4,1,passo);sobe(300,1,passo);el('v0').value='';sobe(388.5,Math.ceil(1000/passo),passo);assert.equal(el('v0').value,'','cedo '+passo);sobe(388.5,1,passo);assert.equal(el('v0').value,'388,5','passo '+passo)}
+// O que a pessoa digitou fica.
+el('v0').value='390';run('scaleKg(400,true,T+=100);scaleKg(400,true,T+=100)');assert.equal(el('v0').value,'390');run('confirmRow(true)');assert.equal(rec().pesoDe,undefined)
+run('scale.on=0;clearTimeout(scale.timer)')
 console.log('OK · 15 manejos com alerta e troca de lote, repetição, D0, animal novo, chip, número novo, desfazer, contagem e Central')
 })().catch(e=>{console.error(e.stack);process.exitCode=1})

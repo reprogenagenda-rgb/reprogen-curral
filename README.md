@@ -10,7 +10,7 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
-## Versão 1.31 · Bastão em qualquer formato e botão Testar bastão
+## Versão 1.31 · Bastão em qualquer formato e balança ligada direto
 
 O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as teclas rápidas e transforma a leitura em um chip só.
 
@@ -21,7 +21,17 @@ O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as tec
 - **Consultar animal** lê sem tocar na caixa. Com o cadastro aberto, o chip vai para o campo do chip.
 - O navegador não informa se o Bluetooth está conectado. Quem confirma é a leitura.
 
-O teste com o navegador fica em `teste-bastao.py`.
+**Balança eletrônica.** No início da Pesagem ou da Desmama, **Ligar balança** conecta por Bluetooth comum, Bluetooth LE ou cabo (9600). O Curral só escuta: não manda comando para a balança.
+
+- O peso entra sozinho quando para de mexer e a pessoa confirma. O que foi digitado nunca é trocado.
+- Depois de confirmar, o próximo peso só vale quando a balança esvazia. Assim o peso de um animal não passa para o outro.
+- Lê os formatos publicados pela Toledo (P03 e MGR 4000 Campo) e pela Digi-Tron, o peso entre colchetes da Tru-Test e o texto comum com ou sem kg, ST e US. Balança que manda chip e peso juntos também abre o animal.
+- Formato desconhecido aparece na tela, para o print, e não vira peso. Coimma, Beckhauser, Açôres, Valfran e Gallagher ainda precisam desse print: o formato delas não é público.
+- O registro guarda `pesoDe: 'Balança'` quando o peso veio dela.
+- Funciona no Chrome do Android 137 ou mais novo e no Chrome ou Edge do computador. O aplicativo do tablet usa WebView, que não tem essa ligação.
+- Nenhuma balança de verdade foi testada ainda.
+
+Os testes com o navegador ficam em `teste-bastao.py` e `teste-balanca.py`.
 
 ## Versão 1.30 · Parto só com o tempo fisiológico da matriz
 
