@@ -10,6 +10,17 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Versão 1.30 · Parto só com o tempo fisiológico da matriz
+
+- **Não aceita parto com menos de 270 dias do anterior**, porque não cabe outra gestação. Até 3 dias é o mesmo parto, de gêmeos. Também não aceita mãe com menos de 15 meses. É a única exceção à regra de que nada impede o manejo.
+- **A tela mostra o motivo**: há quantos dias pariu, a data e a cria daquele parto. O parto anterior vem do cadastro, das crias no rebanho e dos partos lançados em outro aparelho ou pelo WhatsApp.
+- **Pede a edição na hora**: *É outra vaca* volta para o número; *Corrigir o parto anterior* abre o cadastro da cria no nascimento, com a mãe logo abaixo; *Corrigir o último parto* e *Corrigir o nascimento* abrem o da vaca. *Último parto* passa a ser um campo de Editar cadastro das fêmeas. A data antiga deixa de valer em todos os lugares. Corrigido, a mesma vaca é conferida de novo.
+- ***Pedir edição*** guarda o pedido na sessão, sem lançar o parto. Aparece no resumo do Curral e na sessão recebida na Central. Sai sozinho quando o parto entra.
+- Na Central, em WhatsApp, o parto não aceito fica em *Precisam de edição*, separado do que não foi entendido.
+- Parto já registrado antes desta versão continua como está e pode ser corrigido.
+
+As funções são `earlyBirth` e `birthAlert`, no `brete.js`. A conta é a mesma do servidor do WhatsApp. Execute `node teste-brete.cjs` e `node teste-central.cjs`.
+
 ## Versão 1.29 · Aviso de peso impossível para a idade
 
 - **Peso que não combina com o animal aparece no botão**, com o motivo: *Confirmar com 500 kg aos 3 meses* ou *Confirmar com 687 kg, antes 487 kg*. Entra nas informações pendentes. Nunca impede de salvar.

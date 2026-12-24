@@ -310,5 +310,30 @@ assert.equal(run('inspected.gone.size'),2);assert.match(run('saleFacts(packages[
 el('animalSearch').value='4530';run('searchHerd()');assert.match(el('herdList').innerHTML,/Vendido em 22\/12\/2026 · Abate · Frigorífico A/);assert.match(el('animalFile').innerHTML,/Foi engano/)
 ctx.sent=[];run("cloud=async(q,b)=>{sent.push(b)};deskData=async()=>{};indexWeights=()=>{};reproPanel=()=>{}");await run("bringBack(inspected.animals.findIndex(r=>r[8]==='4530'))")
 assert.equal(run('sent.length'),1);assert.equal(run('sent[0].dados.ident[0].motivo'),'Voltou ao rebanho');assert.equal(run('inspected.gone.size'),1);assert.match(el('animalFile').innerHTML,/voltou ao rebanho/)
+// Parto sem tempo fisiológico não entra: corrige na hora ou fica o pedido de edição. Sessão de 22/12/2026.
+{const c=ctx.herd.find(x=>x[8]==='4521'),v=ctx.herd.find(x=>x[8]==='3087'),nova=ctx.herd.find(x=>x[8]==='4522'),old=[c[10],c[28],v[69],nova[10]]
+const pare=(d,m='3087')=>{c[10]=d;c[28]=m;open(['Parto'],null);read('3087');return alerta()}
+let h=pare('14/09/2026');assert.match(h,/Parto não aceito/);assert.match(h,/Pariu há 99 dias/);assert.match(h,/Em 14\/09\/2026, cria 4521, fêmea\. Não dá tempo de outra gestação\./);assert.match(h,/É outra vaca/);assert.match(h,/Abre a cria 4521: nascimento ou mãe/)
+act('Pedir edição');assert.equal(S().records.length,0);assert.deepEqual(plain(S().pedidos.map(p=>[p.id,p.texto,p.parto])),[['3087','Corrigir o parto de 14/09/2026','2026-12-22']]);assert.match(run('pendingBox(sessions[0])'),/Pedidos de edição[\s\S]*3087[\s\S]*Corrigir o parto de 14\/09\/2026/)
+read('3087');act('Pedir edição');assert.equal(S().pedidos.length,1);read('3087');act('É outra vaca');assert.equal(run('ask'),null)
+await new Promise(ok=>setTimeout(ok))
+// Corrige o nascimento da cria e a mesma vaca abre para o parto; ao salvar, o pedido sai.
+read('3087');await run("commitIdentity([newEvent('dados',{id:'4521',rfid:herd.find(x=>x[8]==='4521')[4]},{id:'4521',rfid:herd.find(x=>x[8]==='4521')[4]},'Cadastro corrigido',{campos:{10:['14/09/2026','14/09/2025']}})])");run("showUpdated(rows.findIndex(r=>r[8]==='4521'),'ok')")
+assert.equal(alerta(),'');assert.equal(run('rowAt(ask.j)[8]'),'3087');set({'Sexo da cria':'Macho','Brinco da cria':'9001','Condição':'Viva'});run('confirmRow(true)');assert.equal(S().records.length,1);assert.deepEqual(plain(S().pedidos),[])
+// Limites: 269 dias não entra, 270 entra; gêmeo do mesmo parto entra.
+assert.match(pare('28/03/2026'),/Pariu há 269 dias/);assert.equal(pare('27/03/2026'),'');assert.equal(pare('20/12/2026'),'');assert.equal(pare('14/09/2026','3104'),'')
+// Último parto do cadastro, sem cria no rebanho.
+c[28]=old[1];v[69]='01/10/2026';open(['Parto'],null);read('3087');assert.match(alerta(),/Pariu há 82 dias/);assert.match(alerta(),/Corrigir o último parto/);const muda=(id,campos)=>run('commitIdentity([newEvent("dados",{id:"'+id+'",rfid:rows[lookup["'+id+'"]][4]},{id:"'+id+'",rfid:rows[lookup["'+id+'"]][4]},"Cadastro corrigido",{campos:'+JSON.stringify(campos)+'})])')
+await muda('3087',{69:['01/10/2026','01/10/2025']});run("showUpdated(lookup['3087'],'ok')");assert.equal(alerta(),'');assert.equal(run('rowAt(ask.j)[8]'),'3087')
+// O último parto da vaca repete o da cria: corrigir a cria basta.
+c[10]='14/09/2026';c[28]='3087';v[69]='14/09/2026';open(['Parto'],null);read('3087');assert.match(alerta(),/cria 4521/);await muda('4521',{28:['3087','3104']});run("showUpdated(lookup['4521'],'ok')");assert.equal(alerta(),'');assert.equal(run('rowAt(ask.j)[8]'),'3087');run('notThis()');read('3104');assert.match(alerta(),/Pariu há 99 dias/,'a mãe certa passa a ser barrada');c[28]=old[1];v[69]=old[2]
+// Parto lançado em outro aparelho ou pelo WhatsApp, e outro manejo com a mesma vaca não é barrado.
+ctx.longe=[{envio:'w1',base:'b1',farm:'F',date:'2026-10-01',start:'2026-10-01T10:00:00Z',end:'2026-10-01T10:00:00Z',ops:['Parto'],ident:[],records:[{id:'3087',rfid:null,time:'2026-10-01T10:00:00Z',values:{},issues:[]}]}]
+open(['Parto'],null);run('farmHistory=longe;rebuild()');read('3087');assert.match(alerta(),/Pariu há 82 dias/);await muda('3087',{69:[null,'01/10/2025']});run("showUpdated(lookup['3087'],'ok')");assert.equal(alerta(),'','último parto corrigido vale mais que o lançamento antigo');open(['Pesagem'],null);run('farmHistory=longe;rebuild()');read('3087');assert.equal(alerta(),'');run('farmHistory=[]')
+// Mãe nova demais.
+nova[10]='22/01/2026';open(['Parto'],null);read('4522');assert.match(alerta(),/Tem só 10 meses/);assert.match(alerta(),/Corrigir o nascimento/);act('Pedir edição');assert.match(S().pedidos[0].texto,/Corrigir o nascimento, que está 22\/01\/2026/)
+// Na Central, o pedido aparece na sessão recebida.
+run('finish()');ctx.pack=plain(run('sessions'));for(const k of ['farmFilter','term','activity112','month112'])el(k).value='';run('packages=received=pack;renderReport()');assert.match(el('items').innerHTML||Object.values(nodes).map(x=>x.innerHTML).join(''),/4522<\/b> · Pedido de edição[\s\S]*O parto de 22\/12\/2026 não entrou/)
+;[c[10],c[28],v[69],nova[10]]=old}
 console.log('OK · 15 manejos com alerta e troca de lote, repetição, D0, animal novo, chip, número novo, desfazer, contagem e Central')
 })().catch(e=>{console.error(e.stack);process.exitCode=1})

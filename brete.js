@@ -183,10 +183,10 @@ function fillLot(s){
 }
 // Pendências só no resumo: o que faltou, em quantos, e a lista por animal.
 function pendingBox(s){
- const p=pending(s);if(!p.length)return '<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
+ const p=pending(s);if(!p.length)return editRequests(s)+'<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
  const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
  const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k])
- return '<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
+ return editRequests(s)+'<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
  (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
 }
 function beginWork(){
@@ -401,6 +401,8 @@ function enter(j,opt={}){
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
  if(g&&g.date<=s.date)return goneAlert(j,opt,g)
+ const cedo=!rec&&earlyBirth(r,s)
+ if(cedo)return birthAlert(j,opt,cedo)
  if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
  if(L&&!rec&&!opt.sel&&j>=0&&key(casa)!==key(L.name)){
   const rule=guide(s).regras[key(casa)||'+sem']
@@ -414,6 +416,51 @@ function goneAlert(j,opt,g){
  alertBox({title:'Alerta: saiu do rebanho',big:rows[j][8],head:goneText(g),sub:g.info||'Confira o número antes de continuar.',back:'Corrigir',actions:[
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
+}
+// Tempo fisiológico da matriz, a mesma conta do servidor do WhatsApp. Gestação do Nelore: uns 293 dias.
+// Com menos de 270 dias entre partos não cabe outra gestação, e antes de 15 meses de idade não dá tempo de parir.
+var birthGap=270,birthAge=456
+function earlyBirth(r,s){
+ if(!s.ops.includes('Parto')||typeof dayStamp==='undefined')return null
+ const id=key(r[8]),at=dayStamp(s.date),day=864e5,past=[],add=(t,j)=>{const n=t==null?0:Math.round(Math.abs(at-t)/day);if(n>3&&n<birthGap)past.push({t,n,j})}
+ // Data de parto que já foi corrigida, na cria ou no último parto da vaca, não vale mais.
+ const undone=new Set(),me=plan?.ids.get(id);let last=null
+ for(const [c,list] of plan?.trail||[])for(const e of list)if(e.tipo==='dados'){
+  const f=e.campos||{},mother=f[28]?.[0]??rows[c][28],born=dayStamp(f[10]?.[0]??rows[c][10])
+  if((f[28]||f[10])&&born!=null&&key(mother)===id)undone.add(born)
+  if(c===me&&f[69]&&!(last?.time>e.time))last={time:e.time,t:dayStamp(f[69][1])}
+ }
+ rows.forEach((c,j)=>{if(c[28]&&key(c[28])===id)add(dayStamp(c[10]),j)})
+ if(!undone.has(dayStamp(r[69])))add(dayStamp(r[69]))
+ for(const t of cycles())if(t.start!==s.start&&t.ops?.includes('Parto')&&t.farm===s.farm)for(const z of t.records||[]){
+  const d=dayStamp(t.date)
+  if(key(nowOf(z).id)===id&&!undone.has(d)&&!(last&&(z.time||t.end||'')<last.time&&(last.t==null||d>last.t)))add(d)
+ }
+ if(past.length){
+  const p=past.sort((a,b)=>a.n-b.n)[0],calf=past.find(x=>x.j!==undefined&&Math.abs(x.t-p.t)<=3*day)?.j,date=brDay(p.t)
+  return {date,calf,head:p.t<at?'Pariu há '+p.n+' dias':'Tem parto '+p.n+' dias depois',sub:'Em '+date+(calf===undefined?'':', cria '+rows[calf][8]+(rows[calf][1]?', '+nice(rows[calf][1]).toLowerCase():''))+'. Não dá tempo de outra gestação.',pedido:'Corrigir o parto de '+date}
+ }
+ const born=dayStamp(r[10])
+ if(born!=null&&born<=at&&(at-born)/day<birthAge){const m=Math.floor((at-born)/day/30.44);return {own:true,head:m<1?'Tem menos de 1 mês':'Tem só '+m+(m>1?' meses':' mês'),sub:'Nascida em '+brDay(born)+'. Não dá tempo de ter parido.',pedido:'Corrigir o nascimento, que está '+brDay(born)}}
+ return null
+}
+// O parto não entra. Quem está no curral corrige o que está errado ou deixa o pedido para a Central.
+function birthAlert(j,opt,e){
+ ask.fix={j,opt,edit:e.calf??j}
+ const edit=e.own?j>=0&&{label:'Corrigir o nascimento',small:'Abre o cadastro dela',run:()=>openEditor(j,{go:10})}:e.calf===undefined?j>=0&&{label:'Corrigir o último parto',small:'Abre o cadastro dela',run:()=>openEditor(j,{go:69})}:{label:'Corrigir o parto anterior',small:'Abre a cria '+rows[e.calf][8]+': nascimento ou mãe',run:()=>openEditor(e.calf,{go:10})}
+ alertBox({title:'Parto não aceito',big:rowAt(j)[8],head:e.head,sub:e.sub,back:'Voltar',actions:[
+ {label:'É outra vaca',small:'Digitar o número certo',run:notThis},edit,
+ {label:'Pedir edição',small:'O parto não entra e a Central recebe o pedido',run:()=>askEdit(j,e)}]})
+}
+function askEdit(j,e){
+ const next=JSON.parse(JSON.stringify(sessions)),s=next[0],id=rowAt(j)[8]
+ s.pedidos=(s.pedidos||[]).filter(p=>key(p.id)!==key(id)).concat({id,texto:e.pedido,parto:s.date,time:new Date().toISOString()})
+ dirty=false
+ if(put(next))work('✓ Pedido de edição do '+id+' guardado')
+}
+function editRequests(s){
+ const p=s.pedidos||[]
+ return p.length?'<h2>Pedidos de edição</h2><p>Estes partos não entraram.</p><div class="panel">'+p.map(x=>fact(x.id,x.texto)).join('')+'</div>':''
 }
 function lotAlert(r,L){
  const s=sessions[0],w=lotWord(L.k),W=w[0].toUpperCase()+w.slice(1),casa=ask.casa
@@ -755,6 +802,8 @@ function saveRow(){
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
  if(!z){z={};s.records.push(z)}
+ // O parto entrou depois da correção: o pedido de edição sai.
+ if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
  Object.assign(z,{id:r2[8],rfid:r2[4],local:r2[21],loteIA:values['Lote IATF']||r2[59],loteReprodutivo:reproductiveLot(r2),tipo:r2[13],categoria:isMale(r2)?'':ask.strip.cat.v,sexo:r2[1]})
  if(lotOnly)z.deFora=true;else delete z.deFora
  if(s.ops.includes('Parto')){const m=calfEvent(s,r2,values);if(m)issues.push(m)}

@@ -44,4 +44,8 @@ assert.equal(el('waAlert').innerHTML,'')
 const box=el('waBody').innerHTML
 assert.match(box,/Para confirmar <span>1</);assert.match(box,/Não entendidas <span>1</);assert.match(box,/Confirmadas agora <span>1</);assert.match(box,/Já recebidas <span>1</)
 assert.match(box,/Ainda não entrou no rebanho/);assert.match(box,/<small>Áudio<\/small>/);assert.doesNotMatch(box,/Zé <i>/);assert.match(box,/Qual é o número\?/)
+// Parto não aceito pelo tempo fisiológico: separado do que não foi entendido, com o motivo e o animal.
+ctx.entries=[entry('5','duvida',{evento:'Parto',animais:['3088'],texto:'a 3088 pariu',resumo:'Pedido de edição: corrigir o parto de 14/09/2026 da 3088.\nA 3088 já pariu em 14/09/2026, 101 dias antes.'}),entry('2','duvida',{evento:null,animais:[],resumo:'Qual é o número?'})]
+run('waItems=entries;drawWa()');const odd=el('waBody').innerHTML
+assert.match(odd,/Precisam de edição <span>1</);assert.match(odd,/Não entendidas <span>1</);assert.match(odd,/Parto não aceito[\s\S]*Pedido de edição: corrigir o parto de 14\/09\/2026 da 3088/);assert.match(odd,/Corrija o cadastro ou fale com quem mandou/);assert.equal((odd.match(/Ver animal/g)||[]).length,1)
 console.log('OK · aviso e entradas do WhatsApp')

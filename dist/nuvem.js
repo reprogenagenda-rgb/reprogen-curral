@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.29', windowsBuild=0
+const appVersion='1.30', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -306,7 +306,7 @@ function renderReport(){
  const activity=$('activity112')?.value,month=$('month112')?.value
  if(activity&&!s.ops.includes(activity)||month&&!s.date.startsWith(month))return ''
  let data=s.records.filter(r=>!q||[r.id,r.rfid,r.local,r.loteIA,r.loteReprodutivo].some(t=>key(t).includes(q)))
- if(q&&!data.length)return ''
+ if(q&&!data.length&&!(s.pedidos||[]).some(x=>key(x.id).includes(q)))return ''
  let detail=data.map(r=>{
  if(s.ops.includes("IATF"))ia++;if(s.ops.some(x=>/^DG/.test(x)))ndg++;n++;let dg=r.values.Resultado||''
  if(dg.startsWith('1'))p++
@@ -314,6 +314,8 @@ function renderReport(){
  if(r.issues.length)issues++
  return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.loteReprodutivo||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+'</div>'
  }).join('')
+ const asks=(s.pedidos||[]).filter(x=>!q||key(x.id).includes(q));issues+=asks.length
+ detail=asks.map(x=>'<div class="panel"><b class="gold">'+esc(x.id)+'</b> · Pedido de edição<p class="issue">'+esc(x.texto)+'. O parto de '+esc(x.parto.split('-').reverse().join('/'))+' não entrou.</p></div>').join('')+detail
  const outcomes=data.map(r=>dgClass(r.values.Resultado)),positives=outcomes.filter(x=>x==='prenhe').length
  const result=s.ops.some(x=>/^DG/.test(x))?positives+' prenhes · '+data.filter(z=>/^0/.test(z.values.Resultado)).length+' vazias'+(s.ops.includes('D0')?' · '+data.filter(z=>hasD0(s,z)).length+' novos D0':''):s.ops.includes('IATF')?data.filter(r=>validBull(r.values.Touro)).length+' com touro':exitWords(data.filter(z=>s.ops.includes('Morte')||isSold(s,z)).map(()=>({tipo:s.ops.includes('Morte')?'Morte':'Venda'}))).slice(0,-3)
  return '<details class="panel"><summary><b>'+esc(s.farm)+'</b> · '+esc(s.date)+' · '+data.length+' registros · '+esc(result)+'<br>'+esc(s.ops.join(' + '))+' · '+esc(s.team)+(s.base?'':' · Simulação')+'</summary><div class="dataList">'+saleFacts(s)+detail+'</div>'+btn('Baixar sessão completa','saveSession('+i+')')+(isDiagnosis(s.ops)?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',true,true)'):'')+(s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z))?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Excel Concept Plus · sessão completa','exportConcept('+i+',true)'):'')+'</details>'
@@ -474,11 +476,11 @@ function waPage(){
 }
 function waCard(x){
  const i=waItems.indexOf(x),kind=x.evento||'Duvida',busy=waWork===x.envio,mine=x.situacao==='confirmada'
- return '<article class="panel waCard wa'+esc(kind)+'"><div class="waHead"><span class="waKind">'+esc(waKinds[x.evento]||'Não entendi')+'</span><time>'+esc(waWhen(x.criado))+'</time></div>'+
+ return '<article class="panel waCard wa'+esc(kind)+'"><div class="waHead"><span class="waKind">'+esc(x.situacao==='duvida'&&x.evento?waKinds[x.evento]+' não aceito':waKinds[x.evento]||'Não entendi')+'</span><time>'+esc(waWhen(x.criado))+'</time></div>'+
  (x.evento?'<h2>'+esc(x.animais.join(', '))+'</h2>':'')+'<p class="waLines">'+esc(x.resumo).replace(/\n/g,'<br>')+'</p>'+
  '<blockquote>'+(x.origem==='audio'?'<small>Áudio</small>':'')+'“'+esc(x.texto)+'”</blockquote><p class="waWho"><b>'+esc(x.nome)+'</b> · '+esc(x.fazenda)+'</p>'+
- '<p class="waState'+(mine?' ok':x.situacao==='duvida'?' odd':'')+'">'+(mine?'✓ '+esc(x.confirmou||x.nome)+' confirmou. Já está no rebanho.':x.situacao==='aguarda'?'Falta confirmar. Ainda não entrou no rebanho.':'Nada foi gravado. Fale com quem mandou.')+'</p>'+
- '<div class="teamBtns">'+(busy?'<button disabled>Salvando…</button>':mine?btn('Recebido','waReceive('+i+')','primary')+btn('Ver animal','waAnimal('+i+')'):x.situacao==='aguarda'?btn('Confirmar','waResolve('+i+',&quot;confirmar&quot;)','primary')+btn('Descartar','waResolve('+i+',&quot;descartar&quot;)'):btn('Já resolvi','waResolve('+i+',&quot;descartar&quot;)','primary'))+'</div></article>'
+ '<p class="waState'+(mine?' ok':x.situacao==='duvida'?' odd':'')+'">'+(mine?'✓ '+esc(x.confirmou||x.nome)+' confirmou. Já está no rebanho.':x.situacao==='aguarda'?'Falta confirmar. Ainda não entrou no rebanho.':x.evento?'Não entrou no rebanho. Corrija o cadastro ou fale com quem mandou.':'Nada foi gravado. Fale com quem mandou.')+'</p>'+
+ '<div class="teamBtns">'+(busy?'<button disabled>Salvando…</button>':mine?btn('Recebido','waReceive('+i+')','primary')+btn('Ver animal','waAnimal('+i+')'):x.situacao==='aguarda'?btn('Confirmar','waResolve('+i+',&quot;confirmar&quot;)','primary')+btn('Descartar','waResolve('+i+',&quot;descartar&quot;)'):btn('Já resolvi','waResolve('+i+',&quot;descartar&quot;)','primary')+(x.evento?btn('Ver animal','waAnimal('+i+')'):''))+'</div></article>'
 }
 function drawWa(){
  const root=$('waBody')
@@ -487,7 +489,7 @@ function drawWa(){
  if(!waReady){root.innerHTML='<p>Buscando entradas…</p>';return}
  const ask=waItems.filter(x=>x.situacao==='aguarda'),odd=waItems.filter(x=>x.situacao==='duvida'),fresh=waItems.filter(x=>x.situacao==='confirmada'&&!x.vista),old=waItems.filter(x=>x.situacao==='confirmada'&&x.vista)
  const part=(t,l,extra='')=>l.length?'<div class="waPart"><h2>'+t+' <span>'+num(l.length)+'</span></h2>'+extra+'</div><div class="teamList">'+l.map(waCard).join('')+'</div>':''
- root.innerHTML=(waNote?'<div class="notice" role="status">'+esc(waNote)+'</div>':'')+part('Para confirmar',ask)+part('Não entendidas',odd)+part('Confirmadas agora',fresh,fresh.length>1?btn('Receber todas','waReceive(-1)','sp'):'')+
+ root.innerHTML=(waNote?'<div class="notice" role="status">'+esc(waNote)+'</div>':'')+part('Para confirmar',ask)+part('Precisam de edição',odd.filter(x=>x.evento))+part('Não entendidas',odd.filter(x=>!x.evento))+part('Confirmadas agora',fresh,fresh.length>1?btn('Receber todas','waReceive(-1)','sp'):'')+
  (ask.length+odd.length+fresh.length?'':'<div class="panel waEmpty">'+icon('chat')+'<p><b>Nenhuma entrada nova.</b><br>O que chegar pelo WhatsApp aparece aqui sozinho.</p></div>')+
  (old.length?'<div class="waPart"><h2>Já recebidas <span>'+num(old.length)+'</span></h2></div><div class="panel waOld">'+old.map(x=>{const i=waItems.indexOf(x);return '<details><summary><b>'+esc(waTitle(x))+'</b><small>'+esc(x.nome+' · '+waWhen(x.criado))+'</small></summary><p>'+esc(x.fazenda)+'<br>'+esc(x.resumo).replace(/\n/g,'<br>')+'</p><p>“'+esc(x.texto)+'”</p><div class="teamBtns">'+btn('Ver animal','waAnimal('+i+')')+btn('Desfazer','waResolve('+i+',&quot;desfazer&quot;)')+'</div></details>'}).join('')+'</div>':'')
 }

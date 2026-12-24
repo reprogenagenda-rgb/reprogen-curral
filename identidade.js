@@ -146,7 +146,7 @@ function who(){
  if(!inDesk()&&s&&!s.end)return s.team
  return typeof profile!=='undefined'&&profile?.user?.email?.split('@')[0]||sessions.find(s=>s.team)?.team||'Consulta'
 }
-var registryOp='Cadastro',registryFields=[[36,'ID secundário'],[2,'SISBOV'],[38,'Nome'],[1,'Sexo'],[14,'Raça'],[13,'Tipo ou categoria'],[10,'Nascimento'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai'],[59,'Lote']]
+var registryOp='Cadastro',registryFields=[[36,'ID secundário'],[2,'SISBOV'],[38,'Nome'],[1,'Sexo'],[14,'Raça'],[13,'Tipo ou categoria'],[10,'Nascimento'],[16,'Pelagem'],[28,'Brinco da mãe'],[27,'Pai'],[59,'Lote'],[69,'Último parto']]
 function fieldLabel(k){return registryFields.find(f=>f[0]===k)?.[1]||({42:'Lote reprodutivo',21:'Local'})[k]||cols[k]}
 function isRegistry(s){return s.ops.length===1&&s.ops[0]===registryOp}
 function trailFacts(p,j){
@@ -239,12 +239,12 @@ var ed=null
 function damDate(v){const s=String(v??'');return s.includes('/')?s.split('/').reverse().join('-'):s}
 function edValues(){
  const v={}
- for(const k of ed.keys){let x=$('ed'+k).value.trim();if([8,14,28,36].includes(k))x=key(x);if([2,4].includes(k)&&x)x=chipKey(x);if(k===10&&x)x=x.split('-').reverse().join('/');v[k]=x}
+ for(const k of ed.keys){let x=$('ed'+k).value.trim();if([8,14,28,36].includes(k))x=key(x);if([2,4].includes(k)&&x)x=chipKey(x);if([10,69].includes(k)&&x)x=x.split('-').reverse().join('/');v[k]=x}
  return v
 }
 // Compara a tela com a ficha e devolve erros, mudanças e os eventos a gravar.
 function editPlan(j,v,opt={}){
- const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10?damDate(r[k]).split('-').reverse().join('/'):k===59&&j>=0?homeLot(r,59):String(r[k]??'')
+ const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10||k===69?damDate(r[k]).split('-').reverse().join('/'):k===59&&j>=0?homeLot(r,59):String(r[k]??'')
  const newId=key(v[8]),chip=v[4]||'',oldChip=r[4]||null
  if(j<0||newId!==key(r[8])){const bad=tagProblem(newId,j);if(bad)errors[8]=bad;changed.push(8)}
  let owner
@@ -255,6 +255,7 @@ function editPlan(j,v,opt={}){
  for(const [k,label] of registryFields)if(k in v&&v[k]!==was(k)){changed.push(k);campos[k]=[was(k)||null,v[k]||null]}
  if(campos[59])Object.assign(campos,lotFields(r.length?r:Array(cols.length).fill(null),59,v[59]))
  if(v[10]&&damDate(v[10])>localDay())errors[10]='A data está no futuro.'
+ if(v[69]&&damDate(v[69])>localDay())errors[69]='A data está no futuro.'
  if(v[2]&&!isChip(v[2]))errors[2]='O SISBOV tem 15 números.'
  if(v[28]&&v[28]===newId)errors[28]='A mãe não pode ser o próprio animal.'
  function events(){
@@ -286,14 +287,15 @@ function openEditor(j,preset={}){
  if(preset.id)shown[8]=preset.id
  if(preset.rfid)shown[4]=preset.rfid
  if(!fresh)shown[59]=homeLot(r,59)
- ed={j,keys:[8,4,...registryFields.map(x=>x[0])],transfer:null}
+ const cow=!fresh&&key(shown[1])!=='MACHO'
+ ed={j,keys:[8,4,...registryFields.map(x=>x[0]).filter(k=>k!==69||cow)],transfer:null}
  const uniq=k=>[...new Set(p.rows.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}))
  const why=(k,list)=>'<div id="edWhy'+k+'" hidden><label>Motivo da troca<select id="edReason'+k+'">'+list.map(x=>option(x,x)).join('')+'</select></label></div>'
  const field=(k,extra='')=>{
   const label=k===8?'Brinco visual':k===4?'Chip eletrônico':registryFields.find(x=>x[0]===k)[1],v=shown[k]??''
   let input='<input id="ed'+k+'" autocomplete="off" '+(k===4||k===2?'inputmode="numeric"':'autocapitalize="characters"')+' value="'+esc(v)+'" '+extra+'>'
   if(k===1)input='<select id="ed1">'+option('','Não informado',v)+option('FÊMEA','Fêmea',v)+option('MACHO','Macho',v)+'</select>'
-  if(k===10)input='<input type="date" id="ed10" max="'+localDay()+'" value="'+esc(damDate(v))+'">'
+  if(k===10||k===69)input='<input type="date" id="ed'+k+'" max="'+localDay()+'" value="'+esc(damDate(v))+'">'
   if(k===13)input='<select id="ed13">'+option('','Não informada',v)+[...new Set([v,...tagPlan().rows.map(x=>x[13]),...(baseHasCategory()?lists.Categoria:[])].filter(Boolean))].map(x=>option(x,x,v)).join('')+'</select>'
   if([14,59].includes(k))input='<input id="ed'+k+'" autocomplete="off" list="edl'+k+'" value="'+esc(v)+'"><datalist id="edl'+k+'">'+uniq(k).map(x=>option(x,x)).join('')+'</datalist>'
   return '<div class="edF" id="edF'+k+'"><label>'+label+input+'</label><small class="was" id="edWas'+k+'"></small><div class="edMsg" id="edMsg'+k+'" role="status"></div></div>'
@@ -302,10 +304,11 @@ function openEditor(j,preset={}){
  box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2>'+esc(shown[8]||'')+'</h2></div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
  group('Identificação',field(8)+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
  group('Dados do animal','<div class="grid">'+[38,1,14,13,10,16].map(k=>field(k)).join('')+'</div>')+
- group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+
+ group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+(cow?group('Reprodução','<div class="grid">'+field(69)+'</div>'):'')+
  '</div><div class="edFoot"><div id="idMsg" class="gold" role="alert"></div><button type="button" id="edSave" class="primary" onclick="saveEditor()">Salvar</button></div></form>'
  if(!box.open)box.showModal?.()
  box.oncancel=e=>{e.preventDefault();closeEditor()}
+ if(preset.go)$('edF'+preset.go)?.scrollIntoView?.({block:'center'})
  checkEditor()
 }
 // Leitura do bastão com o cursor fora de um campo cai direto no chip.
@@ -363,6 +366,8 @@ function idFail(html){if($('idMsg'))$('idMsg').innerHTML=html;return false}
 function showUpdated(j,text,next){
  boxMsg='✓ '+text
  if(inDesk()){seekBox().value=tagPlan().rows[j][8];filterHerd();return}
+ // Corrigiu o que impedia o parto: confere de novo a mesma vaca.
+ if(page==='work'&&ask?.fix?.edit===j){const f=ask.fix;boxMsg='';enter(f.j,f.opt);return}
  if(page==='work'&&ask?.j===j){boxMsg='';refreshAnimal();return}
  openRow(j)
  // Na consulta, a busca fica pronta para o próximo animal.
