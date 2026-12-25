@@ -10,6 +10,18 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 **Antes de trocar de aplicativo ou aparelho**, encerre os manejos e confira os envios pendentes. Exporte os dados locais das versões antigas antes de removê-las. Os dados guardados em outro endereço não migram automaticamente.
 
+## Padrão de código · em partes, entrega em pacote
+
+Decidido em 25/12/2026. O código é escrito em partes, por assunto, e vai para o ar em poucos arquivos, para funcionar sem internet.
+
+- **Trocar a versão:** `python3 versao.py 1.32` muda os cinco lugares. Sem número, confere.
+- **Conferir tudo:** `python3 conferir.py` antes de guardar e de publicar. Verifica versão, montagem, função ou botão que chama algo que não existe, dado privado, regras em dois fusos e com a data 200 dias à frente, e as telas no navegador. `--rapido` pula o navegador.
+- **Conferir o que está no ar:** `python3 conferir.py --no-ar`.
+- O GitHub roda a mesma conferência em todo ramo `teste/`. Na publicação, se algo falhar, nada vai para o ar.
+- Nomes de cliente ficam em `privado/nomes.txt`, fora do GitHub.
+
+**Próxima etapa, depois da 1.31 e da 1.26:** dividir `dist/nuvem.js` por assunto com o resultado montado idêntico, e deixar as regras da reprodução em um lugar só para Curral, Central e WhatsApp.
+
 ## Versão 1.31 · Bastão em qualquer formato e balança ligada direto
 
 O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as teclas rápidas e transforma a leitura em um chip só.

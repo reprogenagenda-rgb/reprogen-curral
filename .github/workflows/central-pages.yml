@@ -15,23 +15,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: node teste-central.cjs
-      - run: node teste-painel.cjs
-      - run: node teste-atualizacao.cjs
-      - run: node teste-touros.cjs
-      - run: node teste-concept.cjs
-      - run: node teste-ciclo.cjs
-      - run: node teste-identidade.cjs
-      - run: node teste-brete.cjs
-      - name: Testar atualização do celular a partir da versão 1.14
-        run: |
-          mkdir old114
-          git fetch --depth=1 origin 98791540f0b747f612a986e9121247b0d0e1770b
-          for f in nuvem.js sw.js; do git show "FETCH_HEAD:dist/$f" > "old114/$f"; done
-          python -m pip install playwright
-          python teste-mobile.py
-          python teste-curral.py
-          python teste-previa.py
+      # Uma porteira só: se qualquer teste falhar, nada é publicado.
+      - run: python -m pip install playwright
+      - run: python conferir.py
+        env:
+          REPROGEN_PRIVADO: ${{ secrets.REPROGEN_PRIVADO }}
       - name: Publicar dist no ramo gh-pages
         shell: bash
         run: |
@@ -52,3 +40,5 @@ jobs:
           if git diff --cached --quiet; then echo "Site já está nesta versão."; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Publicar Central a partir de $SHA"
           git push origin HEAD:gh-pages
+      - name: Conferir o que ficou no ar
+        run: python conferir.py --no-ar --esperar
