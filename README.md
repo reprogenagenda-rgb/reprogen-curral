@@ -19,6 +19,7 @@ Decidido em 25/12/2026. O código é escrito em partes, por assunto, e vai para 
 - **Conferir o que está no ar:** `python3 conferir.py --no-ar`.
 - O GitHub roda a mesma conferência em todo ramo `teste/`. Na publicação, se algo falhar, nada vai para o ar.
 - Nomes de cliente ficam em `privado/nomes.txt`, fora do GitHub.
+- **Regra do parto, igual no Curral e no WhatsApp:** `casos-parto.cjs` tem a lista de casos e as fazendas sorteadas, com a resposta certa calculada à parte. `teste-parto.cjs` passa a lista nos dois. O caminho do servidor fica em `privado/servidor.txt`; sem ele, só o Curral é conferido e a tela avisa. Regra que muda aqui muda lá, na mesma entrega.
 
 **Próxima etapa, depois da 1.31 e da 1.26:** dividir `dist/nuvem.js` por assunto com o resultado montado idêntico, e deixar as regras da reprodução em um lugar só para Curral, Central e WhatsApp.
 
@@ -42,6 +43,7 @@ O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as tec
 - O registro guarda `pesoDe: 'Balança'` quando o peso veio dela.
 - Funciona no Chrome do Android 137 ou mais novo e no Chrome ou Edge do computador. O aplicativo do tablet usa WebView, que não tem essa ligação.
 - Nenhuma balança de verdade foi testada ainda.
+- **Parto com cria corrigida duas vezes:** a data que deixou de valer é a que estava escrita na hora de cada correção. Antes, mudar a mãe e depois o nascimento da mesma cria podia aceitar ou barrar um parto por engano.
 
 Os testes com o navegador ficam em `teste-bastao.py` e `teste-balanca.py`.
 

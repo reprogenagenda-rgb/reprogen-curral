@@ -424,18 +424,25 @@ var birthGap=270,birthAge=456
 function earlyBirth(r,s){
  if(!s.ops.includes('Parto')||typeof dayStamp==='undefined')return null
  const id=key(r[8]),at=dayStamp(s.date),day=864e5,past=[],add=(t,j)=>{const n=t==null?0:Math.round(Math.abs(at-t)/day);if(n>3&&n<birthGap)past.push({t,n,j})}
- // Data de parto que já foi corrigida, na cria ou no último parto da vaca, não vale mais.
- const undone=new Set(),me=plan?.ids.get(id);let last=null
- for(const [c,list] of plan?.trail||[])for(const e of list)if(e.tipo==='dados'){
-  const f=e.campos||{},mother=f[28]?.[0]??rows[c][28],born=dayStamp(f[10]?.[0]??rows[c][10])
-  if((f[28]||f[10])&&born!=null&&key(mother)===id)undone.add(born)
-  if(c===me&&f[69]&&!(last?.time>e.time))last={time:e.time,t:dayStamp(f[69][1])}
+ // Data de parto já corrigida, na cria ou no último parto da vaca, não vale mais. Conta o que estava escrito na hora de cada correção.
+ const undone=new Map(),off=(d,time)=>undone.get(d)>time,me=plan?.ids.get(id);let last=null
+ for(const [c,list] of plan?.trail||[]){
+  let mother=rows[c][28],born=rows[c][10]
+  for(const e of list.slice().reverse())if(e.tipo==='dados'){
+   const f=e.campos||{}
+   if(c===me&&f[69]&&!last)last={time:e.time,t:dayStamp(f[69][1])}
+   if(!f[28]&&!f[10])continue
+   if(f[28])mother=f[28][0]
+   if(f[10])born=f[10][0]
+   const d=dayStamp(born)
+   if(d!=null&&mother&&key(nowOf({id:mother,time:e.time}).id)===id&&!off(d,e.time))undone.set(d,e.time)
+  }
  }
  rows.forEach((c,j)=>{if(c[28]&&key(c[28])===id)add(dayStamp(c[10]),j)})
- if(!undone.has(dayStamp(r[69])))add(dayStamp(r[69]))
+ if(!off(dayStamp(r[69]),last?.time||''))add(dayStamp(r[69]))
  for(const t of cycles())if(t.start!==s.start&&t.ops?.includes('Parto')&&t.farm===s.farm)for(const z of t.records||[]){
-  const d=dayStamp(t.date)
-  if(key(nowOf(z).id)===id&&!undone.has(d)&&!(last&&(z.time||t.end||'')<last.time&&(last.t==null||d>last.t)))add(d)
+  const d=dayStamp(t.date),time=z.time||t.end||''
+  if(key(nowOf(z).id)===id&&!off(d,time)&&!(last&&time<last.time&&(last.t==null||d>last.t)))add(d)
  }
  if(past.length){
   const p=past.sort((a,b)=>a.n-b.n)[0],calf=past.find(x=>x.j!==undefined&&Math.abs(x.t-p.t)<=3*day)?.j,date=brDay(p.t)

@@ -79,6 +79,9 @@ def confere_testes():
  for (t,e),(c,s) in zip(casos,res):
   if c:ruins.append(f"{t} ({'daqui a 200 dias' if 'DIAS' in e else e['TZ']})\n    {fim(s)}")
  diz(not ruins,'Testes de regra','\n    '.join(ruins) if ruins else f'{len(testes)} grupos, em dois fusos e com a data 200 dias à frente')
+ # A regra do parto é conferida também no servidor do WhatsApp, onde a pasta dele existir (privado/servidor.txt).
+ parto=next((s for (t,e),(c,s) in zip(casos,res) if t=='teste-parto.cjs' and not c),'')
+ if parto:print('\n'.join(('✓ Regra do parto · '+l[5:]) if l.startswith('OK · ') else l for l in parto.strip().split('\n')),flush=True)
 def confere_navegador():
  antes=soma('previa/index.html');velho=base/'old114';criou=not velho.exists()
  if criou:
