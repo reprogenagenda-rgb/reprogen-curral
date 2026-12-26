@@ -18,8 +18,11 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.31', windowsBuild=0
-function newerVersion(candidate,installed=appVersion){
+// appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
+const appVersion='1.32', windowsBuild=0
+const curralVersion='1.32',centralVersion='1.31',windowsVersion='1.31'
+function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
+function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
  const a=parts(candidate),b=parts(installed)
@@ -28,7 +31,7 @@ function newerVersion(candidate,installed=appVersion){
 }
 let available=false, checking=false, updateStatus='', updateFailed=false
 function updatePanel(){
- return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+appVersion+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?(nativeCentral?'Baixar nova versão':'Atualizar agora'):'Verificar atualização do app','appUpdateAction()',available?'primary':'')+(updateFailed?(nativeCentral?btn('Baixar instalador','downloadWindows()'):'<a href="./atualizar.html">Recuperar atualização</a>'):'')+'</div>'
+ return '<div class="sync" id="appUpdate" style="flex-wrap:wrap;margin:12px 0"><span role="status">Versão '+displayedVersion()+(nativeCentral?' · Windows '+windowsBuild:'')+(updateStatus?' · '+esc(updateStatus):'')+'</span>'+btn(available?(nativeCentral?'Baixar nova versão':'Atualizar agora'):'Verificar atualização do app','appUpdateAction()',available?'primary':'')+(updateFailed?(nativeCentral?btn('Baixar instalador','downloadWindows()'):'<a href="./atualizar.html">Recuperar atualização</a>'):'')+'</div>'
 }
 function updateText(text){
  updateStatus=text
@@ -88,7 +91,7 @@ async function checkApp(){
    const version=await activeVersion(reg)
    if(!/^\d+\.\d+$/.test(version)||newerVersion(appVersion,version))throw Error()
    available=newerVersion(version)
-   updateText(available?'Versão '+version+' pronta para abrir':'Atualizado')
+   updateText(available?'Atualização pronta para abrir':'Atualizado')
    if(available&&!profile&&!dirty&&!sending&&document.querySelector?.('#access')&&!document.querySelector('#email')?.value&&!document.querySelector('#pass')?.value)location.reload()
   }
  }catch{updateFailed=true;updateText('Não foi possível verificar. Confira a conexão e tente novamente.')}
@@ -387,7 +390,11 @@ function fieldCycles(farm,remote,sheets){
   if(!imported.has(date))imported.set(date,{farm,envio:ref,base:'ficha',end:date,date,ops:['IATF'],records:[]})
   imported.get(date).records.push({id:row.id,loteIA:row.raw,importDG:row.dg,values:{Touro:row.bull,Inseminador:row.tech,ECC:row.ecc,Categoria:row.category}})
  }
- for(const t of imported.values())t.records=t.records.filter(z=>!conflicts.has(t.date+'|'+key(z.id)))
+ for(const t of imported.values()){
+  const dup=z=>conflicts.has(t.date+'|'+key(z.id))
+  if(t.records.some(dup))t.duplicadas=t.records.filter(dup).map(z=>z.id)
+  t.records=t.records.filter(z=>!dup(z))
+ }
  return records.concat([...imported.values()])
 }
 async function prepareCycles(packet,farm,owner){
@@ -950,7 +957,7 @@ async function inspectFarm(i){
  for(const k of Object.keys(rpState))rpState[k]=null
  inspected={h,base:packet.dados[1],animals:packet.dados[1],focus:null,...extra};syncIdentity();draftIA=null;if(deskPage==="import")renderImport()
  herdDashboard()
- if($('deskFarm'))$('deskFarm').textContent='REPROGEN CENTRAL · '+appVersion
+ if($('deskFarm'))$('deskFarm').textContent='REPROGEN CENTRAL · '+displayedVersion()
  if($('deskSaved'))$('deskSaved').textContent=stored?'Rebanho salvo neste dispositivo':'Rebanho sem cópia offline'
  if(deskPage==='farms')deskNav('overview')
  

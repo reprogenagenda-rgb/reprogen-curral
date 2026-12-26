@@ -40,7 +40,7 @@ start.onclick=async()=>{
  let timer
  try{
   const version=await Promise.race([apply(),new Promise((_,reject)=>{timer=setTimeout(reject,45000)})])
-  statusBox.textContent='Versão '+version+' pronta. Abra o aplicativo novamente.'
+  statusBox.textContent='Pacote offline '+version+' pronto. Abra o aplicativo novamente.'
   document.querySelector('#links').hidden=false;start.hidden=true
  }catch(e){console.warn("Atualização",e);statusBox.textContent=!navigator.serviceWorker?'Abra este link no Chrome, fora do navegador interno.':'Não foi possível confirmar a atualização. Verifique a internet e tente novamente. Não limpe os dados.'}
  finally{clearTimeout(timer);start.disabled=false}
