@@ -26,7 +26,7 @@ def soma(f):p=base/f;return hashlib.sha256(p.read_bytes().replace(b'\r\n',b'\n')
 def git(*a):return subprocess.run(['git',*a],cwd=base,capture_output=True,text=True,encoding='utf-8').stdout
 
 def confere_versao():
- e=versao.erros();diz(not e,'Versão','; '.join(e) or next(iter(versao.le().values()))+' nos cinco lugares e no README')
+ e=versao.erros();diz(not e,'Versão','; '.join(e) or str(versao.le()))
 def confere_montagem():
  antes={f:soma(f) for f in MONTADOS};c,t=roda([sys.executable,'build.py'])
  if c:return diz(False,'Montagem',fim(t))

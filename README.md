@@ -14,7 +14,9 @@ Use a mesma conta nos dois aplicativos. A primeira entrada exige internet. A Cen
 
 Decidido em 25/12/2026. O código é escrito em partes, por assunto, e vai para o ar em poucos arquivos, para funcionar sem internet.
 
-- **Trocar a versão:** `python3 versao.py 1.32` muda os cinco lugares. Sem número, confere.
+- **Versões independentes.** Use `python3 versao.py curral 1.32` para o campo ou `python3 versao.py central 1.32` para a Central Web. O comando sem argumentos confere os dois, o cache e o Windows. Para atualizar as duas telas juntas use ambos. Em seguida rode build.py e teste-curral.py.
+- As páginas compartilham a entrega offline. O identificador appVersion avança a cada entrega, mesmo se só uma tela mudar. O login e as sessões permanecem no mesmo endereço. Não alterar o contrato de dados sem testar os clientes anteriores.
+- O Windows permanece na sua versão até uma entrega própria. Manter windowsVersion, Cargo e Tauri coerentes. A compilação do instalador é acionada pela versão nativa ou manualmente.
 - **Conferir tudo:** `python3 conferir.py` antes de guardar e de publicar. Verifica versão, montagem, função ou botão que chama algo que não existe, dado privado, regras em dois fusos e com a data 200 dias à frente, e as telas no navegador. `--rapido` pula o navegador.
 - **Conferir o que está no ar:** `python3 conferir.py --no-ar`.
 - O GitHub roda a mesma conferência em todo ramo `teste/`. Na publicação, se algo falhar, nada vai para o ar.
@@ -23,7 +25,7 @@ Decidido em 25/12/2026. O código é escrito em partes, por assunto, e vai para 
 
 **Próxima etapa, depois da 1.31 e da 1.26:** dividir `dist/nuvem.js` por assunto com o resultado montado idêntico, e deixar as regras da reprodução em um lugar só para Curral, Central e WhatsApp.
 
-## Versão 1.32 · Consulta reprodutiva (candidata)
+## Versão 1.32 · Curral · Consulta automática por finalidade
 
 Consulta automática por brinco ou chip, sem fotos ou seleção manual. Abaixo de 365 dias sem desmama, prioriza crescimento na ausência de eventos reprodutivos. Fêmeas seguem reprodução, salvo engorda explícita. Machos seguem engorda, salvo reprodução ou reprodutor. A finalidade não altera o cadastro nem registra uma saída. Ver consulta.js.
 

@@ -1,7 +1,9 @@
 import os,shutil,tempfile,threading,http.server
 from playwright.sync_api import sync_playwright
 root=tempfile.mkdtemp()
-version=open('dist/nuvem.js').read().split("const appVersion='")[1].split("'")[0]
+src=open('dist/nuvem.js',encoding='utf-8').read()
+version=src.split("curralVersion='")[1].split("'")[0]
+web=src.split("centralVersion='")[1].split("'")[0]
 def deploy(old=False):
  shutil.copytree('dist',root,dirs_exist_ok=True)
  if old:shutil.copytree('old114',root,dirs_exist_ok=True)
@@ -38,7 +40,7 @@ with sync_playwright() as pw:
   check(version)
   ctx.set_offline(True)
   for file in ['central.html','index.html']:
-   p.goto(base+file);assert version in p.locator('#appUpdate').inner_text();assert p.evaluate("localStorage.teste")=='ok'
+   p.goto(base+file);assert ('Versão '+(web if file=='central.html' else version)) in p.locator('#appUpdate').inner_text();assert p.evaluate("localStorage.teste")=='ok'
   if method=='resume':
    p.evaluate("""()=>{
      sessions=[{ops:['IATF'],filters:{},date:'2026-12-01',farm:'Teste',records:[],team:'Teste',expected:2}]

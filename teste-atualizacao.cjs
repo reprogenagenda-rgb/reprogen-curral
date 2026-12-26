@@ -33,6 +33,11 @@ const run=async nativeCentral=>{
 Promise.all([run(true),run(false)]).then(()=>console.log('OK · versão, offline, manejo, fila, recarga e Windows simulados'))
 
 const app=source.match(/const appVersion='([^']+)'/)[1]
-const expected=app+'.0'
+const expected=source.match(/windowsVersion='([^']+)'/)[1]+'.0'
+assert.equal(fs.readFileSync('teste-curral.py','utf8').match(/CURRAL · TESTE ([0-9.]+)/)[1],source.match(/curralVersion='([^']+)'/)[1])
+const split=source.slice(source.indexOf('const appVersion='),source.indexOf('function newerVersion')).replace(/curralVersion='[^']+'/,"curralVersion='8.21'").replace(/centralVersion='[^']+'/,"centralVersion='8.17'").replace(/windowsVersion='[^']+'/,"windowsVersion='7.10'")
+for(const [nativeCentral,central,value] of [[false,false,'8.21'],[false,true,'8.17'],[true,true,'7.10']]){
+ assert.equal(vm.runInNewContext(split+';displayedVersion()',{nativeCentral,central}),value)
+}
 assert.equal(JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json')).version,expected)
 assert(fs.readFileSync('src-tauri/Cargo.toml','utf8').includes('version = "'+expected+'"'))

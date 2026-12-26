@@ -1,39 +1,43 @@
-"""Versão do sistema em um comando só. Sem número, confere se os cinco lugares estão iguais.
-
-python3 versao.py        mostra e confere
-python3 versao.py 1.32   troca em todos
-"""
+"""Versões separadas. A entrega offline é comum às duas páginas."""
+import re,sys,json
 from pathlib import Path
-import re,sys
 base=Path(__file__).resolve().parent
-# arquivo, padrão com um grupo só, como a versão aparece ali
-LUGARES=[
- ('dist/nuvem.js',r"const appVersion='([\d.]+)'",'{v}'),
- ('dist/sw.js',r"version=prefix\+'([\d-]+)'",'{t}'),
- ('src-tauri/Cargo.toml',r'(?m)^version = "([\d.]+)"','{v}.0'),
- ('src-tauri/tauri.conf.json',r'"version": ?"([\d.]+)"','{v}.0'),
- ('teste-curral.py',r'CURRAL · TESTE ([\d.]+)','{v}'),
-]
+def ler(f):return (base/f).read_text(encoding='utf-8')
+def valor(f,p):
+ v=re.findall(p,ler(f),re.M)
+ if len(v)!=1:raise ValueError(f'{f}: esperado um valor de versão')
+ return v[0]
 def le():
- r={}
- for f,p,_ in LUGARES:
-  achou=re.findall(p,(base/f).read_text(encoding='utf-8'))
-  if len(achou)!=1:raise ValueError(f'{f}: esperava a versão uma vez, achei {len(achou)}')
-  r[f]=re.sub(r'^(\d+\.\d+)\.0$',r'\1',achou[0].replace('-','.'))
- return r
-def troca(v):
- if not re.fullmatch(r'\d+\.\d+',v):raise ValueError('Use só dois números, como 1.32')
- for f,p,forma in LUGARES:
-  t=(base/f).read_text(encoding='utf-8');m=re.search(p,t);novo=forma.format(v=v,t=v.replace('.','-'))
-  (base/f).write_text(t[:m.start(1)]+novo+t[m.end(1):],encoding='utf-8')
+ js='dist/nuvem.js'
+ return {k:valor(js,k+r"='(\d+\.\d+)'") for k in ('appVersion','curralVersion','centralVersion','windowsVersion')}
 def erros():
- r=le();v=set(r.values());e=[]
- if len(v)>1:e.append('versões diferentes: '+', '.join(f'{f} {x}' for f,x in r.items()))
- elif f'## Versão {next(iter(v))} ' not in (base/'README.md').read_text(encoding='utf-8'):e.append(f'README sem a seção da versão {next(iter(v))}')
+ v=le();e=[]
+ if valor('dist/sw.js',r"version=prefix\+'([\d-]+)'").replace('-','.')!=v['appVersion']:e.append('cache diferente da entrega')
+ if valor('teste-curral.py',r'CURRAL · TESTE ([\d.]+)')!=v['curralVersion']:e.append('prévia diferente do Curral')
+ win=v['windowsVersion']+'.0'
+ if json.loads(ler('src-tauri/tauri.conf.json'))['version']!=win or valor('src-tauri/Cargo.toml',r'^version = "([\d.]+)"')!=win:e.append('versão Windows divergente')
+ for n in {v[k] for k in ('curralVersion','centralVersion','windowsVersion')}:
+  if f'## Versão {n} ' not in ler('README.md'):e.append('README sem a versão '+n)
  return e
+def troca(alvo,n):
+ if alvo not in ('curral','central','ambos') or not re.fullmatch(r'\d+\.\d+',n):raise ValueError('Use curral, central ou ambos e um número como 1.32')
+ v=le()
+ par=lambda x:tuple(map(int,x.split('.')))
+ nomes=[k+'Version' for k in ('curral','central') if alvo in (k,'ambos')]
+ if any(par(n)<=par(v[k]) for k in nomes):raise ValueError('A versão deve avançar')
+ a,b=par(v['appVersion']);cache=n if par(n)>(a,b) else f'{a}.{b+1}'
+ js=ler('dist/nuvem.js')
+ for k in nomes+['appVersion']:
+  nova=cache if k=='appVersion' else n
+  js=js.replace(f"{k}='{v[k]}'",f"{k}='{nova}'",1)
+ (base/'dist/nuvem.js').write_text(js,encoding='utf-8')
+ sw=ler('dist/sw.js').replace("version=prefix+'"+v['appVersion'].replace('.','-')+"'","version=prefix+'"+cache.replace('.','-')+"'",1)
+ (base/'dist/sw.js').write_text(sw,encoding='utf-8')
+ if 'curralVersion' in nomes:
+  (base/'teste-curral.py').write_text(ler('teste-curral.py').replace('CURRAL · TESTE '+v['curralVersion'],'CURRAL · TESTE '+n),encoding='utf-8')
 if __name__=='__main__':
- if len(sys.argv)>1:troca(sys.argv[1])
- for f,v in le().items():print(f'{v:8}{f}')
- e=erros()
- for x in e:print('FALTA ·',x)
- sys.exit(bool(e))
+ if len(sys.argv)==2:troca('curral',sys.argv[1])
+ elif len(sys.argv)>2:troca(*sys.argv[1:])
+ print(le())
+ for msg in erros():print(msg)
+ sys.exit(bool(erros()))

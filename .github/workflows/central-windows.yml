@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['src-tauri/**', 'dist/**', 'desktop.py', '.github/workflows/central-windows.yml']
+    paths: ['src-tauri/tauri.conf.json', 'src-tauri/Cargo.toml']
 permissions:
   contents: write
 env:
