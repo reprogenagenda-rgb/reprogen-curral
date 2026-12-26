@@ -9,11 +9,11 @@ import android.widget.*;
 import java.io.*;
 
 public class MainActivity extends Activity {
- static final String ROOT="https://reprogen-curral.sinpri-irituia.chatgpt.site/";
+ static final String ROOT="https://reprogenagenda-rgb.github.io/reprogen-curral/";
  WebView web;
  ValueCallback<Uri[]> picker;
  boolean trusted(Uri uri){
-  return "https".equals(uri.getScheme()) && Uri.parse(ROOT).getAuthority().equals(uri.getAuthority());
+  return "https".equals(uri.getScheme()) && Uri.parse(ROOT).getAuthority().equals(uri.getAuthority()) && uri.getPath()!=null && uri.getPath().startsWith(Uri.parse(ROOT).getPath());
  }
  @Override public void onCreate(Bundle state){
   super.onCreate(state);

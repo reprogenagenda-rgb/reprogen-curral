@@ -45,6 +45,9 @@ O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as tec
 - Nenhuma balança de verdade foi testada ainda.
 - **Parto com cria corrigida duas vezes:** a data que deixou de valer é a que estava escrita na hora de cada correção. Antes, mudar a mãe e depois o nascimento da mesma cria podia aceitar ou barrar um parto por engano.
 
+- **Sessão sem animal não vai para a nuvem.** Aberta e encerrada vazia, fica só no aparelho. Se tiver mudança de cadastro ou pedido de edição, vai normalmente.
+- **Aplicativo do tablet, 1.8.0:** abre o endereço do GitHub, o mesmo do celular. Antes de trocar, envie o que estiver pendente no aplicativo antigo, porque os dados do aparelho ficam presos ao endereço.
+
 Os testes com o navegador ficam em `teste-bastao.py` e `teste-balanca.py`.
 
 ## Versão 1.30 · Parto só com o tempo fisiológico da matriz

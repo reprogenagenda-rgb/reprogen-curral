@@ -31,7 +31,7 @@ jobs:
           "$BT/zipalign" -f 4 base.apk aligned.apk
           export PASS=$(openssl rand -hex 24)
           keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/pilot.p12" -alias curral -keyalg RSA -keysize 3072 -validity 10000 -storepass:env PASS -dname "CN=REPROGEN Curral Campo Piloto"
-          APK=Reprogen-Curral-Campo-1.7.0.apk
+          APK=Reprogen-Curral-Campo-1.8.0.apk
           "$BT/apksigner" sign --ks "$RUNNER_TEMP/pilot.p12" --ks-pass env:PASS --out "$APK" aligned.apk
           "$BT/apksigner" verify --verbose --print-certs "$APK"
           "$BT/aapt2" dump badging "$APK" | sed -n '1,20p'
@@ -39,5 +39,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Reprogen-Curral-Campo-Android
-          path: Reprogen-Curral-Campo-1.7.0.apk
+          path: Reprogen-Curral-Campo-1.8.0.apk
           if-no-files-found: error
