@@ -18,7 +18,7 @@ addEventListener('hashchange',()=>{
  central=nativeCentral||location.hash==='#central'||(!location.hash&&location.pathname.includes('central'))
  updateMode();boot()
 })
-const appVersion='1.30', windowsBuild=0
+const appVersion='1.31', windowsBuild=0
 function newerVersion(candidate,installed=appVersion){
  const parts=s=>String(s).split('.').map(Number)
  if(!/^\d+\.\d+(\.\d+)?$/.test(candidate))return false
@@ -191,7 +191,9 @@ async function cloud(query='',body,target=endpoint){
  if(!r.ok)throw Error()
  if(!body)return r.json()
 }
-function queue(){return allSessions().filter(s=>s.end&&!localStorage.getItem(storeKey+s.envio))}
+// Sessão aberta e encerrada sem nenhum animal fica só no aparelho. Mudança de cadastro e pedido de edição também contam como conteúdo.
+function hasContent(s){return !!(s.records?.length||s.ident?.length||s.pedidos?.length)}
+function queue(){return allSessions().filter(s=>s.end&&hasContent(s)&&!localStorage.getItem(storeKey+s.envio))}
 function toolsBar(){return updatePanel()+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return

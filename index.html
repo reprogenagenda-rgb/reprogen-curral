@@ -296,7 +296,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 @media(max-height:720px){.br{gap:7px}.brTop{min-height:44px}.brTop button{min-height:42px}.brMode button{min-height:44px}.brKeys{gap:6px}.brKeys button{min-height:clamp(42px,calc(var(--v)*7),52px);font-size:26px}.brMain{min-height:56px;font-size:26px}.brFoot .brMain{min-height:60px;font-size:28px}.brStrip button{min-height:56px}.brPicks{gap:6px}.brPicks button,.brPicks.cl button{min-height:50px}.brEcc .brPicks button{min-height:44px}#dgButtons button{min-height:56px}.brActs{gap:7px}.brActs button{min-height:60px}.brActs button.slim{min-height:48px}.brActs button.first{min-height:66px}.brActs .brCheck{min-height:44px}.brKg.solo .brKeys button{min-height:40px}.brOpts button{min-height:60px}.brKeep{min-height:62px!important}}
 @media(min-width:900px){
  .brAnimal{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px}.brAnimal .brExtra,.brAnimal.more .brMainCol{display:flex}.brAnimal .brExtra{background:#171b20;border-radius:22px;padding:20px;align-self:stretch}.brMore,.brBackTo{display:none}.brAnimal .brMainCol{container-type:inline-size;position:sticky;top:0;height:calc(100vh - var(--top,0px) - 22px);height:calc(100dvh - var(--top,0px) - 22px);overflow-y:auto}.brAnimal .brWho h1{font-size:min(calc(80cqw / (var(--n,4) * .46)),calc(var(--v)*40))}
- .brStart .brWays{grid-template-columns:1fr 1fr}
+ .brStart .brWays{grid-template-columns:1fr 1fr}.brStart .brWay:last-child b{font-size:31px}
 }
 @media(max-width:379px){.brMode button{gap:6px;padding:4px 2px;font-size:16.5px;white-space:nowrap}.brFoot .brMain.pend{font-size:25px}}
 @media(max-width:359px){.brMode button{font-size:15px}.brPicks.cl{grid-template-columns:1fr 1fr 78px}.brPicks.cl button{font-size:22px}}
@@ -304,6 +304,8 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brFoot .brAsk{margin:0 0 7px}.brFoot .brPicks button{min-height:52px;font-size:21px}.brAnimal.sale .brKeys button{min-height:42px}.brAnimal.sale .brKgBox input{min-height:62px}.brAnimal.sale .brFoot .brMain{min-height:62px}
 .brSaleLine{width:100%;min-height:40px;margin-top:6px;padding:4px 8px;border:0;background:none;color:var(--g);font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}.brSaleLine[hidden]{display:none}
 .brSaleForm{display:grid;gap:12px;margin-bottom:14px}.brSaleForm .brPicks button{min-height:56px}.brSaleForm .grid{gap:10px}.brSaleForm label{margin:0;min-width:0}.brSaleForm .wide{grid-column:1/-1}.brSaleForm input,.brSaleForm select{width:100%;min-width:0;box-sizing:border-box}.brSaleForm .brCheck{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:54px;border:0;background:none;text-align:left;padding:4px}.brSaleForm .brCheck i{border-color:#8a949f}.brSaleForm .brCheck[aria-checked=true] i{background:#0f7a4d;border-color:#0f7a4d}.brPickBox .brSaleForm+.brMain{width:100%;position:sticky;bottom:6px;min-height:66px}
+.rdBox{display:grid;gap:4px;padding:14px 16px;border:2px solid #3b444e;border-radius:18px;background:#1f252c;font-size:17px;line-height:1.35}.rdBox[hidden]{display:none}.rdBox b{font-size:20px;line-height:1.2}.rdBox span{color:#c9cfd6;overflow-wrap:anywhere}.rdBox.good{border-color:#1b6b4c;background:#12382a}.rdBox.good b{color:#8df0c4}.rdBox.odd{border-color:var(--g)}.rdBox.odd b{color:var(--g)}
+#scBox button{min-height:52px;margin-top:6px}#scBox .brSaleLine{min-height:40px;margin:0}#scNow{flex:1;font-style:normal;font-size:15px;font-weight:600;color:var(--g);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#scNow.parado{color:#8df0c4}
 #yieldBox{grid-column:1/-1;display:grid;grid-template-columns:1fr 110px;align-items:center;gap:10px}#yieldBox[hidden]{display:none}
 .brStart.sell{gap:9px}.brStart.sell h1{font-size:27px}.brStart.sell .brWays{gap:8px}.brStart.sell .brWay{min-height:100px;gap:3px;border-radius:20px}.brStart.sell .brWay b{font-size:48px}.brStart.sell .brWay:last-child b{font-size:29px}.brStart.sell .brWay strong{font-size:20px}.brStart.sell .brWay span{display:none}
 @media(max-height:720px){.brAnimal.sale .brKeys button{min-height:38px}.brAnimal.sale .brStrip button{min-height:48px}.brFoot .brPicks button{min-height:46px}.brAnimal.sale .brKgBox input{min-height:54px}.brSaleForm{gap:8px}.brSaleForm .brPicks button{min-height:46px}.brSaleForm .brCheck{min-height:44px}.brSaleForm input,.brSaleForm select{min-height:44px}.brSaleLine{min-height:30px;margin-top:2px;font-size:16px}.brAnimal.sale .brMore{min-height:32px}.brAnimal.sale .brFoot .brMain{min-height:56px}.brAnimal.sale .brStrip button{min-height:44px}.brAnimal.sale .brTop{min-height:40px}.brStart.sell .brWay{min-height:78px}}
@@ -1059,7 +1061,7 @@ rebuild()
 
 // Tela do brete · um animal por vez, com o mesmo passo a passo em todos os manejos.
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
-var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={},scan={t:0,v:''}
+var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
 var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
@@ -1115,14 +1117,15 @@ function prepare(){
  const s=sessions[0],g=guide(s),d0=s.ops.includes('D0'),L=activeLot(s),k=lotKey(s)
  dirty=false;active=null;ask=null
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
- show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div>'+
+ show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div><div id="rdBox" role="status" hidden></div><button type="button" id="rdBtn" class="brSaleLine" onclick="testReader()" hidden>Testar bastão</button>'+(fieldNames(s).includes('Peso (kg)')?'<div id="scBox" role="status" hidden></div><button type="button" id="scBtn" class="brSaleLine" onclick="openScaleBox()">Ligar balança</button>':'')+
  (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
  (s.ops.includes('IATF')?gnrhBox():'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
- prepare.modo=g.modo
+ prepare.modo=g.modo;reader.test=false;reader.odd='';paintReader()
+ if($('scBox')){scale.open=false;paintScale();reopenScale()}
  if(s.ops.includes('IATF'))pickGnrh(g.gnrh||'')
 }
-function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m))}
+function pickWay(m){prepare.modo=m;for(const x of ['usual','chip'])$('way-'+x).setAttribute('aria-pressed',String(x===m));paintReader()}
 // GnRH na IATF: escolhido uma vez para o lote. '' repete o animal anterior.
 const gnrhWays=[['SIM','Em todas','Já vem marcado em cada animal. Troque só em quem não aplicar.'],['SEMCIO','Só sem cio','Quem não deu cio já fica com GnRH.'],['','Igual à anterior','Marque na primeira. As próximas já vêm iguais.']]
 function gnrhBox(){return '<div class="brAsk"><span class="brLab">GnRH na hora da IATF</span><div class="brPicks c3">'+gnrhWays.map(([v,t])=>'<button type="button" id="gnrh-'+v+'" onclick="pickGnrh(\''+v+'\')">'+t+'</button>').join('')+'</div></div><p class="brNote" id="gnrhNote"></p>'}
@@ -1365,7 +1368,7 @@ function gateFail(text){warn();gateMsg=text;$('q').value='';paintGate();focusQ()
 
 // O número ou o chip lido leva ao animal ou a um alerta.
 function readNumber(q){
- q=String(q||'').trim();if(!q)return
+ q=String(q||'').trim();q=readChip(q)||q;if(!q)return
  const s=sessions[0],g=guide(s),d=q.replace(/[\s.\-]/g,'')
  if(isChip(q)){
   const code=chipKey(q),j=lookup[code],old=plan.former.get(code)
@@ -1482,18 +1485,25 @@ var birthGap=270,birthAge=456
 function earlyBirth(r,s){
  if(!s.ops.includes('Parto')||typeof dayStamp==='undefined')return null
  const id=key(r[8]),at=dayStamp(s.date),day=864e5,past=[],add=(t,j)=>{const n=t==null?0:Math.round(Math.abs(at-t)/day);if(n>3&&n<birthGap)past.push({t,n,j})}
- // Data de parto que já foi corrigida, na cria ou no último parto da vaca, não vale mais.
- const undone=new Set(),me=plan?.ids.get(id);let last=null
- for(const [c,list] of plan?.trail||[])for(const e of list)if(e.tipo==='dados'){
-  const f=e.campos||{},mother=f[28]?.[0]??rows[c][28],born=dayStamp(f[10]?.[0]??rows[c][10])
-  if((f[28]||f[10])&&born!=null&&key(mother)===id)undone.add(born)
-  if(c===me&&f[69]&&!(last?.time>e.time))last={time:e.time,t:dayStamp(f[69][1])}
+ // Data de parto já corrigida, na cria ou no último parto da vaca, não vale mais. Conta o que estava escrito na hora de cada correção.
+ const undone=new Map(),off=(d,time)=>undone.get(d)>time,me=plan?.ids.get(id);let last=null
+ for(const [c,list] of plan?.trail||[]){
+  let mother=rows[c][28],born=rows[c][10]
+  for(const e of list.slice().reverse())if(e.tipo==='dados'){
+   const f=e.campos||{}
+   if(c===me&&f[69]&&!last)last={time:e.time,t:dayStamp(f[69][1])}
+   if(!f[28]&&!f[10])continue
+   if(f[28])mother=f[28][0]
+   if(f[10])born=f[10][0]
+   const d=dayStamp(born)
+   if(d!=null&&mother&&key(nowOf({id:mother,time:e.time}).id)===id&&!off(d,e.time))undone.set(d,e.time)
+  }
  }
  rows.forEach((c,j)=>{if(c[28]&&key(c[28])===id)add(dayStamp(c[10]),j)})
- if(!undone.has(dayStamp(r[69])))add(dayStamp(r[69]))
+ if(!off(dayStamp(r[69]),last?.time||''))add(dayStamp(r[69]))
  for(const t of cycles())if(t.start!==s.start&&t.ops?.includes('Parto')&&t.farm===s.farm)for(const z of t.records||[]){
-  const d=dayStamp(t.date)
-  if(key(nowOf(z).id)===id&&!undone.has(d)&&!(last&&(z.time||t.end||'')<last.time&&(last.t==null||d>last.t)))add(d)
+  const d=dayStamp(t.date),time=z.time||t.end||''
+  if(key(nowOf(z).id)===id&&!off(d,time)&&!(last&&time<last.time&&(last.t==null||d>last.t)))add(d)
  }
  if(past.length){
   const p=past.sort((a,b)=>a.n-b.n)[0],calf=past.find(x=>x.j!==undefined&&Math.abs(x.t-p.t)<=3*day)?.j,date=brDay(p.t)
@@ -1647,7 +1657,7 @@ function eccAsk(n,v){
 }
 function weightAsk(n,k,v,r,solo){
  const last=k==='Peso (kg)'&&r[51]?'Último '+esc(r[51])+' kg':''
- return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
+ return '<div class="brAsk brKg'+(solo?' solo':'')+'" data-k="'+esc(k)+'"><span class="brLab">'+esc(k==='Peso (kg)'?'Peso':k.replace(' (kg)',''))+(k==='Peso (kg)'?'<i id="scNow"></i>':'')+(last?'<small>'+last+'</small>':'')+'</span><div class="brKgBox"><input id="v'+n+'" class="num" inputmode="'+(solo?'none':'decimal')+'" autocomplete="off" enterkeyhint="done" aria-label="'+esc(k)+'" value="'+esc(v)+'" oninput="paintOk()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();confirmRow()}"><span>kg</span></div>'+
  (solo?'<div class="brKeys">'+['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(x=>'<button type="button" aria-label="'+({',':'Vírgula','⌫':'Apagar'}[x]||x)+'" onpointerdown="event.preventDefault()" onclick="tapKg('+n+',\''+x+'\')">'+x+'</button>').join('')+'</div>':'')+'</div>'
 }
 function tapKg(n,k){const e=$('v'+n);e.value=k==='⌫'?e.value.slice(0,-1):k===','&&e.value.includes(',')?e.value:(e.value+k).slice(0,7);dirty=true;paintOk();e.focus({preventScroll:true})}
@@ -1721,7 +1731,7 @@ function form(j){
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
- syncPicks();paintStrip();paintOk()
+ syncPicks();paintStrip();scaleToForm();paintScale();paintOk()
  if(solo&&$('v'+names.indexOf('Peso (kg)'))?.focus)$('v'+names.indexOf('Peso (kg)')).focus({preventScroll:true})
  dirty=false;window.scrollTo(0,0)
 }
@@ -1785,6 +1795,7 @@ function fitAnimal(){
 }
 // O toque no botão sempre salva. O Enter do teclado ou do bastão só salva com tudo preenchido.
 function confirmRow(tap){
+ if(ask&&chipInKg(sessions[0]))return
  if(!tap&&lacking().length){paintOk();document.activeElement?.blur?.();return}
  saveRow()
 }
@@ -1887,7 +1898,7 @@ function saveRow(){
  if(!z.iaRef)issues.push('Vincular IATF')
  }
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
- z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
+ z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;if(scaleSaved(values))z.pesoDe='Balança';else delete z.pesoDe;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
  if(ask.rule!=null&&ask.rule!=='')s.guia={...guide(s),regras:{...guide(s).regras,[key(ask.casa)||'+sem']:ask.rule}}
  const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora}}
  if(put(next)){
@@ -1921,22 +1932,253 @@ function refreshAnimal(){
  form(ask.j);syncStrip();dirty=true
  if(more)toggleMore(true)
 }
-// Leitura do bastão fora de campo: no número entra na caixa; com animal aberto, avisa para confirmar antes.
-function catchScan(e){
- if(page!=='work'||ed||e.ctrlKey||e.metaKey||e.altKey)return
- const q=$('q'),inField=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName||'')
- if(q&&$('gate')&&!$('gate').hidden){if(!inField&&/^[0-9a-z]$/i.test(e.key)&&$('brBig'))focusQ();return}
- if(!ask||!/^(\d|Enter)$/.test(e.key))return
- const now=Date.now();if(now-scan.t>120)scan.v='';scan.t=now
- if(e.key!=='Enter'){scan.v+=e.key;return}
- const code=scan.v;scan.v='';if(!isChip(code))return
- e.preventDefault();e.stopPropagation()
- const r=rowAt(ask.j),f=e.target
- if(inField&&String(f.value||'').endsWith(code)){f.value=f.value.slice(0,-15);paintOk()}
- const same=chipKey(r[4])===code||ask.chip===code
- if(!same)warn()
- ask.alerts=ask.alerts.filter(t=>!/bastão/.test(t));if(!same)ask.alerts.push('O bastão leu outro chip. Confirme o '+(ask.id||r[8])+' antes.');paintStrip()
+
+// Bastão leitor. Ele chega pelo Bluetooth como um teclado: as teclas rápidas são juntadas e viram um chip só,
+// com espaço, letras ou zeros na frente, com ou sem Enter no fim. O chip nunca fica no campo que estava aberto.
+var reader={keys:'',t:0,start:0,el:null,was:'',timer:0,end:0,last:null,test:false,odd:''}
+const readerGap=400,readerWait=350
+// 15 números, depois de tirar separadores, até 4 letras (LA, BR) e o 1 e os zeros do formato ISO longo.
+function readChip(v){
+ const d=String(v??'').toUpperCase().replace(/[\s.:\-]/g,'').replace(/^[A-Z]{1,4}/,'')
+ return d.match(/^1?0*(\d{15})$/)?.[1]||''
 }
-if(typeof document!=='undefined')document.addEventListener?.('keydown',catchScan,true)
+// Peso e leitura grudados: nenhum peso tem 15 algarismos, então o final é o chip e o começo é o peso.
+function splitKg(v){
+ const m=String(v??'').match(/^(.*?)[a-z]{0,4}\s?(\d{3}[\s.\-]?\d{12})$/i)
+ return m?{code:readChip(m[2]),before:m[1].trim()}:null
+}
+function kgField(el){return !!el?.closest?.('.brKgBox')}
+function textField(el){return /^(INPUT|SELECT|TEXTAREA)$/.test(el?.tagName||'')}
+function heard(){
+ const {keys,el,start,t}=reader,code=readChip(keys)
+ if(kgField(el))return code?{code,before:''}:splitKg(keys)
+ if(!code)return null
+ // Em campo de texto só conta o que veio rápido demais para uma pessoa digitar.
+ if(textField(el)&&!['q','ed4','linkId'].includes(el.id)&&(t-start)/(keys.length-1)>100)return null
+ return {code,before:''}
+}
+function catchWand(e){
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return
+ const now=Date.now(),k=String(e.key||''),stop=()=>{e.preventDefault();e.stopPropagation()}
+ if(k==='Enter'||k==='Tab'){
+  // Alguns bastões mandam dois Enter. O segundo não pode confirmar o animal.
+  if(!reader.keys&&now-reader.end<readerGap)return stop()
+  if(now-reader.t<=readerGap&&(finishRead()||reader.test&&oddRead()))return stop()
+  reader.keys='';return
+ }
+ if(!/^[0-9a-z .:\-]$/i.test(k)){if(k!=='Shift')reader.keys='';return}
+ if(!reader.keys||now-reader.t>readerGap)Object.assign(reader,{keys:'',start:now,el:e.target,was:textField(e.target)?String(e.target.value||''):''})
+ reader.t=now;reader.keys+=k
+ // O espaço no meio do chip não aperta o botão que ficou selecionado.
+ if(k===' '&&/\d $/.test(reader.keys)&&!textField(e.target))e.preventDefault()
+ if(!textField(e.target)&&/^[0-9a-z]$/i.test(k)&&!ed){
+  if(page==='work'&&$('gate')&&!$('gate').hidden&&$('brBig'))focusQ()
+  else if(page==='read'&&$('q')?.focus){$('q').focus();$('q').select?.()}
+ }
+ clearTimeout(reader.timer)
+ if(heard())reader.timer=setTimeout(finishRead,readerWait)
+ else if(reader.test&&reader.keys.length>7)reader.timer=setTimeout(oddRead,readerWait)
+}
+function finishRead(){
+ clearTimeout(reader.timer)
+ const h=heard(),{el,was,keys}=reader
+ if(!h)return false
+ reader.keys=''
+ const used=deliverChip(h.code,()=>{if(textField(el)&&el.id!=='q'){el.value=was+h.before;paintOk()}},keys)
+ if(used)reader.end=Date.now()
+ return used
+}
+// Cada tela dá um destino ao chip. Falso deixa a tecla seguir o caminho normal.
+function deliverChip(code,restore,raw){
+ if(ed){restore();$('ed4').value=code;checkEditor();return true}
+ if(page==='read'){
+  const j=find(code);restore();$('q').value=code
+  if(j!==undefined)openRow(j,true);else search()
+  if($('linkId'))$('linkId').focus();else{$('q').focus();$('q').select?.()}
+  return true
+ }
+ if(page!=='work')return false
+ if($('gate')&&!$('gate').hidden){
+  if($('brBig')){$('q').value=code;readNumber(code);return true}
+  if(!$('rdBox'))return false
+  restore();reader.last={code,raw,time:new Date().toTimeString().slice(0,5).replace(':','h')};reader.odd='';reader.test=true
+  pickWay('chip');return true
+ }
+ restore()
+ if(ask&&$('brStrip'))readInForm(code)
+ return true
+}
+// Com o animal aberto, a leitura do mesmo chip só confirma. A de outro avisa, sem mexer no que foi lançado.
+function readInForm(code){
+ const r=rowAt(ask.j),same=chipKey(r[4])===code||ask.chip===code,own=t=>!/^Leu outro chip/.test(t)
+ if(!same)warn()
+ ask.alerts=ask.alerts.filter(own)
+ ask.via=same?'Lido pelo chip '+tail(code):''
+ if(!same)ask.alerts.push('Leu outro chip. Confirme o '+(ask.id||r[8])+'.')
+ paintStrip();paintOk()
+}
+// Última barreira, para o aparelho que não avisa cada tecla: chip no peso não é gravado.
+function chipInKg(s){
+ for(const [n,k] of fieldNames(s).entries()){
+  const el=/\(kg\)$/.test(k)?$('v'+n):null,h=el&&splitKg(el.value)
+  if(h?.code){el.value=h.before;readInForm(h.code);return true}
+ }
+ return false
+}
+// Testar bastão, no início do manejo. O navegador não conta se o Bluetooth está ligado: quem prova é a leitura.
+function testReader(){reader.test=true;reader.last=null;reader.odd='';document.activeElement?.blur?.();paintReader()}
+function oddRead(){
+ clearTimeout(reader.timer)
+ if(!reader.test||reader.keys.length<8||!$('rdBox')||textField(reader.el))return false
+ reader.odd=reader.keys.trim();reader.keys='';reader.end=Date.now();reader.last=null;paintReader();return true
+}
+function paintReader(){
+ const box=$('rdBox');if(!box)return
+ const chip=prepare.modo==='chip',L=reader.last,j=L?find(L.code):undefined
+ $('rdBtn').hidden=!chip||reader.test&&!L&&!reader.odd;$('rdBtn').textContent=reader.test?'Testar de novo':'Testar bastão'
+ box.hidden=!chip||!reader.test
+ box.className='rdBox'+(L?' good':reader.odd?' odd':'')
+ box.innerHTML=L?'<b>✓ O bastão está funcionando</b><span>Chip '+L.code.replace(/(\d{3})(?=\d)/g,'$1 ')+', às '+L.time+'</span><span>'+(j===undefined?'Ainda sem animal. No manejo, ele pede o brinco para ligar.':'É o '+esc(rows[j][8])+'.')+'</span>':
+ reader.odd?'<b>O bastão chegou, mas não como chip</b><span>Veio: '+esc(reader.odd.slice(0,30))+'</span><span>No bastão, escolha o número decimal, com 15 algarismos.</span>':
+ '<b>Passe o bastão em um brinco</b><span>Se nada aparecer: ligue o Bluetooth do celular, conecte o bastão e deixe nele o modo teclado (HID).</span>'
+ if(L||reader.odd)box.scrollIntoView?.({block:'center'})
+}
+if(typeof document!=='undefined')document.addEventListener?.('keydown',catchWand,true)
+
+// Balança eletrônica por Bluetooth comum, Bluetooth de baixa energia ou cabo. O Curral só escuta: nenhum comando vai para a balança.
+// O peso entra sozinho quando para de mexer. Quem confirma é a pessoa, e o que ela digitou nunca é trocado.
+var scale={on:0,kg:null,t:0,stable:false,seen:[],armed:true,used:0,timer:0,raw:'',odd:false,msg:'',open:false,data:false}
+const scaleEmpty=30,scaleHold=1000,scaleSingle=1600,bleServices=['6e400001-b5a3-f393-e0a9-e50e24dcca9e','49535343-fe7d-4ae5-8fa9-9fafd205e455',0xffe0,0xfff0,0xffb0,0xffd0,0x18f0,0x181d]
+// Uma linha vira peso, chip ou os dois. Sem certeza do que chegou, devolve nada e a tela mostra o texto.
+function readScale(line){
+ const raw=String(line??'')
+ // Toledo P03: três letras de estado, seis números do peso e seis da tara.
+ const p=raw.match(/\x02([\s\S])([\s\S])([\s\S])([ \d]{6})([ \d]{6})/)
+ const bits=(i,mask,want)=>(p[i].charCodeAt(0)&mask)===want
+ if(p&&/\d$/.test(p[4])&&bits(1,0x60,0x20)&&bits(2,0x30,0x30)&&bits(3,0x60,0x60)){
+  const a=p[1].charCodeAt(0)&7,b=p[2].charCodeAt(0)
+  return {chip:'',kg:b&2?0:Math.round(Number(p[4])*10**(2-a)*1000)/1000,stable:!(b&12)}
+ }
+ let t=raw.replace(/[\x00-\x1f\x7f-\xff]/g,' ').replace(/\d+[/:]\d+([/:]\d+)?/g,' '),chip=''
+ t=t.replace(/(^|[^\d])((?:[A-Z]{2}[ _])?\d{3}[ _]?\d{12})(?!\d)/i,(m,a,c)=>{chip=readChip(c.replace(/_/g,' '));return chip?a+' ':m})
+ t=t.replace(/\d{9,}/g,' ')
+ if(/\d\s*(lb|@)/i.test(t))return chip?{chip,kg:null,stable:null}:null
+ const all=[...t.matchAll(/([-+]?)\s*(\d{1,7}(?:[.,]\d{1,3})?)(\s*kg)?/gi)],units=all.filter(m=>m[3]),pick=units[0]||(all.length===1?all[0]:all.length===2&&!Number(all[0][2].replace(',','.'))?all[1]:null)
+ const kg=pick?pick[1]==='-'?0:Number(pick[2].replace(',','.')):null
+ if(kg===null||kg>5000)return chip?{chip,kg:null,stable:null}:null
+ const stable=/\bST\b|^\s*S\s+S\b/i.test(t)?true:/\b(US|MO)\b|^\s*S\s+D\b/i.test(t)?false:null
+ return {chip,kg,stable}
+}
+// Junta os pedaços que chegam e entrega linha por linha. Tru-Test fecha com colchete, Toledo com ETX, o resto com Enter.
+function lineReader(give){
+ let buf='',timer=0
+ const flush=()=>{const l=buf;buf='';if(/[0-9a-z]/i.test(l))give(l)}
+ return text=>{
+  clearTimeout(timer);buf+=text
+  for(let m;(m=buf.match(/[\r\n\x03\]]/));){const l=buf.slice(0,m.index);buf=buf.slice(m.index+1);if(/[0-9a-z]/i.test(l))give(l)}
+  if(buf.length>300)buf=buf.slice(-100)
+  if(buf)timer=setTimeout(flush,300)
+ }
+}
+function scaleLine(line){
+ const r=readScale(line);scale.data=true
+ // Sobra de conferência depois do Enter da Toledo não é leitura.
+ if(!r){if(line.replace(/[^\w]/g,'').length>2){scale.raw=line;scale.odd=scale.kg===null;paintScale()}return}
+ scale.odd=false
+ if(r.chip)deliverChip(r.chip,()=>{},line)
+ if(r.kg!==null)scaleKg(r.kg,r.stable)
+}
+function scaleKg(kg,stable,now=Date.now()){
+ // Peso igual ao do animal que acabou de passar não conta: pode ser a mesma pesagem repetida.
+ const single=()=>{if(Math.abs(kg-scale.used)>1)scale.armed=true;settleScale()}
+ clearTimeout(scale.timer)
+ if(now-scale.t>=scaleSingle)scale.seen=[]
+ scale.t=now;scale.kg=kg;scale.stable=false
+ // O próximo peso só vale depois que o animal anterior desce.
+ if(kg<=Math.max(scaleEmpty,scale.used*.25)){scale.armed=true;scale.used=0}
+ scale.seen.push([now,kg]);scale.seen=scale.seen.filter(x=>now-x[0]<=3000)
+ // Parado é o último segundo inteiro sem mudar, seja a balança rápida ou lenta para mandar.
+ const back=scale.seen.slice().reverse(),k=back.findIndex(x=>now-x[0]>=scaleHold),even=n=>{const v=back.slice(0,n).map(x=>x[1]);return Math.max(...v)-Math.min(...v)<=Math.max(1,kg*.005)}
+ if(kg>scaleEmpty&&stable!==false&&(stable===true&&back.length>1&&even(2)||k>0&&even(k+1)))settleScale()
+ else{
+  // Balança que só manda o peso gravado envia uma vez e se cala.
+  if(kg>scaleEmpty&&stable!==false&&scale.seen.length===1)scale.timer=setTimeout(single,scaleSingle)
+  paintScale()
+ }
+}
+function settleScale(){scale.stable=true;scaleToForm();paintScale()}
+function kgText(n){return String(Math.round(n*10)/10).replace('.',',')}
+function kgInput(){return page==='work'&&ask&&$('capture')?$('v'+fieldNames(sessions[0]).indexOf('Peso (kg)')):null}
+// O peso acompanha a balança até alguém digitar outro ou confirmar.
+function scaleToForm(){
+ const el=scale.on&&scale.stable&&scale.armed&&Date.now()-scale.t<4000?kgInput():null
+ if(!el||el.value&&el.value!==ask.balanca)return
+ ask.balanca=kgText(scale.kg);el.value=ask.balanca;dirty=true;paintOk()
+}
+function scaleSaved(values){
+ const mine=!!ask?.balanca&&values['Peso (kg)']===ask.balanca
+ if(mine||scale.on&&scale.kg>scaleEmpty){scale.used=scale.kg||0;scale.armed=false}
+ return mine
+}
+function scaleText(){
+ if(!scale.on)return scale.msg?'balança desligou':''
+ const el=kgInput()
+ if(scale.kg===null)return 'balança ligada'
+ if(!scale.armed)return 'espere a balança esvaziar'
+ if(el?.value&&el.value===ask.balanca&&scale.stable)return '✓ da balança'
+ return 'balança: '+kgText(scale.kg)+(scale.stable?'':'…')
+}
+function paintScale(){
+ const now=$('scNow'),box=$('scBox')
+ if(now){now.textContent=scaleText();now.className=scale.stable&&scale.armed?'parado':''}
+ if(!box)return
+ const nav=typeof navigator==='undefined'?{}:navigator
+ const ways=[nav.serial&&['Procurar balança',"connectScale('serial')"],nav.bluetooth&&[nav.serial?'Procurar em Bluetooth LE':'Procurar balança',"connectScale('ble')"]].filter(Boolean)
+ $('scBtn').hidden=scale.open||!!scale.on;box.hidden=!scale.open&&!scale.on
+ box.className='rdBox'+(scale.on&&scale.kg!==null?' good':scale.odd?' odd':'')
+ const buttons=list=>list.map(([t,f],i)=>btn(t,f,i?'brSaleLine':'')).join('')
+ box.innerHTML=scale.on?scale.kg!==null?'<b>✓ Balança: '+kgText(scale.kg)+' kg</b><span>'+(scale.stable?'Peso parado. ':scale.kg<=scaleEmpty?'Vazia. ':'Mexendo. ')+'No animal, ele entra sozinho quando parar.</span>':
+  scale.odd?'<b>A balança respondeu em um formato novo</b><span>Veio: '+esc(scale.raw.replace(/[\x00-\x1f\x7f-\xff]/g,'·').slice(0,60))+'</span><span>Mande um print desta tela. O peso pode ser digitado.</span>':
+  '<b>Balança ligada, sem peso ainda</b><span>Ponha um peso nela. Se nada aparecer, ative na balança o envio do peso (saída serial ou Bluetooth).</span>':
+ ways.length?'<b>'+(scale.msg||'Ligar a balança')+'</b><span>Primeiro pareie a balança no Bluetooth do celular.</span>'+buttons(ways):
+ '<b>Este aparelho não liga direto na balança</b><span>No Android, use o Chrome atualizado. No computador, Chrome ou Edge. O peso pode ser digitado.</span>'
+}
+function openScaleBox(){scale.open=true;paintScale();$('scBox').scrollIntoView?.({block:'center'})}
+async function connectScale(kind){
+ scale.msg=''
+ try{
+  if(kind==='ble')await openBle(await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:bleServices}))
+  else await openSerial(await navigator.serial.requestPort())
+ }catch(e){scale.msg=e?.name==='NotFoundError'?'Nenhuma balança escolhida':'Não consegui ligar. Confira se ela está ligada e perto.'}
+ paintScale()
+}
+function scaleUp(){Object.assign(scale,{on:scale.on+1,kg:null,t:0,seen:[],stable:false,armed:true,used:0,odd:false,msg:''});paintScale()}
+function scaleDown(){scale.on=Math.max(0,scale.on-1);if(!scale.on){clearTimeout(scale.timer);Object.assign(scale,{stable:false,kg:null,msg:'A balança desligou'})}paintScale()}
+const latin=b=>String.fromCharCode(...new Uint8Array(b.buffer||b,b.byteOffset||0,b.byteLength))
+async function openSerial(port){
+ await port.open({baudRate:9600});try{localStorage.setItem('rp-balanca','serial')}catch{}
+ scaleUp();const feed=lineReader(scaleLine)
+ ;(async()=>{
+  try{for(let r;port.readable;){r=port.readable.getReader();try{for(;;){const {value,done}=await r.read();if(done)break;feed(latin(value))}break}finally{r.releaseLock()}}}catch{}
+  try{await port.close()}catch{}
+  scaleDown()
+ })()
+}
+async function openBle(dev){
+ const feed=lineReader(scaleLine),gatt=await dev.gatt.connect();let heard=0
+ for(const s of await gatt.getPrimaryServices())for(const c of await s.getCharacteristics())if(c.properties.notify||c.properties.indicate){
+  try{await c.startNotifications();c.addEventListener('characteristicvaluechanged',e=>feed(latin(e.target.value)));heard++}catch{}
+ }
+ if(!heard){gatt.disconnect();throw Error('sem dados')}
+ dev.addEventListener('gattserverdisconnected',scaleDown,{once:true});scaleUp()
+}
+// A balança já autorizada neste aparelho volta sozinha.
+async function reopenScale(){
+ if(scale.on||scale.trying||typeof navigator==='undefined'||!navigator.serial?.getPorts)return
+ try{if(localStorage.getItem('rp-balanca')!=='serial')return}catch{return}
+ scale.trying=true
+ try{for(const p of await navigator.serial.getPorts())try{await openSerial(p);break}catch{}}catch{}
+ scale.trying=false
+}
 
 </script><script src="config.js"></script><script src="nuvem.js"></script></html>
