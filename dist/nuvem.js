@@ -387,7 +387,11 @@ function fieldCycles(farm,remote,sheets){
   if(!imported.has(date))imported.set(date,{farm,envio:ref,base:'ficha',end:date,date,ops:['IATF'],records:[]})
   imported.get(date).records.push({id:row.id,loteIA:row.raw,importDG:row.dg,values:{Touro:row.bull,Inseminador:row.tech,ECC:row.ecc,Categoria:row.category}})
  }
- for(const t of imported.values())t.records=t.records.filter(z=>!conflicts.has(t.date+'|'+key(z.id)))
+ for(const t of imported.values()){
+  const dup=z=>conflicts.has(t.date+'|'+key(z.id))
+  if(t.records.some(dup))t.duplicadas=t.records.filter(dup).map(z=>z.id)
+  t.records=t.records.filter(z=>!dup(z))
+ }
  return records.concat([...imported.values()])
 }
 async function prepareCycles(packet,farm,owner){

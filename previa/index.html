@@ -310,6 +310,12 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brStart.sell{gap:9px}.brStart.sell h1{font-size:27px}.brStart.sell .brWays{gap:8px}.brStart.sell .brWay{min-height:100px;gap:3px;border-radius:20px}.brStart.sell .brWay b{font-size:48px}.brStart.sell .brWay:last-child b{font-size:29px}.brStart.sell .brWay strong{font-size:20px}.brStart.sell .brWay span{display:none}
 @media(max-height:720px){.brAnimal.sale .brKeys button{min-height:38px}.brAnimal.sale .brStrip button{min-height:48px}.brFoot .brPicks button{min-height:46px}.brAnimal.sale .brKgBox input{min-height:54px}.brSaleForm{gap:8px}.brSaleForm .brPicks button{min-height:46px}.brSaleForm .brCheck{min-height:44px}.brSaleForm input,.brSaleForm select{min-height:44px}.brSaleLine{min-height:30px;margin-top:2px;font-size:16px}.brAnimal.sale .brMore{min-height:32px}.brAnimal.sale .brFoot .brMain{min-height:56px}.brAnimal.sale .brStrip button{min-height:44px}.brAnimal.sale .brTop{min-height:40px}.brStart.sell .brWay{min-height:78px}}
 @media(max-height:660px){.brAnimal.sale{gap:5px}.brAnimal.sale .brKeys button{min-height:35px}.brAnimal.sale .brStrip button{min-height:40px;padding:2px 10px}.brAnimal.sale .brKgBox input{min-height:46px}.brAnimal.sale .brMainCol,.brAnimal.sale .brBody{gap:6px}.brAnimal.sale .brFoot .brPicks button{min-height:42px}.brAnimal.sale .brMore{min-height:28px}}
+
+.fr{margin:14px 0;padding:14px;background:#101c1a;border-radius:15px;border:1px solid #37524a;color:#edf6f1;overflow-wrap:anywhere}
+.frState{font-size:22px;font-weight:750;margin:6px 0 10px}
+.fr .fact{flex-wrap:wrap;gap:4px 10px}.fr .fact b{max-width:100%}
+.fr small{font-size:11px;line-height:1.5}.frItem{padding:10px 0;border-top:1px solid #354840;font-size:14px;line-height:1.55}
+.qaInfo{margin:10px 0;overflow-wrap:anywhere}.qaInfo .fact{flex-wrap:wrap}.qaInfo details{margin:4px 0;padding:10px 0;border:none;background:transparent}.qaInfo summary{font-size:14px;color:var(--g)}.qa-peso{background:#122336;border-color:#314e69}.qa-cria{background:#2b2418;border-color:#604d2a}.qa-touro{background:#231e34;border-color:#504363}.qa-geral{background:#171c22;border-color:#323c47}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -380,7 +386,7 @@ function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
  var r=rows[j]
- return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+glance(j)+pastBox(j)+'</div>'
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)
@@ -2179,6 +2185,166 @@ async function reopenScale(){
  scale.trying=true
  try{for(const p of await navigator.serial.getPorts())try{await openSerial(p);break}catch{}}catch{}
  scale.trying=false
+}
+
+function frStamp(x){
+ const v=String(x||'').trim(),s=v.includes('/')?v.split('/').reverse().join('-'):v
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return null
+ const d=Date.parse(s+'T00:00:00Z')
+ return Number.isFinite(d)&&new Date(d).toISOString().slice(0,10)===s?d:null
+}
+function frDia(d){return new Date(d).toISOString().slice(0,10).split('-').reverse().join('/')}
+// Somente leitura. A data da ficha é da IA. Nunca inventar uma data de DG.
+function resumoMatriz(r,pool,hoje,partial,crias=[]){
+ const dia=86400000, limite=frStamp(hoje), eventos=[], avisos=new Set()
+ const add=(d,tipo,campos={})=>{
+  if(d==null||d>limite){avisos.add('Conferir data do manejo');return}
+  eventos.push({d,tipo,...campos})
+ }
+ const resultado=x=>{
+  const v=key(String(x??''))
+  if(/^(1\b|PRENH[AE]\b|POSITIV[OA]\b|PERMANECE PRENH[AE]\b)/.test(v))return 'Prenha'
+  if(/^(0\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
+  return v&&v!=='-'?'A conferir':'Sem DG'
+ }
+ const data=x=>frStamp(String(x||'').slice(0,10))
+ for(const t of pool){
+  if(t.farm!==r[0])continue
+  const d=data(t.date)
+  if(t.duplicadas?.some(id=>key(id)===key(r[8])))add(d,'Fichas duplicadas')
+  for(const z of t.records||[]){
+   if(key(z.id)!==key(r[8]))continue
+   if(!t.end){avisos.add('Sessão aberta fora do resumo');continue}
+   if(z.rfid&&r[4]&&chipKey(z.rfid)!==chipKey(r[4])){avisos.add('Conferir chip');continue}
+   const v=z.values||{}
+   if(t.ops.includes('IATF')){
+    const nome=String(v.Touro||'').trim()
+    const touro=/^(-+|0|N\/A|NI|MN|MC|REPASSE|MONTA NATURAL|PENDENTE|SEM TOURO|NÃO INFORMADO|A DEFINIR)$/i.test(nome)?'':nome
+    add(d,'IATF',{ref:t.envio,touro,tecnico:v.Inseminador,dg:resultado(z.importDG),ficha:t.base==='ficha'})
+   }
+   if(isDiagnosis(t.ops))add(d,'DG',{ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot})
+   if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
+   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op)
+  }
+ }
+ for(const x of [r[69],...crias])if(x&&!eventos.some(e=>e.tipo==='Parto'&&e.d===data(x)))add(data(x),'Parto')
+ const cobertura=data(r[61]),cad=data(r[67]),res=resultado(r[65])
+ if(r[65]&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
+ if(r[65]&&cad==null)avisos.add('DG do cadastro sem data válida')
+ if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
+ eventos.sort((a,b)=>b.d-a.d)
+ const ias=eventos.filter(e=>e.tipo==='IATF')
+ const ult=eventos[0],ia=ias[0],dg=eventos.find(e=>e.tipo==='DG')
+ const fim=eventos.find(e=>['Parto','Aborto'].includes(e.tipo))
+ const out={eventos,avisos,estado:'Sem vínculo confirmado',ia,fim}
+ if(!ult){if(r[65])out.estado=res+' · cadastro';return out}
+ if(fim&&fim.d===ult.d){out.estado=fim.tipo+' registrado';out.ia=null;return out}
+ const corte=fim?.d??-Infinity
+ const falha=msg=>{avisos.add(msg);out.estado='A conferir';out.ia=null;return out}
+ if(eventos.some(e=>e.tipo==='Fichas duplicadas'&&e.d>=corte))return falha('Fichas duplicadas. Confira a origem da prenhez.')
+ if(ia&&ias.some(x=>x!==ia&&x.d===ia.d))return falha('Mais de uma IA na mesma data')
+ if(ia&&ia.d<=corte)out.ia=null
+ const exame=dg&&dg.d>corte&&(!ia||dg.d>=ia.d)?dg:null
+ if(exame&&eventos.filter(e=>e.tipo==='DG'&&e.d===exame.d).length>1)return falha('Mais de um diagnóstico no mesmo dia')
+ if(exame?.natural){out.estado=exame.dg+' · monta natural';out.ia=null;return out}
+ if(exame&&(!exame.ref||!out.ia||exame.ref!==ia.ref))return falha('DG sem vínculo único com a última IA')
+ if(exame?.snap&&(data(exame.snap.date)!==ia.d||key(exame.snap.values?.Touro)!==key(ia.touro)))return falha('Ficha alterada desde o DG')
+ if(!out.ia){if(ult.tipo==='DG do cadastro')out.estado=res+' · cadastro';return out}
+ if(cobertura>ia.d||eventos.some(e=>e.tipo==='D0'&&e.d>=ia.d))return falha('Há cobertura ou novo protocolo a conferir')
+ const status=exame?.dg||ia.dg
+ if(cad!=null&&cad>=ia.d&&cad>=(exame?.d??ia.d)&&res!==status)return falha('DG do cadastro diverge da ficha')
+ if(exame&&ia.dg==='Vazia'&&status==='Prenha')return falha('Resultados divergentes para a mesma IA')
+ out.estado=status==='Sem DG'?'Aguardando DG':status
+ out.dg=exame
+ if(!ia.touro)avisos.add('Touro a confirmar')
+ if(status==='Prenha'&&avisos.size)out.estado='DG positivo · conferir vínculo'
+ if(status==='Prenha'&&!avisos.size){
+  out.dias=Math.floor((limite-ia.d)/dia)
+  if(!/B[UÚ]FAL|BUBAL|MURRAH|JAFARABADI|MEDITERR|CARABAO/.test(key(r[14]))){
+   out.previsao=ia.d+290*dia
+   if(out.dias>290){out.estado='Parto a conferir';avisos.add('Previsão ultrapassada. Confira os lançamentos.')}
+  }
+  out.vinculo=!avisos.size
+ }
+ return out
+}
+function fichaMatriz(r){
+ if(!/^F/.test(key(r[1])))return ''
+ const m=resumoMatriz(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
+ const linhas=m.eventos.map(e=>{
+  const nome=e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):e.dg||e.protocolo||''
+  return '<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(nome)+'</div></div>'
+ }).join('')
+ return '<section class="fr"><small class="gold">REPRODUÇÃO · ÚLTIMO REGISTRO</small><div class="frState">'+esc(m.estado)+'</div>'+
+ (m.ia?fact(m.vinculo?'Touro da IA com DG positivo':'Touro usado na IA',m.ia.touro||'A confirmar')+fact('Inseminação',frDia(m.ia.d)):'')+
+ (m.dg?fact('Diagnóstico',frDia(m.dg.d)):'')+
+ (m.vinculo&&m.previsao?fact('Gestação estimada',m.dias+' dias')+fact('Parto previsto',frDia(m.previsao)):'')+
+ (m.fim?fact('Último evento · '+m.fim.tipo,frDia(m.fim.d)):'')+
+ [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
+ (linhas?'<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+linhas+'</details>':'<p>Sem eventos disponíveis neste aparelho.</p>')+
+ '<small>'+esc(historyStatus)+'</small></section>'
+}
+
+// Perfil apenas para exibição. Não modifica o cadastro ou o manejo.
+function perfilConsulta(r,pool,crias,hoje){
+ const sexo=key(r[1]), tipo=key(r[13]).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const femea=/^(F|FÊMEA|FEMEA)$/.test(sexo),macho=/^(M|MACHO)$/.test(sexo)
+ const eventos=[]
+ for(const s of pool){
+  if(!s.end||s.farm!==r[0]||s.date>hoje)continue
+  for(const z of s.records||[])if(key(z.id)===key(r[8])&&(!z.rfid||!r[4]||chipKey(z.rfid)===chipKey(r[4])))eventos.push({s,z})
+ }
+ const tem=k=>eventos.some(({s})=>s.ops.includes(k))
+ const pariu=!!(crias.length||frStamp(r[69])!=null||tem('Parto'))
+ const manejo=pariu||['D0','IATF','Retirada','Ressinc','DG final','DG 30–60','Aborto'].some(tem)||[62,65].some(n=>/^(1\b|0\b|PRENH|VAZIA|POSITIV|NEGATIV)/.test(key(String(r[n]??''))))
+ const nasceu=frStamp(r[10]),agora=frStamp(hoje),idade=nasceu==null?null:Math.floor((agora-nasceu)/864e5)
+ const desmama=tem('Desmama')||frStamp(r[19])!=null
+ const cria=!desmama&&(/^BEZERR[AO]$/.test(tipo)||(idade!=null&&idade>=0&&idade<365))
+ // A finalidade atual vem do cadastro. Partos e IAs antigas não revertem uma mudança para engorda.
+ const reprodutor=/^(TOURO|REPRODUTOR|REPRODUCAO|TOURO DE REPASSE)$/.test(tipo)
+ const finalidade=femea?(tipo==='ENGORDA'?'Engorda':'Reprodução'):macho?(reprodutor?'Reprodução':'Engorda'):''
+ const duplicada=pool.some(s=>s.farm===r[0]&&s.duplicadas?.some(id=>key(id)===key(r[8])))
+ let titulo='Dados do animal',grupo='geral'
+ if(femea||macho){
+  if(cria&&!manejo&&!duplicada){titulo=femea?'Bezerra':'Bezerro';grupo='cria'}
+  else if(macho&&reprodutor){titulo='Touro · Reprodutor';grupo='touro'}
+  else if(finalidade==='Engorda'){titulo=tipo==='RECRIA'?'Recria':'Engorda';grupo='peso'}
+  else if(!manejo&&!duplicada&&(tipo==='NOVILHA'||(desmama&&idade!=null&&idade>=0&&idade<365))){titulo=tipo==='NOVILHA'?'Novilha':'Desenvolvimento';grupo='peso'}
+  else {titulo=pariu?'Matriz':'Reprodução';grupo='repro'}
+ }
+ return {titulo,grupo,eventos,desmama,finalidade,femea,duplicada}
+}
+function resumoConsulta(r){
+ const pool=cycles(),crias=[]
+ rows.forEach((x,j)=>{if(x[28]&&key(x[28])===key(r[8])&&x[0]===r[0])crias.push(j)})
+ const p=perfilConsulta(r,pool,crias,localDay())
+ const limpo=x=>/^(|0|-+|N\/A|NÃO INFORMAD[OA])$/.test(key(x))?'':String(x).trim()
+ const origem=limpo(r[47])||limpo(r[46])||'Não informada'
+ const lotes=[[42,'Reprodutivo'],[43,'Alimentar'],[59,'Estação de IA'],[60,'Monta'],[23,'Avaliação']]
+ const ordem=p.grupo==='repro'?[0,2,1,4,3]:p.grupo==='touro'?[3,0,1,4,2]:[1,4,0,2,3]
+ const lote=ordem.map(i=>lotes[i]).find(([k])=>limpo(r[k]))
+ const filhos=crias.length?'<details><summary>Crias no cadastro · '+crias.length+'</summary>'+crias.map(j=>btn(esc(rows[j][8])+' · '+esc(rows[j][10]||'Sem data'),'openRow('+j+')')).join('')+'</details>':''
+ let html='<div class="qaInfo">'+fact('Finalidade',p.finalidade||'Não informada')+fact(lote?'Lote · '+lote[1]:'Lote atual',lote?r[lote[0]]:'Não informado')+fact('Local atual',limpo(r[21])||'Não informado')+
+ '<details><summary>Origem · '+esc(origem)+'</summary>'+fact('Origem de compra',limpo(r[46]))+fact('Origem de movimentação',limpo(r[47]))+fact('Lote de entrada',r[44])+fact('Local anterior',r[22])+fact('Aquisição',r[11])+'</details></div>'
+ if(p.grupo==='repro')return html+fichaMatriz(r)+filhos
+ const pesos=typeof historyFor==='function'?historyFor(r,p.eventos.filter(e=>e.z.values)).filter(x=>x.d<=frStamp(localDay())):[]
+ const u=pesos.at(-1),a=pesos.at(-2),mae=r[28]?plan?.ids.get(key(r[28])):undefined
+ let corpo=''
+ if(p.grupo==='cria'){
+  corpo+=mae===undefined?fact('Mãe',r[28]||'Não informada'):btn('Mãe · '+esc(r[28])+' ›','openRow('+mae+')')
+  corpo+=fact('Nascimento',r[10])+fact('Desmama',p.desmama?'Registrada':'Sem registro')
+ }
+ if(p.grupo==='touro')corpo+=fact('Lote de monta',r[60])+fact('Circunferência escrotal',r[54])
+ if(u)corpo+=fact('Peso · '+frDia(u.d),u.conflict?'Conferir pesagem':u.kg+' kg')
+ else corpo+=fact('Último peso',r[51]?r[51]+' kg':'Sem registro')
+ if(u&&a&&!u.conflict&&!a.conflict){
+  const dias=(u.d-a.d)/864e5
+  corpo+=fact('Anterior · '+frDia(a.d),a.kg+' kg')+fact('Ganho médio · '+dias+' dias',((u.kg-a.kg)/dias).toFixed(2).replace('.',',')+' kg/dia')
+ }
+ if(p.grupo==='geral')corpo+=fact('Nascimento',r[10])+fact('Mãe',r[28])
+ if(pesos.length)corpo+='<details><summary>Histórico de pesagens</summary>'+pesos.slice().reverse().map(x=>fact(frDia(x.d),x.conflict?'Conferir':x.kg+' kg')).join('')+'</details>'
+ const anterior=p.femea&&p.finalidade==='Engorda'?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
+ return html+'<section class="fr qa-'+p.grupo+'"><small class="gold">CONSULTA INDIVIDUAL</small><div class="frState">'+esc(p.titulo)+'</div>'+corpo+'</section>'+anterior
 }
 
 </script><script>function weightNumber(n){

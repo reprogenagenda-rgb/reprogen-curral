@@ -23,6 +23,12 @@ Decidido em 25/12/2026. O código é escrito em partes, por assunto, e vai para 
 
 **Próxima etapa, depois da 1.31 e da 1.26:** dividir `dist/nuvem.js` por assunto com o resultado montado idêntico, e deixar as regras da reprodução em um lugar só para Curral, Central e WhatsApp.
 
+## Versão 1.32 · Consulta reprodutiva (candidata)
+
+Consulta automática por brinco ou chip, sem fotos ou seleção manual. Abaixo de 365 dias sem desmama, prioriza crescimento na ausência de eventos reprodutivos. Fêmeas seguem reprodução, salvo engorda explícita. Machos seguem engorda, salvo reprodução ou reprodutor. A finalidade não altera o cadastro nem registra uma saída. Ver consulta.js.
+
+Ficha individual de leitura com IA, touro, DG, previsão e histórico. Atualize o rebanho para receber os avisos de duplicidade. Ver PADRAO.md.
+
 ## Versão 1.31 · Bastão em qualquer formato e balança ligada direto
 
 O bastão entra pelo Bluetooth como um teclado (modo HID). O Curral junta as teclas rápidas e transforma a leitura em um chip só.
