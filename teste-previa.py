@@ -1,3 +1,16 @@
+iniciar_iatf = '''() => {
+function quickStart(){
+ if(!sessions[0]||sessions[0].end){
+ const now=new Date()
+ const s={envio:crypto.randomUUID(),date:now.toLocaleDateString('sv-SE'),start:now.toLocaleTimeString('pt-BR'),farm:rows[0][0],team:'Teste',ops:['IATF'],filters:{},expected:rows.length,records:[]}
+ if(!put([s,...sessions]))return
+ }
+ if(!sessions[0].guia)setGuide({modo:'usual'})
+ work()
+ if(sessions[0].ops.includes('IATF'))openRow(lookup.A001)
+}
+quickStart()
+}'''
 import threading,http.server,shutil
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
@@ -48,7 +61,7 @@ with sync_playwright() as pw:
  q.close()
  print('OK · nascimento rápido offline, brinco repetido, recarga e intervalo entre partos')
  p.evaluate("rows[0][65]='Positivo';rows[0][67]='12/01/2026'")
- p.get_by_text('Testar IATF').click()
+ p.evaluate(iniciar_iatf)
  assert 'Positivo' not in p.locator('#result').text_content()
  for q in ['Powerball','IFG12770']:
   p.locator('#v0').fill(q)
@@ -57,7 +70,7 @@ with sync_playwright() as pw:
  assert p.locator('#savedBullCount').inner_text()=='2'
  c.set_offline(True)
  p.reload()
- p.get_by_text('Testar IATF').click()
+ p.evaluate(iniciar_iatf)
  p.get_by_text('Pré-cadastrados (2)').click()
  p.get_by_text('É este touro').first.click()
  assert p.locator('#v0Code').input_value()=='011AN02233'
@@ -84,7 +97,8 @@ with sync_playwright() as pw:
  print('OK · pré-cadastro de dois touros, offline, nome pendente, reabertura, correção online e Excel')
  c.set_offline(True)
  p.reload()
- p.get_by_text('Iniciar ciclo · D0').click()
+ p.get_by_text('Iniciar manejo',exact=True).click()
+ p.click('#c0')
  assert not p.locator('#f65').count()
  p.locator('#c2').click()
  p.locator('#f65').select_option(index=1)
@@ -136,6 +150,7 @@ with sync_playwright() as pw:
  p.locator('.brBack').click()
  p.get_by_text('Encerrar sessão',exact=True).click()
  p.reload()
+ p.get_by_text('Iniciar manejo',exact=True).click()
  p.get_by_text('DG + Ressincronização',exact=True).click()
  p.locator('#team').fill('Teste')
  p.locator('#start').click()
@@ -172,3 +187,4 @@ with sync_playwright() as pw:
  assert not errors,errors
  print('OK · confirmação, só DG, novo D0 e exportação individual offline')
  b.close()
+

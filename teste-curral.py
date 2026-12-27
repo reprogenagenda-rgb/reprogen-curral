@@ -12,37 +12,37 @@ const sending=false,activeBase=''
 function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
-function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.35</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
- btn('DG + Ressincronização','setup();if(page===&quot;setup&quot;)dgCombo()')+btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
- '<p id="ready" role="status">Preparando uso offline…</p></div>'
-}
-function quickStart(){
- if(!sessions[0]||sessions[0].end){
- const now=new Date()
- const s={envio:crypto.randomUUID(),date:now.toLocaleDateString('sv-SE'),start:now.toLocaleTimeString('pt-BR'),farm:rows[0][0],team:'Teste',ops:['IATF'],filters:{},expected:rows.length,records:[]}
- if(!put([s,...sessions]))return
- }
- if(!sessions[0].guia)setGuide({modo:'usual'})
- work()
- if(sessions[0].ops.includes('IATF'))openRow(lookup.A001)
-}
+let offlineState='Verificando uso offline…'
 function readyStatus(){
- if($('ready'))$('ready').textContent=(navigator.serviceWorker?.controller?'Pronto para uso offline':'Preparando uso offline…')+' · '+(navigator.onLine?'Com internet':'Sem internet')
+ const el=$('ready')
+ if(el)el.textContent=offlineState
 }
 const originalHome=home
 home=function(){originalHome();readyStatus()}
 home()
-if(navigator.serviceWorker){
- navigator.serviceWorker.addEventListener('controllerchange',readyStatus)
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(readyStatus).catch(()=>{if($('ready'))$('ready').textContent='Não foi possível preparar o uso offline.'})
+async function prepareOffline(){
+ try{
+  if(!navigator.serviceWorker)throw new Error('Sem suporte a service worker')
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(()=>fail(new Error('Tempo de instalação excedido')),12000))])
+  if(!reg.active || !navigator.serviceWorker.controller)throw new Error('Sem controle local')
+  offlineState='Pronto para uso offline'
+ }catch(e){
+  console.warn('Prévia offline',e.name,e.message)
+  offlineState='Uso offline indisponível. Mantenha a conexão.'
+ }
+ readyStatus()
 }
-addEventListener('online',readyStatus)
-addEventListener('offline',readyStatus)
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(navigator.serviceWorker.controller){offlineState='Pronto para uso offline';readyStatus()}})
+prepareOffline()
 """
 html=(p/'index.html').read_text().split('<script src="config.js">')[0]
 html=html.replace('rp-modelo-sessoes-1','rp-teste116-sessoes').replace('rp-cp-20261218-local','rp-teste116-legacy').replace("btn('Conta','account()')","'<span class=\"pill\">Teste</span>'").replace('A sessão vai à Central após o encerramento e a sincronização.','Teste local. Sem envio à Central.')
 html=html.replace('REPROGEN Curral','Curral · Teste').replace('Neste aparelho · ','Apenas teste · ')
+html=html.replace("show('home',toolsBar()+","show('home',").replace('<h2>O que você vai fazer?</h2>','')
+html=html.replace("+' registrados':'Escolha o grupo e as atividades do dia.'", "+' registrados':''").replace('<p>Veja a ficha completa e edite o cadastro.</p>','')
+html=html.replace('Teste local. Sem envio à Central.', 'Teste local · Sem envio à Central<div id="ready" role="status"></div>').replace('Registrado no aparelho. Confira a sincronização em Sessões e pendências.', 'Salvo neste navegador de teste. Sem envio à Central.')
+html=html.replace("</style>", "</style>"+'<style>\n#app:has(>.hero){padding-block:12px 16px}\n#app>.hero{padding:14px 16px;margin:0 0 12px}\n#app>.hero h1{font-size:24px;margin:4px 0}\n#app>.hero .nums{margin-top:14px;gap:18px}\n#app>.hero .nums b{font-size:21px}\n#app>.hero .nums span{font-size:14px}\n#app>.hero>svg{width:43%}\n#app:has(>.hero) .cards{gap:9px;margin:0}\n#app:has(>.hero) .card{min-height:66px;padding:10px 14px;gap:12px}\n#app:has(>.hero) .card b{font-size:18px}\n#app:has(>.hero) .card p:empty{display:none}\n#app:has(>.hero) .symbol{height:40px;width:40px;border-radius:12px}\n#app:has(>.hero)>.panel{padding:0 14px;margin:9px 0}\n#app:has(>.hero) .item{min-height:56px;font-size:16px;margin-bottom:0}\n#app:has(>.hero) .foot{font-size:14px;margin:12px 0 0;line-height:1.5}\n@media(max-width:380px){#app>.hero>svg{width:34%}}\n</style>',1)
 (out/'index.html').write_text(html+'<script>'+js+'</script></html>')
 assert 'supabase.co' not in html+js and 'account()' not in html
 for name in ['icon192.png','icon512.png','catalogo.json']:shutil.copy(p/name,out/name)
@@ -50,11 +50,12 @@ m=json.loads((p/'manifest.webmanifest').read_text())
 m.update(name='REPROGEN Curral · Teste',short_name='Curral Teste',description='Manejo simulado de IATF')
 (out/'manifest.webmanifest').write_text(json.dumps(m))
 (out/'sw.js').write_text("""
-const name='rp-teste-119-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
-self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'})))).then(()=>self.skipWaiting())))
-self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-118-v1').then(()=>self.clients.claim())))
+const name='rp-teste-135-v2', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
+self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(['index.html']).then(()=>Promise.allSettled(files.slice(1).map(f=>c.add(f))))).then(()=>self.skipWaiting())))
+self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-119-v1').then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);u.search=''
+ if(u.origin!==self.location.origin)return
  if(u.href===self.registration.scope)u.pathname+='index.html'
  if(u.href===self.registration.scope+'inicio.html')u.href=self.registration.scope+'index.html'
  if(!files.some(f=>new URL(f,self.registration.scope).href===u.href))return

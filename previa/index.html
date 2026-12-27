@@ -320,6 +320,23 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 /* O lançamento individual tem campos de largura total em celular. */
 @media(max-width:600px){.qeGrid{grid-template-columns:minmax(0,1fr)}}
 .qeGrid label{min-width:0}
+</style><style>
+#app:has(>.hero){padding-block:12px 16px}
+#app>.hero{padding:14px 16px;margin:0 0 12px}
+#app>.hero h1{font-size:24px;margin:4px 0}
+#app>.hero .nums{margin-top:14px;gap:18px}
+#app>.hero .nums b{font-size:21px}
+#app>.hero .nums span{font-size:14px}
+#app>.hero>svg{width:43%}
+#app:has(>.hero) .cards{gap:9px;margin:0}
+#app:has(>.hero) .card{min-height:66px;padding:10px 14px;gap:12px}
+#app:has(>.hero) .card b{font-size:18px}
+#app:has(>.hero) .card p:empty{display:none}
+#app:has(>.hero) .symbol{height:40px;width:40px;border-radius:12px}
+#app:has(>.hero)>.panel{padding:0 14px;margin:9px 0}
+#app:has(>.hero) .item{min-height:56px;font-size:16px;margin-bottom:0}
+#app:has(>.hero) .foot{font-size:14px;margin:12px 0 0;line-height:1.5}
+@media(max-width:380px){#app>.hero>svg{width:34%}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -358,13 +375,13 @@ function scene(){return '<svg viewBox="0 0 360 168" aria-hidden="true"><defs><li
 function home(){
  if(!leave())return;
  var s=sessions[0],ongoing=s&&!s.end;
- show('home',toolsBar()+'<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.filter(alive).length],['Fêmeas',counts[1]['FÊMEA']||0],['Machos',counts[1].MACHO||0]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><div id="consultaAviso">'+(window.consultationNotice?.()||'')+'</div><h2>O que você vai fazer?</h2><div class="cards">'+
- btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s)+' de '+shortDay(s.date))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
- btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha completa e edite o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
+ show('home','<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.filter(alive).length],['Fêmeas',counts[1]['FÊMEA']||0],['Machos',counts[1].MACHO||0]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><div id="consultaAviso">'+(window.consultationNotice?.()||'')+'</div><div class="cards">'+
+ btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s)+' de '+shortDay(s.date))+' · '+s.records.length+' registrados':'')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
+ btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b></div>'+icon('go'),'readOnly()','card read')+'</div>'+
  (ongoing?'':'<button class="item gold" id="quickOpen" onclick="quickMenu()">Lançamentos rápidos'+icon('go')+'</button>')+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
- (true?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div><div class="foot">Teste local. Sem envio à Central.</div>')
+ (true?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div><div class="foot">Teste local · Sem envio à Central<div id="ready" role="status"></div></div>')
  if(typeof sendPending==='function')sendPending()
 }
 // Atalhos do Curral. A ficha de nascimento só cria a sessão ao salvar.
@@ -2578,7 +2595,7 @@ function quickEventSave(){
  $('qeSave').disabled=true
  if(!put([s,...sessions])){$('qeSave').disabled=false;return quickWarn('Não foi salvo. Confira o espaço e os registros em aberto.')}
  dirty=false;quickDraft=null;rebuild()
- show('quickDone',pageHeading(kind+' — salvo',r[8])+'<div class="panel"><p>Registrado no aparelho. Confira a sincronização em Sessões e pendências.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
+ show('quickDone',pageHeading(kind+' — salvo',r[8])+'<div class="panel"><p>Salvo neste navegador de teste. Sem envio à Central.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
  btn('Novo lançamento','quickMenu()','primary')+btn('Conferir sessão','summary(0)','item')+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()
 }
@@ -2838,31 +2855,27 @@ const sending=false,activeBase=''
 function inFarm(){return true}
 function allSessions(){return JSON.parse(localStorage.getItem(storeKey)||'[]')}
 function sendPending(){}
-function toolsBar(){
- return '<div class="panel"><small class="gold">CURRAL · TESTE 1.35</small><p>Animais fictícios · dados salvos neste aparelho</p>'+
- btn('DG + Ressincronização','setup();if(page===&quot;setup&quot;)dgCombo()')+btn('Iniciar ciclo · D0','setup();if(page===&quot;setup&quot;)toggle(0)','primary')+btn('Testar IATF com A001','quickStart()')+
- '<p id="ready" role="status">Preparando uso offline…</p></div>'
-}
-function quickStart(){
- if(!sessions[0]||sessions[0].end){
- const now=new Date()
- const s={envio:crypto.randomUUID(),date:now.toLocaleDateString('sv-SE'),start:now.toLocaleTimeString('pt-BR'),farm:rows[0][0],team:'Teste',ops:['IATF'],filters:{},expected:rows.length,records:[]}
- if(!put([s,...sessions]))return
- }
- if(!sessions[0].guia)setGuide({modo:'usual'})
- work()
- if(sessions[0].ops.includes('IATF'))openRow(lookup.A001)
-}
+let offlineState='Verificando uso offline…'
 function readyStatus(){
- if($('ready'))$('ready').textContent=(navigator.serviceWorker?.controller?'Pronto para uso offline':'Preparando uso offline…')+' · '+(navigator.onLine?'Com internet':'Sem internet')
+ const el=$('ready')
+ if(el)el.textContent=offlineState
 }
 const originalHome=home
 home=function(){originalHome();readyStatus()}
 home()
-if(navigator.serviceWorker){
- navigator.serviceWorker.addEventListener('controllerchange',readyStatus)
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(readyStatus).catch(()=>{if($('ready'))$('ready').textContent='Não foi possível preparar o uso offline.'})
+async function prepareOffline(){
+ try{
+  if(!navigator.serviceWorker)throw new Error('Sem suporte a service worker')
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(()=>fail(new Error('Tempo de instalação excedido')),12000))])
+  if(!reg.active || !navigator.serviceWorker.controller)throw new Error('Sem controle local')
+  offlineState='Pronto para uso offline'
+ }catch(e){
+  console.warn('Prévia offline',e.name,e.message)
+  offlineState='Uso offline indisponível. Mantenha a conexão.'
+ }
+ readyStatus()
 }
-addEventListener('online',readyStatus)
-addEventListener('offline',readyStatus)
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',()=>{if(navigator.serviceWorker.controller){offlineState='Pronto para uso offline';readyStatus()}})
+prepareOffline()
 </script></html>

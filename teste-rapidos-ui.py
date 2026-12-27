@@ -13,7 +13,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:'+str(server.server_port)+'/'
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
-    for width,height in [(360,800),(800,1000)]:
+    for width,height in [(360,620),(360,800),(800,1000)]:
         c=browser.new_context(viewport={'width':width,'height':height},has_touch=True,is_mobile=True)
         p=c.new_page()
         p.set_default_timeout(6000)
@@ -22,6 +22,14 @@ with sync_playwright() as pw:
         p.on('dialog',lambda d:d.accept())
         p.goto(url)
         p.get_by_text('Pronto para uso offline').wait_for()
+        assert [x.strip() for x in p.locator('#app button').all_inner_texts()] == ['Iniciar manejo','Consultar animal','Lançamentos rápidos','Sessões e pendências']
+        assert p.locator('#app button').last.evaluate('(b)=>b.getBoundingClientRect().bottom<=innerHeight')
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        for label in ['Consultar animal','Sessões e pendências','Iniciar manejo']:
+            p.get_by_role('button',name=label).click()
+            assert p.locator('#quickOpen').count()==0
+            p.reload()
+            p.locator('#quickOpen').wait_for()
         c.set_offline(True)
         p.reload()
         p.locator('#quickOpen').click()
@@ -56,3 +64,4 @@ with sync_playwright() as pw:
         print(f'OK · {width}px, nove rotas, reabertura offline e saída do rebanho')
         c.close()
     browser.close()
+
