@@ -245,3 +245,7 @@ npx --yes @tauri-apps/cli@2 build --bundles nsis
 ```
 
 O instalador de teste é gerado em src-tauri/target/release/bundle/nsis. Não há assinatura digital configurada. Use dados fictícios para homologar instalação, consulta sem rede, troca de conta, impressão e remoção. O empacotamento copia apenas arquivos estáticos de uma lista explícita. Nunca coloque dados da fazenda em desktop-dist.
+
+## Versão 1.33 · Curral · Nascimento rápido
+
+Lançamentos rápidos abre o parto individual sem sessão em andamento. O registro cria uma sessão encerrada no aparelho e usa a fila existente. O peso pode ficar sem valor. Teste offline em teste-previa.py. Central e Windows mantêm suas versões. Sem validação em aparelhos físicos ou servidor real.
