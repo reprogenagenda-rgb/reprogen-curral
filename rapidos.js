@@ -1,0 +1,134 @@
+// Lançamento individual: sem setup(), sem estado do brete e sem sessão aberta até confirmar.
+// Mantém o mesmo contrato de sessão/registro, as permissões e a fila da 1.34.
+var quickDraft=null
+const quickTypes=['Pesagem','Desmama','Vacina','Vermífugo','Aborto','Venda','Morte','ECC']
+function quickScope(){
+ return {slot:storeKey,base:typeof activeBase==='undefined'?'':activeBase,farm:rows[0]?.[0]||''}
+}
+function quickStored(){try{return JSON.stringify(typeof allSessions==='function'?allSessions():sessions)}catch{return null}}
+function quickLocalOk(stored){
+ if(stored===null)return false
+ try{const local=JSON.parse(stored);return JSON.stringify(typeof inFarm==='function'?local.filter(inFarm):local)===JSON.stringify(sessions)}catch{return false}
+}
+function quickScopeOk(){
+ const q=quickDraft,n=quickScope()
+ return !!q&&q.slot===n.slot&&q.base===n.base&&q.farm===n.farm&&q.stored===quickStored()&&quickLocalOk(q.stored)
+}
+function quickEvent(i){
+ const kind=op[i]
+ if(!quickTypes.includes(kind)||!quickAllowed()||!leave())return
+ const stored=quickStored()
+ if(!quickLocalOk(stored)){alert('A cópia local mudou. Reabra a fazenda antes de continuar, sem apagar registros.');return}
+ quickDraft={...quickScope(),stored,kind,animal:null,chipConflict:false}
+ show('quickEvent',pageHeading(kind,quickDraft.farm+' · Lançamento individual')+
+  btn('Voltar aos lançamentos rápidos','quickMenu()','back')+
+  '<label class="sp">Animal · brinco ou chip<input id="qeAnimal" autocomplete="off" autocapitalize="characters" placeholder="Digite ou leia o chip" oninput="quickEventMatches()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();quickEventFind()}"></label>'+
+  '<div id="qeMatches"></div><div id="qeWarn" role="alert" class="gold"></div><div id="qeForm"></div>')
+ $('qeAnimal').focus()
+}
+function quickWarn(t){const e=$('qeWarn');if(e)e.textContent=t}
+function quickEventJ(q){return find(readChip(q)||q)}
+function quickEventMatches(){
+ if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
+ const q=key($('qeAnimal').value);quickWarn('')
+ const found=quickEventJ(q)
+ const matches=q?found!==undefined?[found]:rows.map((r,j)=>[r,j]).filter(([r])=>key(r[8]).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
+ $('qeMatches').innerHTML=matches.map(j=>{
+  const r=rows[j],g=goneOf(r)
+  return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
+ }).join('')||(q?'<p>Não encontrei o animal. Confira a identificação.</p>':'')
+}
+function quickEventFind(){
+ if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
+ const j=quickEventJ($('qeAnimal').value)
+ if(j===undefined){quickEventMatches();return}
+ quickEventChoose(j)
+}
+function quickEventInput(k,n){
+ const id='qeV'+n,opts=k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
+ const label=k==='Fase estimada'?'Fase estimada da gestação':k
+ return '<label>'+esc(label)+(opts?
+ '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):x,'')).join('')+'</select>':
+ '<input id="'+id+'" '+(k==='Peso (kg)'?'inputmode="decimal" data-quick-kg maxlength="12"':'maxlength="120"')+' autocomplete="off">')+'</label>'
+}
+function quickEventChoose(j){
+ if(page!=='quickEvent'||!quickAllowed()||!quickScopeOk()||quickDraft.animal)return
+ const r=rows[j];if(!r||r[0]!==quickDraft.farm)return quickWarn('Confira a fazenda e o animal.')
+ const g=goneOf(r)
+ if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
+ quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
+ $('qeAnimal').value=r[8];$('qeAnimal').disabled=true;quickWarn('')
+ $('qeMatches').innerHTML='<div class="panel">'+fact('Brinco',r[8])+fact('Chip',r[4])+fact('Sexo',r[1])+fact('Raça',r[14])+fact('Lote',reproductiveLot(r)||r[59]||r[21])+
+ btn('Trocar animal','quickEvent('+op.indexOf(quickDraft.kind)+')','item gold')+'</div>'
+ const k=quickDraft.kind,exit=k==='Morte'||k==='Venda'
+ $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
+ '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
+ '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
+ (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
+ (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
+ '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
+ $('qeForm').oninput=()=>{dirty=true}
+ $('qeForm').onchange=()=>{dirty=true}
+}
+function quickEventChip(code,restore){
+ if(page!=='quickEvent'||!quickDraft||!$('qeAnimal'))return false
+ restore()
+ if(!quickDraft.animal){$('qeAnimal').value=code;quickEventFind();return true}
+ const same=quickDraft.animal.chip===code
+ quickDraft.chipConflict=!same
+ $('qeChipAlert').innerHTML=same?'':'Foi lido outro chip. Confira o animal antes de salvar. '+btn('Manter animal selecionado','quickKeepAnimal()','sp')
+ return true
+}
+function quickKeepAnimal(){
+ if(page!=='quickEvent'||!quickDraft?.animal||!quickScopeOk())return
+ if(confirm('Manter o animal '+quickDraft.animal.id+' mesmo com a leitura de outro chip?')){
+  quickDraft.chipConflict=false;$('qeChipAlert').innerHTML=''
+ }
+}
+// Os pesos suspeitos usam o mesmo critério do manejo, sem tocar em ask/active.
+function quickWeightWarning(r,date,n){
+ if(n<15||n>1300)return true
+ if(typeof dayStamp!=='function'||typeof historyFor!=='function')return false
+ const events=cycles().filter(s=>s.farm===r[0]&&s.end).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||chipKey(z.rfid)===chipKey(r[4]))).map(z=>({s,z})))
+ return !!oddForAnimalAt(n,r,date,()=>historyFor(r,events))
+}
+function quickEventSave(){
+ if(page!=='quickEvent'||!quickDraft?.animal||$('qeSave')?.disabled)return
+ if(!quickAllowed()||!quickScopeOk())return quickWarn('Os dados mudaram neste aparelho. Volte ao início e abra novamente a fazenda, sem apagar registros.')
+ if(quickDraft.chipConflict)return quickWarn('Confirme a identificação antes de salvar.')
+ const q=quickDraft,kind=q.kind,j=find(q.animal.id),r=rows[j],date=$('qeDate').value
+ if(!r||r[0]!==q.farm||key(r[8])!==key(q.animal.id)||chipKey(r[4])!==q.animal.chip||!alive(r))return quickWarn('Confira a identificação e a situação do animal.')
+ if(frStamp(date)==null||date>localDay())return quickWarn('Confira a data da ocorrência.')
+ const values={},issues=[]
+ for(const [i,k] of fields[op.indexOf(kind)].entries()){
+  const v=String($('qeV'+i).value||'').trim()
+  if(lists[k]&&v&&!lists[k].includes(v))return quickWarn('Confira '+k+'.')
+  if(k==='ECC'&&v&&(![...eccMain,...eccRest].includes(v)))return quickWarn('Confira o ECC.')
+  if(k==='Peso (kg)'&&v){
+   if(!/^\d{1,5}([.,]\d{1,3})?$/.test(v)||+v.replace(',','.')<=0)return quickWarn('Confira o peso. Não use número de chip no peso.')
+   if(quickWeightWarning(r,date,+v.replace(',','.')))issues.push('Conferir Peso (kg)')
+  }
+  if(!v&&k!=='Comprador'&&!(kind==='Venda'&&k==='Peso (kg)'))issues.push(k)
+  values[k]=v
+ }
+ values.Observação=$('qeNote').value.trim();values.Porteira=''
+ if(kind==='Pesagem'||kind==='Desmama')values.Venda='NÃO'
+ if(kind==='Venda'){
+  values['Preço']=$('salePrice').value.trim()
+  const u=$('saleUnit').value,y=$('saleYield').value.trim()
+  if(values['Preço']&&(!brNum(values['Preço'])||!saleUnits.includes(u)||u==='@'&&(!brNum(y)||brNum(y)>100)))return quickWarn('Confira o preço, a unidade e o rendimento.')
+  priceTag(values,{precoPor:u,rendimento:y})
+ }
+ if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
+ const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
+ const exit=kind==='Morte'||kind==='Venda'
+ if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+r[8]+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
+ if(!quickAllowed()||!quickScopeOk())return quickWarn('Os registros mudaram durante a confirmação. Reabra a fazenda.')
+ const now=new Date().toISOString(),s={envio:crypto.randomUUID(),base:q.base,start:now,end:now,date,team:$('qeTeam').value.trim()||'Não informado',farm:q.farm,ops:[kind],filters:{},expected:1,records:[{id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],categoria:isMale(r)?'':r[13],sexo:r[1],matrizRaca:r[14],values,issues,time:now}]}
+ $('qeSave').disabled=true
+ if(!put([s,...sessions])){$('qeSave').disabled=false;return quickWarn('Não foi salvo. Confira o espaço e os registros em aberto.')}
+ dirty=false;quickDraft=null;rebuild()
+ show('quickDone',pageHeading(kind+' — salvo',r[8])+'<div class="panel"><p>Registrado no aparelho. Confira a sincronização em Sessões e pendências.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
+ btn('Novo lançamento','quickMenu()','primary')+btn('Conferir sessão','summary(0)','item')+btn('Sessões e pendências','historyPage()','item'))
+ if(typeof sendPending==='function')sendPending()
+}

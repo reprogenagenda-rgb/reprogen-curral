@@ -48,12 +48,13 @@ function quickAllowed(){
 }
 function quickMenu(){
  if(!quickAllowed())return home()
+ if(!leave())return
  const ids=[4,6,10,11,9,14,13,5]
  show('quick',pageHeading('Lançamentos rápidos',rows[0][0])+
  '<input type="search" placeholder="Buscar atividade" aria-label="Buscar atividade" oninput="quickFilter(this.value)">'+
  '<div id="quickList" class="sp"><button class="primary" id="quickBirth" data-alias="parto cria bezerro" onclick="quickBirth()">Nascimento</button><div class="grid sp">'+
- ids.map(i=>btn(esc(op[i]),'setup();if(page===&quot;setup&quot;)toggle('+i+')')).join('')+
- '</div></div><p>O nascimento é individual. As outras atividades abrem o manejo já selecionado.</p>')
+ ids.map(i=>btn(esc(op[i]),'quickEvent('+i+')')).join('')+
+ '</div></div><p>Escolha uma atividade para registrar um animal por vez.</p>')
 }
 function quickFilter(q){
  const plain=t=>key(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'')

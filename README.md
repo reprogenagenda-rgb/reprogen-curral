@@ -259,3 +259,8 @@ Lançamentos rápidos abre o parto individual sem sessão em andamento. O regist
 - A Central Web e o Windows permanecem na 1.31. A correção usa as permissões atuais e dispensa migração e novo APK.
 
 A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. Os cenários usam rebanho e respostas da nuvem fictícios.
+
+## Versão 1.35 · Curral · Lançamentos individuais (candidata)
+- Morte, venda, pesagem, desmama, vacina, vermífugo, aborto e ECC abrem ficha individual, não o início do manejo coletivo. Nascimento conserva a ficha própria.
+- Identificação e confirmação explícitas; cada registro gera uma sessão já encerrada com um animal e usa a fila da 1.34. Cancelar não cria sessão. Animais que já saíram exigem conferência no histórico antes de novo lançamento rápido.
+- A prévia usa exclusivamente dados fictícios, sem conexão ao servidor. A candidata requer homologação móvel, offline e de regressão antes de publicação. Sem alterações no contrato de nuvem, Central ou APK.
