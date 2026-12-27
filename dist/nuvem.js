@@ -2,6 +2,7 @@
 const nativeCentral=!!window.__TAURI__?.core?.invoke
 let central=nativeCentral||location.hash==='#central'||location.hash!=='#curral'&&/\/central(?:\.html)?\/?$/.test(location.pathname), authKey='rp.auth.1', endpoint='/rest/v1/rp_curral_pacotes'
 let profile=JSON.parse(localStorage.getItem(authKey)||'null'),activeBase='',sending=false,packages=[],installEvent
+let activeHerd=null, checkingHerdOwner=null
 const userId=()=>profile?.user.id
 const fieldHome=home
 let alternate=nativeCentral?'':central?'<a href="./index.html">Abrir Curral</a>':'<a href="./central.html">Abrir Central</a>'
@@ -19,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.33', windowsBuild=0
-const curralVersion='1.33',centralVersion='1.31',windowsVersion='1.31'
+const appVersion='1.34', windowsBuild=0
+const curralVersion='1.34',centralVersion='1.31',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -97,6 +98,16 @@ async function checkApp(){
  }catch{updateFailed=true;updateText('Não foi possível verificar. Confira a conexão e tente novamente.')}
  finally{checking=false}
 }
+const refusalReasons=new Map([
+ [400,'A nuvem recusou os dados deste manejo (HTTP 400).'],
+ [403,'Esta conta não tem permissão para enviar este manejo (HTTP 403).'],
+ [413,'O manejo excede o tamanho permitido para o envio (HTTP 413).'],
+ [422,'A nuvem não aceitou o conteúdo deste manejo (HTTP 422).']
+])
+function refusalKey(s){return storeKey+'.recusa.'+s.envio}
+function refusalReason(s){
+ return s.envio?refusalReasons.get(Number(localStorage.getItem(refusalKey(s))))||'':''
+}
 async function appUpdateAction(){
  if(!available)return checkApp()
  if(typeof document!=='undefined'&&document.querySelector?.('#access')&&($('email')?.value||$('pass')?.value)){
@@ -105,7 +116,7 @@ async function appUpdateAction(){
  if(central&&profile&&typeof deskPage!=='undefined'&&deskPage==='import'){
   updateText('Conclua a importação e volte à visão geral para atualizar.');return
  }
- if(sending||dirty||profile&&(allSessions().some(s=>!s.end)||queue().length)){
+ if(sending||dirty||profile&&(allSessions().some(s=>!s.end)||queue().some(s=>!refusalReason(s)))){
   updateText('Conclua e sincronize os manejos no Curral antes de atualizar.')
   return
  }
@@ -190,32 +201,68 @@ async function cloud(query='',body,target=endpoint){
  const a=await currentSession()
  const r=await request(target+query,body,a.access_token)
  if(userId()!==a.user.id)throw Error()
- if(body&&r.status===409&&(await cloud('?select=envio&envio=eq.'+body.envio)).length)return
- if(!r.ok)throw Error()
+ if(body&&r.status===409){
+  // Só confirme o envio repetido se a leitura confirmar sua existência.
+  try{if((await cloud('?select=envio&envio=eq.'+body.envio)).length)return}catch{}
+ }
+ if(!r.ok)throw Object.assign(new Error('Falha na nuvem (HTTP '+r.status+').'),{status:r.status})
  if(!body)return r.json()
 }
 // Sessão aberta e encerrada sem nenhum animal fica só no aparelho. Mudança de cadastro e pedido de edição também contam como conteúdo.
 function hasContent(s){return !!(s.records?.length||s.ident?.length||s.pedidos?.length)}
 function queue(){return allSessions().filter(s=>s.end&&hasContent(s)&&!localStorage.getItem(storeKey+s.envio))}
-function toolsBar(){return updatePanel()+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+(navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
+function queueStatus(failed=false){
+ const pending=queue()
+ const refused=pending.filter(s=>refusalReason(s)).length
+ const status=failed?'Falha no envio':navigator.onLine?'Online':'Sem rede'
+ const refusals=refused?' · '+refused+' '+(refused===1?'recusado':'recusados')+' pela nuvem':''
+ return status+refusals+' · '+(pending.length-refused)+' a enviar'
+}
+function refusedHistory(){
+ const items=queue().flatMap(s=>{
+  const reason=refusalReason(s)
+  return reason?[fact([operationName(s),s.farm,s.date?.split('-').reverse().join('/')].filter(Boolean).join(' · '),reason)]:[]
+ })
+ return items.length?'<section class="panel"><h2>Recusados pela nuvem</h2>'+items.join('')+'</section>':''
+}
+function toolsBar(){return updatePanel()+btn('<span>'+icon('farm')+'Minhas fazendas</span>'+icon('go'),'chooseFarm()','item')+'<div class="sync"><span id="status">'+queueStatus()+'</span>'+btn('Sincronizar','sendPending()')+alternate+'</div>'}
 async function sendPending(){
  if(!profile||central||sending)return
+ const owner=userId(),slot=storeKey
+ const sameAccount=()=>owner===userId()&&slot===storeKey
  sending=true
  let failed=false
- // Pacote de cadastro é lacrado antes do envio. O que vier depois entra em outro.
- const kept=allSessions()
- if(kept.some(s=>isRegistry(s)&&!s.lacre)){
- kept.forEach(s=>{if(isRegistry(s))s.lacre=true})
- try{localStorage.setItem(storeKey,JSON.stringify(kept));sessions=kept.filter(inFarm)}catch{sending=false;return}
+ try{
+  // Pacote de cadastro é lacrado antes do envio. O que vier depois entra em outro.
+  const kept=allSessions()
+  if(kept.some(s=>isRegistry(s)&&!s.lacre)){
+   kept.forEach(s=>{if(isRegistry(s))s.lacre=true})
+   localStorage.setItem(slot,JSON.stringify(kept))
+   sessions=kept.filter(inFarm)
+  }
+  for(const s of queue()){
+   if(!sameAccount()||central)break
+   if(s.holdBull&&s.records.some(needsBull))continue
+   try{
+    await cloud('',{envio:s.envio,tipo:'sessao',fazenda:s.farm,dados:s})
+   }catch(error){
+    if(!sameAccount())break
+    if(!refusalReasons.has(error?.status)){failed=true;break}
+    localStorage.setItem(refusalKey(s),String(error.status))
+    continue
+   }
+   if(!sameAccount())break
+   localStorage.setItem(slot+s.envio,'1')
+   if(refusalReason(s))localStorage.removeItem(refusalKey(s))
+  }
+ }catch{failed=true}
+ finally{sending=false}
+ if(sameAccount()&&!central){
+  if($('status'))$('status').textContent=queueStatus(failed)
+  if($('refusedHistory'))$('refusedHistory').innerHTML=refusedHistory()
  }
- for(const s of queue()){
- if(s.holdBull&&s.records.some(needsBull))continue
- try{await cloud('',{envio:s.envio,tipo:'sessao',fazenda:s.farm,dados:s});localStorage.setItem(storeKey+s.envio,'1')}catch{failed=true;break}
- }
- sending=false
- if($('status'))$('status').textContent=(failed?'Falha no envio':navigator.onLine?'Online':'Sem rede')+' · '+queue().length+' a enviar'
 }
-addEventListener('online',()=>sendPending())
+addEventListener('online',()=>{refreshHerdOwner();sendPending()})
 function account(){
  show('account',pageHeading('Minha conta',profile.user.email)+'<section class="panel">'+(central?updatePanel()+'<div class="sync">'+alternate+'</div>':toolsBar()+'<div class="notice" id="cloudMessage"></div>'+btn('Instalar Curral','install()'))+'<p>Os dados locais ficam neste dispositivo. Só limpe o armazenamento após conferir os envios na Central.</p>'+btn('Sair da conta','logout()')+'</section>')
 }
@@ -418,14 +465,42 @@ async function prepareCycles(packet,farm,owner){
  packet.historyStamp=online&&extra.online?new Date().toISOString():null
 }
 
+function somenteConsulta(){
+ const conta=userId(),titular=activeHerd?.titular
+ return Boolean(conta&&titular&&titular!==conta)
+}
+function consultationNotice(){
+ return somenteConsulta()?'<p class="panel gold" role="status">Esta conta só consulta esta fazenda. O que for lançado fica guardado neste aparelho e não chega à nuvem.</p>':''
+}
+async function readHerdFields(envio,fields){
+ // A rota da função curral-api aceita apenas a seleção original. A leitura REST já usada pelo app passa pelas mesmas permissões do usuário.
+ if(new URL(RP.url).hostname!=='wvllsdbpujfzpnwincot.supabase.co')throw Error('Origem do rebanho indisponível')
+ const [packet]=await teamCloud('rp_curral_pacotes?tipo=eq.rebanho&select='+fields+'&envio=eq.'+encodeURIComponent(envio))
+ return packet
+}
+async function refreshHerdOwner(){
+ const herd=activeHerd,owner=userId()
+ if(central||!navigator.onLine||!owner||!herd?.envio||herd.titular||checkingHerdOwner===herd)return
+ checkingHerdOwner=herd
+ try{
+  const data=await readHerdFields(herd.envio,'titular')
+  if(herd!==activeHerd||owner!==userId()||central||!data?.titular)return
+  herd.titular=data.titular
+  if($('consultaAviso'))$('consultaAviso').innerHTML=consultationNotice()
+  await herdCache(herd,herd.dados[1][0][0])
+ }catch{}
+ finally{if(checkingHerdOwner===herd)checkingHerdOwner=null}
+}
 function activate(packet){
  validateHerd(packet.dados)
+ activeHerd=packet
  filters={};selection=[];matches=[];active=null;draft={};dirty=false
  farmHistory=packet.envio?(packet.history||[]).filter(t=>t.farm===packet.dados[1][0][0]):[]
  historyStatus=!packet.envio?'':packet.historyStamp?'Histórico baixado em '+new Date(packet.historyStamp).toLocaleString('pt-BR'):'Histórico parcial. Abra a fazenda com internet para atualizar.'
  activeBase=packet.envio;baseRows=rows=packet.dados[1]
  sessions=allSessions().filter(inFarm)
  rebuild()
+ refreshHerdOwner()
 }
 // WhatsApp · quem pode lançar, em qual fazenda e o quê. O servidor confere este cadastro a cada mensagem.
 const teamKinds=[['Parto','Parto'],['Morte','Morte'],['Venda','Venda'],['Aborto','Aborto'],['Pesagem','Peso']]
@@ -840,7 +915,9 @@ async function selectHerd(i){
  try{p=await herdCache(null,h.fazenda)}catch{p=null}
  if(p?.envio!==h.envio){
  root.textContent='Baixando '+h.fazenda+'…'
- ;[p]=await cloud('?tipo=eq.rebanho&select=envio,dados&envio=eq.'+h.envio)
+ try{p=await readHerdFields(h.envio,'envio,titular,dados')}catch{}
+ // Preserve a descarga original se a leitura do titular estiver indisponível.
+ if(p?.envio!==h.envio)[p]=await cloud('?tipo=eq.rebanho&select=envio,dados&envio=eq.'+h.envio)
  }
  if(!p||p.envio!==h.envio||validateHerd(p.dados)!==h.fazenda||p.dados[1].length!==h.animais)throw Error()
  if(userId()!==owner||id!==loadNumber||root!==$('herds'))return

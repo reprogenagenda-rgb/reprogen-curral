@@ -249,3 +249,13 @@ O instalador de teste é gerado em src-tauri/target/release/bundle/nsis. Não h�
 ## Versão 1.33 · Curral · Nascimento rápido
 
 Lançamentos rápidos abre o parto individual sem sessão em andamento. O registro cria uma sessão encerrada no aparelho e usa a fila existente. O peso pode ficar sem valor. Teste offline em teste-previa.py. Central e Windows mantêm suas versões. Sem validação em aparelhos físicos ou servidor real.
+
+## Versão 1.34 · Curral · Fila de envio e conta de consulta
+
+- Se a nuvem recusar um manejo com HTTP 400, 403, 413 ou 422, os seguintes continuam na fila de envio. A recusa e o motivo ficam no aparelho e aparecem em **Sessões e pendências**. A próxima sincronização tenta enviar o manejo novamente.
+- Queda de rede, sessão inválida, limite de requisições e erro do servidor interrompem a tentativa atual. Só a confirmação da nuvem retira um manejo da fila.
+- Ao abrir um rebanho de outro titular, a tela inicial avisa que a conta é de consulta. O registro local continua disponível. Se uma base antiga não tiver o titular, o Curral completa esse dado quando houver internet.
+- Uma recusa registrada não impede a atualização. O Curral ainda protege o manejo aberto, a edição em andamento e os envios que aguardam confirmação.
+- A Central Web e o Windows permanecem na 1.31. A correção usa as permissões atuais e dispensa migração e novo APK.
+
+A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. Os cenários usam rebanho e respostas da nuvem fictícios.
