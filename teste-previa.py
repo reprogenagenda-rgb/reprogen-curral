@@ -11,10 +11,18 @@ function quickStart(){
 }
 quickStart()
 }'''
-import threading,http.server,shutil
+import threading,http.server,shutil,json
 from playwright.sync_api import sync_playwright
 class H(http.server.SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory='previa',**kw)
+ def do_GET(self):
+  # Catálogo sintético exclusivo do teste. Nenhum nome, código de animal real ou cliente.
+  if self.path.split('?')[0]=='/catalogo.json':
+   catalog=[['CATALOGO TESTE','REPRO_TESTE_A','REG-A','COD-A','https://touros.altagenetics.com.br/teste-a','Raça simulada'],['CATALOGO TESTE','REPRO_TESTE_B','REG-B','COD-B','https://touros.altagenetics.com.br/teste-b','Raça simulada']]
+   payload=json.dumps(catalog).encode()
+   self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload);return
+  super().do_GET()
+
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),H)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with sync_playwright() as pw:
@@ -63,7 +71,7 @@ with sync_playwright() as pw:
  p.evaluate("rows[0][65]='Positivo';rows[0][67]='12/01/2026'")
  p.evaluate(iniciar_iatf)
  assert 'Positivo' not in p.locator('#result').text_content()
- for q in ['Powerball','IFG12770']:
+ for q in ['REPRO_TESTE_A','COD-B']:
   p.locator('#v0').fill(q)
   p.get_by_text('Guardar offline',exact=True).first.click()
   p.get_by_text('✓ Disponível offline').first.wait_for()
@@ -73,8 +81,8 @@ with sync_playwright() as pw:
  p.evaluate(iniciar_iatf)
  p.get_by_text('Pré-cadastrados (2)').click()
  p.get_by_text('É este touro').first.click()
- assert p.locator('#v0Code').input_value()=='011AN02233'
- p.locator('#v0').fill('Powerball')
+ assert p.locator('#v0Code').input_value()=='COD-A'
+ p.locator('#v0').fill('REPRO_TESTE_A')
  assert p.locator('#v0Code').input_value()==''
  p.locator('#v1').fill('Simulado')
  p.locator('#dgSave').click()
@@ -84,13 +92,13 @@ with sync_playwright() as pw:
  assert 'touro' not in p.locator('body').inner_text().lower()
  p.get_by_text('Sessões e pendências').first.click()
  p.locator('button').filter(has_text='Encerrada').first.click()
- p.get_by_text('Completar touro · Powerball').click()
+ p.get_by_text('Completar touro · REPRO_TESTE_A').click()
  c.set_offline(False)
  p.get_by_text('Buscar online').click()
  p.locator('#fixHits a').first.wait_for()
  p.get_by_text('É este touro').first.click()
  p.get_by_text('Salvar identificação').click()
- assert p.get_by_text('Completar touro · Powerball').count()==0
+ assert p.get_by_text('Completar touro · REPRO_TESTE_A').count()==0
  with p.expect_download() as out:p.get_by_text('Exportar Concept Plus').click()
  assert out.value.suggested_filename.endswith('.xlsx')
  assert not errors,errors
@@ -106,9 +114,10 @@ with sync_playwright() as pw:
  assert p.locator('#f65').is_visible()
  p.locator('#c3').click()
  assert not p.locator('#f65').count() and p.evaluate('!(65 in filters)')
- p.evaluate("rows[0][65]='Positivo';rows[0][67]='12/01/2026'")
+ # O DG positivo deve ser posterior (ou do mesmo dia) à IA feita acima.
+ p.evaluate("rows[0][65]='Positivo';rows[0][67]=localDay().split('-').reverse().join('/')")
  p.locator('#team').fill('Teste')
- for i,v in enumerate(['2026','PA','Irituia','Norte']):p.locator('#svc'+str(i)).fill(v)
+ for i,v in enumerate(['2026','PA','Municipio ficticio','Regional ficticia']):p.locator('#svc'+str(i)).fill(v)
  p.locator('#start').click()
  p.locator('#lot0').fill('Grupo 1')
  p.locator('#lot1').fill('5P')
@@ -117,6 +126,7 @@ with sync_playwright() as pw:
  p.get_by_text('Começar',exact=True).click()
  p.locator('#q').fill('A001')
  p.locator('#brGo').click()
+ assert p.evaluate("reproState(rows[find('A001')],cycles(),sessions[0].date).status")== 'Prenha'
  assert p.get_by_text('Atenção: matriz prenha.',exact=True).is_visible()
  assert p.locator('#dgSave').is_disabled()
  p.evaluate('saveRow()')

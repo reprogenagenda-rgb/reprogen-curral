@@ -2599,7 +2599,8 @@ function reproState(r,pool,hoje,crias=[],summary=null){
  const add=(d,status,rank)=>{if(d!=null&&d<=at)events.push({d,status,rank})}
  for(const e of m.eventos){
   if(e.tipo==='IATF'){add(e.d,'Aguardando DG',1);if(['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2)}
-  if(['DG','DG do cadastro'].includes(e.tipo))add(e.d,['Prenha','Vazia'].includes(e.dg)?e.dg:'Aguardando DG',2)
+  // Um exame inconclusivo não cancela um diagnóstico anterior nem é uma cobertura.
+  if(['DG','DG do cadastro'].includes(e.tipo)&&['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2)
   if(['Parto','Aborto'].includes(e.tipo))add(e.d,'Vazia',3)
  }
  const cov=frStamp(r[61]);add(cov,'Aguardando DG',1)
