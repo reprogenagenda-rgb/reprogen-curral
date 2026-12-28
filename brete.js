@@ -183,7 +183,6 @@ function fillLot(s){
  }
 }
 // Correções são novos pacotes, nunca sobrescrevem uma sessão já encerrada.
-const fixKinds=['Vincular IATF','Conferir histórico da IATF','Ciclicidade','Ciclicidade DG','Origem da prenhez','Conferir idade gestacional','Dados do serviço D0','Conferir possível perda gestacional']
 function correctionView(z){return {values:z.values||{},issues:z.issues||[],iaRef:z.iaRef||'',iaSnapshot:z.iaSnapshot||null}}
 function fixSignature(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
 function applyCorrections(pool){
