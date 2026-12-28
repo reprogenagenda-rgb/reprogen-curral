@@ -73,7 +73,7 @@ function quickEventChoose(j){
  const k=quickDraft.kind,exit=k==='Morte'||k==='Venda',dg=isDiagnosis([k])
  $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
  '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
- (dg?cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
+ (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
  (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
@@ -129,7 +129,7 @@ function quickEventSave(){
   if(isMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
   if(!values.Resultado)return quickWarn('Informe o resultado do diagnóstico.')
   const ref=$('iaRef').value
-  if(/^1/.test(values.Resultado)&&!ref)return quickWarn('Selecione a IA, monta natural ou origem desconhecida.')
+  if(/^1/.test(values.Resultado)&&!ref)issues.push('Conferir histórico da IATF')
   let ia
   if(ref&&!['natural','unknown'].includes(ref)){
    ia=cycles().find(t=>t.envio===ref&&t.end&&t.date<=date&&t.ops.includes('IATF')&&t.farm===q.farm&&t.records.some(z=>cycleMatch({farm:q.farm,base:q.base},{id:r[8],rfid:r[4]},t,z)))

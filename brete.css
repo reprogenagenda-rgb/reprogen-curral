@@ -101,3 +101,8 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 /* O lançamento individual tem campos de largura total em celular. */
 @media(max-width:600px){.qeGrid{grid-template-columns:minmax(0,1fr)}}
 .qeGrid label{min-width:0}
+/* Resumo reprodutivo compacto; histórico recolhido no brete. */
+.reproSnapshot .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reproSnapshot .grid .fact{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 0;min-width:0}
+.reproSnapshot .grid .fact b{text-align:left;overflow-wrap:anywhere}
+.reproSnapshot details{margin-top:8px}

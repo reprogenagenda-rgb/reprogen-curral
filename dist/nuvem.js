@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.38', windowsBuild=0
-const curralVersion='1.38',centralVersion='1.38',windowsVersion='1.31'
+const appVersion='1.39', windowsBuild=0
+const curralVersion='1.39',centralVersion='1.39',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -209,7 +209,7 @@ async function cloud(query='',body,target=endpoint){
  if(!body)return r.json()
 }
 // Sessão aberta e encerrada sem nenhum animal fica só no aparelho. Mudança de cadastro e pedido de edição também contam como conteúdo.
-function hasContent(s){return !!(s.records?.length||s.ident?.length||s.pedidos?.length)}
+function hasContent(s){return !!(s.records?.length||s.ident?.length||s.pedidos?.length||s.correction)}
 function queue(){return allSessions().filter(s=>s.end&&hasContent(s)&&!localStorage.getItem(storeKey+s.envio))}
 function queueStatus(failed=false){
  const pending=queue()
@@ -309,7 +309,7 @@ function deskNav(name){
  if(name==='find'&&$('animalSearch')){$('animalSearch').focus()}
 }
 function applySessions(result){
- packages=received=result;loadedSessions=true
+ received=result;packages=applyCorrections(result);loadedSessions=true
  if(inspected){syncIdentity();const tag=inspected.matches?.[inspected.focus]?.[8];indexWeights(inspected);filterHerd();reproPanel();if(tag){const i=inspected.matches.findIndex(r=>r[8]===tag);if(i>=0)animalReport(i,false)}}
 }
 async function dashboard(){
@@ -355,6 +355,7 @@ function renderReport(){
  let farm=$('farmFilter').value,q=key($('term').value),n=0,p=0,v=0,issues=0,ia=0,ndg=0
  let items=packages.map((s,i)=>{
  if(farm&&farm!==s.farm||isRegistry(s))return ''
+ if(s.correction)return '<details class="panel"><summary>Correção de pendência · '+esc(s.farm)+' · '+esc(s.correction.id)+'</summary>'+fact('Pendência',s.correction.kind)+fact('Responsável',s.team)+fact('Data da correção',s.start)+btn('Baixar registro de auditoria','saveSession('+i+')')+'</details>'
  const activity=$('activity112')?.value,month=$('month112')?.value
  if(activity&&!s.ops.includes(activity)||month&&!s.date.startsWith(month))return ''
  let data=s.records.filter(r=>!q||[r.id,r.rfid,r.local,r.loteIA,r.loteReprodutivo].some(t=>key(t).includes(q)))
@@ -364,7 +365,7 @@ function renderReport(){
  if(dg.startsWith('1'))p++
  if(dg.startsWith('0'))v++
  if(r.issues.length)issues++
- return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.loteReprodutivo||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+'</div>'
+ return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.loteReprodutivo||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+(r.corrections?.length?'<details><summary>Correções · '+r.corrections.length+'</summary>'+r.corrections.map(c=>fact(c.kind,c.team+' · '+c.time)).join('')+'</details>':'')+'</div>'
  }).join('')
  const asks=(s.pedidos||[]).filter(x=>!q||key(x.id).includes(q));issues+=asks.length
  detail=asks.map(x=>'<div class="panel"><b class="gold">'+esc(x.id)+'</b> · Pedido de edição<p class="issue">'+esc(x.texto)+'. O parto de '+esc(x.parto.split('-').reverse().join('/'))+' não entrou.</p></div>').join('')+detail
@@ -1047,7 +1048,7 @@ function syncIdentity(){
  const mine=t=>!!t.base&&t.farm===m.h.fazenda
  m.plan=identityPlan(m.base,received.filter(mine).flatMap(t=>t.ident||[]))
  m.animals=m.plan.rows;m.hist=null
- packages=received.map(t=>mine(t)?followAnimals(t,m.plan):t)
+ packages=applyCorrections(received.map(t=>mine(t)?followAnimals(t,m.plan):t))
  m.gone=exitsOf(m.plan,packages.filter(mine))
  drawIdentity()
 }
@@ -1556,11 +1557,8 @@ function pregnancyPanel(m,season){
 }
 let gestation=290
 function timeline(r){
- const a=rpModel(inspected).events.filter(e=>e.id===key(r[8])),e=a.at(-1)
- const gest=pregnancyList(inspected,'').find(x=>key(x.r[8])===key(r[8]))?.g
- const gestCard=gest&&gest.origem!=='IA / IATF'?cards([['Gestação',gest.origem||'Origem desconhecida',gest.reprodutor||'Touro não informado'],['Concepção estimada',gest.concepcao!=null?frDia(gest.concepcao):'—','Data estimada'],['Parto previsto',gest.previsao?frDia(gest.previsao):'—',gest.dias!=null?gest.dias+' dias de gestação':'Idade a confirmar']]):''
- if(!e)return gestCard||'<p>Sem IATF vinculada.</p>'
- return gestCard+cards([['Última IATF',statusText(e),e.bull],['Previsão de parto',e.status==='prenhe'&&!gestCard?brDay(e.d+gestation*DAY):'—','Gestação de '+gestation+' dias']])+`<label>Gestação em dias<input type="number" ${r[0]?'':'disabled'} min="1" max="500" value="${gestation}" onchange="if(this.checkValidity()&&+this.value){gestation=+this.value;animalReport(inspected.focus,false)}"></label><h3>Linha do tempo reprodutiva</h3>`+a.map(t=>(t.d0?fact('D0',/^\d{5}$/.test(t.d0)?brDay((+t.d0-25569)*DAY):dayStamp(String(t.d0).slice(0,10))!=null?brDay(dayStamp(String(t.d0).slice(0,10))):t.d0):'')+fact(brDay(t.d)+' · IATF',t.bull+' · '+t.tech+' · ECC '+(t.ecc||'—'))+(t.exams?.length?t.exams.map(x=>fact('DG · '+brDay(x.date),x.value)).join(''):fact(t.done?'DG'+(t.dgDate?' · '+brDay(t.dgDate):''):'DG previsto em '+brDay(t.due),statusText(t)))).join('')
+ const pool=fieldCycles(r[0],packages,inspected.sheets||[])
+ return reproSnapshot(r,pool,localDay(),!loadedSessions,inspected.animals.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
 }
 const aliasSeed='44 SET APART 0535 = 44 SET APART = SET APART\nEMINENTE FIV DA EAO = EMINENTE\n81085 FIV JMP = 81085'
 const dimensions={ret:'Retiro',cat:'Categoria',lot:'Lote',bull:'Touro',date:'IATF',tech:'Inseminador'}

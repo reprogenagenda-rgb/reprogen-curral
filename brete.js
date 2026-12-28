@@ -182,13 +182,74 @@ function fillLot(s){
   if(k==='Indução'&&v==='SIM'&&!z.issues.includes('Protocolo de indução'))z.issues.push('Protocolo de indução')
  }
 }
-// Pendências só no resumo: o que faltou, em quantos, e a lista por animal.
+// Correções são novos pacotes, nunca sobrescrevem uma sessão já encerrada.
+function correctionView(z){return {values:z.values||{},issues:z.issues||[],iaRef:z.iaRef||'',iaSnapshot:z.iaSnapshot||null}}
+function fixSignature(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
+function applyCorrections(pool){
+ const out=pool.map(t=>t),map=new Map(out.map((t,i)=>[t.envio,i]))
+ const edits=pool.filter(t=>t.end&&t.ops?.length===1&&t.ops[0]==='Correção de pendência'&&t.correction).sort((a,b)=>String(a.start).localeCompare(String(b.start))||String(a.envio).localeCompare(String(b.envio)))
+ for(const e of edits){
+  const c=e.correction,i=map.get(c.target),t=out[i];if(!t||!t.end||t.farm!==e.farm||t.base!==e.base||!fixKinds.includes(c.kind))continue
+  if(c.kind==='Dados do serviço D0'){
+   if(fixSignature(t.service||{})!==fixSignature(c.beforeService||{})){out[i]={...t,records:t.records.map(z=>({...z,issues:[...new Set([...z.issues,'Conferir correções concorrentes'])]}))};continue}
+   const service={...t.service};for(const k of ['Estado','Município','Estação','Regional'])if(!service[k]&&typeof c.afterService?.[k]==='string')service[k]=c.afterService[k].trim()
+   if(['Estado','Município','Estação','Regional'].some(k=>!service[k]))continue
+   out[i]={...t,service,records:t.records.map(z=>z.issues.includes(c.kind)?{...z,issues:z.issues.filter(x=>x!==c.kind),corrections:[...(z.corrections||[]),{envio:e.envio,kind:c.kind,team:e.team,time:e.start}]}:z)};continue
+  }
+  const indices=t.records.flatMap((z,j)=>key(z.idAnterior||z.id)===key(c.id)&&String(z.time||'')===c.time&&(!c.rfid||!z.rfid||chipKey(c.rfid)===chipKey(z.rfid))?[j]:[])
+  if(indices.length!==1)continue
+  const j=indices[0],z=t.records[j],before=correctionView(z),conflict=fixSignature(before)!==fixSignature(c.before)
+  const records=t.records.slice()
+  if(conflict){records[j]={...z,issues:[...new Set([...z.issues,'Conferir correções concorrentes'])]}}
+  else if(c.after&&Array.isArray(c.after.issues)&&c.after.values&&c.after.issues.every(x=>typeof x==='string')){
+   records[j]={...z,values:c.after.values,issues:c.after.issues,iaRef:c.after.iaRef||'',iaSnapshot:c.after.iaSnapshot||null,corrections:[...(z.corrections||[]),{envio:e.envio,kind:c.kind,team:e.team,time:e.start}]}
+  }else continue
+  out[i]={...t,records}
+ }
+ return out
+}
+var fixDraft=null
 function pendingBox(s){
  const p=pending(s);if(!p.length)return editRequests(s)+'<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
  const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
- const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k])
- return editRequests(s)+'<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
- (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+ const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k]),i=sessions.findIndex(t=>t.envio===s.envio)
+ return editRequests(s)+'<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+
+ Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>'<details><summary><span>'+esc(k)+'</span><b>'+num(q)+(q>1?' animais':' animal')+'</b></summary>'+p.filter(z=>z.issues.includes(k)).map(z=>s.end&&fixKinds.includes(k)?btn(esc(nowOf(z).id)+' · Corrigir','openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):(!s.end?btn(esc(nowOf(z).id)+' · Corrigir','work();openRow('+lookup[key(nowOf(z).id)]+')','item'):fact(nowOf(z).id,'Revisão técnica necessária'))).join('')+'</details>').join('')+
+ (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?'<div class="panel"><b>'+esc(nowOf(z).id)+'</b>'+z.issues.map(k=>fixKinds.includes(k)?btn(esc(k),'openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):fact('Pendência',k)).join('')+'</div>':btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+}
+function openPendingFix(i,j,k){
+ if(!leave()||!quickAllowed())return
+ const raw=sessions[i],s=cycles().find(t=>t.envio===raw?.envio)||raw,z=s?.records[j],kind=fixKinds[k]
+ if(!s?.end||!z?.issues.includes(kind)||!s.envio)return
+ fixDraft={i,j,k,scope:quickScope(),stored:quickStored(),target:s.envio,before:JSON.stringify(correctionView(z))}
+ let html=''
+ if(['Ciclicidade','Ciclicidade DG'].includes(kind))html='<label>'+kind+'<select id="fixValue">'+option('','Selecione','')+lists[kind].map(x=>option(x,x)).join('')+'</select></label>'
+ else if(kind==='Dados do serviço D0')html='<p>Completar os dados em branco de toda esta sessão, sem alterar os já informados.</p>'+['Estado','Município','Estação','Regional'].map((name,n)=>'<label>'+name+'<input id="fixSvc'+n+'" value="'+esc(s.service?.[name]||'')+'"'+(s.service?.[name]?' readonly':'')+'></label>').join('')
+ else if(kind==='Conferir possível perda gestacional')html='<label>Resultado da revisão<input id="fixNote" placeholder="Confirmação e conduta" maxlength="300"></label>'
+ else if(isDiagnosis(s.ops))html=cyclePick(s,z,'IATF','iaRef')+gestPanel(z.values,'fixGest')
+ show('pendingFix',pageHeading('Corrigir pendência',z.id+' · '+s.date)+'<div class="panel"><h2>'+esc(kind)+'</h2>'+html+'<label>Responsável<input id="fixTeam" value="'+esc(who())+'"></label></div>'+btn('Salvar correção','savePendingFix()','primary')+btn('Voltar','summary('+i+')','item'))
+ if($('iaRef')){const refresh=()=>gestRefresh(s.date,true,$('iaRef').value,'fixGest');$('iaRef').onchange=refresh;$('fixGestBox').oninput=refresh;refresh()}
+}
+function savePendingFix(){
+ const d=fixDraft;if(!d||!quickAllowed()||JSON.stringify(d.scope)!==JSON.stringify(quickScope())||d.stored!==quickStored()||!quickLocalOk(d.stored))return alert('A sessão mudou. Reabra as pendências.')
+ const raw=sessions[d.i],s=cycles().find(t=>t.envio===d.target),z=s?.records[d.j],kind=fixKinds[d.k]
+ if(!s||raw?.envio!==d.target||!z?.issues.includes(kind)||JSON.stringify(correctionView(z))!==d.before)return alert('A pendência mudou. Reabra a sessão.')
+ const team=$('fixTeam').value.trim();if(!team)return alert('Informe o responsável.')
+ const before=correctionView(z),after=JSON.parse(JSON.stringify(before)),v=after.values;let servicePatch=null
+ if(['Ciclicidade','Ciclicidade DG'].includes(kind)){const value=$('fixValue').value;if(!lists[kind].includes(value))return alert('Selecione a informação.');v[kind]=value}
+ else if(kind==='Conferir possível perda gestacional'){const note=$('fixNote').value.trim();if(!note)return alert('Informe a conclusão da revisão.');v['Revisão de perda gestacional']=note}
+ else if(kind==='Dados do serviço D0'){const afterService={...s.service};['Estado','Município','Estação','Regional'].forEach((name,n)=>{if(!afterService[name])afterService[name]=$('fixSvc'+n).value.trim()});if(['Estado','Município','Estação','Regional'].some(name=>!afterService[name]))return alert('Complete os dados do serviço.');servicePatch={beforeService:s.service||{},afterService}}
+ else{
+  const ref=$('iaRef')?.value;if(!ref)return alert('Não há vínculo inequívoco. Confira o histórico antes de corrigir.')
+  if(['natural','unknown'].includes(ref)){if(!/^1/.test(v.Resultado))return alert('Origem gestacional exige DG positivo.');const g=gestRead('fixGest');if(!gestEstimate(s.date,g[gestKeys[0]],g[gestKeys[1]],g[gestKeys[2]]))return alert('Informe uma idade válida.');if(ref==='unknown')g[gestKeys[3]]='';Object.assign(v,g);v['Origem da prenhez']=ref==='natural'?'Repasse':'';after.iaSnapshot=null}
+  else{const a=autoIa(s,z);if(a.ref!==ref)return alert('IATF não identificada automaticamente.');const ia=cycles().find(t=>t.envio===ref&&t.farm===s.farm),item=ia?.records.find(x=>cycleMatch(s,z,ia,x));if(!item)return alert('IATF não localizada.');for(const k of gestKeys)delete v[k];v['Origem da prenhez']=linkedOrder(s,z,ref);after.iaSnapshot=ref.startsWith('ficha:')?{date:ia.date,lot:item.loteIA,values:item.values}:null}
+  after.iaRef=ref;after.issues=after.issues.filter(x=>!['Vincular IATF','Conferir histórico da IATF','Origem da prenhez','Conferir idade gestacional'].includes(x))
+ }
+ after.issues=after.issues.filter(x=>x!==kind)
+ const now=new Date().toISOString(),e={envio:crypto.randomUUID(),base:s.base,farm:s.farm,date:s.date,start:now,end:now,team,ops:['Correção de pendência'],filters:{},expected:0,records:[],correction:{target:s.envio,id:z.idAnterior||z.id,rfid:z.rfid||'',time:String(z.time||''),kind,before,after,...servicePatch}}
+ // Record remains in the immutable original session; new packet enters existing offline queue.
+ const next=sessions.slice();next.splice(next[0]&&!next[0].end?1:0,0,e);if(!put(next))return
+ fixDraft=null;dirty=false;rebuild();summary(sessions.findIndex(t=>t.envio===s.envio));if(typeof sendPending==='function')sendPending()
 }
 function beginWork(){
  const next=JSON.parse(JSON.stringify(sessions)),s=next[0],lot=$('prLot')?.value,k=lotKey(s),now=activeLot(s)?.name||''
@@ -664,7 +725,7 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure||dg?links:'')+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(unsure||dg?links:'')+
  (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
@@ -690,7 +751,7 @@ function lacking(){
  if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
  const a=gestRead();if(!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional')
  }
- if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final'&&!['natural','unknown'].includes($('iaRef')?.value))need('Origem da prenhez','origem da prenhez')
+ // Origem é inferida do ciclo, nunca exigida como escolha da rodada.
  if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
  else if(s.ops.includes('ECC'))need('ECC','ECC')
  for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição'],['Causa da morte','causa'],['Destino da venda','destino']])if((k!=='Peso (kg)'||!s.ops.includes('Venda'))&&!(k==='Destino da venda'&&canSell(s)))need(k,t)
@@ -804,7 +865,7 @@ function saveRow(){
  if(stage!=='final')values['Origem da prenhez']=''
  else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
- else if(!values['Origem da prenhez']&&!['natural','unknown'].includes($('iaRef')?.value))issues.push('Origem da prenhez')
+ else if(!values['Origem da prenhez']&&!['natural','unknown'].includes($('iaRef')?.value)){values['Origem da prenhez']=linkedOrder(s,{id:r[8],rfid:r[4]},$('iaRef')?.value);if(!values['Origem da prenhez']&&!$('iaRef')?.value)issues.push('Origem da prenhez')}
  }}
  if(values.Touro&&typeof bullIdentity==='function'){
  const meta=bullIdentity('v'+fieldNames(s).indexOf('Touro'))
@@ -847,7 +908,7 @@ function saveRow(){
  if(item)z.iaSnapshot={date:ia.date,lot:item.loteIA,values:item.values}
  }
  if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
- if(!z.iaRef)issues.push('Vincular IATF')
+ if(!z.iaRef)issues.push('Conferir histórico da IATF')
  }
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
  z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;if(scaleSaved(values))z.pesoDe='Balança';else delete z.pesoDe;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
