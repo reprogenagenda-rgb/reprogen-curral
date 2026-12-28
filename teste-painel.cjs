@@ -9,12 +9,13 @@ const run=s=>vm.runInContext(s,ctx)
 run(code.split('</script>')[0])
 ctx.window=ctx;ctx.scrollTo=()=>{};for(let f of ['config','nuvem'])run(fs.readFileSync('dist/'+f+'.js','utf8'))
 ctx.sample={animals:[],h:{fazenda:'A'},sheets:Array.from({length:12},(_,i)=>({id:'X'+i,date:i===11?'2026-12-04':'2026-11-05',bull:i===10?'—':'A',dg:i<6?1:i===6?'0D':i===7?'':i===8?'FALTOU NO DG':i===9?'REAVALIAR':null}))}
-let R=run('rpModel(sample)')
-assert.equal(R.first.display,'60,0%');assert.equal(R.first.done.length,10)
-assert.equal(R.wait.length,1);assert.equal(R.pending.length,4)
+let R=run("rpModel(sample,{today:'2026-12-28'})")
+// Seis prenhas divididas por sete DG conclusivos (não por animais sem DG).
+assert.equal(R.first.display,'85,7%');assert.equal(R.first.done.length,7)
+assert.equal(R.wait.length,5);assert.equal(R.pending.length,4);assert.equal(R.unique.length,12);assert.equal(R.events.find(e=>e.id==='X10').done,false);assert.equal(R.events.find(e=>e.id==='X10').bull,'TOURO NÃO INFORMADO')
 assert.equal(run("dgClass(0)"),'vazia')
-assert.equal(run('metrics(rpModel(sample).wait).display'),'Aguardando DG em 03/01')
-assert.equal(R.fertility,'54,5%')
+assert.equal(run('metrics(rpModel(sample).wait).display'),'Aguardando DG em 05/12')
+assert.equal(R.fertility,'50,0%')
 ctx.names=['VACAS PARIDAS MES 09/26 ROT COLONHÃO','VACAS PARIDAS MÊS 09/26 ROT COLONHÃO','VACAS PARIDAS MÊS 09 COLONHÃO RESSINCRONIZAÇÃO']
 assert(run("names.every(n=>normalizarLote(n).lot==='Paridas 09/26 · Colonhão')"))
 assert(run("normalizarLote('SOLTEIRAS PRIMÍPARAS RET DURO II','IATF 05.11.26 R').ress"))

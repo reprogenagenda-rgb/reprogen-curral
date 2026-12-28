@@ -289,3 +289,7 @@ A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. 
 - Central separa as gestações em acompanhamento do denominador da IATF e consulta o histórico antes de prever partos. As datas estimadas não são serviços de IA.
 - Importador conserva anotações de ordem zero sem criar serviços artificiais, e identifica fêmea/DG pelo cabeçalho quando presente.
 - Não publicar nem gravar dados reais até a autorização específica, e validar as divergências de data e identidade antes de reimportar.
+
+## Versão 1.40 · Candidata prioritária
+
+Estado reprodutivo independente dos complementos, filtros de consulta, finalidade e proteção D0. Em avaliação, sem publicação.

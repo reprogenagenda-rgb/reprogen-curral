@@ -64,7 +64,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    const v=exame.values||{},g=gestEstimate(new Date(exame.d).toISOString().slice(0,10),v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]])
    if(g){out.concepcao=g.conception;out.previsao=g.due;out.dias=Math.floor((limite-g.conception)/dia);out.duracao=g.length;out.estimada=true
     if(limite>g.due)avisos.add('Previsão ultrapassada. Confira os lançamentos.')
-   }else avisos.add('Idade gestacional a confirmar')
+   }else if(v[gestKeys[0]])avisos.add('Idade gestacional a confirmar')
    out.reprodutor=exame.natural?v[gestKeys[3]]||'':''
   }
   return out
@@ -93,11 +93,11 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
 // Resumo comum: último evento histórico é distinto da origem da gestação atual.
 function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
  const m=resumoMatriz(r,pool,hoje,partial,crias),lastIA=m.eventos.find(e=>e.tipo==='IATF'),lastDG=m.eventos.find(e=>e.tipo==='DG'||e.tipo==='DG do cadastro')
- const sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=/^Prenha/.test(m.estado)
- const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':m.estado==='Aguardando DG'&&sinceIA!=null?sinceIA+' dias desde a IA':'—'
+ const state=reproState(r,pool,hoje,crias,m),sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=state.status==='Prenha'
+ const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':state.status==='Aguardando DG'&&state.coverage!=null?Math.floor((frStamp(hoje)-state.coverage)/864e5)+(lastIA&&lastIA.d===state.coverage?' dias desde a IA':' dias desde a cobertura'):'—'
  const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.cria,e.sexo,e.peso,e.parto].filter(Boolean).join(' · '))+'</div></div>'
  const history=(title,events)=>'<details><summary>'+title+' · '+events.length+'</summary>'+ (events.map(line).join('')||'<p>Sem registros disponíveis.</p>')+'</details>'
- return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(m.estado)+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):'—')+'</div>'+
+ return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(state.status+(positive&&m.origem?' · '+m.origem.toLowerCase():''))+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',positive&&m.dias==null?'Não informada':dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):positive?'Sem previsão':'—')+'</div>'+
  (m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
  [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
  '<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+history('Inseminações',m.eventos.filter(e=>e.tipo==='IATF'))+history('Partos',m.eventos.filter(e=>e.tipo==='Parto'))+history('Demais eventos',m.eventos.filter(e=>!['IATF','Parto'].includes(e.tipo)))+'</details></section>'
@@ -139,7 +139,7 @@ function gestRefresh(date,positive,ref,prefix='gest'){
   $(prefix+'Preview').textContent=d!=null&&d<=frStamp(date)&&Number.isInteger(days)&&days>=200&&days<=400?'Inseminação: '+frDia(d)+' · Parto previsto: '+frDia(d+days*86400000):'Confira a IA vinculada e a duração.'
   return
  }
- $(prefix+'Preview').textContent=g?'Concepção estimada: '+frDia(g.conception)+' · Parto previsto: '+frDia(g.due):'Informe idade e duração válidas para calcular as datas.'
+ $(prefix+'Preview').textContent=g?'Concepção estimada: '+frDia(g.conception)+' · Parto previsto: '+frDia(g.due):v[gestKeys[0]]?'Confira idade e duração informadas.':'Sem data de concepção registrada (idade opcional).'
 }
 function gestCapture(values,issues,date,ref,prefix='gest'){
  if(!/^1/.test(values.Resultado)||!ref)return
@@ -152,5 +152,42 @@ function gestCapture(values,issues,date,ref,prefix='gest'){
  }
  if(ref==='unknown')v[gestKeys[3]]=''
  Object.assign(values,v)
- if(!gestEstimate(date,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]]))issues.push('Conferir idade gestacional')
+ if(v[gestKeys[0]]&&!gestEstimate(date,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]]))issues.push('Conferir idade gestacional')
+}
+
+// Estado operacional independente da completude de data, origem ou touro.
+function reproState(r,pool,hoje,crias=[],summary=null){
+ const sex=key(r[1]),m=summary||resumoMatriz(r,pool,hoje,false,crias),at=frStamp(hoje),day=864e5,events=[]
+ if(/^(M|MACHO)$/.test(sex))return {status:'Não se aplica',pending:false}
+ const add=(d,status,rank)=>{if(d!=null&&d<=at)events.push({d,status,rank})}
+ for(const e of m.eventos){
+  if(e.tipo==='IATF'){add(e.d,'Aguardando DG',1);if(['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2)}
+  if(['DG','DG do cadastro'].includes(e.tipo))add(e.d,['Prenha','Vazia'].includes(e.dg)?e.dg:'Aguardando DG',2)
+  if(['Parto','Aborto'].includes(e.tipo))add(e.d,'Vazia',3)
+ }
+ const cov=frStamp(r[61]);add(cov,'Aguardando DG',1)
+ // Uma informação de DG sem data continua válida, sem inventar data ou origem.
+ const raw=key(String(r[65]??'')),undated=/^(1\b|PRENH|POSITIV)/.test(raw)?'Prenha':/^(0\b|VAZI|NEGATIV)/.test(raw)?'Vazia':'Sem informação'
+ const last=events.sort((a,b)=>b.d-a.d||b.rank-a.rank)[0]
+ const status=last?.status||undated
+ const coverage=events.filter(e=>e.rank===1).sort((a,b)=>b.d-a.d)[0]?.d
+ return {status,pending:status==='Aguardando DG'&&coverage!=null&&at>=coverage+30*day,coverage,conflict:m.estado==='A conferir'}
+}
+// Indexar uma vez por consulta; não cruzar propriedades nem alterar os registros.
+function reproIndex(animals,pool,hoje){
+ const history=new Map(),children=new Map(),id=(farm,tag)=>JSON.stringify([farm,key(tag)])
+ for(const t of pool){
+  const by=new Map()
+  for(const z of t.records||[]){const k=key(z.id);if(!by.has(k))by.set(k,[]);by.get(k).push(z)}
+  for(const tag of t.duplicadas||[])if(!by.has(key(tag)))by.set(key(tag),[])
+  for(const [tag,records] of by){const k=id(t.farm,tag);if(!history.has(k))history.set(k,[]);history.get(k).push({...t,records})}
+ }
+ for(const r of animals)if(r[28]&&r[10]){const k=id(r[0],r[28]);if(!children.has(k))children.set(k,[]);children.get(k).push(r[10])}
+ return new Map(animals.map(r=>{const k=id(r[0],r[8]);return [r,reproState(r,history.get(k)||[],hoje,children.get(k)||[])]}))
+}
+function reproFilter(state,filter){return !filter||filter==='DG pendente'&&state?.pending||state?.status===filter}
+function reproOptions(){return ['Prenha','Vazia','Aguardando DG','DG pendente','Sem informação','Não se aplica']}
+function d0ReproBlock(s,r,pool,crias=[]){
+ if(!s.ops.includes('D0')||isDiagnosis(s.ops))return false
+ return reproState(r,pool,s.date,crias).status==='Prenha'
 }

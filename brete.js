@@ -241,7 +241,7 @@ function savePendingFix(){
  else if(kind==='Dados do serviço D0'){const afterService={...s.service};['Estado','Município','Estação','Regional'].forEach((name,n)=>{if(!afterService[name])afterService[name]=$('fixSvc'+n).value.trim()});if(['Estado','Município','Estação','Regional'].some(name=>!afterService[name]))return alert('Complete os dados do serviço.');servicePatch={beforeService:s.service||{},afterService}}
  else{
   const ref=$('iaRef')?.value;if(!ref)return alert('Não há vínculo inequívoco. Confira o histórico antes de corrigir.')
-  if(['natural','unknown'].includes(ref)){if(!/^1/.test(v.Resultado))return alert('Origem gestacional exige DG positivo.');const g=gestRead('fixGest');if(!gestEstimate(s.date,g[gestKeys[0]],g[gestKeys[1]],g[gestKeys[2]]))return alert('Informe uma idade válida.');if(ref==='unknown')g[gestKeys[3]]='';Object.assign(v,g);v['Origem da prenhez']=ref==='natural'?'Repasse':'';after.iaSnapshot=null}
+  if(['natural','unknown'].includes(ref)){if(!/^1/.test(v.Resultado))return alert('Origem gestacional exige DG positivo.');const g=gestRead('fixGest');if(g[gestKeys[0]]&&!gestEstimate(s.date,g[gestKeys[0]],g[gestKeys[1]],g[gestKeys[2]]))return alert('Confira a idade informada.');if(ref==='unknown')g[gestKeys[3]]='';Object.assign(v,g);v['Origem da prenhez']=ref==='natural'?'Repasse':'';after.iaSnapshot=null}
   else{const a=autoIa(s,z);if(a.ref!==ref)return alert('IATF não identificada automaticamente.');const ia=cycles().find(t=>t.envio===ref&&t.farm===s.farm),item=ia?.records.find(x=>cycleMatch(s,z,ia,x));if(!item)return alert('IATF não localizada.');for(const k of gestKeys)delete v[k];v['Origem da prenhez']=linkedOrder(s,z,ref);after.iaSnapshot=ref.startsWith('ficha:')?{date:ia.date,lot:item.loteIA,values:item.values}:null}
   after.iaRef=ref;after.issues=after.issues.filter(x=>!['Vincular IATF','Conferir histórico da IATF','Origem da prenhez','Conferir idade gestacional'].includes(x))
  }
@@ -556,7 +556,7 @@ function carry(s,r,rec){
  out.impl=f?.values['Uso do dispositivo']?of(f.values['Uso do dispositivo'],'reg'):before?of(before,'ant'):of(D['Uso do dispositivo'],'lote')
  out.impl.mudou=!f&&before&&before!==(used.at(-2)?.values['Uso do dispositivo']||D['Uso do dispositivo']||before)
  const known=isMale(r)||lists.Categoria.includes(r[13])?r[13]:recentCategory(s,r)
- const lastCat=same&&!isMale(r)&&(novo||rep)?last?.values.Categoria||last?.categoria:''
+ const carried=last?.values.Categoria||last?.categoria;const lastCat=same&&!isMale(r)&&(novo||rep)&&lists.Categoria.includes(carried)?carried:''
  out.cat=f&&(f.values.Categoria||f.categoria)?of(f.values.Categoria||f.categoria,'reg'):known?of(known,'cad'):lastCat?of(lastCat,'ant'):d0?of(D.Categoria,'lote'):of('','')
  const lastRace=novo||rep?last?.matrizRaca:''
  out.raca=r[14]?of(r[14],'cad'):f?.matrizRaca?of(f.matrizRaca,'reg'):lastRace?of(lastRace,'ant'):d0?of(D['Raça'],'lote'):of('','')
@@ -566,7 +566,7 @@ function carry(s,r,rec){
 // Última categoria informada para a matriz em qualquer manejo recente.
 function recentCategory(s,r){
  const list=cycles().filter(t=>t.farm===s.farm&&t.date<=s.date&&Date.parse(s.date)-Date.parse(t.date)<200*864e5).sort((a,b)=>b.date.localeCompare(a.date))
- for(const t of list){const z=t.records.find(z=>key(z.id)===key(r[8])&&(z.values?.Categoria||z.categoria));if(z)return z.values.Categoria||z.categoria}
+ for(const t of list){const z=t.records.find(z=>key(z.id)===key(r[8])&&(z.values?.Categoria||z.categoria));if(z&&lists.Categoria.includes(z.values.Categoria||z.categoria))return z.values.Categoria||z.categoria}
  return ''
 }
 function implantOn(s){return isDiagnosis(s.ops)&&s.ops.includes('D0')&&$('withD0')?.value==='1'}
@@ -676,6 +676,8 @@ function form(j){
  if(!ask||ask.j!==j){const w=activeLot(s)?.k??lotKey(s);ask={j,k:w,casa:homeLot(r,w),lot:homeLot(r,w),via:'',mudou:{}};active=j}
  const rec=j<0?null:previous(s,j),fill=ask.redo?ask.fill:rec||ask.fill,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),names=fieldNames(s),last=s.records.filter(z=>z!==rec).at(-1)
  ask.rec=!!rec;ask.alerts=[];ask.strip=carry(s,r,rec)
+ const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!rec&&d0ReproBlock(s,r,reproPool,reproChildren)
+ if(s.ops.includes('D0')&&!dg){const state=reproState(r,reproPool,s.date,reproChildren);if(!ask.d0Blocked&&state.status==='Aguardando DG')ask.alerts.push('Aguardando DG: confira antes de iniciar D0');if(state.conflict)ask.alerts.push('Histórico reprodutivo divergente: confira o diagnóstico')}
  if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
  if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))ask.alerts.push('Macho em manejo de fêmeas')
@@ -725,7 +727,7 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(unsure||dg?links:'')+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?'<div class="notice gold" role="alert"><b>Atenção: matriz prenha.</b> Novo D0 não permitido. Confira o diagnóstico antes de iniciar outro protocolo.</div>':'')+(unsure||dg?links:'')+
  (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
@@ -749,7 +751,7 @@ function lacking(){
  if(dg)need('Resultado','resultado')
  if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
  if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
- const a=gestRead();if(!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional')
+ const a=gestRead();if(a[gestKeys[0]]&&!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional inválida')
  }
  // Origem é inferida do ciclo, nunca exigida como escolha da rodada.
  if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
@@ -759,6 +761,7 @@ function lacking(){
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
+ b.disabled=!!ask.d0Blocked;if(ask.d0Blocked){b.textContent='D0 bloqueado · matriz prenha';return}
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  const kg=oddWeight(s)
  b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
@@ -836,7 +839,7 @@ function rowAfter(r,events){
  return x
 }
 function saveRow(){
- if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
+ if(page!=='work'||active===null||!sessions[0]||sessions[0].end||ask?.d0Blocked)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'

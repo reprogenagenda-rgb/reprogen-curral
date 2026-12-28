@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.39', windowsBuild=0
-const curralVersion='1.39',centralVersion='1.39',windowsVersion='1.31'
+const appVersion='1.40', windowsBuild=0
+const curralVersion='1.40',centralVersion='1.40',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -1086,7 +1086,7 @@ function herdDashboard(){
  return '<label>'+label+'<select id="db'+k+'" onchange="filterHerd()">'+option('','Todos')+values.map(v=>option(v,v)).join('')+'</select></label>'
  }).join('')
  $('study').hidden=deskPage==='overview'
- $('study').innerHTML='<section class="panel" id="perfBody"><small class="gold">CADASTRO IMPORTADO · '+new Date(h.criado).toLocaleDateString('pt-BR')+'</small><h2>'+esc(h.fazenda)+'</h2><div class="dbfilters">'+menus+'</div><label class="sp">Pesagens válidas · cadastro e Curral<select id="measurements" onchange="filterHerd()"><option value="">Todas</option><option value="2">Com evolução · 2 ou mais datas</option><option value="1">Uma data · precisa de outra pesagem</option><option value="0">Sem peso válido com data</option></select></label><div class="sync"><b>Indicadores do cadastro</b>'+btn('Limpar filtros','herdDashboard()')+'</div><div id="herdStats"></div><div id="lotWeight"></div><div id="weightGroups"></div></section><section class="panel" id="findBody"><h2 id="searchTitle">Consulta individual</h2><label>Brinco, nome ou RFID<input type="search" id="animalSearch" placeholder="Digite a identificação" oninput="searchHerd()"></label><div id="herdList"></div><div id="animalFile"></div><div id="identPanel"></div></section>'
+ $('study').innerHTML='<section class="panel" id="perfBody"><small class="gold">CADASTRO IMPORTADO · '+new Date(h.criado).toLocaleDateString('pt-BR')+'</small><h2>'+esc(h.fazenda)+'</h2><div class="dbfilters">'+menus+'</div><label class="sp">Pesagens válidas · cadastro e Curral<select id="measurements" onchange="filterHerd()"><option value="">Todas</option><option value="2">Com evolução · 2 ou mais datas</option><option value="1">Uma data · precisa de outra pesagem</option><option value="0">Sem peso válido com data</option></select></label><div class="sync"><b>Indicadores do cadastro</b>'+btn('Limpar filtros','herdDashboard()')+'</div><div id="herdStats"></div><div id="lotWeight"></div><div id="weightGroups"></div></section><section class="panel" id="findBody"><h2 id="searchTitle">Consulta individual</h2><label>Brinco, nome ou RFID<input type="search" id="animalSearch" placeholder="Digite a identificação" oninput="searchHerd()"></label><div class="dbfilters"><label>Sexo<select id="findSex" onchange="searchHerd()">'+option('','Todos')+option('FÊMEA','Fêmeas')+option('MACHO','Machos')+'</select></label><label>Situação reprodutiva<select id="findRepro" onchange="searchHerd()">'+option('','Todas')+reproOptions().map(x=>option(x,x)).join('')+'</select></label><label>Finalidade<select id="findPurpose" onchange="searchHerd()">'+option('','Todas')+['Reprodução','Recria','Engorda'].map(x=>option(x,x)).join('')+'</select></label><label>Chip<select id="findChip" onchange="searchHerd()">'+option('','Todos')+option('sim','Com chip')+option('nao','Sem chip')+'</select></label></div><div id="herdList"></div><div id="animalFile"></div><div id="identPanel"></div></section>'
  if($('farmFilter')&&$('totals'))syncReportFarm(h.fazenda)
  filterHerd()
  reproPanel()
@@ -1113,8 +1113,9 @@ function searchHerd(){
  const model=inspected,q=key($('animalSearch').value),arr=model.animals
  model.focus=null;$('animalFile').innerHTML=''
  const old=q&&model.plan?.former.get(isChip(q)?chipKey(q):q),was=old&&arr[old.j]
- const matches=arr.filter(r=>!q||r===was||[8,4,38].some(k=>key(r[k]).includes(q))||isChip(q)&&chipKey(r[4])===chipKey(q))
- const exact=q&&(matches.find(r=>key(r[8])===q||r[4]&&chipKey(r[4])===chipKey(q))||was)
+ const sex=$('findSex')?.value,rp=$('findRepro')?.value,purpose=$('findPurpose')?.value,chip=$('findChip')?.value,idx=rp?reproIndex(arr,fieldCycles(model.h.fazenda,packages,model.sheets||[]),localDay()):null
+ const matches=arr.filter(r=>(!sex||key(r[1])===sex)&&(!rp||reproFilter(idx.get(r),rp))&&(!purpose||animalPurpose(r)===purpose)&&(!chip||(chip==='sim')===!!r[4])&&(!q||r===was||[8,4,38].some(k=>key(r[k]).includes(q))||isChip(q)&&chipKey(r[4])===chipKey(q)))
+ const exact=q&&(matches.find(r=>key(r[8])===q||r[4]&&chipKey(r[4])===chipKey(q))||(matches.includes(was)?was:null))
  if(exact)matches.unshift(...matches.splice(matches.indexOf(exact),1))
  model.matches=matches
  model.limit=12
@@ -1123,7 +1124,7 @@ function searchHerd(){
 }
 function drawAnimals(){
  const {matches,limit}=inspected,typed=$('animalSearch').value.trim()
- if(!matches.length&&typed&&inspected.plan){$('herdList').innerHTML=unknownBox(typed);return}
+ if(!matches.length&&typed&&inspected.plan){$('herdList').innerHTML=inspected.animals.some(r=>key(r[8])===key(typed))?'<p>Animal encontrado fora dos filtros. Limpe os filtros para consultar.</p>':unknownBox(typed);return}
  $('herdList').innerHTML='<p>'+num(matches.length)+' encontrados</p><div class="animalRows">'+matches.slice(0,limit).map((r,i)=>btn('<strong>'+esc(r[8])+'</strong><span>'+esc([r[38],r[1],r[14],rowInfo(r)].filter(Boolean).join(' · '))+'</span>'+icon('go'),'animalReport('+i+')','item')).join('')+'</div>'+(matches.length>limit?btn('Mostrar mais','inspected.limit+=24;drawAnimals()'):'')
 }
 function weightNumber(n){
@@ -1346,7 +1347,7 @@ function rpEvents(m){
  }
  if(s.ops.some(x=>/^DG/.test(x)))diag.push({id,ref:z.iaRef,final:finalExam(s,z),d:dayStamp(s.date),updated,dg:v.Resultado})
  }}
- const events=[...map.values()].flat().filter(e=>validBull(e.bull)).sort((a,b)=>a.d-b.d)
+ const events=[...map.values()].flat().filter(e=>! /^(MN|MC|REPASSE|MONTA NATURAL)$/.test(rpPlain(e.bull))).sort((a,b)=>a.d-b.d);for(const e of events)if(!validBull(e.bull))e.bull='TOURO NÃO INFORMADO'
  for(const q of diag.sort((a,b)=>a.d-b.d)){
  if(q.ref===''||q.ref==='natural'||q.ref==='unknown')continue
  if(q.dg==='Descarte'||q.dg==='SDG'&&q.ref)continue
@@ -1362,11 +1363,11 @@ function rpEvents(m){
  }
  const rounds=new Map()
  for(const [,batch] of groupByKey(events,e=>e.date)){
- const done=batch.some(e=>e.done||['prenhe','vazia','descarte'].includes(e.result)||/FALTOU|REAVALIAR/.test(rpPlain(e.dg)))
  for(const e of batch){
+ const done=['prenhe','vazia','descarte'].includes(e.result)
  const k=e.season+':'+e.id,prev=rounds.get(k)
  e.round=prev?.d===e.d?prev.round:(prev?.round||0)+1;rounds.set(k,e)
- e.done=done;e.status=done?(e.result||'pendente'):'aguarda';e.due=e.d+30*DAY
+ e.done=done;e.status=done?e.result:e.result==='pendente'?'pendente':'aguarda';e.due=e.d+30*DAY
  }}
  return events
 }
@@ -1379,7 +1380,7 @@ function rpModel(m,f=rpState){
  const season=f.season??seasons[0]??'',base=events.filter(e=>!season||e.season===season)
  const a=base.filter(e=>['ret','cat','lot','bull','date','tech'].every(k=>!f[k]||e[k]===f[k]))
  const unique=groupByKey(a,e=>e.id).map(([,es])=>es.at(-1))
- const wait=a.filter(e=>!e.done),pending=a.filter(e=>['pendente','descarte'].includes(e.status)||e.status==='vazia'&&!base.some(t=>t.id===e.id&&t.d>e.d))
+ const today=dayStamp(f.today||localDay()),wait=unique.filter(e=>!e.done),pending=wait.filter(e=>e.due<=today)
  const pregnant=groupByKey(a.filter(e=>e.status==='prenhe'),e=>e.id).map(([,v])=>v.at(-1))
  return {events,seasons,season,base,a,unique,wait,pending,pregnant,first:metrics(a.filter(e=>e.round===1)),all:metrics(a),fertility:pct(pregnant.length,unique.length),partial:!!(wait.length||a.some(e=>e.status==='pendente'))}
 }
@@ -1403,7 +1404,7 @@ function reproPanel(){
  ['Concepção 1ª IATF',f.done.length?f.display:'—',f.done.length?num(f.ok.length)+' prenhas de '+num(f.done.length)+' inseminadas':f.display,choice('1ª IATF',f.a)],
  ['Taxa de prenhez por IA'+(r.partial?' · parcial':''),r.fertility,num(r.pregnant.length)+' de '+num(r.unique.length)+' fêmeas',choice('Prenhez',r.pregnant)],
  ['Aguardando DG',num(r.wait.length),r.wait.length?'Próximo DG em '+brDay(r.wait[0].due):'Sem DG previsto',choice('Aguardando DG',r.wait)],
- ['Pendências',num(r.pending.length),'SDG, faltas, reavaliar, vazias sem retorno e 0D',choice('Pendências',r.pending)]])
+ ['Pendências',num(r.pending.length),'DG não conclusivo após a data prevista',choice('Pendências',r.pending)]])
  const mean=r.all.rate
  function chart(k){
  if(k==='month'||k==='round')return '<article class="plot112" id="chart-'+k+'">'+(k==='month'?monthlyView(r):roundView(r))+'</article>'
@@ -1546,7 +1547,7 @@ function pregnancyList(m,season='',today=localDay()){
  return m.animals.filter(r=>r[0]===m.h.fazenda&&/^F/.test(key(r[1]))&&!goneOf(r)).map(r=>{
   const g=resumoMatriz(r,byId.get(key(r[8]))||[],today,false,children.get(key(r[8]))||[])
   return {r,g,season:rpSeason(g.concepcao),origin:g.origem||'Origem desconhecida'}
- }).filter(({g,season:s})=>/^Prenha/.test(g.estado)&&(!season||!s||s===season))
+ }).filter(({r,g,season:s})=>reproState(r,byId.get(key(r[8]))||[],today,children.get(key(r[8]))||[],g).status==='Prenha'&&(!season||!s||s===season))
 }
 function pregnancyPanel(m,season){
  const list=pregnancyList(m,season),types=['IA / IATF','Monta natural','Origem desconhecida']

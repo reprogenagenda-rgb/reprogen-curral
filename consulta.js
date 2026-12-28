@@ -1,3 +1,8 @@
+function animalPurpose(r){
+ const explicit=key(r[24]).normalize('NFD').replace(/[\u0300-\u036f]/g,''),type=key(r[13]).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ const labels={REPRODUCAO:'Reprodução',ENGORDA:'Engorda',RECRIA:'Recria'}
+ return labels[explicit]||labels[type]||(/^(TOURO|REPRODUTOR|TOURO DE REPASSE)$/.test(type)?'Reprodução':/^F/.test(key(r[1]))?'Reprodução':/^M/.test(key(r[1]))?'Engorda':'')
+}
 // Perfil apenas para exibição. Não modifica o cadastro ou o manejo.
 function perfilConsulta(r,pool,crias,hoje){
  const sexo=key(r[1]), tipo=key(r[13]).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -14,14 +19,13 @@ function perfilConsulta(r,pool,crias,hoje){
  const desmama=tem('Desmama')||frStamp(r[19])!=null
  const cria=!desmama&&(/^BEZERR[AO]$/.test(tipo)||(idade!=null&&idade>=0&&idade<365))
  // A finalidade atual vem do cadastro. Partos e IAs antigas não revertem uma mudança para engorda.
- const reprodutor=/^(TOURO|REPRODUTOR|REPRODUCAO|TOURO DE REPASSE)$/.test(tipo)
- const finalidade=femea?(tipo==='ENGORDA'?'Engorda':'Reprodução'):macho?(reprodutor?'Reprodução':'Engorda'):''
+ const finalidade=animalPurpose(r),reprodutor=finalidade==='Reprodução'
  const duplicada=pool.some(s=>s.farm===r[0]&&s.duplicadas?.some(id=>key(id)===key(r[8])))
  let titulo='Dados do animal',grupo='geral'
  if(femea||macho){
   if(cria&&!manejo&&!duplicada){titulo=femea?'Bezerra':'Bezerro';grupo='cria'}
   else if(macho&&reprodutor){titulo='Touro · Reprodutor';grupo='touro'}
-  else if(finalidade==='Engorda'){titulo=tipo==='RECRIA'?'Recria':'Engorda';grupo='peso'}
+  else if(['Engorda','Recria'].includes(finalidade)){titulo=finalidade;grupo='peso'}
   else if(!manejo&&!duplicada&&(tipo==='NOVILHA'||(desmama&&idade!=null&&idade>=0&&idade<365))){titulo=tipo==='NOVILHA'?'Novilha':'Desenvolvimento';grupo='peso'}
   else {titulo=pariu?'Matriz':'Reprodução';grupo='repro'}
  }
@@ -56,6 +60,6 @@ function resumoConsulta(r){
  }
  if(p.grupo==='geral')corpo+=fact('Nascimento',r[10])+fact('Mãe',r[28])
  if(pesos.length)corpo+='<details><summary>Histórico de pesagens</summary>'+pesos.slice().reverse().map(x=>fact(frDia(x.d),x.conflict?'Conferir':x.kg+' kg')).join('')+'</details>'
- const anterior=p.femea&&p.finalidade==='Engorda'?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
+ const anterior=p.femea&&['Engorda','Recria'].includes(p.finalidade)?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
  return html+'<section class="fr qa-'+p.grupo+'"><small class="gold">CONSULTA INDIVIDUAL</small><div class="frState">'+esc(p.titulo)+'</div>'+corpo+'</section>'+anterior
 }
