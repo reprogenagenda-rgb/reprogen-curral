@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.40', windowsBuild=0
-const curralVersion='1.40',centralVersion='1.40',windowsVersion='1.31'
+const appVersion='1.41', windowsBuild=0
+const curralVersion='1.41',centralVersion='1.41',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -1340,7 +1340,7 @@ function rpEvents(m){
  for(const [id,items] of rpCurral(m)){
  for(const {s,z} of items){
  const v=z.values||{},updated=Date.parse(z.time)?z.time:Date.parse(s.end)?s.end:s.date
- if(s.ops.includes('IATF')){
+ if(s.ops.includes('IATF')&&!z.issues?.includes(reproReviewIssue)){
  const start=z.d0Ref&&items.find(a=>a.s.envio===z.d0Ref&&hasD0(a.s,a.z)&&a.s.date<=s.date&&cycleMatch(s,z,a.s,a.z))
  const d=start?.z?.values
  add({id,source:'curral',envio:s.envio,date:s.date,d0:start?.s?.date,bull:v.Touro,tech:v.Inseminador,ecc:d?.ECC||v.ECC,raw:d?.['Lote IATF']||z.loteIA,category:d?.Categoria,local:z.local,updated,dg:v.Resultado})
