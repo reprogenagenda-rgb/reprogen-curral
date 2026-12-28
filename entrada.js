@@ -53,7 +53,7 @@ function quickMenu(){
  const ids=[4,6,10,11,9,14,13,5]
  show('quick',pageHeading('Lançamentos rápidos',rows[0][0])+
  '<input type="search" placeholder="Buscar atividade" aria-label="Buscar atividade" oninput="quickFilter(this.value)">'+
- '<div id="quickList" class="sp"><button class="primary" id="quickBirth" data-alias="parto cria bezerro" onclick="quickBirth()">Nascimento</button><div class="grid sp">'+
+ '<div id="quickList" class="sp"><button class="primary" id="quickBirth" data-alias="parto cria bezerro" onclick="quickBirth()">Nascimento</button>'+cadastroShortcut('quick')+'<div class="grid sp">'+
  ids.map(i=>btn(esc(op[i]),'quickEvent('+i+')')).join('')+
  '</div></div><p>Escolha uma atividade para registrar um animal por vez.</p>')
 }
@@ -326,7 +326,7 @@ function serviceFields(){
 function setup(){
  if(sessions.length&&!sessions[0].end)return work();
  filters={};selection=[];
- show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open id="groupBox"><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
+ show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +cadastroShortcut('batch')+btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open id="groupBox"><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
 }
 function toggle(j){var idx=selection.indexOf(j);
  if(idx<0&&(j===2||j===3)&&selection.indexOf(5-j)>=0)toggle(5-j);

@@ -269,3 +269,9 @@ A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. 
 - Sobre a 1.33, inclui a fila da 1.34 e as fichas individuais da 1.35. O manejo continua aberto no primeiro lugar. Cada lançamento rápido confirmado cria uma sessão encerrada separada e abre seu próprio resumo.
 - O envio seleciona só as sessões encerradas, conforme as regras existentes. Uma troca de titular, conta, fazenda ou dados invalida a ficha em edição. Nenhuma permissão de nuvem foi ampliada.
 - A Central Web e o Windows continuam na 1.31. A página compartilhada foi remontada. Sem alteração em APK, esquema ou serviço. Não aplicar em produção sem homologação.
+
+## Versão 1.37 · Curral · Cadastro direto de animais
+
+- Novo atalho Cadastrar animal em Lançamentos rápidos e Cadastro de animais em Novo manejo. Entrada individual ou em sequência no mesmo rebanho já baixado, sem exigir manejo reprodutivo.
+- Usa identificação existente, ficha de 72 campos e pacote Cadastro encerrado. Preserva manejo aberto e fila anterior; os campos de origem, finalidade e lote são informados sem deduzir estação, parto ou peso.
+- Bloqueia identificação repetida, chip de outro animal, datas inválidas e cadastro direto em conta reconhecida como somente consulta. A Central já recebe o mesmo contrato. Nenhuma mudança de WhatsApp ou de nuvem. Rebanho inicialmente vazio exige evolução separada do contrato.

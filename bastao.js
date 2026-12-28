@@ -63,6 +63,7 @@ function deliverChip(code,restore,raw){
   return true
  }
  if(page==='quickEvent')return quickEventChip(code,restore)
+ if(page==='cadastro')return cadastroChip(code,restore)
  if(page!=='work')return false
  if($('gate')&&!$('gate').hidden){
   if($('brBig')){$('q').value=code;readNumber(code);return true}
