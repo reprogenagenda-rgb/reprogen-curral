@@ -22,9 +22,14 @@ with sync_playwright() as pw:
         p.on('dialog',lambda d:d.accept())
         p.goto(url)
         p.get_by_text('Pronto para uso offline').wait_for()
-        assert [x.strip() for x in p.locator('#app button').all_inner_texts()] == ['Iniciar manejo','Consultar animal','Lançamentos rápidos','Sessões e pendências']
-        assert p.locator('#app button').last.evaluate('(b)=>b.getBoundingClientRect().bottom<=innerHeight')
+        assert [x.strip() for x in p.locator('#app button:visible').all_inner_texts()] == ['Iniciar manejo','Consultar animal','Lançamentos rápidos','Sessões e pendências']
+        assert p.locator('#app button:visible').last.evaluate('(b)=>b.getBoundingClientRect().bottom<=innerHeight')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        settings=p.locator('#app details').filter(has_text='Som e vibração')
+        settings.locator('summary').click()
+        assert [x.strip() for x in settings.locator('button:visible').all_inner_texts()]==['Salvo','Pendência','Identificação','Divergência reprodutiva','Erro']
+        assert settings.locator('input[type=checkbox]').count()==2
+        settings.locator('summary').click()
         for label in ['Consultar animal','Sessões e pendências','Iniciar manejo']:
             p.get_by_role('button',name=label).click()
             assert p.locator('#quickOpen').count()==0
