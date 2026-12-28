@@ -140,6 +140,7 @@ function quickEventSave(){
    const z=ia.records.find(z=>key(z.id)===key(r[8]))
    gestFields.iaSnapshot={date:ia.date,lot:z.loteIA,values:z.values}
   }
+  if(!gestCanSave(date,values.Resultado,ref,'qgest')){signalAlert('repro');return quickWarn('Confira a idade informada e a origem da gestação antes de salvar.')}
   gestCapture(values,issues,date,ref,'qgest')
   if(/^1/.test(values.Resultado)&&ref==='natural')values['Origem da prenhez']='Repasse'
   if(!/^0/.test(values.Resultado))values['Ciclicidade DG']=''
@@ -161,7 +162,7 @@ function quickEventSave(){
  $('qeSave').disabled=true
  const saved=quickStoreClosed(s)
  if(saved<0){$('qeSave').disabled=false;return quickWarn('Não foi salvo. Confira o espaço e os registros em aberto.')}
- dirty=false;quickDraft=null;rebuild()
+ dirty=false;quickDraft=null;rebuild();signalAlert(issues.length?'pending':'ok')
  show('quickDone',pageHeading(kind+' — salvo',r[8])+'<div class="panel"><p>Registrado no aparelho. Confira a sincronização em Sessões e pendências.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
  btn('Novo lançamento','quickMenu()','primary')+btn('Conferir sessão','summary('+saved+')','item')+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()

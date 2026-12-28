@@ -29,3 +29,14 @@ assert.equal(rows.filter(r=>ctx.reproFilter(idx.get(r),'Prenha')).length,1)
 assert.equal(idx.get(other).status,'Sem informação')
 assert.equal(ctx.reproFilter(idx.get(m),'Não se aplica'),true)
 console.log('OK · finalidade explícita, status por evento, proteção D0, filtros, DG pendente e isolamento')
+const loss141={'DG na retificação':'Vazia','Motivo da retificação':'Perda gestacional constatada; DG atual vazia','Responsável pela retificação':'Equipe teste','Data da retificação':today}
+const old141=JSON.stringify([ia,dg])
+for(const op of ['D0','IATF']){
+ const oldState=ctx.reproState(f,[ia,dg,t(today,op)],today)
+ assert.equal(oldState.status,'Prenha')
+ if(op==='IATF')assert.equal(oldState.divergent,true)
+ assert.equal(ctx.reproState(f,[ia,dg,t(today,op,loss141)],today).status,op==='D0'?'Vazia':'Aguardando DG')
+ assert.equal(ctx.reproState(f,[ia,dg,t(today,op,{...loss141,'Responsável pela retificação':''})],today).status,'Prenha')
+}
+assert.equal(ctx.reproState(f,[ia,dg,t(today,'Aborto')],today).status,'Vazia')
+assert.equal(JSON.stringify([ia,dg]),old141)

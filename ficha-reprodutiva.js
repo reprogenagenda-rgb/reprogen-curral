@@ -28,12 +28,13 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    if(!t.end){avisos.add('Sessão aberta fora do resumo');continue}
    if(z.rfid&&r[4]&&chipKey(z.rfid)!==chipKey(r[4])){avisos.add('Conferir chip');continue}
    const v=z.values||{}
+   if(validReproReview(v))add(d,'Retificação reprodutiva',{dg:'Vazia',reason:v[reproReviewKeys[1]],time:z.time||'',ref:t.envio})
    if(t.ops.includes('IATF')){
     const nome=String(v.Touro||'').trim()
     const touro=/^(-+|0|N\/A|NI|MN|MC|REPASSE|MONTA NATURAL|PENDENTE|SEM TOURO|NÃO INFORMADO|A DEFINIR)$/i.test(nome)?'':nome
-    add(d,'IATF',{ref:t.envio,touro,tecnico:v.Inseminador,dg:resultado(z.importDG),ficha:t.base==='ficha'})
+    add(d,'IATF',{time:z.time||'',ref:t.envio,touro,tecnico:v.Inseminador,dg:resultado(z.importDG),ficha:t.base==='ficha'})
    }
-   if(isDiagnosis(t.ops))add(d,'DG',{ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
+   if(isDiagnosis(t.ops))add(d,'DG',{time:z.time||'',ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
    for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{cria:v['Brinco da cria'],sexo:v['Sexo da cria'],peso:v['Peso ao nascer (kg)']?v['Peso ao nascer (kg)']+' kg':'',parto:v['Tipo de parto']}:{} )
   }
@@ -95,10 +96,10 @@ function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
  const m=resumoMatriz(r,pool,hoje,partial,crias),lastIA=m.eventos.find(e=>e.tipo==='IATF'),lastDG=m.eventos.find(e=>e.tipo==='DG'||e.tipo==='DG do cadastro')
  const state=reproState(r,pool,hoje,crias,m),sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=state.status==='Prenha'
  const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':state.status==='Aguardando DG'&&state.coverage!=null?Math.floor((frStamp(hoje)-state.coverage)/864e5)+(lastIA&&lastIA.d===state.coverage?' dias desde a IA':' dias desde a cobertura'):'—'
- const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.cria,e.sexo,e.peso,e.parto].filter(Boolean).join(' · '))+'</div></div>'
+ const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.reason,e.cria,e.sexo,e.peso,e.parto].filter(Boolean).join(' · '))+'</div></div>'
  const history=(title,events)=>'<details><summary>'+title+' · '+events.length+'</summary>'+ (events.map(line).join('')||'<p>Sem registros disponíveis.</p>')+'</details>'
  return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(state.status+(positive&&m.origem?' · '+m.origem.toLowerCase():''))+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',positive&&m.dias==null?'Não informada':dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):positive?'Sem previsão':'—')+'</div>'+
- (m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
+ (state.divergent?'<p class="gold">Há cobertura posterior à prenhez sem retificação. Avalie o histórico.</p>':'')+(m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
  [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
  '<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+history('Inseminações',m.eventos.filter(e=>e.tipo==='IATF'))+history('Partos',m.eventos.filter(e=>e.tipo==='Parto'))+history('Demais eventos',m.eventos.filter(e=>!['IATF','Parto'].includes(e.tipo)))+'</details></section>'
 }
@@ -120,7 +121,7 @@ function gestPanel(v={},prefix='gest'){
  '<label id="'+prefix+'AgeLabel">Idade no diagnóstico<input id="'+prefix+'Age" inputmode="decimal" value="'+esc(v[gestKeys[0]]||'')+'" placeholder="Ex.: 90"></label>'+
  '<label id="'+prefix+'UnitLabel">Unidade<select id="'+prefix+'Unit">'+['dias','meses'].map(x=>option(x,x,v[gestKeys[1]]||'dias')).join('')+'</select></label>'+
  '<label>Gestação de referência (dias)<input id="'+prefix+'Duration" inputmode="numeric" value="'+esc(v[gestKeys[2]]||'290')+'"></label>'+
- '<label id="'+prefix+'BullLabel">Reprodutor, se conhecido<input id="'+prefix+'Bull" value="'+esc(v[gestKeys[3]]||'')+'" autocomplete="off"></label></div><p id="'+prefix+'Preview"></p></section>'
+ '<label id="'+prefix+'BullLabel">Reprodutor, se conhecido<input id="'+prefix+'Bull" value="'+esc(v[gestKeys[3]]||'')+'" autocomplete="off"></label></div><p id="'+prefix+'Preview"></p><label id="'+prefix+'ConfirmLabel" hidden><input type="checkbox" id="'+prefix+'Confirm"> Avaliei a diferença e confirmo que a gestação corresponde a esta IA</label></section>'
 }
 function gestRead(prefix='gest'){
  return Object.fromEntries(gestKeys.map((k,i)=>[k,String($([prefix+'Age',prefix+'Unit',prefix+'Duration',prefix+'Bull'][i])?.value||'').trim()]))
@@ -130,21 +131,36 @@ function gestRefresh(date,positive,ref,prefix='gest'){
  const natural=['natural','unknown'].includes(ref)
  box.hidden=!positive||!ref
  if(box.hidden)return
- $(prefix+'AgeLabel').hidden=!natural;$(prefix+'UnitLabel').hidden=!natural;$(prefix+'BullLabel').hidden=ref!=='natural'
+ $(prefix+'AgeLabel').hidden=false;$(prefix+'UnitLabel').hidden=false;$(prefix+'BullLabel').hidden=ref!=='natural'
  $(prefix+'Bull').disabled=ref!=='natural'
  const v=gestRead(prefix),g=gestEstimate(date,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]])
  if(!natural){
   const farm=prefix==='qgest'?quickDraft?.farm:sessions[0]?.farm
   const t=cycles().find(t=>t.envio===ref&&t.farm===farm&&t.ops.includes('IATF')),d=frStamp(t?.date),days=Number(v[gestKeys[2]])
-  $(prefix+'Preview').textContent=d!=null&&d<=frStamp(date)&&Number.isInteger(days)&&days>=200&&days<=400?'Inseminação: '+frDia(d)+' · Parto previsto: '+frDia(d+days*86400000):'Confira a IA vinculada e a duração.'
+  const dif=g&&d!=null?Math.round((g.conception-d)/864e5):null,c=$(prefix+'Confirm'),sig=[date,ref,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]]].join('|')
+  if(c?.dataset&&c.dataset.sig!==sig){c.checked=false;c.dataset.sig=sig}
+  if($(prefix+'ConfirmLabel'))$(prefix+'ConfirmLabel').hidden=!dif
+  $(prefix+'Preview').textContent=(d!=null&&d<=frStamp(date)&&Number.isInteger(days)&&days>=200&&days<=400?'IA: '+frDia(d)+' · Parto: '+frDia(d+days*86400000):'Confira a IA vinculada e a duração.')+(dif?' · Idade informada indica concepção '+Math.abs(dif)+' dias '+(dif>0?'depois':'antes')+' da IA. Confirme a compatibilidade ou altere a origem.':v[gestKeys[0]]&&!g?' · Confira a idade informada.':'')
   return
  }
+ if($(prefix+'ConfirmLabel'))$(prefix+'ConfirmLabel').hidden=true
  $(prefix+'Preview').textContent=g?'Concepção estimada: '+frDia(g.conception)+' · Parto previsto: '+frDia(g.due):v[gestKeys[0]]?'Confira idade e duração informadas.':'Sem data de concepção registrada (idade opcional).'
+}
+function gestCanSave(date,result,ref,prefix='gest'){
+ if(!/^1/.test(result)||!ref)return true
+ const v=gestRead(prefix)
+ if(!v[gestKeys[0]])return true
+ const g=gestEstimate(date,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]])
+ if(!g)return false
+ if(['natural','unknown'].includes(ref))return true
+ const farm=prefix==='qgest'?quickDraft?.farm:sessions[0]?.farm,t=cycles().find(t=>t.envio===ref&&t.farm===farm&&t.ops.includes('IATF')),d=frStamp(t?.date)
+ return d!=null&&(g.conception===d||!!$(prefix+'Confirm')?.checked)
 }
 function gestCapture(values,issues,date,ref,prefix='gest'){
  if(!/^1/.test(values.Resultado)||!ref)return
  const v=gestRead(prefix)
  if(!['natural','unknown'].includes(ref)){
+  if(v[gestKeys[0]]){values[gestKeys[0]]=v[gestKeys[0]];values[gestKeys[1]]=v[gestKeys[1]];if($(prefix+'Confirm')?.checked)values['Compatibilidade da idade confirmada']='SIM'}
   const n=Number(v[gestKeys[2]])
   if(v[gestKeys[2]]&&Number.isInteger(n)&&n>=200&&n<=400)values[gestKeys[2]]=String(n)
   else if(v[gestKeys[2]])issues.push('Conferir duração gestacional')
@@ -159,21 +175,34 @@ function gestCapture(values,issues,date,ref,prefix='gest'){
 function reproState(r,pool,hoje,crias=[],summary=null){
  const sex=key(r[1]),m=summary||resumoMatriz(r,pool,hoje,false,crias),at=frStamp(hoje),day=864e5,events=[]
  if(/^(M|MACHO)$/.test(sex))return {status:'Não se aplica',pending:false}
- const add=(d,status,rank)=>{if(d!=null&&d<=at)events.push({d,status,rank})}
+ const add=(d,status,rank,time='',ref='')=>{if(d!=null&&d<=at)events.push({d,status,rank,time,ref})}
  for(const e of m.eventos){
-  if(e.tipo==='IATF'){add(e.d,'Aguardando DG',1);if(['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2)}
-  // Um exame inconclusivo não cancela um diagnóstico anterior nem é uma cobertura.
-  if(['DG','DG do cadastro'].includes(e.tipo)&&['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2)
-  if(['Parto','Aborto'].includes(e.tipo))add(e.d,'Vazia',3)
+  if(e.tipo==='Retificação reprodutiva')add(e.d,'Vazia',0,e.time,e.ref)
+  if(e.tipo==='IATF'){add(e.d,'Aguardando DG',1,e.time,e.ref);if(['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2,e.time,e.ref)}
+  if(['DG','DG do cadastro'].includes(e.tipo)&&['Prenha','Vazia'].includes(e.dg))add(e.d,e.dg,2,e.time,e.ref)
+  if(['Parto','Aborto'].includes(e.tipo))add(e.d,'Vazia',3,e.time)
  }
  const cov=frStamp(r[61]);add(cov,'Aguardando DG',1)
- // Uma informação de DG sem data continua válida, sem inventar data ou origem.
  const raw=key(String(r[65]??'')),undated=/^(1\b|PRENH|POSITIV)/.test(raw)?'Prenha':/^(0\b|VAZI|NEGATIV)/.test(raw)?'Vazia':'Sem informação'
- const last=events.sort((a,b)=>b.d-a.d||b.rank-a.rank)[0]
- const status=last?.status||undated
- const coverage=events.filter(e=>e.rank===1).sort((a,b)=>b.d-a.d)[0]?.d
- return {status,pending:status==='Aguardando DG'&&coverage!=null&&at>=coverage+30*day,coverage,conflict:m.estado==='A conferir'}
+ let status=frStamp(r[67])==null?undated:'Sem informação',coverage,divergent=false
+ // Data e hora do manejo; retificação e IA na mesma passagem respeitam a ordem.
+ for(const e of events.sort((a,b)=>a.d-b.d||String(a.time).localeCompare(String(b.time))||a.rank-b.rank)){
+  if(e.status==='Aguardando DG'){
+   if(status==='Prenha'){divergent=true;continue}
+   coverage=e.d
+  }
+  if(e.rank===0||e.status==='Vazia')divergent=false
+  status=e.status
+ }
+ return {status,pending:status==='Aguardando DG'&&coverage!=null&&at>=coverage+30*day,coverage,conflict:divergent||m.estado==='A conferir',divergent}
 }
+const reproReviewIssue='Retificação reprodutiva a revisar',reproReviewKeys=['DG na retificação','Motivo da retificação','Responsável pela retificação','Data da retificação']
+const reproReviewReasons=['Novo DG confirmou vazia','Perda gestacional constatada; DG atual vazia','DG anterior incorreto; DG atual vazia']
+function validReproReview(v){return !!v&&v[reproReviewKeys[0]]==='Vazia'&&reproReviewReasons.includes(v[reproReviewKeys[1]])&&!!String(v[reproReviewKeys[2]]||'').trim()&&frStamp(v[reproReviewKeys[3]])!=null}
+function reproNeedsReview(s,r,pool,crias=[]){return (s.ops.includes('IATF')||s.ops.includes('D0')&&!isDiagnosis(s.ops))&&reproState(r,pool,s.date,crias).status==='Prenha'}
+function reproReviewPanel(){return '<section class="panel notice gold" role="alert"><b>Atenção: matriz prenha.</b><p>Confirme a identificação e registre o DG atual antes de continuar. Se houve parto, registre o parto primeiro. Não é permitido apenas ignorar a prenhez.</p><label>Retificação<select id="reproReason" onchange="paintOk()"><option value="">Selecione após avaliar</option>'+reproReviewReasons.map(x=>option(x,x)).join('')+'</select></label><label>Responsável<input id="reproTeam" value="'+esc(sessions[0].team||'')+'" oninput="paintOk()"></label><label><input type="checkbox" id="reproConfirmed" onchange="paintOk()"> Confirmo a identificação e o DG atual negativo</label><p>A informação anterior será mantida. A Central receberá uma pendência de revisão.</p></section>'}
+function reproReviewReady(){return !!$('reproConfirmed')?.checked&&reproReviewReasons.includes($('reproReason')?.value)&&!!$('reproTeam')?.value.trim()}
+function reproReviewData(s){return Object.fromEntries(reproReviewKeys.map((k,i)=>[k,['Vazia',$('reproReason').value,$('reproTeam').value.trim(),s.date][i]]))}
 // Indexar uma vez por consulta; não cruzar propriedades nem alterar os registros.
 function reproIndex(animals,pool,hoje){
  const history=new Map(),children=new Map(),id=(farm,tag)=>JSON.stringify([farm,key(tag)])

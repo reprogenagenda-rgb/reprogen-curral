@@ -32,7 +32,7 @@ Repetir a mesma bateria na candidata. Criar um teste para cada defeito corrigido
 
 ## 4. Decidir e publicar
 
-Entregar versão, revisão, alterações, prévia, testes executados, falhas, lacunas e reversão. Manter isolada se houver risco crítico ou falta de autorização. Tomaz aprova cada publicação separadamente. Confirmar janela fora de manejo e a preservação de envios pendentes.
+Entregar versão, revisão, alterações, prévia, testes executados, falhas, lacunas e reversão. Manter isolada se houver risco crítico ou falta de autorização. Disponibilizar a candidata navegável por link privado direto no celular, sem depender de baixar HTML, com dados fictícios para teste funcional de Tomaz antes do envio definitivo ao GitHub. A homologação automatizada não substitui sua aprovação funcional. Tomaz aprova cada publicação separadamente. Confirmar janela fora de manejo e a preservação de envios pendentes.
 
 Após autorização, atualizar a base se necessário, repetir a conferência completa, acompanhar os fluxos de compilação e verificar os destinos. Rodar `python3 conferir.py --no-ar` e testar abertura, consulta e atualização. Orientar a abrir online e atualizar o rebanho antes do campo.
 

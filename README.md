@@ -1,3 +1,7 @@
+## Versão 1.41 (candidata local)
+
+Retificação reprodutiva no manejo, conferência de idade e alertas diferenciados de som e vibração. Aguardar testes e aprovação funcional.
+
 # REPROGEN · Central e Curral
 
 | Aplicativo | Acesso oficial |

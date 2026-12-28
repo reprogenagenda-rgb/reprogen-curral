@@ -7,7 +7,7 @@ function num(n){return n.toLocaleString('pt-BR')}
 function icon(k){var paths={chat:'M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5',home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',go:'M9 5l7 7-7 7',find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',clip:'M8 5H4v17h16V5h-4M8 3h8v4H8zM8 14l3 3 5-6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',list:'M4 6h16M4 12h16M4 18h16',back:'M15 5l-7 7 7 7',farm:'M3 21V9.5L12 4l9 5.5V21M3 21h18M9 21v-6h6v6',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',scan:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9v6M12 9v6M16 9v6',up:'M12 16V4M7 9l5-5 5 5M4 20h16'};
 return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'}
 function btn(label,fn,cls){return '<button type="button" class="'+(cls||'')+'" onclick="'+fn+'">'+label+'</button>'}
-const fixKinds=['Vincular IATF','Conferir histórico da IATF','Ciclicidade','Ciclicidade DG','Origem da prenhez','Conferir idade gestacional','Dados do serviço D0','Conferir possível perda gestacional']
+const fixKinds=['Vincular IATF','Conferir histórico da IATF','Ciclicidade','Ciclicidade DG','Origem da prenhez','Conferir idade gestacional','Dados do serviço D0','Conferir possível perda gestacional','Retificação reprodutiva a revisar']
 var db=JSON.parse($('db').textContent),cols=db[0],rows=db[1],lookup=Object.create(null),storeKey='rp-modelo-sessoes-1',sessions=[],page='',current=null,selection=[],matches=[],limit=25,filters={},draft={},dirty=false,active=null;
 var op=['D0','IATF','DG 30–60','DG final','Pesagem','ECC','Desmama','Parto','Ressinc','Aborto','Vacina','Vermífugo','Retirada','Morte','Venda'];
 var fields=[
@@ -40,7 +40,7 @@ function home(){
  (!quickAllowed()?'':'<button class="item gold" id="quickOpen" onclick="quickMenu()">Lançamentos rápidos'+icon('go')+'</button>')+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
- (locationIsLocal()?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div><div class="foot">Os lançamentos ficam neste aparelho.<br>A base do MultBovinos permanece intacta.</div>')
+ (locationIsLocal()?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div>'+signalSettings()+'<div class="foot">Os lançamentos ficam neste aparelho.<br>A base do MultBovinos permanece intacta.</div>')
  if(typeof sendPending==='function')sendPending()
 }
 // Atalhos do Curral. A ficha de nascimento só cria a sessão ao salvar.
@@ -268,9 +268,10 @@ function cycleMatch(s,r,t,z){
 function autoIa(s,r,pool=cycles()){
  const same=(t,z)=>cycleMatch(s,r,t,z),valid=t=>t.envio&&t.envio!==s.envio&&t.end&&t.date<=s.date&&t.farm===s.farm
  const all=pool.filter(valid),matches=all.flatMap(t=>(t.records||[]).filter(z=>same(t,z)).map(z=>({t,z})))
- const cutoff=matches.filter(e=>e.t.ops.some(k=>['Parto','Aborto'].includes(k))).map(e=>e.t.date).sort().at(-1)||''
+ const cutoff=matches.filter(e=>e.t.ops.some(k=>['Parto','Aborto'].includes(k))||validReproReview(e.z.values)).map(e=>e.t.date).sort().at(-1)||''
  if(all.some(t=>t.date>=cutoff&&t.duplicadas?.some(id=>key(id)===key(r.id))))return {ref:'',why:'Fichas duplicadas: conferir histórico'}
- const cand=matches.filter(({t})=>t.ops.includes('IATF')&&t.date>cutoff&&Date.parse(s.date)-Date.parse(t.date)<=290*864e5)
+ const resets=matches.filter(e=>e.t.date===cutoff&&(validReproReview(e.z.values)||e.t.ops.some(k=>['Parto','Aborto'].includes(k))))
+ const cand=matches.filter(({t,z})=>t.ops.includes('IATF')&&(t.date>cutoff||t.date===cutoff&&resets.every(e=>validReproReview(e.z.values)&&(e.z===z||Date.parse(z.time)>Date.parse(e.z.time))))&&Date.parse(s.date)-Date.parse(t.date)<=290*864e5)
  const exams=matches.filter(({t,z})=>isDiagnosis(t.ops)&&t.date>cutoff&&/^[01]/.test(z.values?.Resultado||'')).sort((a,b)=>b.t.date.localeCompare(a.t.date))
  const last=exams[0]
  if(last&&exams.some(e=>e!==last&&e.t.date===last.t.date&&e.z.iaRef!==last.z.iaRef))return {ref:'',why:'Diagnósticos divergentes'}

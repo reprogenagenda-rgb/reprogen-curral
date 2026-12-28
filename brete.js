@@ -11,14 +11,22 @@ function tagSize(v,box){return 'style="--n:'+Math.max(3,Math.min(16,String(v).le
 function rowAt(j){return j<0?draftRow:rows[j]}
 function guide(s){return s.guia||{modo:'usual',regras:{}}}
 function setGuide(patch){const next=JSON.parse(JSON.stringify(sessions));next[0].guia={...guide(next[0]),...patch};return put(next)}
-function warn(){
- try{navigator.vibrate?.([220,90,220])}catch{}
- try{
+// Sinais curtos, sintetizados no aparelho; nunca dependem da internet.
+var alertSignals={ok:{tones:[[880,.10]],v:[40]},pending:{tones:[[660,.12],[660,.12]],v:[90,70,90]},identity:{tones:[[880,.12],[440,.18]],v:[130,80,130]},repro:{tones:[[1100,.16],[700,.16],[1100,.22]],v:[240,100,240,100,300]},error:{tones:[[440,.22],[330,.25]],v:[350,100,350]}}
+function signalPrefs(){try{return {...{sound:true,vibration:true},...JSON.parse(localStorage.getItem('rp-alertas-v1')||'{}')}}catch{return {sound:true,vibration:true}}}
+function setSignalPref(k,v){try{const p=signalPrefs();p[k]=!!v;localStorage.setItem('rp-alertas-v1',JSON.stringify(p))}catch{}}
+function signalSettings(){const p=signalPrefs();return '<details class="panel"><summary>Som e vibração</summary><label><input type="checkbox" '+(p.sound?'checked':'')+' onchange="setSignalPref(\'sound\',this.checked)"> Som dos alertas</label><label><input type="checkbox" '+(p.vibration?'checked':'')+' onchange="setSignalPref(\'vibration\',this.checked)"> Vibração (se o aparelho permitir)</label><div class="grid">'+[['ok','Salvo'],['pending','Pendência'],['identity','Identificação'],['repro','Divergência reprodutiva'],['error','Erro']].map(([k,l])=>btn(l,'signalAlert(\''+k+'\')')).join('')+'</div></details>'}
+function signalAlert(kind='identity'){
+ const x=alertSignals[kind]||alertSignals.identity,p=signalPrefs()
+ if(p.vibration)try{navigator.vibrate?.(x.v)}catch{}
+ if(p.sound)try{
   const A=window.AudioContext||window.webkitAudioContext;if(!A)return
-  const a=warn.ctx||(warn.ctx=new A());a.resume?.()
-  for(const t of [0,.26,.52]){const o=a.createOscillator(),g=a.createGain();o.frequency.value=1760;g.gain.value=.3;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.14)}
+  const a=signalAlert.ctx||(signalAlert.ctx=new A());a.resume?.()?.catch?.(()=>{})
+  let t=a.currentTime
+  for(const [f,d] of x.tones){const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);t+=d+.08}
  }catch{}
 }
+function warn(){signalAlert('identity')}
 
 // Lote · o manejo tem um lote ativo e cada animal tem o seu.
 function activeLot(s){
@@ -225,7 +233,7 @@ function openPendingFix(i,j,k){
  let html=''
  if(['Ciclicidade','Ciclicidade DG'].includes(kind))html='<label>'+kind+'<select id="fixValue">'+option('','Selecione','')+lists[kind].map(x=>option(x,x)).join('')+'</select></label>'
  else if(kind==='Dados do serviço D0')html='<p>Completar os dados em branco de toda esta sessão, sem alterar os já informados.</p>'+['Estado','Município','Estação','Regional'].map((name,n)=>'<label>'+name+'<input id="fixSvc'+n+'" value="'+esc(s.service?.[name]||'')+'"'+(s.service?.[name]?' readonly':'')+'></label>').join('')
- else if(kind==='Conferir possível perda gestacional')html='<label>Resultado da revisão<input id="fixNote" placeholder="Confirmação e conduta" maxlength="300"></label>'
+ else if([reproReviewIssue,'Conferir possível perda gestacional'].includes(kind))html='<label>Resultado da revisão<input id="fixNote" placeholder="Confirmação e conduta" maxlength="300"></label>'
  else if(isDiagnosis(s.ops))html=cyclePick(s,z,'IATF','iaRef')+gestPanel(z.values,'fixGest')
  show('pendingFix',pageHeading('Corrigir pendência',z.id+' · '+s.date)+'<div class="panel"><h2>'+esc(kind)+'</h2>'+html+'<label>Responsável<input id="fixTeam" value="'+esc(who())+'"></label></div>'+btn('Salvar correção','savePendingFix()','primary')+btn('Voltar','summary('+i+')','item'))
  if($('iaRef')){const refresh=()=>gestRefresh(s.date,true,$('iaRef').value,'fixGest');$('iaRef').onchange=refresh;$('fixGestBox').oninput=refresh;refresh()}
@@ -237,12 +245,12 @@ function savePendingFix(){
  const team=$('fixTeam').value.trim();if(!team)return alert('Informe o responsável.')
  const before=correctionView(z),after=JSON.parse(JSON.stringify(before)),v=after.values;let servicePatch=null
  if(['Ciclicidade','Ciclicidade DG'].includes(kind)){const value=$('fixValue').value;if(!lists[kind].includes(value))return alert('Selecione a informação.');v[kind]=value}
- else if(kind==='Conferir possível perda gestacional'){const note=$('fixNote').value.trim();if(!note)return alert('Informe a conclusão da revisão.');v['Revisão de perda gestacional']=note}
+ else if([reproReviewIssue,'Conferir possível perda gestacional'].includes(kind)){const note=$('fixNote').value.trim();if(!note)return alert('Informe a conclusão da revisão.');v[kind===reproReviewIssue?'Revisão da retificação':'Revisão de perda gestacional']=note}
  else if(kind==='Dados do serviço D0'){const afterService={...s.service};['Estado','Município','Estação','Regional'].forEach((name,n)=>{if(!afterService[name])afterService[name]=$('fixSvc'+n).value.trim()});if(['Estado','Município','Estação','Regional'].some(name=>!afterService[name]))return alert('Complete os dados do serviço.');servicePatch={beforeService:s.service||{},afterService}}
  else{
   const ref=$('iaRef')?.value;if(!ref)return alert('Não há vínculo inequívoco. Confira o histórico antes de corrigir.')
   if(['natural','unknown'].includes(ref)){if(!/^1/.test(v.Resultado))return alert('Origem gestacional exige DG positivo.');const g=gestRead('fixGest');if(g[gestKeys[0]]&&!gestEstimate(s.date,g[gestKeys[0]],g[gestKeys[1]],g[gestKeys[2]]))return alert('Confira a idade informada.');if(ref==='unknown')g[gestKeys[3]]='';Object.assign(v,g);v['Origem da prenhez']=ref==='natural'?'Repasse':'';after.iaSnapshot=null}
-  else{const a=autoIa(s,z);if(a.ref!==ref)return alert('IATF não identificada automaticamente.');const ia=cycles().find(t=>t.envio===ref&&t.farm===s.farm),item=ia?.records.find(x=>cycleMatch(s,z,ia,x));if(!item)return alert('IATF não localizada.');for(const k of gestKeys)delete v[k];v['Origem da prenhez']=linkedOrder(s,z,ref);after.iaSnapshot=ref.startsWith('ficha:')?{date:ia.date,lot:item.loteIA,values:item.values}:null}
+  else{if(!gestCanSave(s.date,v.Resultado,ref,'fixGest'))return alert('Confira a idade e a origem da gestação.');const a=autoIa(s,z);if(a.ref!==ref)return alert('IATF não identificada automaticamente.');const ia=cycles().find(t=>t.envio===ref&&t.farm===s.farm),item=ia?.records.find(x=>cycleMatch(s,z,ia,x));if(!item)return alert('IATF não localizada.');for(const k of gestKeys)delete v[k];gestCapture(v,after.issues,s.date,ref,'fixGest');v['Origem da prenhez']=linkedOrder(s,z,ref);after.iaSnapshot=ref.startsWith('ficha:')?{date:ia.date,lot:item.loteIA,values:item.values}:null}
   after.iaRef=ref;after.issues=after.issues.filter(x=>!['Vincular IATF','Conferir histórico da IATF','Origem da prenhez','Conferir idade gestacional'].includes(x))
  }
  after.issues=after.issues.filter(x=>x!==kind)
@@ -364,7 +372,7 @@ function tapKey(k){
 }
 function setWay(m){gateMsg='';$('q').value='';setGuide({modo:m});paintGate();focusQ()}
 function dropLink(){linking='';renaming='';gateMsg='';$('q').value='';paintGate();focusQ()}
-function gateFail(text){warn();gateMsg=text;$('q').value='';paintGate();focusQ()}
+function gateFail(text){signalAlert('error');gateMsg=text;$('q').value='';paintGate();focusQ()}
 
 // O número ou o chip lido leva ao animal ou a um alerta.
 function readNumber(q){
@@ -417,7 +425,7 @@ function notThis(){dirty=false;showGateOrWork()}
 function showGateOrWork(){$('brBig')?showGate():work()}
 // Alerta de tela inteira. As decisões ficam em alertAct para não passar texto livre no botão.
 function alertBox(o){
- if(!o.quiet)warn();alertAct={};if($('gate'))$('gate').hidden=true
+ if(!o.quiet)signalAlert(o.signal||'identity');alertAct={};if($('gate'))$('gate').hidden=true
  const list=(o.actions||[]).filter(Boolean)
  list.forEach((a,i)=>alertAct[i]=a.run)
  $('result').innerHTML='<div class="br brAlert'+(o.quiet?' calm':'')+'" role="alertdialog" aria-label="'+esc(o.title+', '+o.big)+'"><div class="brTop"><strong><svg viewBox="0 0 32 30" fill="none" aria-hidden="true"><path d="M16 3 30 27H2Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="cut" d="M16 11v7.5M16 22.8v.2" stroke-width="3.2" stroke-linecap="round"/></svg>'+esc(o.title)+'</strong>'+btn(o.back||'Não é este','notThis()','brNo')+'</div>'+
@@ -676,7 +684,8 @@ function form(j){
  if(!ask||ask.j!==j){const w=activeLot(s)?.k??lotKey(s);ask={j,k:w,casa:homeLot(r,w),lot:homeLot(r,w),via:'',mudou:{}};active=j}
  const rec=j<0?null:previous(s,j),fill=ask.redo?ask.fill:rec||ask.fill,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),names=fieldNames(s),last=s.records.filter(z=>z!==rec).at(-1)
  ask.rec=!!rec;ask.alerts=[];ask.strip=carry(s,r,rec)
- const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!rec&&d0ReproBlock(s,r,reproPool,reproChildren)
+ const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!validReproReview(rec?.values)&&reproNeedsReview(s,r,reproPool,reproChildren)
+ if(ask.d0Blocked&&!ask.reproAlerted){ask.reproAlerted=true;signalAlert('repro')}
  if(s.ops.includes('D0')&&!dg){const state=reproState(r,reproPool,s.date,reproChildren);if(!ask.d0Blocked&&state.status==='Aguardando DG')ask.alerts.push('Aguardando DG: confira antes de iniciar D0');if(state.conflict)ask.alerts.push('Histórico reprodutivo divergente: confira o diagnóstico')}
  if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
  if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
@@ -727,7 +736,7 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?'<div class="notice gold" role="alert"><b>Atenção: matriz prenha.</b> Novo D0 não permitido. Confira o diagnóstico antes de iniciar outro protocolo.</div>':'')+(unsure||dg?links:'')+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
  (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
@@ -761,8 +770,9 @@ function lacking(){
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
- b.disabled=!!ask.d0Blocked;if(ask.d0Blocked){b.textContent='D0 bloqueado · matriz prenha';return}
+ b.disabled=!!ask.d0Blocked&&!reproReviewReady();if(b.disabled){b.textContent='Retifique a situação reprodutiva';return}
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
+ if(isDiagnosis(s.ops)&&!gestCanSave(s.date,res,$('iaRef')?.value)){b.disabled=true;b.textContent='Confira a idade e a origem da gestação';return}
  const kg=oddWeight(s)
  b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
  b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
@@ -839,9 +849,12 @@ function rowAfter(r,events){
  return x
 }
 function saveRow(){
- if(page!=='work'||active===null||!sessions[0]||sessions[0].end||ask?.d0Blocked)return;
+ if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
+ const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
+ if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
+ if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
  const sale=canSell(s),out=sale&&$('v'+fieldNames(s).indexOf('Venda')).value==='SIM'
@@ -852,6 +865,7 @@ function saveRow(){
  if(k==='Resultado'&&!v)values[k]='SDG'
  if(k==='Resultado'&&v==='SDG')issues.push('DG pendente')
  })
+ if(retifNeeded){Object.assign(values,reproReviewData(s));issues.push(reproReviewIssue)}else if(z&&validReproReview(z.values)){for(const k of reproReviewKeys)values[k]=z.values[k];if(z.values["Revisão da retificação"])values["Revisão da retificação"]=z.values["Revisão da retificação"];if(z.issues?.includes(reproReviewIssue))issues.push(reproReviewIssue)}
  if(out||s.ops.includes('Venda'))priceTag(values,guide(s),ask.repriced?null:z?.values)
  if(s.ops.includes('D0')&&(!combo||implant)){
  if(values['Indução']!=='SIM')values['Protocolo de indução']=''
@@ -910,7 +924,8 @@ function saveRow(){
  const item=ia?.records.find(x=>cycleMatch(s,z,ia,x))
  if(item)z.iaSnapshot={date:ia.date,lot:item.loteIA,values:item.values}
  }
- if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
+ if(z.values?.['Revisão de perda gestacional']&&z.values.Resultado===values.Resultado)values['Revisão de perda gestacional']=z.values['Revisão de perda gestacional']
+ else if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
  if(!z.iaRef)issues.push('Conferir histórico da IATF')
  }
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
@@ -920,7 +935,7 @@ function saveRow(){
  if(put(next)){
   if(events.length||s.ops.includes('Parto')||isExit(s.ops)||sale)rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  work('✓ '+r2[8]+(isExit(s.ops)?', '+s.ops[0].toLowerCase()+' registrada':out?' vendido':' salvo'))
+  signalAlert(issues.length?'pending':'ok');work('✓ '+r2[8]+(isExit(s.ops)?', '+s.ops[0].toLowerCase()+' registrada':out?' vendido':' salvo'))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}

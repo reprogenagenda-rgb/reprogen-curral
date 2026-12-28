@@ -53,3 +53,8 @@ assert.equal(vm.runInContext("cycles().find(t=>t.envio==='dg').records[0].iaRef"
 Object.assign(boot,{toolsBar:()=>'',activeBase:''});vm.runInContext('home()',boot)
 assert.match(el('app').innerHTML,/quickOpen/)
 console.log('OK · reabertura real com correção persistida, sem erro na inicialização')
+const ret141={'DG na retificação':'Vazia','Motivo da retificação':'Perda gestacional constatada; DG atual vazia','Responsável pela retificação':'Equipe teste','Data da retificação':'2026-10-05'}
+const reset141=tk('r141','2026-10-05','D0',{values:ret141,time:'2026-10-05T08:00:00Z'})
+assert.equal(ctx.autoIa(s,r,[ia1,reset141,ia2]).ref,'ia2')
+assert.equal(ctx.autoIa(s,r,[ia1,reset141]).ref,'')
+assert.equal(ctx.autoIa(s,r,[ia1,tk('r141','2026-10-05','D0',{values:ret141}),ia2]).ref,'')
