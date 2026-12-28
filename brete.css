@@ -97,3 +97,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .fr .fact{flex-wrap:wrap;gap:4px 10px}.fr .fact b{max-width:100%}
 .fr small{font-size:11px;line-height:1.5}.frItem{padding:10px 0;border-top:1px solid #354840;font-size:14px;line-height:1.55}
 .qaInfo{margin:10px 0;overflow-wrap:anywhere}.qaInfo .fact{flex-wrap:wrap}.qaInfo details{margin:4px 0;padding:10px 0;border:none;background:transparent}.qaInfo summary{font-size:14px;color:var(--g)}.qa-peso{background:#122336;border-color:#314e69}.qa-cria{background:#2b2418;border-color:#604d2a}.qa-touro{background:#231e34;border-color:#504363}.qa-geral{background:#171c22;border-color:#323c47}
+
+/* O lançamento individual tem campos de largura total em celular. */
+@media(max-width:600px){.qeGrid{grid-template-columns:minmax(0,1fr)}}
+.qeGrid label{min-width:0}

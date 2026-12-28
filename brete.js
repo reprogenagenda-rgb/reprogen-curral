@@ -710,12 +710,15 @@ function oddKg(k,n){
 }
 // A mesma conta do servidor do WhatsApp. A folga é grande: só pega o que não existe, como um zero a mais.
 function oddForAnimal(n){
- const r=active===null?null:rowAt(active),s=sessions[0],day=864e5
+ const r=active===null?null:rowAt(active),s=sessions[0]
  if(!r||!s||!ask||typeof dayStamp==='undefined')return ''
- const at=dayStamp(s.date),born=dayStamp(r[10]),age=at===null||born===null||born>at?-1:(at-born)/day
+ return oddForAnimalAt(n,r,s.date,()=>ask.pesos=ask.pesos||historyFor(r,sessions.slice(1).flatMap(x=>x.records.filter(z=>key(z.id)===key(r[8])).map(z=>({s:x,z})))))
+}
+// Compartilhada com o formulário individual, sem depender da tela do brete.
+function oddForAnimalAt(n,r,date,history){
+ const day=864e5,at=dayStamp(date),born=dayStamp(r[10]),age=at===null||born===null||born>at?-1:(at-born)/day
  if(age>=0&&n>60+1.8*age||age>180&&n<(age>730?180:age>365?100:60))return ' aos '+(age<31?age+(age===1?' dia':' dias'):age<730?Math.floor(age/30.44)+(age<61?' mês':' meses'):Math.floor(age/365.25)+' anos')
- // O histórico não muda enquanto o animal está na tela.
- const past=ask.pesos=ask.pesos||historyFor(r,sessions.slice(1).flatMap(x=>x.records.filter(z=>key(z.id)===key(r[8])).map(z=>({s:x,z})))),last=past.filter(p=>!p.conflict&&p.d<at).pop()
+ const last=history().filter(p=>!p.conflict&&p.d<at).pop()
  if(!last)return ''
  const d=(at-last.d)/day
  return n>last.kg+30+2.5*d||d<=180&&n<last.kg*.7?', antes '+last.kg.toLocaleString('pt-BR')+' kg':''

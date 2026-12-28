@@ -249,3 +249,23 @@ O instalador de teste é gerado em src-tauri/target/release/bundle/nsis. Não h�
 ## Versão 1.33 · Curral · Nascimento rápido
 
 Lançamentos rápidos abre o parto individual sem sessão em andamento. O registro cria uma sessão encerrada no aparelho e usa a fila existente. O peso pode ficar sem valor. Teste offline em teste-previa.py. Central e Windows mantêm suas versões. Sem validação em aparelhos físicos ou servidor real.
+
+## Versão 1.34 · Curral · Fila de envio e conta de consulta
+
+- Se a nuvem recusar um manejo com HTTP 400, 403, 413 ou 422, os seguintes continuam na fila de envio. A recusa e o motivo ficam no aparelho e aparecem em **Sessões e pendências**. A próxima sincronização tenta enviar o manejo novamente.
+- Queda de rede, sessão inválida, limite de requisições e erro do servidor interrompem a tentativa atual. Só a confirmação da nuvem retira um manejo da fila.
+- Ao abrir um rebanho de outro titular, a tela inicial avisa que a conta é de consulta. O registro local continua disponível. Se uma base antiga não tiver o titular, o Curral completa esse dado quando houver internet.
+- Uma recusa registrada não impede a atualização. O Curral ainda protege o manejo aberto, a edição em andamento e os envios que aguardam confirmação.
+- A Central Web e o Windows permanecem na 1.31. A correção usa as permissões atuais e dispensa migração e novo APK.
+
+A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. Os cenários usam rebanho e respostas da nuvem fictícios.
+
+## Versão 1.35 · Curral · Lançamentos individuais (candidata)
+- Morte, venda, pesagem, desmama, vacina, vermífugo, aborto e ECC abrem ficha individual, não o início do manejo coletivo. Nascimento conserva a ficha própria.
+- Identificação e confirmação explícitas; cada registro gera uma sessão já encerrada com um animal e usa a fila da 1.34. Cancelar não cria sessão. Animais que já saíram exigem conferência no histórico antes de novo lançamento rápido.
+- A prévia usa exclusivamente dados fictícios, sem conexão ao servidor. A candidata requer homologação móvel, offline e de regressão antes de publicação. Sem alterações no contrato de nuvem, Central ou APK.
+
+## Versão 1.36 · Curral · Atalhos durante o manejo (em teste)
+- Sobre a 1.33, inclui a fila da 1.34 e as fichas individuais da 1.35. O manejo continua aberto no primeiro lugar. Cada lançamento rápido confirmado cria uma sessão encerrada separada e abre seu próprio resumo.
+- O envio seleciona só as sessões encerradas, conforme as regras existentes. Uma troca de titular, conta, fazenda ou dados invalida a ficha em edição. Nenhuma permissão de nuvem foi ampliada.
+- A Central Web e o Windows continuam na 1.31. A página compartilhada foi remontada. Sem alteração em APK, esquema ou serviço. Não aplicar em produção sem homologação.

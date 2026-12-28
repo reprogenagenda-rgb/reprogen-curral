@@ -12,14 +12,14 @@ function splitKg(v){
  const m=String(v??'').match(/^(.*?)[a-z]{0,4}\s?(\d{3}[\s.\-]?\d{12})$/i)
  return m?{code:readChip(m[2]),before:m[1].trim()}:null
 }
-function kgField(el){return !!el?.closest?.('.brKgBox')}
+function kgField(el){return !!el?.closest?.('.brKgBox')||!!el?.hasAttribute?.('data-quick-kg')}
 function textField(el){return /^(INPUT|SELECT|TEXTAREA)$/.test(el?.tagName||'')}
 function heard(){
  const {keys,el,start,t}=reader,code=readChip(keys)
  if(kgField(el))return code?{code,before:''}:splitKg(keys)
  if(!code)return null
  // Em campo de texto só conta o que veio rápido demais para uma pessoa digitar.
- if(textField(el)&&!['q','ed4','linkId'].includes(el.id)&&(t-start)/(keys.length-1)>100)return null
+ if(textField(el)&&!['q','ed4','linkId','qeAnimal'].includes(el.id)&&(t-start)/(keys.length-1)>100)return null
  return {code,before:''}
 }
 function catchWand(e){
@@ -62,6 +62,7 @@ function deliverChip(code,restore,raw){
   if($('linkId'))$('linkId').focus();else{$('q').focus();$('q').select?.()}
   return true
  }
+ if(page==='quickEvent')return quickEventChip(code,restore)
  if(page!=='work')return false
  if($('gate')&&!$('gate').hidden){
   if($('brBig')){$('q').value=code;readNumber(code);return true}
