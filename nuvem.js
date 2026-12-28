@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.37', windowsBuild=0
-const curralVersion='1.37',centralVersion='1.31',windowsVersion='1.31'
+const appVersion='1.38', windowsBuild=0
+const curralVersion='1.38',centralVersion='1.38',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -430,7 +430,7 @@ function fieldCycles(farm,remote,sheets){
  const imported=new Map(),seen=new Set(),conflicts=new Set()
  for(const row of sheets){
   const stamp=dayStamp(row.date)
-  if(stamp==null||!key(row.id))continue
+  if(stamp==null||!key(row.id)||row.annotation)continue
   const date=new Date(stamp).toISOString().slice(0,10),ref='ficha:'+date,k=date+'|'+key(row.id)
   if(seen.has(k)){conflicts.add(k);continue}
   seen.add(k)
@@ -1334,7 +1334,7 @@ function rpEvents(m){
  if(old.length&&a.source==='excel'&&old[0].source==='excel'&&a.time===old[0].time)old.push(a)
  else map.set(k,[a])
  }
- for(const row of m.sheets||[])add({...row,id:currentIdentity(m.plan,row.id,null,row.date||'').id,envio:'ficha:'+row.date,source:'excel'})
+ for(const row of m.sheets||[])if(!row.annotation)add({...row,id:currentIdentity(m.plan,row.id,null,row.date||'').id,envio:'ficha:'+row.date,source:'excel'})
  for(const [id,items] of rpCurral(m)){
  for(const {s,z} of items){
  const v=z.values||{},updated=Date.parse(z.time)?z.time:Date.parse(s.end)?s.end:s.date
@@ -1347,7 +1347,7 @@ function rpEvents(m){
  }}
  const events=[...map.values()].flat().filter(e=>validBull(e.bull)).sort((a,b)=>a.d-b.d)
  for(const q of diag.sort((a,b)=>a.d-b.d)){
- if(q.ref==='')continue
+ if(q.ref===''||q.ref==='natural'||q.ref==='unknown')continue
  if(q.dg==='Descarte'||q.dg==='SDG'&&q.ref)continue
  const matches=events.filter(x=>x.id===q.id&&x.d<=q.d&&(q.ref===undefined||x.envio===q.ref||q.ref==='ficha:'+x.date))
  if(q.ref&&matches.length!==1)continue
@@ -1374,7 +1374,7 @@ function metrics(a){
  return {a,done,ok,rate:done.length?ok.length/done.length:null,display:done.length?pct(ok.length,done.length):a.length?'Aguardando DG em '+brDay(a[0].due).slice(0,5):'—'}
 }
 function rpModel(m,f=rpState){
- const events=classify(rpEvents(m),m),seasons=[...new Set(events.map(e=>e.season))].sort().reverse()
+ const events=classify(rpEvents(m),m),seasons=[...new Set(events.map(e=>e.season).concat(pregnancyList(m,'').map(e=>e.season).filter(Boolean)))].sort().reverse()
  const season=f.season??seasons[0]??'',base=events.filter(e=>!season||e.season===season)
  const a=base.filter(e=>['ret','cat','lot','bull','date','tech'].every(k=>!f[k]||e[k]===f[k]))
  const unique=groupByKey(a,e=>e.id).map(([,es])=>es.at(-1))
@@ -1400,7 +1400,7 @@ function reproPanel(){
  $('farmPick').innerHTML=`<label>Fazenda<select onchange="inspectFarm(+this.value)">${herdOptions.map((h,i)=>option(String(i),h.fazenda,h.envio===inspected.h.envio?String(i):'-')).join('')}</select></label><label>Estação<select onchange="setSlice('season',this.value)">${r.seasons.map(s=>option(s,s,r.season)).join('')}${option('','Todas',r.season)}</select></label>`
  const stats=cards([
  ['Concepção 1ª IATF',f.done.length?f.display:'—',f.done.length?num(f.ok.length)+' prenhas de '+num(f.done.length)+' inseminadas':f.display,choice('1ª IATF',f.a)],
- ['Taxa de prenhez'+(r.partial?' · parcial':''),r.fertility,num(r.pregnant.length)+' de '+num(r.unique.length)+' fêmeas',choice('Prenhez',r.pregnant)],
+ ['Taxa de prenhez por IA'+(r.partial?' · parcial':''),r.fertility,num(r.pregnant.length)+' de '+num(r.unique.length)+' fêmeas',choice('Prenhez',r.pregnant)],
  ['Aguardando DG',num(r.wait.length),r.wait.length?'Próximo DG em '+brDay(r.wait[0].due):'Sem DG previsto',choice('Aguardando DG',r.wait)],
  ['Pendências',num(r.pending.length),'SDG, faltas, reavaliar, vazias sem retorno e 0D',choice('Pendências',r.pending)]])
  const mean=r.all.rate
@@ -1432,7 +1432,7 @@ function reproPanel(){
  }
  return `<article class="plot112" id="chart-${k}" style="--mean:${mean==null?-10:100*mean}%"><h2>${title}</h2>${k==='status'?'':`<p>Com DG · média ${mean==null?'—':r.all.display} &nbsp; <span style="color:#5ab8ff">● Na média ou acima</span> &nbsp; <span style="color:#ff6b6b">● Abaixo</span></p>`}${body}</article>`
  }
- $('repro').classList?.remove('drill');$('repro').innerHTML='<div id="chip112"></div>'+herdSummary(r)+selectors(r)+(r.a.length?stats:'<p class="warn">Sem IATF com touro neste recorte. O cadastro continua disponível em Consultar animal e Desempenho.</p>')+`<div class="board"><div><div class="topics">${Object.entries(topics).map(([k,name])=>btn(name,'switchChart(&quot;'+k+'&quot;)')).join('')}</div>${['date','status','lot','bull','cat','ret','tech','month','round'].map(chart).join('')}</div><div id="detail112"><p>Toque em um indicador ou gráfico para ver os animais.</p></div></div>`
+ $('repro').classList?.remove('drill');$('repro').innerHTML='<div id="chip112"></div>'+herdSummary(r)+selectors(r)+pregnancyPanel(inspected,r.season)+(r.a.length?stats:'<p class="warn">Sem IATF com touro neste recorte. O cadastro continua disponível em Consultar animal e Desempenho.</p>')+`<div class="board"><div><div class="topics">${Object.entries(topics).map(([k,name])=>btn(name,'switchChart(&quot;'+k+'&quot;)')).join('')}</div>${['date','status','lot','bull','cat','ret','tech','month','round'].map(chart).join('')}</div><div id="detail112"><p>Toque em um indicador ou gráfico para ver os animais.</p></div></div>`
  switchChart(viewKey)
 }
 function switchChart(k){
@@ -1532,11 +1532,35 @@ function rowInfo(r){
  const e=inspected.latest?.get(key(r[8]))
  return e?[statusText(e),e.lot,e.bull].join(' · '):[r[65],lotLabel(r)].filter(Boolean).join(' · ')
 }
+// Controle de gestação separado da taxa de concepção de IATF.
+function pregnancyList(m,season='',today=localDay()){
+ const pool=fieldCycles(m.h.fazenda,packages,m.sheets||[]),byId=new Map(),children=new Map()
+ for(const t of pool){
+  const groups=new Map()
+  for(const z of t.records||[]){const k=key(z.id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(z)}
+  for(const id of t.duplicadas||[]){const k=key(id);if(!groups.has(k))groups.set(k,[])}
+  for(const [id,records] of groups){if(!byId.has(id))byId.set(id,[]);byId.get(id).push({...t,records})}
+ }
+ for(const c of m.animals)if(c[28]){const k=key(c[28]);if(!children.has(k))children.set(k,[]);children.get(k).push(c[10])}
+ return m.animals.filter(r=>r[0]===m.h.fazenda&&/^F/.test(key(r[1]))&&!goneOf(r)).map(r=>{
+  const g=resumoMatriz(r,byId.get(key(r[8]))||[],today,false,children.get(key(r[8]))||[])
+  return {r,g,season:rpSeason(g.concepcao),origin:g.origem||'Origem desconhecida'}
+ }).filter(({g,season:s})=>/^Prenha/.test(g.estado)&&(!season||!s||s===season))
+}
+function pregnancyPanel(m,season){
+ const list=pregnancyList(m,season),types=['IA / IATF','Monta natural','Origem desconhecida']
+ return '<section class="panel"><h2>Gestações em acompanhamento</h2>'+cards(types.map(x=>[x,num(list.filter(t=>t.origin===x).length),'Prenhas']))+
+ '<details><summary>Previsão de partos · '+num(list.length)+' matrizes</summary>'+
+ list.sort((a,b)=>(a.g.previsao??Infinity)-(b.g.previsao??Infinity)).map(({r,g,origin})=>fact(r[8]+' · '+origin,[g.reprodutor||g.ia?.touro||'Touro não informado',g.previsao?'Parto previsto '+frDia(g.previsao):'Sem previsão',g.dias!=null?g.dias+' dias':'',g.previsao&&g.previsao-frStamp(localDay())<=30*DAY?'Conferir parto':''].filter(Boolean).join(' · '))).join('')+
+ '</details><p>Estimativas não entram no índice de concepção de IATF.</p></section>'
+}
 let gestation=290
 function timeline(r){
  const a=rpModel(inspected).events.filter(e=>e.id===key(r[8])),e=a.at(-1)
- if(!e)return '<p>Sem IATF vinculada.</p>'
- return cards([['Última IATF',statusText(e),e.bull],['Previsão de parto',e.status==='prenhe'?brDay(e.d+gestation*DAY):'—','Gestação de '+gestation+' dias']])+`<label>Gestação em dias<input type="number" ${r[0]?'':'disabled'} min="1" max="500" value="${gestation}" onchange="if(this.checkValidity()&&+this.value){gestation=+this.value;animalReport(inspected.focus,false)}"></label><h3>Linha do tempo reprodutiva</h3>`+a.map(t=>(t.d0?fact('D0',/^\d{5}$/.test(t.d0)?brDay((+t.d0-25569)*DAY):dayStamp(String(t.d0).slice(0,10))!=null?brDay(dayStamp(String(t.d0).slice(0,10))):t.d0):'')+fact(brDay(t.d)+' · IATF',t.bull+' · '+t.tech+' · ECC '+(t.ecc||'—'))+(t.exams?.length?t.exams.map(x=>fact('DG · '+brDay(x.date),x.value)).join(''):fact(t.done?'DG'+(t.dgDate?' · '+brDay(t.dgDate):''):'DG previsto em '+brDay(t.due),statusText(t)))).join('')
+ const gest=pregnancyList(inspected,'').find(x=>key(x.r[8])===key(r[8]))?.g
+ const gestCard=gest&&gest.origem!=='IA / IATF'?cards([['Gestação',gest.origem||'Origem desconhecida',gest.reprodutor||'Touro não informado'],['Concepção estimada',gest.concepcao!=null?frDia(gest.concepcao):'—','Data estimada'],['Parto previsto',gest.previsao?frDia(gest.previsao):'—',gest.dias!=null?gest.dias+' dias de gestação':'Idade a confirmar']]):''
+ if(!e)return gestCard||'<p>Sem IATF vinculada.</p>'
+ return gestCard+cards([['Última IATF',statusText(e),e.bull],['Previsão de parto',e.status==='prenhe'&&!gestCard?brDay(e.d+gestation*DAY):'—','Gestação de '+gestation+' dias']])+`<label>Gestação em dias<input type="number" ${r[0]?'':'disabled'} min="1" max="500" value="${gestation}" onchange="if(this.checkValidity()&&+this.value){gestation=+this.value;animalReport(inspected.focus,false)}"></label><h3>Linha do tempo reprodutiva</h3>`+a.map(t=>(t.d0?fact('D0',/^\d{5}$/.test(t.d0)?brDay((+t.d0-25569)*DAY):dayStamp(String(t.d0).slice(0,10))!=null?brDay(dayStamp(String(t.d0).slice(0,10))):t.d0):'')+fact(brDay(t.d)+' · IATF',t.bull+' · '+t.tech+' · ECC '+(t.ecc||'—'))+(t.exams?.length?t.exams.map(x=>fact('DG · '+brDay(x.date),x.value)).join(''):fact(t.done?'DG'+(t.dgDate?' · '+brDay(t.dgDate):''):'DG previsto em '+brDay(t.due),statusText(t)))).join('')
 }
 const aliasSeed='44 SET APART 0535 = 44 SET APART = SET APART\nEMINENTE FIV DA EAO = EMINENTE\n81085 FIV JMP = 81085'
 const dimensions={ret:'Retiro',cat:'Categoria',lot:'Lote',bull:'Touro',date:'IATF',tech:'Inseminador'}
@@ -2022,9 +2046,16 @@ function parseIATF(book,updated){
  header=h;if(h.includes('LOTE IATF'))extra=h;continue}
  if(h.includes('LOTE IATF')){extra=h;continue}
  if(!/^\d+$/.test(a[0]||'')){if(a[0]&&!a[1])lot=a[0];continue}
- if(!header||!a[1])continue
+ if(!header)continue
+ const idCol=header.findIndex(x=>/^(N[º°O.]? (DA )?FEMEA|FEMEA|BRINCO DA FEMEA)$/.test(x))
+ const dgCol=header.findIndex(x=>/^(DG|DIAG[.]? PRENHEZ|DIAGNOSTICO|RESULTADO)$/.test(x))
+ const orderCol=header.findIndex(x=>/^(ORDEM|N[º°O.]? DE ORDEM)$/.test(x))
+ const id=a[idCol>=0?idCol:1],dg=a[dgCol>=0?dgCol:2]||''
+ if(!id)continue
+ // Linhas zero são anotações sem nova IA. Nunca criar inseminação a partir delas.
+ const annotation=orderCol>=0&&a[orderCol]==='0'
  const f=k=>a[header.indexOf(k)]||'',g=k=>a[extra.indexOf(k)]||''
- entries.push({sheet,sourceRow:rowIndex+1,date,id:a[1],dg:a[2]||'',bull:f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC')||a[header.findIndex(x=>x?.startsWith('ECC '))]||g('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
+ entries.push({sheet,sourceRow:rowIndex+1,date,id,dg,annotation,bull:annotation?'':f('TOURO'),tech:f('INSEMINADOR'),ecc:f('ECC')||a[header.findIndex(x=>x?.startsWith('ECC '))]||g('ECC'),category:g('CATEGORIA'),raw:g('LOTE IATF')||lot,breed:f('RACA'),note:f('OBSERVACOES'),manejo1:a[3],manejo2:a[4],d0:g('DATA D0 (INICIO)'),updated})
  }
  if(entries.length===start)throw Error('Confira o cabeçalho e os dados de '+sheet)
  tabs.push({sheet,n:entries.length-start})
