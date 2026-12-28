@@ -197,3 +197,17 @@ test('reconexão entrega apenas encerradas à Central e preserva origem',async()
  assert.equal(desk.run("packages.some(t=>!t.end)"),false)
  desk.run('renderReport()');assert.match(desk.el('totals').innerHTML,/0023/);assert.match(desk.el('totals').innerHTML,/Morte/);assert.doesNotMatch(desk.el('totals').innerHTML,/A001/)
 })
+
+test('DG rápido por monta natural mantém idade, touro e fila offline',()=>{
+ const a=application();a.run('quickMenu()');a.click('Diagnóstico de gestação')
+ a.el('qeAnimal').value='0023';a.run('quickEventFind()')
+ a.el('qeDate').value=a.run('localDay()');a.el('qeV0').value='1 · Prenhe';a.el('iaRef').value='natural'
+ a.el('qgestAge').value='90';a.el('qgestUnit').value='dias';a.el('qgestDuration').value='290';a.el('qgestBull').value='Reprodutor fictício'
+ a.run('quickEventSave()')
+ assert.equal(a.run('page'),'quickDone')
+ const z=JSON.parse(a.storage.get(slot))[0].records[0]
+ assert.equal(z.iaRef,'natural');assert.equal(z.values['Idade gestacional'],'90');assert.equal(z.values['Reprodutor natural'],'Reprodutor fictício')
+ assert.equal(a.run('queue().length'),1)
+ const re=application(a.storage)
+ assert.equal(re.run('sessions[0].records[0].values["Idade gestacional"]'),'90')
+})

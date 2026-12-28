@@ -275,3 +275,11 @@ A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. 
 - Novo atalho Cadastrar animal em Lançamentos rápidos e Cadastro de animais em Novo manejo. Entrada individual ou em sequência no mesmo rebanho já baixado, sem exigir manejo reprodutivo.
 - Usa identificação existente, ficha de 72 campos e pacote Cadastro encerrado. Preserva manejo aberto e fila anterior; os campos de origem, finalidade e lote são informados sem deduzir estação, parto ou peso.
 - Bloqueia identificação repetida, chip de outro animal, datas inválidas e cadastro direto em conta reconhecida como somente consulta. A Central já recebe o mesmo contrato. Nenhuma mudança de WhatsApp ou de nuvem. Rebanho inicialmente vazio exige evolução separada do contrato.
+
+## Versão 1.38 · Candidata — controle gestacional
+
+- Diagnóstico positivo por IA vinculada, monta natural ou origem desconhecida; idade em dias ou meses, duração configurável, concepção e previsão estimadas.
+- Registro no manejo e no lançamento individual; usa o mesmo contrato de sessões JSON, armazenamento e fila offline. Não modifica o serviço WhatsApp nem exige migração SQL.
+- Central separa as gestações em acompanhamento do denominador da IATF e consulta o histórico antes de prever partos. As datas estimadas não são serviços de IA.
+- Importador conserva anotações de ordem zero sem criar serviços artificiais, e identifica fêmea/DG pelo cabeçalho quando presente.
+- Não publicar nem gravar dados reais até a autorização específica, e validar as divergências de data e identidade antes de reimportar.
