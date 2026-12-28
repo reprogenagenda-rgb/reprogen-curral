@@ -316,6 +316,10 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .fr .fact{flex-wrap:wrap;gap:4px 10px}.fr .fact b{max-width:100%}
 .fr small{font-size:11px;line-height:1.5}.frItem{padding:10px 0;border-top:1px solid #354840;font-size:14px;line-height:1.55}
 .qaInfo{margin:10px 0;overflow-wrap:anywhere}.qaInfo .fact{flex-wrap:wrap}.qaInfo details{margin:4px 0;padding:10px 0;border:none;background:transparent}.qaInfo summary{font-size:14px;color:var(--g)}.qa-peso{background:#122336;border-color:#314e69}.qa-cria{background:#2b2418;border-color:#604d2a}.qa-touro{background:#231e34;border-color:#504363}.qa-geral{background:#171c22;border-color:#323c47}
+
+/* O lançamento individual tem campos de largura total em celular. */
+@media(max-width:600px){.qeGrid{grid-template-columns:minmax(0,1fr)}}
+.qeGrid label{min-width:0}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -354,10 +358,10 @@ function scene(){return '<svg viewBox="0 0 360 168" aria-hidden="true"><defs><li
 function home(){
  if(!leave())return;
  var s=sessions[0],ongoing=s&&!s.end;
- show('home',toolsBar()+'<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.filter(alive).length],['Fêmeas',counts[1]['FÊMEA']||0],['Machos',counts[1].MACHO||0]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><h2>O que você vai fazer?</h2><div class="cards">'+
+ show('home',toolsBar()+'<div class="hero">'+scene()+'<div class="cap gold">'+(activeBase?'Base da conta':'Dados fictícios')+'</div><h1>' + esc(rows[0][0]) + '</h1><div class="nums">'+[['Animais',rows.filter(alive).length],['Fêmeas',counts[1]['FÊMEA']||0],['Machos',counts[1].MACHO||0]].map(function(x){return '<div><b>'+num(x[1]||0)+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div></div><div id="consultaAviso">'+(window.consultationNotice?.()||'')+'</div><h2>O que você vai fazer?</h2><div class="cards">'+
  btn('<span class="symbol">'+icon('clip')+'</span><div><b>'+(ongoing?'Continuar manejo':'Iniciar manejo')+'</b><p>'+(ongoing?esc(operationName(s)+' de '+shortDay(s.date))+' · '+s.records.length+' registrados':'Escolha o grupo e as atividades do dia.')+'</p></div>'+icon('go'),ongoing?'work()':'setup()','card primary')+
  btn('<span class="symbol">'+icon('find')+'</span><div><b>Consultar animal</b><p>Veja a ficha completa e edite o cadastro.</p></div>'+icon('go'),'readOnly()','card read')+'</div>'+
- (ongoing?'':'<button class="item gold" id="quickOpen" onclick="quickMenu()">Lançamentos rápidos'+icon('go')+'</button>')+
+ (!quickAllowed()?'':'<button class="item gold" id="quickOpen" onclick="quickMenu()">Lançamentos rápidos'+icon('go')+'</button>')+
  '<div class="panel">'+btn('<span>'+icon('list')+' &nbsp; Sessões e pendências</span>'+icon('go'),'historyPage()','item')+
  (ongoing?btn('Conferir ou encerrar sessão','summary(0)','item gold'):'')+
  (true?'':btn('<span>Cadastro de lotes e animais<p>Ambiente de demonstração</p></span>'+icon('go'),"location.href='demo.html'","item"))+'</div><div class="foot">A sessão vai à Central após o encerramento e a sincronização.</div>')
@@ -365,16 +369,18 @@ function home(){
 }
 // Atalhos do Curral. A ficha de nascimento só cria a sessão ao salvar.
 function quickAllowed(){
- return !window.somenteConsulta?.()&&(!sessions.length||!!sessions[0].end)
+ // Um manejo válido permanece no índice zero. Não intercalar sessões incompletas.
+ return sessions.every((s,i)=>s.end||(i===0&&s.start&&s.farm===rows[0][0]&&Array.isArray(s.records)))
 }
 function quickMenu(){
  if(!quickAllowed())return home()
+ if(!leave())return
  const ids=[4,6,10,11,9,14,13,5]
  show('quick',pageHeading('Lançamentos rápidos',rows[0][0])+
  '<input type="search" placeholder="Buscar atividade" aria-label="Buscar atividade" oninput="quickFilter(this.value)">'+
  '<div id="quickList" class="sp"><button class="primary" id="quickBirth" data-alias="parto cria bezerro" onclick="quickBirth()">Nascimento</button><div class="grid sp">'+
- ids.map(i=>btn(esc(op[i]),'setup();if(page===&quot;setup&quot;)toggle('+i+')')).join('')+
- '</div></div><p>O nascimento é individual. As outras atividades abrem o manejo já selecionado.</p>')
+ ids.map(i=>btn(esc(op[i]),'quickEvent('+i+')')).join('')+
+ '</div></div><p>Escolha uma atividade para registrar um animal por vez.</p>')
 }
 function quickFilter(q){
  const plain=t=>key(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -382,6 +388,9 @@ function quickFilter(q){
 }
 function quickBirth(){
  if(!quickAllowed())return home()
+ const stored=quickStored()
+ if(!quickLocalOk(stored))return alert('Reabra a fazenda para atualizar os registros.')
+ quickDraft={...quickScope(),stored,kind:'Parto'}
  show('quickBirth',pageHeading('Nascimento',rows[0][0])+
  '<label>Matriz · brinco ou chip<input id="qbMother" autocomplete="off" autocapitalize="characters" oninput="quickMatches()" onkeydown="if(event.key===&quot;Enter&quot;)quickSelect()"></label>'+
  '<div id="qbMatches"></div><div id="qbForm"></div>')
@@ -415,6 +424,7 @@ function quickSex(i){
  $('qbForm').querySelectorAll('.choice').forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
 }
 function quickOrigin(){
+ if(!quickScopeOk())return warn('A fazenda ou os registros mudaram. Reabra a ficha.')
  const r=rows[+$('qbForm').dataset.index],date=$('qbDate').value
  if(!date)return
  const m=resumoMatriz(r,cycles(),date,/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
@@ -425,6 +435,7 @@ function quickOrigin(){
 function quickSave(){
  if(page!=='quickBirth'||!quickAllowed()||$('qbSave').disabled)return
  const warn=t=>{$('qbWarn').textContent=t}
+ if(!quickScopeOk())return warn('A fazenda ou os registros mudaram. Reabra a ficha.')
  const r=rows[+$('qbForm').dataset.index],date=$('qbDate').value,id=key($('qbTag').value),kg=$('qbKg').value.trim().replace(',','.'),breed=$('qbBreed').value.trim(),state=$('qbState').value
  if(!r||key(r[8])!==key($('qbMother').value)||!alive(r)||isMale(r))return warn('Confira a matriz.')
  if(frStamp(date)==null||date>localDay())return warn('Confira a data do parto.')
@@ -446,11 +457,12 @@ function quickSave(){
  if(s.ident?.length)s.ident[0].ficha[14]=breed||null
  s.records.push({id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],sexo:r[1],matrizRaca:r[14],iaRef:ia?.ref||'',values,issues,time:now})
  $('qbSave').disabled=true
- if(!put([s,...sessions])){$('qbSave').disabled=false;return warn('Não foi salvo. Confira o acesso e o espaço no aparelho.')}
+ const saved=quickStoreClosed(s)
+ if(saved<0){$('qbSave').disabled=false;return warn('Não foi salvo. Confira o acesso e o espaço no aparelho.')}
  dirty=false;rebuild()
  show('quickDone',pageHeading('Nascimento salvo',r[8]+' · '+(id||'Sem brinco'))+
  '<div class="panel"><p>Registrado no aparelho.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
- btn('Próximo nascimento','quickBirth()','primary')+btn('Conferir sessão','summary(0)','item')+btn('Sessões e pendências','historyPage()','item'))
+ btn('Próximo nascimento','quickBirth()','primary')+btn('Conferir sessão','summary('+saved+')','item')+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()
 }
 
@@ -669,7 +681,7 @@ function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(
 function pending(s){return s.records.filter(function(r){return r.issues.length})}
 function historyPage(){
  if(!leave())return;
- show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div class="panel">'+(sessions.map(function(s,i){return isRegistry(s)?'':btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+registryLog()+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
+ show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div id="refusedHistory">'+(window.refusedHistory?.()||'')+'</div><div class="panel">'+(sessions.map(function(s,i){return isRegistry(s)?'':btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+registryLog()+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
 }
 function shortDay(d){return d.split('-').reverse().slice(0,2).join('/')}
 // Sessão ainda aberta só existe neste aparelho: a data pode ser corrigida e o teste, apagado.
@@ -1869,12 +1881,15 @@ function oddKg(k,n){
 }
 // A mesma conta do servidor do WhatsApp. A folga é grande: só pega o que não existe, como um zero a mais.
 function oddForAnimal(n){
- const r=active===null?null:rowAt(active),s=sessions[0],day=864e5
+ const r=active===null?null:rowAt(active),s=sessions[0]
  if(!r||!s||!ask||typeof dayStamp==='undefined')return ''
- const at=dayStamp(s.date),born=dayStamp(r[10]),age=at===null||born===null||born>at?-1:(at-born)/day
+ return oddForAnimalAt(n,r,s.date,()=>ask.pesos=ask.pesos||historyFor(r,sessions.slice(1).flatMap(x=>x.records.filter(z=>key(z.id)===key(r[8])).map(z=>({s:x,z})))))
+}
+// Compartilhada com o formulário individual, sem depender da tela do brete.
+function oddForAnimalAt(n,r,date,history){
+ const day=864e5,at=dayStamp(date),born=dayStamp(r[10]),age=at===null||born===null||born>at?-1:(at-born)/day
  if(age>=0&&n>60+1.8*age||age>180&&n<(age>730?180:age>365?100:60))return ' aos '+(age<31?age+(age===1?' dia':' dias'):age<730?Math.floor(age/30.44)+(age<61?' mês':' meses'):Math.floor(age/365.25)+' anos')
- // O histórico não muda enquanto o animal está na tela.
- const past=ask.pesos=ask.pesos||historyFor(r,sessions.slice(1).flatMap(x=>x.records.filter(z=>key(z.id)===key(r[8])).map(z=>({s:x,z})))),last=past.filter(p=>!p.conflict&&p.d<at).pop()
+ const last=history().filter(p=>!p.conflict&&p.d<at).pop()
  if(!last)return ''
  const d=(at-last.d)/day
  return n>last.kg+30+2.5*d||d<=180&&n<last.kg*.7?', antes '+last.kg.toLocaleString('pt-BR')+' kg':''
@@ -2045,14 +2060,14 @@ function splitKg(v){
  const m=String(v??'').match(/^(.*?)[a-z]{0,4}\s?(\d{3}[\s.\-]?\d{12})$/i)
  return m?{code:readChip(m[2]),before:m[1].trim()}:null
 }
-function kgField(el){return !!el?.closest?.('.brKgBox')}
+function kgField(el){return !!el?.closest?.('.brKgBox')||!!el?.hasAttribute?.('data-quick-kg')}
 function textField(el){return /^(INPUT|SELECT|TEXTAREA)$/.test(el?.tagName||'')}
 function heard(){
  const {keys,el,start,t}=reader,code=readChip(keys)
  if(kgField(el))return code?{code,before:''}:splitKg(keys)
  if(!code)return null
  // Em campo de texto só conta o que veio rápido demais para uma pessoa digitar.
- if(textField(el)&&!['q','ed4','linkId'].includes(el.id)&&(t-start)/(keys.length-1)>100)return null
+ if(textField(el)&&!['q','ed4','linkId','qeAnimal'].includes(el.id)&&(t-start)/(keys.length-1)>100)return null
  return {code,before:''}
 }
 function catchWand(e){
@@ -2095,6 +2110,7 @@ function deliverChip(code,restore,raw){
   if($('linkId'))$('linkId').focus();else{$('q').focus();$('q').select?.()}
   return true
  }
+ if(page==='quickEvent')return quickEventChip(code,restore)
  if(page!=='work')return false
  if($('gate')&&!$('gate').hidden){
   if($('brBig')){$('q').value=code;readNumber(code);return true}
@@ -2437,6 +2453,152 @@ function resumoConsulta(r){
  if(pesos.length)corpo+='<details><summary>Histórico de pesagens</summary>'+pesos.slice().reverse().map(x=>fact(frDia(x.d),x.conflict?'Conferir':x.kg+' kg')).join('')+'</details>'
  const anterior=p.femea&&p.finalidade==='Engorda'?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
  return html+'<section class="fr qa-'+p.grupo+'"><small class="gold">CONSULTA INDIVIDUAL</small><div class="frState">'+esc(p.titulo)+'</div>'+corpo+'</section>'+anterior
+}
+
+// Lançamento individual: sem setup(), sem estado do brete e sem sessão aberta até confirmar.
+// Mantém o mesmo contrato de sessão/registro, as permissões e a fila da 1.34.
+var quickDraft=null
+const quickTypes=['Pesagem','Desmama','Vacina','Vermífugo','Aborto','Venda','Morte','ECC']
+function quickScope(){
+ return {account:typeof userId==='function'?userId():'',owner:typeof activeHerd==='undefined'?'':activeHerd?.titular,slot:storeKey,base:typeof activeBase==='undefined'?'':activeBase,farm:rows[0]?.[0]||''}
+}
+function quickStored(){try{return JSON.stringify(typeof allSessions==='function'?allSessions():sessions)}catch{return null}}
+function quickLocalOk(stored){
+ if(stored===null)return false
+ try{const local=JSON.parse(stored);return JSON.stringify(typeof inFarm==='function'?local.filter(inFarm):local)===JSON.stringify(sessions)}catch{return false}
+}
+function quickScopeOk(){
+ const q=quickDraft,n=quickScope()
+ return !!q&&q.account===n.account&&q.owner===n.owner&&q.slot===n.slot&&q.base===n.base&&q.farm===n.farm&&q.stored===quickStored()&&quickLocalOk(q.stored)
+}
+// Não deslocar o manejo em andamento. O resumo usa o índice efetivamente salvo.
+function quickStoreClosed(record){
+ if(!record.end||!quickAllowed()||!quickScopeOk())return -1
+ const index=sessions.length&&!sessions[0].end?1:0
+ const next=sessions.slice()
+ next.splice(index,0,record)
+ if(!put(next))return -1
+ quickDraft=null
+ return index
+}
+function quickEvent(i){
+ const kind=op[i]
+ if(!quickTypes.includes(kind)||!quickAllowed()||!leave())return
+ const stored=quickStored()
+ if(!quickLocalOk(stored)){alert('A cópia local mudou. Reabra a fazenda antes de continuar, sem apagar registros.');return}
+ quickDraft={...quickScope(),stored,kind,animal:null,chipConflict:false}
+ show('quickEvent',pageHeading(kind,quickDraft.farm+' · Lançamento individual')+
+  btn('Voltar aos lançamentos rápidos','quickMenu()','back')+
+  '<label class="sp">Animal · brinco ou chip<input id="qeAnimal" autocomplete="off" autocapitalize="characters" placeholder="Digite ou leia o chip" oninput="quickEventMatches()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();quickEventFind()}"></label>'+
+  '<div id="qeMatches"></div><div id="qeWarn" role="alert" class="gold"></div><div id="qeForm"></div>')
+ $('qeAnimal').focus()
+}
+function quickWarn(t){const e=$('qeWarn');if(e)e.textContent=t}
+function quickEventJ(q){return find(readChip(q)||q)}
+function quickEventMatches(){
+ if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
+ const q=key($('qeAnimal').value);quickWarn('')
+ const found=quickEventJ(q)
+ const matches=q?found!==undefined?[found]:rows.map((r,j)=>[r,j]).filter(([r])=>key(r[8]).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
+ $('qeMatches').innerHTML=matches.map(j=>{
+  const r=rows[j],g=goneOf(r)
+  return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
+ }).join('')||(q?'<p>Não encontrei o animal. Confira a identificação.</p>':'')
+}
+function quickEventFind(){
+ if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
+ const j=quickEventJ($('qeAnimal').value)
+ if(j===undefined){quickEventMatches();return}
+ quickEventChoose(j)
+}
+function quickEventInput(k,n){
+ const id='qeV'+n,opts=k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
+ const label=k==='Fase estimada'?'Fase estimada da gestação':k
+ return '<label>'+esc(label)+(opts?
+ '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):x,'')).join('')+'</select>':
+ '<input id="'+id+'" '+(k==='Peso (kg)'?'inputmode="decimal" data-quick-kg maxlength="12"':'maxlength="120"')+' autocomplete="off">')+'</label>'
+}
+function quickEventChoose(j){
+ if(page!=='quickEvent'||!quickAllowed()||!quickScopeOk()||quickDraft.animal)return
+ const r=rows[j];if(!r||r[0]!==quickDraft.farm)return quickWarn('Confira a fazenda e o animal.')
+ const g=goneOf(r)
+ if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
+ quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
+ $('qeAnimal').value=r[8];$('qeAnimal').disabled=true;quickWarn('')
+ $('qeMatches').innerHTML='<div class="panel">'+fact('Brinco',r[8])+fact('Chip',r[4])+fact('Sexo',r[1])+fact('Raça',r[14])+fact('Lote',reproductiveLot(r)||r[59]||r[21])+
+ btn('Trocar animal','quickEvent('+op.indexOf(quickDraft.kind)+')','item gold')+'</div>'
+ const k=quickDraft.kind,exit=k==='Morte'||k==='Venda'
+ $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
+ '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
+ '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
+ (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
+ (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
+ '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
+ $('qeForm').oninput=()=>{dirty=true}
+ $('qeForm').onchange=()=>{dirty=true}
+}
+function quickEventChip(code,restore){
+ if(page!=='quickEvent'||!quickDraft||!$('qeAnimal'))return false
+ restore()
+ if(!quickDraft.animal){$('qeAnimal').value=code;quickEventFind();return true}
+ const same=quickDraft.animal.chip===code
+ quickDraft.chipConflict=!same
+ $('qeChipAlert').innerHTML=same?'':'Foi lido outro chip. Confira o animal antes de salvar. '+btn('Manter animal selecionado','quickKeepAnimal()','sp')
+ return true
+}
+function quickKeepAnimal(){
+ if(page!=='quickEvent'||!quickDraft?.animal||!quickScopeOk())return
+ if(confirm('Manter o animal '+quickDraft.animal.id+' mesmo com a leitura de outro chip?')){
+  quickDraft.chipConflict=false;$('qeChipAlert').innerHTML=''
+ }
+}
+// Os pesos suspeitos usam o mesmo critério do manejo, sem tocar em ask/active.
+function quickWeightWarning(r,date,n){
+ if(n<15||n>1300)return true
+ if(typeof dayStamp!=='function'||typeof historyFor!=='function')return false
+ const events=cycles().filter(s=>s.farm===r[0]&&s.end).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||chipKey(z.rfid)===chipKey(r[4]))).map(z=>({s,z})))
+ return !!oddForAnimalAt(n,r,date,()=>historyFor(r,events))
+}
+function quickEventSave(){
+ if(page!=='quickEvent'||!quickDraft?.animal||$('qeSave')?.disabled)return
+ if(!quickAllowed()||!quickScopeOk())return quickWarn('Os dados mudaram neste aparelho. Volte ao início e abra novamente a fazenda, sem apagar registros.')
+ if(quickDraft.chipConflict)return quickWarn('Confirme a identificação antes de salvar.')
+ const q=quickDraft,kind=q.kind,j=find(q.animal.id),r=rows[j],date=$('qeDate').value
+ if(!r||r[0]!==q.farm||key(r[8])!==key(q.animal.id)||chipKey(r[4])!==q.animal.chip||!alive(r))return quickWarn('Confira a identificação e a situação do animal.')
+ if(frStamp(date)==null||date>localDay())return quickWarn('Confira a data da ocorrência.')
+ const values={},issues=[]
+ for(const [i,k] of fields[op.indexOf(kind)].entries()){
+  const v=String($('qeV'+i).value||'').trim()
+  if(lists[k]&&v&&!lists[k].includes(v))return quickWarn('Confira '+k+'.')
+  if(k==='ECC'&&v&&(![...eccMain,...eccRest].includes(v)))return quickWarn('Confira o ECC.')
+  if(k==='Peso (kg)'&&v){
+   if(!/^\d{1,5}([.,]\d{1,3})?$/.test(v)||+v.replace(',','.')<=0)return quickWarn('Confira o peso. Não use número de chip no peso.')
+   if(quickWeightWarning(r,date,+v.replace(',','.')))issues.push('Conferir Peso (kg)')
+  }
+  if(!v&&k!=='Comprador'&&!(kind==='Venda'&&k==='Peso (kg)'))issues.push(k)
+  values[k]=v
+ }
+ values.Observação=$('qeNote').value.trim();values.Porteira=''
+ if(kind==='Pesagem'||kind==='Desmama')values.Venda='NÃO'
+ if(kind==='Venda'){
+  values['Preço']=$('salePrice').value.trim()
+  const u=$('saleUnit').value,y=$('saleYield').value.trim()
+  if(values['Preço']&&(!brNum(values['Preço'])||!saleUnits.includes(u)||u==='@'&&(!brNum(y)||brNum(y)>100)))return quickWarn('Confira o preço, a unidade e o rendimento.')
+  priceTag(values,{precoPor:u,rendimento:y})
+ }
+ if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
+ const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
+ const exit=kind==='Morte'||kind==='Venda'
+ if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+r[8]+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
+ if(!quickAllowed()||!quickScopeOk())return quickWarn('Os registros mudaram durante a confirmação. Reabra a fazenda.')
+ const now=new Date().toISOString(),s={envio:crypto.randomUUID(),base:q.base,start:now,end:now,date,team:$('qeTeam').value.trim()||'Não informado',farm:q.farm,ops:[kind],filters:{},expected:1,records:[{id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],categoria:isMale(r)?'':r[13],sexo:r[1],matrizRaca:r[14],values,issues,time:now}]}
+ $('qeSave').disabled=true
+ const saved=quickStoreClosed(s)
+ if(saved<0){$('qeSave').disabled=false;return quickWarn('Não foi salvo. Confira o espaço e os registros em aberto.')}
+ dirty=false;quickDraft=null;rebuild()
+ show('quickDone',pageHeading(kind+' — salvo',r[8])+'<div class="panel"><p>Registrado no aparelho. Confira a sincronização em Sessões e pendências.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
+ btn('Novo lançamento','quickMenu()','primary')+btn('Conferir sessão','summary('+saved+')','item')+btn('Sessões e pendências','historyPage()','item'))
+ if(typeof sendPending==='function')sendPending()
 }
 
 </script><script src="config.js"></script><script src="nuvem.js"></script></html>
