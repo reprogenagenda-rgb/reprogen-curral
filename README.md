@@ -276,6 +276,12 @@ A partir da raiz, rode `node teste-fila.cjs` e `node teste-fila-interface.cjs`. 
 - Usa identificação existente, ficha de 72 campos e pacote Cadastro encerrado. Preserva manejo aberto e fila anterior; os campos de origem, finalidade e lote são informados sem deduzir estação, parto ou peso.
 - Bloqueia identificação repetida, chip de outro animal, datas inválidas e cadastro direto em conta reconhecida como somente consulta. A Central já recebe o mesmo contrato. Nenhuma mudança de WhatsApp ou de nuvem. Rebanho inicialmente vazio exige evolução separada do contrato.
 
+## Versão 1.39 — candidata: resumo e pendências
+- Quadro reprodutivo compartilhado, com histórico de IAs, partos e demais eventos recolhido; distingue dias desde a IA de idade gestacional. Mantém data e touro da última IA separados da monta natural.
+- O DG determina o vínculo por identidade, ciclo, resultado anterior e lote. Casos ambíguos ficam para revisão, sem seleção de diversas IAs.
+- Correções de pendências suportadas em sessões locais encerradas são pacotes separados com dados anteriores, responsável, horário e conflito de concorrência; a sessão original é preservada. A Central interpreta os pacotes recebidos. Não há migração no banco. A edição direta pela Central e a revisão de registros históricos reais ficam para validação própria.
+- Dados do serviço D0 em branco podem ser completados em toda a sessão. Não altera informações já preenchidas.
+
 ## Versão 1.38 · Candidata — controle gestacional
 
 - Diagnóstico positivo por IA vinculada, monta natural ou origem desconhecida; idade em dias ou meses, duração configurável, concepção e previsão estimadas.

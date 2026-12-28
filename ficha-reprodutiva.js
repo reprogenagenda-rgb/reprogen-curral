@@ -35,7 +35,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    }
    if(isDiagnosis(t.ops))add(d,'DG',{ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
-   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op)
+   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{cria:v['Brinco da cria'],sexo:v['Sexo da cria'],peso:v['Peso ao nascer (kg)']?v['Peso ao nascer (kg)']+' kg':'',parto:v['Tipo de parto']}:{} )
   }
  }
  for(const x of [r[69],...crias])if(x&&!eventos.some(e=>e.tipo==='Parto'&&e.d===data(x)))add(data(x),'Parto')
@@ -90,22 +90,21 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  }
  return out
 }
+// Resumo comum: último evento histórico é distinto da origem da gestação atual.
+function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
+ const m=resumoMatriz(r,pool,hoje,partial,crias),lastIA=m.eventos.find(e=>e.tipo==='IATF'),lastDG=m.eventos.find(e=>e.tipo==='DG'||e.tipo==='DG do cadastro')
+ const sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=/^Prenha/.test(m.estado)
+ const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':m.estado==='Aguardando DG'&&sinceIA!=null?sinceIA+' dias desde a IA':'—'
+ const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.cria,e.sexo,e.peso,e.parto].filter(Boolean).join(' · '))+'</div></div>'
+ const history=(title,events)=>'<details><summary>'+title+' · '+events.length+'</summary>'+ (events.map(line).join('')||'<p>Sem registros disponíveis.</p>')+'</details>'
+ return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(m.estado)+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):'—')+'</div>'+
+ (m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
+ [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
+ '<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+history('Inseminações',m.eventos.filter(e=>e.tipo==='IATF'))+history('Partos',m.eventos.filter(e=>e.tipo==='Parto'))+history('Demais eventos',m.eventos.filter(e=>!['IATF','Parto'].includes(e.tipo)))+'</details></section>'
+}
 function fichaMatriz(r){
  if(!/^F/.test(key(r[1])))return ''
- const m=resumoMatriz(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
- const linhas=m.eventos.map(e=>{
-  const nome=e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo].filter(Boolean).join(' · ')
-  return '<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(nome)+'</div></div>'
- }).join('')
- return '<section class="fr"><small class="gold">REPRODUÇÃO · ÚLTIMO REGISTRO</small><div class="frState">'+esc(m.estado)+'</div>'+
- (m.ia?fact(m.vinculo?'Touro da IA com DG positivo':'Touro usado na IA',m.ia.touro||'A confirmar')+fact('Inseminação',frDia(m.ia.d)):'')+
- (m.dg?fact('Diagnóstico',frDia(m.dg.d)):'')+
- (m.estimada?fact('Concepção estimada',frDia(m.concepcao))+fact('Reprodutor',m.reprodutor||'Não informado'):'')+
- ((m.vinculo||m.estimada)&&m.previsao?fact('Gestação estimada',m.dias+' dias')+fact('Parto previsto',frDia(m.previsao)):'')+
- (m.fim?fact('Último evento · '+m.fim.tipo,frDia(m.fim.d)):'')+
- [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
- (linhas?'<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+linhas+'</details>':'<p>Sem eventos disponíveis neste aparelho.</p>')+
- '<small>'+esc(historyStatus)+'</small></section>'
+ return reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))+'<small>'+esc(historyStatus)+'</small>'
 }
 
 // Os dados do exame ficam no próprio registro DG (JSON já sincronizado), não em uma IA fictícia.

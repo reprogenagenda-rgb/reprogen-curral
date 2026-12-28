@@ -320,6 +320,11 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 /* O lançamento individual tem campos de largura total em celular. */
 @media(max-width:600px){.qeGrid{grid-template-columns:minmax(0,1fr)}}
 .qeGrid label{min-width:0}
+/* Resumo reprodutivo compacto; histórico recolhido no brete. */
+.reproSnapshot .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reproSnapshot .grid .fact{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:7px 0;min-width:0}
+.reproSnapshot .grid .fact b{text-align:left;overflow-wrap:anywhere}
+.reproSnapshot details{margin-top:8px}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -509,7 +514,7 @@ function localDay(){
 var farmHistory=[],historyStatus=''
 function cycles(){
  const local=new Set(sessions.map(t=>t.envio))
- return sessions.map(t=>followAnimals(t,plan)).concat(farmPast.filter(t=>!local.has(t.envio)))
+ return applyCorrections(sessions.map(t=>followAnimals(t,plan)).concat(farmPast.filter(t=>!local.has(t.envio))))
 }
 function hasD0(t,z){return t.ops.includes('D0')&&(!isDiagnosis(t.ops)||z.newD0===true||z.newD0==null&&/^0\s/.test(z.values.Resultado)&&!!z.values.Protocolo)}
 function finalExam(t,z){return z.dgStage?z.dgStage==='final':t.ops.includes('DG final')}
@@ -553,7 +558,7 @@ function refreshDG(){
  $('dgPast').innerHTML=[examLine.ia,[examLine.dg,born].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')
  const final=$('dgStage').value==='final'
  const orig=fieldEl(s,'Origem da prenhez')
- if(orig)wrapOf(orig).hidden=!final||!v.startsWith('1')||['natural','unknown'].includes($('iaRef')?.value)
+ if(orig){const order=linkedOrder(s,{id:rowAt(ask?.j??-1)?.[8],rfid:rowAt(ask?.j??-1)?.[4]},$('iaRef')?.value);if(final&&v.startsWith('1')&&order)orig.value=order;wrapOf(orig).hidden=true}
  gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
  wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
  $('implantBody').hidden=!implant
@@ -587,6 +592,39 @@ function updateExam(s,r,t,z){
 function cycleMatch(s,r,t,z){
  return s.farm===t.farm&&!!s.base===!!t.base&&key(r.id)===key(z.id)&&(!r.rfid||!z.rfid||chipKey(r.rfid)===chipKey(z.rfid))
 }
+// Resolve a IA apenas por evidência do ciclo: nunca pela escolha de uma lista.
+function autoIa(s,r,pool=cycles()){
+ const same=(t,z)=>cycleMatch(s,r,t,z),valid=t=>t.envio&&t.envio!==s.envio&&t.end&&t.date<=s.date&&t.farm===s.farm
+ const all=pool.filter(valid),matches=all.flatMap(t=>(t.records||[]).filter(z=>same(t,z)).map(z=>({t,z})))
+ const cutoff=matches.filter(e=>e.t.ops.some(k=>['Parto','Aborto'].includes(k))).map(e=>e.t.date).sort().at(-1)||''
+ if(all.some(t=>t.date>=cutoff&&t.duplicadas?.some(id=>key(id)===key(r.id))))return {ref:'',why:'Fichas duplicadas: conferir histórico'}
+ const cand=matches.filter(({t})=>t.ops.includes('IATF')&&t.date>cutoff&&Date.parse(s.date)-Date.parse(t.date)<=290*864e5)
+ const exams=matches.filter(({t,z})=>isDiagnosis(t.ops)&&t.date>cutoff&&/^[01]/.test(z.values?.Resultado||'')).sort((a,b)=>b.t.date.localeCompare(a.t.date))
+ const last=exams[0]
+ if(last&&exams.some(e=>e!==last&&e.t.date===last.t.date&&e.z.iaRef!==last.z.iaRef))return {ref:'',why:'Diagnósticos divergentes'}
+ if(r.iaRef&&['natural','unknown'].includes(r.iaRef))return {ref:r.iaRef,why:'Origem registrada'}
+ if(r.iaRef&&cand.filter(e=>e.t.envio===r.iaRef).length===1)return {ref:r.iaRef,why:'Vínculo já registrado'}
+ if(r.iaRef)return {ref:'',why:'Vínculo anterior não localizado'}
+ if(last&&/^1/.test(last.z.values.Resultado)){
+  if(cand.some(e=>e.t.date>last.t.date))return {ref:'',why:'Há nova IA após DG positivo: conferir ciclo'}
+  if(['natural','unknown'].includes(last.z.iaRef))return {ref:last.z.iaRef,why:'Gestação anterior confirmada'}
+  if(cand.filter(e=>e.t.envio===last.z.iaRef).length===1)return {ref:last.z.iaRef,why:'DG anterior positivo'}
+ }
+ const importedPositive=cand.filter(({t,z})=>/^(1\b|PRENH|POSITIV)/i.test(z.importDG||'')&&!exams.some(e=>e.z.iaRef===t.envio&&/^0/.test(e.z.values.Resultado)))
+ if(importedPositive.length&&cand.some(e=>e.t.date>importedPositive[0].t.date))return {ref:'',why:'IA posterior a prenhez histórica: conferir ciclo'}
+ const eligible=cand.filter(({t,z})=>!/^0|^VAZIA|^NEGATIV/i.test(z.importDG||'')&&!exams.some(e=>e.z.iaRef===t.envio&&/^0/.test(e.z.values.Resultado)))
+ const lot=key(s.filters?.[59]||s.service?.['Lote IATF']||'')
+ const current=lot?eligible.filter(({z})=>key(z.loteIA)===lot):[]
+ const choices=current.length===1?current:eligible
+ if(choices.length===1)return {ref:choices[0].t.envio,why:'IATF identificada automaticamente'}
+ return {ref:'',why:choices.length?'Mais de um ciclo possível: conferir histórico':'Sem IATF correspondente no histórico'}
+}
+function linkedOrder(s,r,ref,pool=cycles()){
+ const ia=pool.find(t=>t.farm===s.farm&&t.envio===ref),z=ia?.records.find(z=>cycleMatch(s,r,ia,z))
+ const d0=z?.d0Ref&&pool.find(t=>t.farm===s.farm&&t.envio===z.d0Ref)
+ const v=z?.values?.['Ordem IATF']||d0?.records.find(x=>cycleMatch(s,r,d0,x))?.values?.['Ordem IATF']
+ return /^IATF[1-5]$/.test(v||'')?v:''
+}
 function cyclePick(s,r,op,ref){
  const list=[],pool=cycles()
  for(const t of pool){
@@ -600,6 +638,10 @@ function cyclePick(s,r,op,ref){
   list.push([t.envio,[op,t.date.split('-').reverse().join('/'),z.loteIA||z.loteReprodutivo,...desc].filter(Boolean).join(' · ')])
  }
  list.sort((a,b)=>pool.find(t=>t.envio===b[0]).date.localeCompare(pool.find(t=>t.envio===a[0]).date))
+ if(ref==='iaRef'){
+  const a=autoIa(s,r,pool),match=list.find(([k])=>k===a.ref),auto=match?.[0]||''
+  return '<section class="panel"><p class="gold">'+esc(a.why)+'</p><label>Origem da gestação<select id="iaRef">'+option(auto,match?'IA correspondente · '+match[1]:'IA sem vínculo confirmado',a.ref)+option('natural','Monta natural / idade diferente',a.ref)+option('unknown','Origem desconhecida',a.ref)+'</select></label><p id="iaRefTxt"></p></section>'
+ }
  const chosen=r[ref]??(list.length===1?list[0][0]:'')
  return '<section class="panel" data-many="'+(list.length>1&&!chosen?1:0)+'"><label>Vincular ao '+op+' desta matriz<select id="'+ref+'">'+option('',list.length?'Sem vínculo · conferir':'Sem registro anterior neste aparelho',chosen)+(ref==='iaRef'?option('natural','Monta natural / repasse',chosen)+option('unknown','Origem desconhecida',chosen):'')+list.map(([k,v])=>option(k,v,chosen)).join('')+'</select></label><p id="'+ref+'Txt"></p></section>'
 }
@@ -684,7 +726,7 @@ function fieldNames(s){var names=[];s.ops.forEach(function(x){fields[op.indexOf(
 function pending(s){return s.records.filter(function(r){return r.issues.length})}
 function historyPage(){
  if(!leave())return;
- show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div id="refusedHistory">'+(window.refusedHistory?.()||'')+'</div><div class="panel">'+(sessions.map(function(s,i){return isRegistry(s)?'':btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+registryLog()+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
+ show('history',pageHeading('Sessões e pendências','Neste aparelho · ' + rows[0][0] + '')+'<div id="refusedHistory">'+(window.refusedHistory?.()||'')+'</div><div class="panel">'+(sessions.map(function(s,i){return isRegistry(s)?'':btn('<div><b>'+esc(operationName(s))+'</b><span class="dim">'+(s.end?'Encerrada':'Em andamento')+' · '+esc(s.team)+' · '+esc(s.date.split('-').reverse().join('/'))+'</span><span class="gold">'+s.records.length+' registros · '+pending(cycles().find(t=>t.envio===s.envio)||s).length+' com pendências</span></div>'+icon('go'),'summary('+i+')','item')}).join('')||'<p>Nenhuma sessão iniciada.</p>')+'</div>'+registryLog()+(legacy.length?'<details><summary>Testes anteriores · '+legacy.length+'</summary>'+legacy.map(function(x){return fact(x.id+' · '+x.mode,Object.keys(x.fields).map(function(k){return x.fields[k]}).join(' · '))}).join('')+'</details>':''))
 }
 function shortDay(d){return d.split('-').reverse().slice(0,2).join('/')}
 // Sessão ainda aberta só existe neste aparelho: a data pode ser corrigida e o teste, apagado.
@@ -701,13 +743,13 @@ function dropSession(){
 }
 function summary(i){
  if(!leave())return;
- var s=sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
+ var s=cycles().find(t=>t.envio===sessions[i].envio)||sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
  show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+(isExit(s.ops)?'':fact('Previstos',num(s.expected)))+fact('Registrados',s.records.length)+gnrhFacts(s)+saleFacts(s)+(isExit(s.ops)?'':fact('Faltam no grupo',Math.max(0,s.expected-done)))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
- pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+openTools(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+ (s.correction?'<h2>Correção registrada</h2>'+fact('Animal',s.correction.id)+fact('Pendência',s.correction.kind)+fact('Responsável',s.team):'')+pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+openTools(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
 }
 // Quem ainda não passou no manejo aberto.
 function missingList(s){
@@ -1356,13 +1398,75 @@ function fillLot(s){
   if(k==='Indução'&&v==='SIM'&&!z.issues.includes('Protocolo de indução'))z.issues.push('Protocolo de indução')
  }
 }
-// Pendências só no resumo: o que faltou, em quantos, e a lista por animal.
+// Correções são novos pacotes, nunca sobrescrevem uma sessão já encerrada.
+const fixKinds=['Vincular IATF','Conferir histórico da IATF','Ciclicidade','Ciclicidade DG','Origem da prenhez','Conferir idade gestacional','Dados do serviço D0','Conferir possível perda gestacional']
+function correctionView(z){return {values:z.values||{},issues:z.issues||[],iaRef:z.iaRef||'',iaSnapshot:z.iaSnapshot||null}}
+function fixSignature(v){return JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)}
+function applyCorrections(pool){
+ const out=pool.map(t=>t),map=new Map(out.map((t,i)=>[t.envio,i]))
+ const edits=pool.filter(t=>t.end&&t.ops?.length===1&&t.ops[0]==='Correção de pendência'&&t.correction).sort((a,b)=>String(a.start).localeCompare(String(b.start))||String(a.envio).localeCompare(String(b.envio)))
+ for(const e of edits){
+  const c=e.correction,i=map.get(c.target),t=out[i];if(!t||!t.end||t.farm!==e.farm||t.base!==e.base||!fixKinds.includes(c.kind))continue
+  if(c.kind==='Dados do serviço D0'){
+   if(fixSignature(t.service||{})!==fixSignature(c.beforeService||{})){out[i]={...t,records:t.records.map(z=>({...z,issues:[...new Set([...z.issues,'Conferir correções concorrentes'])]}))};continue}
+   const service={...t.service};for(const k of ['Estado','Município','Estação','Regional'])if(!service[k]&&typeof c.afterService?.[k]==='string')service[k]=c.afterService[k].trim()
+   if(['Estado','Município','Estação','Regional'].some(k=>!service[k]))continue
+   out[i]={...t,service,records:t.records.map(z=>z.issues.includes(c.kind)?{...z,issues:z.issues.filter(x=>x!==c.kind),corrections:[...(z.corrections||[]),{envio:e.envio,kind:c.kind,team:e.team,time:e.start}]}:z)};continue
+  }
+  const indices=t.records.flatMap((z,j)=>key(z.idAnterior||z.id)===key(c.id)&&String(z.time||'')===c.time&&(!c.rfid||!z.rfid||chipKey(c.rfid)===chipKey(z.rfid))?[j]:[])
+  if(indices.length!==1)continue
+  const j=indices[0],z=t.records[j],before=correctionView(z),conflict=fixSignature(before)!==fixSignature(c.before)
+  const records=t.records.slice()
+  if(conflict){records[j]={...z,issues:[...new Set([...z.issues,'Conferir correções concorrentes'])]}}
+  else if(c.after&&Array.isArray(c.after.issues)&&c.after.values&&c.after.issues.every(x=>typeof x==='string')){
+   records[j]={...z,values:c.after.values,issues:c.after.issues,iaRef:c.after.iaRef||'',iaSnapshot:c.after.iaSnapshot||null,corrections:[...(z.corrections||[]),{envio:e.envio,kind:c.kind,team:e.team,time:e.start}]}
+  }else continue
+  out[i]={...t,records}
+ }
+ return out
+}
+var fixDraft=null
 function pendingBox(s){
  const p=pending(s);if(!p.length)return editRequests(s)+'<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
  const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
- const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k])
- return editRequests(s)+'<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+'<div class="panel">'+Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>fact(k,num(q)+(q>1?' animais':' animal'))).join('')+'</div>'+
- (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?fact(nowOf(z).id,z.issues.join(', ')):btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+ const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k]),i=sessions.findIndex(t=>t.envio===s.envio)
+ return editRequests(s)+'<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+
+ Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>'<details><summary><span>'+esc(k)+'</span><b>'+num(q)+(q>1?' animais':' animal')+'</b></summary>'+p.filter(z=>z.issues.includes(k)).map(z=>s.end&&fixKinds.includes(k)?btn(esc(nowOf(z).id)+' · Corrigir','openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):(!s.end?btn(esc(nowOf(z).id)+' · Corrigir','work();openRow('+lookup[key(nowOf(z).id)]+')','item'):fact(nowOf(z).id,'Revisão técnica necessária'))).join('')+'</details>').join('')+
+ (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?'<div class="panel"><b>'+esc(nowOf(z).id)+'</b>'+z.issues.map(k=>fixKinds.includes(k)?btn(esc(k),'openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):fact('Pendência',k)).join('')+'</div>':btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+}
+function openPendingFix(i,j,k){
+ if(!leave()||!quickAllowed())return
+ const raw=sessions[i],s=cycles().find(t=>t.envio===raw?.envio)||raw,z=s?.records[j],kind=fixKinds[k]
+ if(!s?.end||!z?.issues.includes(kind)||!s.envio)return
+ fixDraft={i,j,k,scope:quickScope(),stored:quickStored(),target:s.envio,before:JSON.stringify(correctionView(z))}
+ let html=''
+ if(['Ciclicidade','Ciclicidade DG'].includes(kind))html='<label>'+kind+'<select id="fixValue">'+option('','Selecione','')+lists[kind].map(x=>option(x,x)).join('')+'</select></label>'
+ else if(kind==='Dados do serviço D0')html='<p>Completar os dados em branco de toda esta sessão, sem alterar os já informados.</p>'+['Estado','Município','Estação','Regional'].map((name,n)=>'<label>'+name+'<input id="fixSvc'+n+'" value="'+esc(s.service?.[name]||'')+'"'+(s.service?.[name]?' readonly':'')+'></label>').join('')
+ else if(kind==='Conferir possível perda gestacional')html='<label>Resultado da revisão<input id="fixNote" placeholder="Confirmação e conduta" maxlength="300"></label>'
+ else if(isDiagnosis(s.ops))html=cyclePick(s,z,'IATF','iaRef')+gestPanel(z.values,'fixGest')
+ show('pendingFix',pageHeading('Corrigir pendência',z.id+' · '+s.date)+'<div class="panel"><h2>'+esc(kind)+'</h2>'+html+'<label>Responsável<input id="fixTeam" value="'+esc(who())+'"></label></div>'+btn('Salvar correção','savePendingFix()','primary')+btn('Voltar','summary('+i+')','item'))
+ if($('iaRef')){const refresh=()=>gestRefresh(s.date,true,$('iaRef').value,'fixGest');$('iaRef').onchange=refresh;$('fixGestBox').oninput=refresh;refresh()}
+}
+function savePendingFix(){
+ const d=fixDraft;if(!d||!quickAllowed()||JSON.stringify(d.scope)!==JSON.stringify(quickScope())||d.stored!==quickStored()||!quickLocalOk(d.stored))return alert('A sessão mudou. Reabra as pendências.')
+ const raw=sessions[d.i],s=cycles().find(t=>t.envio===d.target),z=s?.records[d.j],kind=fixKinds[d.k]
+ if(!s||raw?.envio!==d.target||!z?.issues.includes(kind)||JSON.stringify(correctionView(z))!==d.before)return alert('A pendência mudou. Reabra a sessão.')
+ const team=$('fixTeam').value.trim();if(!team)return alert('Informe o responsável.')
+ const before=correctionView(z),after=JSON.parse(JSON.stringify(before)),v=after.values;let servicePatch=null
+ if(['Ciclicidade','Ciclicidade DG'].includes(kind)){const value=$('fixValue').value;if(!lists[kind].includes(value))return alert('Selecione a informação.');v[kind]=value}
+ else if(kind==='Conferir possível perda gestacional'){const note=$('fixNote').value.trim();if(!note)return alert('Informe a conclusão da revisão.');v['Revisão de perda gestacional']=note}
+ else if(kind==='Dados do serviço D0'){const afterService={...s.service};['Estado','Município','Estação','Regional'].forEach((name,n)=>{if(!afterService[name])afterService[name]=$('fixSvc'+n).value.trim()});if(['Estado','Município','Estação','Regional'].some(name=>!afterService[name]))return alert('Complete os dados do serviço.');servicePatch={beforeService:s.service||{},afterService}}
+ else{
+  const ref=$('iaRef')?.value;if(!ref)return alert('Não há vínculo inequívoco. Confira o histórico antes de corrigir.')
+  if(['natural','unknown'].includes(ref)){if(!/^1/.test(v.Resultado))return alert('Origem gestacional exige DG positivo.');const g=gestRead('fixGest');if(!gestEstimate(s.date,g[gestKeys[0]],g[gestKeys[1]],g[gestKeys[2]]))return alert('Informe uma idade válida.');if(ref==='unknown')g[gestKeys[3]]='';Object.assign(v,g);v['Origem da prenhez']=ref==='natural'?'Repasse':'';after.iaSnapshot=null}
+  else{const a=autoIa(s,z);if(a.ref!==ref)return alert('IATF não identificada automaticamente.');const ia=cycles().find(t=>t.envio===ref&&t.farm===s.farm),item=ia?.records.find(x=>cycleMatch(s,z,ia,x));if(!item)return alert('IATF não localizada.');for(const k of gestKeys)delete v[k];v['Origem da prenhez']=linkedOrder(s,z,ref);after.iaSnapshot=ref.startsWith('ficha:')?{date:ia.date,lot:item.loteIA,values:item.values}:null}
+  after.iaRef=ref;after.issues=after.issues.filter(x=>!['Vincular IATF','Conferir histórico da IATF','Origem da prenhez','Conferir idade gestacional'].includes(x))
+ }
+ after.issues=after.issues.filter(x=>x!==kind)
+ const now=new Date().toISOString(),e={envio:crypto.randomUUID(),base:s.base,farm:s.farm,date:s.date,start:now,end:now,team,ops:['Correção de pendência'],filters:{},expected:0,records:[],correction:{target:s.envio,id:z.idAnterior||z.id,rfid:z.rfid||'',time:String(z.time||''),kind,before,after,...servicePatch}}
+ // Record remains in the immutable original session; new packet enters existing offline queue.
+ const next=sessions.slice();next.splice(next[0]&&!next[0].end?1:0,0,e);if(!put(next))return
+ fixDraft=null;dirty=false;rebuild();summary(sessions.findIndex(t=>t.envio===s.envio));if(typeof sendPending==='function')sendPending()
 }
 function beginWork(){
  const next=JSON.parse(JSON.stringify(sessions)),s=next[0],lot=$('prLot')?.value,k=lotKey(s),now=activeLot(s)?.name||''
@@ -1838,7 +1942,7 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure||dg?links:'')+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(unsure||dg?links:'')+
  (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
@@ -1864,7 +1968,7 @@ function lacking(){
  if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
  const a=gestRead();if(!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional')
  }
- if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final'&&!['natural','unknown'].includes($('iaRef')?.value))need('Origem da prenhez','origem da prenhez')
+ // Origem é inferida do ciclo, nunca exigida como escolha da rodada.
  if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
  else if(s.ops.includes('ECC'))need('ECC','ECC')
  for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição'],['Causa da morte','causa'],['Destino da venda','destino']])if((k!=='Peso (kg)'||!s.ops.includes('Venda'))&&!(k==='Destino da venda'&&canSell(s)))need(k,t)
@@ -1978,7 +2082,7 @@ function saveRow(){
  if(stage!=='final')values['Origem da prenhez']=''
  else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
- else if(!values['Origem da prenhez']&&!['natural','unknown'].includes($('iaRef')?.value))issues.push('Origem da prenhez')
+ else if(!values['Origem da prenhez']&&!['natural','unknown'].includes($('iaRef')?.value)){values['Origem da prenhez']=linkedOrder(s,{id:r[8],rfid:r[4]},$('iaRef')?.value);if(!values['Origem da prenhez']&&!$('iaRef')?.value)issues.push('Origem da prenhez')}
  }}
  if(values.Touro&&typeof bullIdentity==='function'){
  const meta=bullIdentity('v'+fieldNames(s).indexOf('Touro'))
@@ -2021,7 +2125,7 @@ function saveRow(){
  if(item)z.iaSnapshot={date:ia.date,lot:item.loteIA,values:item.values}
  }
  if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
- if(!z.iaRef)issues.push('Vincular IATF')
+ if(!z.iaRef)issues.push('Conferir histórico da IATF')
  }
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
  z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;if(scaleSaved(values))z.pesoDe='Balança';else delete z.pesoDe;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
@@ -2346,7 +2450,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    }
    if(isDiagnosis(t.ops))add(d,'DG',{ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
-   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op)
+   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{cria:v['Brinco da cria'],sexo:v['Sexo da cria'],peso:v['Peso ao nascer (kg)']?v['Peso ao nascer (kg)']+' kg':'',parto:v['Tipo de parto']}:{} )
   }
  }
  for(const x of [r[69],...crias])if(x&&!eventos.some(e=>e.tipo==='Parto'&&e.d===data(x)))add(data(x),'Parto')
@@ -2401,22 +2505,21 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  }
  return out
 }
+// Resumo comum: último evento histórico é distinto da origem da gestação atual.
+function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
+ const m=resumoMatriz(r,pool,hoje,partial,crias),lastIA=m.eventos.find(e=>e.tipo==='IATF'),lastDG=m.eventos.find(e=>e.tipo==='DG'||e.tipo==='DG do cadastro')
+ const sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=/^Prenha/.test(m.estado)
+ const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':m.estado==='Aguardando DG'&&sinceIA!=null?sinceIA+' dias desde a IA':'—'
+ const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.cria,e.sexo,e.peso,e.parto].filter(Boolean).join(' · '))+'</div></div>'
+ const history=(title,events)=>'<details><summary>'+title+' · '+events.length+'</summary>'+ (events.map(line).join('')||'<p>Sem registros disponíveis.</p>')+'</details>'
+ return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(m.estado)+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):'—')+'</div>'+
+ (m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
+ [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
+ '<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+history('Inseminações',m.eventos.filter(e=>e.tipo==='IATF'))+history('Partos',m.eventos.filter(e=>e.tipo==='Parto'))+history('Demais eventos',m.eventos.filter(e=>!['IATF','Parto'].includes(e.tipo)))+'</details></section>'
+}
 function fichaMatriz(r){
  if(!/^F/.test(key(r[1])))return ''
- const m=resumoMatriz(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
- const linhas=m.eventos.map(e=>{
-  const nome=e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo].filter(Boolean).join(' · ')
-  return '<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(nome)+'</div></div>'
- }).join('')
- return '<section class="fr"><small class="gold">REPRODUÇÃO · ÚLTIMO REGISTRO</small><div class="frState">'+esc(m.estado)+'</div>'+
- (m.ia?fact(m.vinculo?'Touro da IA com DG positivo':'Touro usado na IA',m.ia.touro||'A confirmar')+fact('Inseminação',frDia(m.ia.d)):'')+
- (m.dg?fact('Diagnóstico',frDia(m.dg.d)):'')+
- (m.estimada?fact('Concepção estimada',frDia(m.concepcao))+fact('Reprodutor',m.reprodutor||'Não informado'):'')+
- ((m.vinculo||m.estimada)&&m.previsao?fact('Gestação estimada',m.dias+' dias')+fact('Parto previsto',frDia(m.previsao)):'')+
- (m.fim?fact('Último evento · '+m.fim.tipo,frDia(m.fim.d)):'')+
- [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
- (linhas?'<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+linhas+'</details>':'<p>Sem eventos disponíveis neste aparelho.</p>')+
- '<small>'+esc(historyStatus)+'</small></section>'
+ return reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))+'<small>'+esc(historyStatus)+'</small>'
 }
 
 // Os dados do exame ficam no próprio registro DG (JSON já sincronizado), não em uma IA fictícia.
@@ -2604,7 +2707,7 @@ function quickEventChoose(j){
  const k=quickDraft.kind,exit=k==='Morte'||k==='Venda',dg=isDiagnosis([k])
  $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
  '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
- (dg?cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
+ (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
  (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
@@ -2660,7 +2763,7 @@ function quickEventSave(){
   if(isMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
   if(!values.Resultado)return quickWarn('Informe o resultado do diagnóstico.')
   const ref=$('iaRef').value
-  if(/^1/.test(values.Resultado)&&!ref)return quickWarn('Selecione a IA, monta natural ou origem desconhecida.')
+  if(/^1/.test(values.Resultado)&&!ref)issues.push('Conferir histórico da IATF')
   let ia
   if(ref&&!['natural','unknown'].includes(ref)){
    ia=cycles().find(t=>t.envio===ref&&t.end&&t.date<=date&&t.ops.includes('IATF')&&t.farm===q.farm&&t.records.some(z=>cycleMatch({farm:q.farm,base:q.base},{id:r[8],rfid:r[4]},t,z)))
