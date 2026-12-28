@@ -149,19 +149,20 @@ function inside(r,f){return Object.keys(f).every(function(k){return !f[k]||value
 function applyFilters(){Object.keys(catalog).forEach(function(k){if($('f'+k))filters[k]=$('f'+k).value});if(page==='setup')preview();else search()}
 function searchBox(){return '<div class="search">'+icon('find')+'<input id="q" placeholder="Brinco ou RFID" aria-label="Brinco ou RFID" autocomplete="off" autocapitalize="characters" oninput="search()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();readEnter(this)}"><button aria-label="Limpar" onclick="clearQ()">×</button></div>'}
 function clearQ(){if(!leave())return;$('q').value='';search();window.scrollTo(0,0);$('q').focus()}
-function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1,65])+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
+function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1])+'<label>Situação reprodutiva<select id="readRepro" onchange="search()">'+option('','Todas')+reproOptions().map(x=>option(x,x)).join('')+'</select></label><label>Finalidade<select id="readPurpose" onchange="search()">'+option('','Todas')+['Reprodução','Recria','Engorda'].map(x=>option(x,x)).join('')+'</select></label><label>Chip<select id="readChipFilter" onchange="search()">'+option('','Todos')+option('sim','Com chip')+option('nao','Sem chip')+'</select></label>'+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
 function search(){
  if(page==='work')return readNumber($('q').value)
  var q=key($('q').value),j=find(q)
  active=null;limit=25;matches=[];
- if(j!==undefined&&inside(rows[j],filters)){openRow(j,true);return}
- rows.forEach(function(r,i){if(!inside(r,filters))return;var at=key(r[8]).indexOf(q);if(!q||at===0||at>0&&q.length>1||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
+ const rf=$('readRepro')?.value,pf=$('readPurpose')?.value,cf=$('readChipFilter')?.value,idx=rf?reproIndex(rows,cycles(),localDay()):null,eligible=r=>inside(r,filters)&&(!rf||reproFilter(idx.get(r),rf))&&(!pf||animalPurpose(r)===pf)&&(!cf||(cf==='sim')===!!r[4]);
+ if(j!==undefined&&eligible(rows[j])){openRow(j,true);return}
+ rows.forEach(function(r,i){if(!eligible(r))return;var at=key(r[8]).indexOf(q);if(!q||at===0||at>0&&q.length>1||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
  // Quem começa ou termina com o que foi digitado vem primeiro.
  if(q){var edge=[],mid=[];matches.forEach(function(i){var id=key(rows[i][8]);(id.indexOf(q)===0||id.slice(-q.length)===q?edge:mid).push(i)});matches=edge.concat(mid)}
  renderList()
 }
 function renderList(){var typed=$('q').value.trim();
- if(!matches.length&&typed){$('result').innerHTML=unknownBox(typed);return}
+ if(!matches.length&&typed){$('result').innerHTML=find(typed)!==undefined?'<p>Animal encontrado fora dos filtros. Limpe os filtros para consultar.</p>':unknownBox(typed);return}
  $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+'Resultado com os filtros atuais'+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(goneOf(r)?'<span class="gold noChip">'+esc(goneText(goneOf(r)))+'</span>':r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
 // Morte e venda tiram o animal do rebanho. Vão sempre sozinhas na sessão.
 function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
@@ -175,7 +176,7 @@ function openRow(j,typed){
  var r=rows[j];active=j;if(!typed){$('q').value=r[8];window.scrollTo(0,0)}
  var card='<div id="cardBox">'+animalCard(j)+'</div>';
  if(page==='read'){
- $('result').innerHTML=card+[['Cadastro e genealogia',0,48],['Pesagens e medições',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(function(g){return '<details><summary>'+g[0]+'</summary>'+cols.slice(g[1],g[2]).map(function(c,k){return fact(c,r[k+g[1]])}).join('')+'</details>'}).join('')+btn('Consultar outro animal','clearQ()')
+ $('result').innerHTML=card+[['Cadastro e genealogia',0,48],['Pesagens e medições',48,55],['Sanidade',55,59],['Dados reprodutivos importados',59,72]].map(function(g){return '<details><summary>'+g[0]+'</summary>'+cols.slice(g[1],g[2]).map(function(c,k){return fact(c,r[k+g[1]])}).join('')+'</details>'}).join('')+btn('Consultar outro animal','clearQ()')
  }
 }
 function localDay(){
