@@ -28,3 +28,21 @@ assert.equal(go([ia,dg],{...r,1:'FÊMEA',0:'Outra'}).eventos.length,0)
 assert.equal(go([ia,{...dg,end:null}]).estado,'Aguardando DG')
 assert.ok(!go([ia,dg],{...r,61:'19/12/2026'}).vinculo)
 assert.equal(ctx.frStamp('31/02/2026'),null)
+
+// Monta natural: origem explícita, idade no dia do exame, sem inventar IA ou pai.
+const mn=t('2026-09-25','DG final',{iaRef:'natural',values:{Resultado:'1 · Prenhe','Idade gestacional':'50','Unidade gestacional':'dias','Duração gestacional':'290','Reprodutor natural':'Exemplo'}})
+const mnSum=go([mn])
+assert.equal(mnSum.origem,'Monta natural');assert.equal(mnSum.ia,null)
+assert.equal(ctx.frDia(mnSum.concepcao),'06/08/2026');assert.equal(ctx.frDia(mnSum.previsao),'23/05/2027')
+assert.equal(mnSum.dias,142);assert.equal(mnSum.reprodutor,'Exemplo')
+const unknown={...mn,records:[{...mn.records[0],iaRef:'unknown'}]}
+assert.equal(go([unknown]).origem,'Origem desconhecida');assert.equal(go([unknown]).reprodutor,'')
+assert.equal(go([mn,t('2026-12-20','Parto')]).estado,'Parto registrado')
+assert.equal(go([mn,t('2026-12-20','Aborto')]).estado,'Aborto registrado')
+assert.equal(go([mn],{...r,0:'Outra'}).previsao,undefined)
+const invalid={...mn,records:[{...mn.records[0],values:{...mn.records[0].values,'Idade gestacional':'500'}}]}
+assert.equal(go([invalid]).previsao,undefined)
+assert.equal(ctx.gestEstimate('2026-09-25','3','meses','290').days,90)
+assert.equal(ctx.gestEstimate('2026-02-30','50','dias','290'),null)
+assert.equal(ctx.gestEstimate('2026-09-25','-1','dias','290'),null)
+console.log('OK · gestação natural e origem desconhecida, idade, previsão e encerramento')

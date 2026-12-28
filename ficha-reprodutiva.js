@@ -33,7 +33,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
     const touro=/^(-+|0|N\/A|NI|MN|MC|REPASSE|MONTA NATURAL|PENDENTE|SEM TOURO|NÃO INFORMADO|A DEFINIR)$/i.test(nome)?'':nome
     add(d,'IATF',{ref:t.envio,touro,tecnico:v.Inseminador,dg:resultado(z.importDG),ficha:t.base==='ficha'})
    }
-   if(isDiagnosis(t.ops))add(d,'DG',{ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot})
+   if(isDiagnosis(t.ops))add(d,'DG',{ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
    for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op)
   }
@@ -57,7 +57,18 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  if(ia&&ia.d<=corte)out.ia=null
  const exame=dg&&dg.d>corte&&(!ia||dg.d>=ia.d)?dg:null
  if(exame&&eventos.filter(e=>e.tipo==='DG'&&e.d===exame.d).length>1)return falha('Mais de um diagnóstico no mesmo dia')
- if(exame?.natural){out.estado=exame.dg+' · monta natural';out.ia=null;return out}
+ if(exame?.natural||exame?.unknown){
+  if(cad!=null&&cad>=exame.d&&res!==exame.dg)return falha('DG do cadastro diverge do exame')
+  out.origem=exame.natural?'Monta natural':'Origem desconhecida';out.estado=exame.dg+' · '+out.origem.toLowerCase();out.ia=null;out.dg=exame
+  if(exame.dg==='Prenha'){
+   const v=exame.values||{},g=gestEstimate(new Date(exame.d).toISOString().slice(0,10),v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]])
+   if(g){out.concepcao=g.conception;out.previsao=g.due;out.dias=Math.floor((limite-g.conception)/dia);out.duracao=g.length;out.estimada=true
+    if(limite>g.due)avisos.add('Previsão ultrapassada. Confira os lançamentos.')
+   }else avisos.add('Idade gestacional a confirmar')
+   out.reprodutor=exame.natural?v[gestKeys[3]]||'':''
+  }
+  return out
+ }
  if(exame&&(!exame.ref||!out.ia||exame.ref!==ia.ref))return falha('DG sem vínculo único com a última IA')
  if(exame?.snap&&(data(exame.snap.date)!==ia.d||key(exame.snap.values?.Touro)!==key(ia.touro)))return falha('Ficha alterada desde o DG')
  if(!out.ia){if(ult.tipo==='DG do cadastro')out.estado=res+' · cadastro';return out}
@@ -72,8 +83,8 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  if(status==='Prenha'&&!avisos.size){
   out.dias=Math.floor((limite-ia.d)/dia)
   if(!/B[UÚ]FAL|BUBAL|MURRAH|JAFARABADI|MEDITERR|CARABAO/.test(key(r[14]))){
-   out.previsao=ia.d+290*dia
-   if(out.dias>290){out.estado='Parto a conferir';avisos.add('Previsão ultrapassada. Confira os lançamentos.')}
+   out.concepcao=ia.d;out.origem='IA / IATF';const length=Number(exame?.values?.[gestKeys[2]]);out.duracao=Number.isInteger(length)&&length>=200&&length<=400?length:290;out.previsao=ia.d+out.duracao*dia
+   if(out.dias>out.duracao){out.estado='Parto a conferir';avisos.add('Previsão ultrapassada. Confira os lançamentos.')}
   }
   out.vinculo=!avisos.size
  }
@@ -83,15 +94,64 @@ function fichaMatriz(r){
  if(!/^F/.test(key(r[1])))return ''
  const m=resumoMatriz(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
  const linhas=m.eventos.map(e=>{
-  const nome=e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):e.dg||e.protocolo||''
+  const nome=e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo].filter(Boolean).join(' · ')
   return '<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(nome)+'</div></div>'
  }).join('')
  return '<section class="fr"><small class="gold">REPRODUÇÃO · ÚLTIMO REGISTRO</small><div class="frState">'+esc(m.estado)+'</div>'+
  (m.ia?fact(m.vinculo?'Touro da IA com DG positivo':'Touro usado na IA',m.ia.touro||'A confirmar')+fact('Inseminação',frDia(m.ia.d)):'')+
  (m.dg?fact('Diagnóstico',frDia(m.dg.d)):'')+
- (m.vinculo&&m.previsao?fact('Gestação estimada',m.dias+' dias')+fact('Parto previsto',frDia(m.previsao)):'')+
+ (m.estimada?fact('Concepção estimada',frDia(m.concepcao))+fact('Reprodutor',m.reprodutor||'Não informado'):'')+
+ ((m.vinculo||m.estimada)&&m.previsao?fact('Gestação estimada',m.dias+' dias')+fact('Parto previsto',frDia(m.previsao)):'')+
  (m.fim?fact('Último evento · '+m.fim.tipo,frDia(m.fim.d)):'')+
  [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
  (linhas?'<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+linhas+'</details>':'<p>Sem eventos disponíveis neste aparelho.</p>')+
  '<small>'+esc(historyStatus)+'</small></section>'
+}
+
+// Os dados do exame ficam no próprio registro DG (JSON já sincronizado), não em uma IA fictícia.
+const gestKeys=['Idade gestacional','Unidade gestacional','Duração gestacional','Reprodutor natural']
+function gestEstimate(date,age,unit,duration='290'){
+ const d=frStamp(date),n=Number(String(age??'').replace(',','.')),length=Number(duration)
+ const days=Math.round(n*(unit==='meses'?30:1)),day=86400000
+ if(d==null||!String(age??'').trim()||!['dias','meses'].includes(unit)||!Number.isFinite(n)||n<=0||days<1||!Number.isInteger(length)||length<200||length>400||days>length)return null
+ return {conception:d-days*day,due:d+(length-days)*day,days,length,estimated:true}
+}
+function gestPanel(v={},prefix='gest'){
+ return '<section id="'+prefix+'Box" class="panel" hidden><h3>Controle gestacional</h3><div class="grid">'+
+ '<label id="'+prefix+'AgeLabel">Idade no diagnóstico<input id="'+prefix+'Age" inputmode="decimal" value="'+esc(v[gestKeys[0]]||'')+'" placeholder="Ex.: 90"></label>'+
+ '<label id="'+prefix+'UnitLabel">Unidade<select id="'+prefix+'Unit">'+['dias','meses'].map(x=>option(x,x,v[gestKeys[1]]||'dias')).join('')+'</select></label>'+
+ '<label>Gestação de referência (dias)<input id="'+prefix+'Duration" inputmode="numeric" value="'+esc(v[gestKeys[2]]||'290')+'"></label>'+
+ '<label id="'+prefix+'BullLabel">Reprodutor, se conhecido<input id="'+prefix+'Bull" value="'+esc(v[gestKeys[3]]||'')+'" autocomplete="off"></label></div><p id="'+prefix+'Preview"></p></section>'
+}
+function gestRead(prefix='gest'){
+ return Object.fromEntries(gestKeys.map((k,i)=>[k,String($([prefix+'Age',prefix+'Unit',prefix+'Duration',prefix+'Bull'][i])?.value||'').trim()]))
+}
+function gestRefresh(date,positive,ref,prefix='gest'){
+ const box=$(prefix+'Box');if(!box)return
+ const natural=['natural','unknown'].includes(ref)
+ box.hidden=!positive||!ref
+ if(box.hidden)return
+ $(prefix+'AgeLabel').hidden=!natural;$(prefix+'UnitLabel').hidden=!natural;$(prefix+'BullLabel').hidden=ref!=='natural'
+ $(prefix+'Bull').disabled=ref!=='natural'
+ const v=gestRead(prefix),g=gestEstimate(date,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]])
+ if(!natural){
+  const farm=prefix==='qgest'?quickDraft?.farm:sessions[0]?.farm
+  const t=cycles().find(t=>t.envio===ref&&t.farm===farm&&t.ops.includes('IATF')),d=frStamp(t?.date),days=Number(v[gestKeys[2]])
+  $(prefix+'Preview').textContent=d!=null&&d<=frStamp(date)&&Number.isInteger(days)&&days>=200&&days<=400?'Inseminação: '+frDia(d)+' · Parto previsto: '+frDia(d+days*86400000):'Confira a IA vinculada e a duração.'
+  return
+ }
+ $(prefix+'Preview').textContent=g?'Concepção estimada: '+frDia(g.conception)+' · Parto previsto: '+frDia(g.due):'Informe idade e duração válidas para calcular as datas.'
+}
+function gestCapture(values,issues,date,ref,prefix='gest'){
+ if(!/^1/.test(values.Resultado)||!ref)return
+ const v=gestRead(prefix)
+ if(!['natural','unknown'].includes(ref)){
+  const n=Number(v[gestKeys[2]])
+  if(v[gestKeys[2]]&&Number.isInteger(n)&&n>=200&&n<=400)values[gestKeys[2]]=String(n)
+  else if(v[gestKeys[2]])issues.push('Conferir duração gestacional')
+  return
+ }
+ if(ref==='unknown')v[gestKeys[3]]=''
+ Object.assign(values,v)
+ if(!gestEstimate(date,v[gestKeys[0]],v[gestKeys[1]],v[gestKeys[2]]))issues.push('Conferir idade gestacional')
 }

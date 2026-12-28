@@ -50,3 +50,16 @@ async function testCloud(){
  assert.equal((await run("loadFichas('A','u',cacheIA)")).sheets.length,first.sheets.length)
 }
 testCloud().catch(e=>{console.error(e.message);process.exitCode=1})
+
+// Uma gestação independente não é uma IATF e não altera seu denominador.
+run(`globalThis.gestFarm={h:{fazenda:'Teste'},animals:[Object.assign(Array(72).fill(''),{0:'Teste',1:'FÊMEA',8:'A01',14:'Nelore'})],sheets:[]}
+packages=[{base:'ficticio',farm:'Teste',envio:'dg1',date:'2026-09-25',end:'2026-09-25',ops:['DG final'],records:[{id:'A01',iaRef:'natural',values:{Resultado:'1 · Prenhe','Idade gestacional':'50','Unidade gestacional':'dias','Duração gestacional':'290'}}]}]`)
+assert.equal(run("pregnancyList(gestFarm,'2026/27','2026-12-28').length"),1)
+assert.equal(run("pregnancyList(gestFarm,'2026/27','2026-12-28')[0].g.previsao"),Date.UTC(2027,4,23))
+assert.equal(run("rpEvents(gestFarm).length"),0)
+assert.equal(run("pregnancyList(gestFarm,'2025/26','2026-12-28').length"),0)
+assert.equal(run("pregnancyList({...gestFarm,h:{fazenda:'Outra'}},'','2026-12-28').length"),0)
+ctx.shifted={'IATF 06.08.26':[['Ordem','Fêmea','DG','1º manejo','Touro','Inseminador'],[1,'A','1','MONO','Touro fictício','Equipe'],[0,'B','PRENHA','3 meses','','']]}
+assert.equal(run("parseIATF(shifted,'').entries[0].bull"),'Touro fictício')
+assert.equal(run("parseIATF(shifted,'').entries[1].annotation"),true)
+assert.equal(run("fieldCycles('Teste',[],parseIATF(shifted,'').entries)[0].records.length"),1)

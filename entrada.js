@@ -50,11 +50,11 @@ function quickAllowed(){
 function quickMenu(){
  if(!quickAllowed())return home()
  if(!leave())return
- const ids=[4,6,10,11,9,14,13,5]
+ const ids=[2,4,6,10,11,9,14,13,5]
  show('quick',pageHeading('Lançamentos rápidos',rows[0][0])+
  '<input type="search" placeholder="Buscar atividade" aria-label="Buscar atividade" oninput="quickFilter(this.value)">'+
  '<div id="quickList" class="sp"><button class="primary" id="quickBirth" data-alias="parto cria bezerro" onclick="quickBirth()">Nascimento</button>'+cadastroShortcut('quick')+'<div class="grid sp">'+
- ids.map(i=>btn(esc(op[i]),'quickEvent('+i+')')).join('')+
+ ids.map(i=>btn(esc(i===2?'Diagnóstico de gestação':op[i]),'quickEvent('+i+')')).join('')+
  '</div></div><p>Escolha uma atividade para registrar um animal por vez.</p>')
 }
 function quickFilter(q){
@@ -104,8 +104,9 @@ function quickOrigin(){
  if(!date)return
  const m=resumoMatriz(r,cycles(),date,/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
  const ia=m.vinculo&&m.ia?.touro?m.ia:null
- $('qbOrigin').innerHTML=fact('Touro da IA',ia?ia.touro+' · '+frDia(ia.d):'Sem vínculo confirmado')
- return ia
+ const natural=m.estimada&&!/parcial/i.test(historyStatus)&&m.origem==='Monta natural'&&m.estado.startsWith('Prenha')
+ $('qbOrigin').innerHTML=natural?fact('Monta natural',m.reprodutor||'Reprodutor não informado')+fact('Concepção estimada',frDia(m.concepcao)):fact('Touro da IA',ia?ia.touro+' · '+frDia(ia.d):'Sem vínculo confirmado')
+ return natural?{natural:true,reprodutor:m.reprodutor,concepcao:m.concepcao}:ia
 }
 function quickSave(){
  if(page!=='quickBirth'||!quickAllowed()||$('qbSave').disabled)return
@@ -123,6 +124,7 @@ function quickSave(){
  if(twin&&!confirm('Já existe parto próximo desta data. Confirmar outra cria do mesmo parto?'))return
  const ia=quickOrigin(),sex=$('qbForm').querySelector('[aria-pressed=true]')?.textContent||''
  const values={'Brinco da cria':id,'Sexo da cria':sex,'Peso ao nascer (kg)':kg,'Condição':state,'Raça da cria':breed,'Touro da IA':ia?.touro||'','Observação':$('qbNote').value.trim()}
+ if(ia?.natural){values['Origem da gestação']='Monta natural';values['Reprodutor natural']=ia.reprodutor||'';values['Concepção estimada']=frDia(ia.concepcao)}
  const issues=[]
  if(!id&&state==='Viva')issues.push('Brinco da cria')
  if(!sex)issues.push('Sexo da cria')
@@ -226,7 +228,8 @@ function refreshDG(){
  $('dgPast').innerHTML=[examLine.ia,[examLine.dg,born].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')
  const final=$('dgStage').value==='final'
  const orig=fieldEl(s,'Origem da prenhez')
- if(orig)wrapOf(orig).hidden=!final||!v.startsWith('1')
+ if(orig)wrapOf(orig).hidden=!final||!v.startsWith('1')||['natural','unknown'].includes($('iaRef')?.value)
+ gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
  wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
  $('implantBody').hidden=!implant
  syncPicks();paintStrip();paintOk()
@@ -273,7 +276,7 @@ function cyclePick(s,r,op,ref){
  }
  list.sort((a,b)=>pool.find(t=>t.envio===b[0]).date.localeCompare(pool.find(t=>t.envio===a[0]).date))
  const chosen=r[ref]??(list.length===1?list[0][0]:'')
- return '<section class="panel" data-many="'+(list.length>1&&!chosen?1:0)+'"><label>Vincular ao '+op+' desta matriz<select id="'+ref+'">'+option('',list.length?'Sem vínculo · conferir':'Sem registro anterior neste aparelho',chosen)+(ref==='iaRef'?option('natural','Sem IATF · monta natural',chosen):'')+list.map(([k,v])=>option(k,v,chosen)).join('')+'</select></label><p id="'+ref+'Txt"></p></section>'
+ return '<section class="panel" data-many="'+(list.length>1&&!chosen?1:0)+'"><label>Vincular ao '+op+' desta matriz<select id="'+ref+'">'+option('',list.length?'Sem vínculo · conferir':'Sem registro anterior neste aparelho',chosen)+(ref==='iaRef'?option('natural','Monta natural / repasse',chosen)+option('unknown','Origem desconhecida',chosen):'')+list.map(([k,v])=>option(k,v,chosen)).join('')+'</select></label><p id="'+ref+'Txt"></p></section>'
 }
 function cycleInputs(s,r){
  let html=''

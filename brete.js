@@ -664,12 +664,13 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure?links:'')+
- (dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(unsure||dg?links:'')+
+ (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
- '<h3>Deste manejo</h3>'+(unsure?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
+ '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
+ if(dg&&$('gestBox'))$('gestBox').oninput=()=>{gestRefresh(s.date,fieldEl(s,'Resultado').value.startsWith('1'),$('iaRef').value);paintOk()}
  syncPicks();paintStrip();scaleToForm();paintScale();paintOk()
  if(solo&&$('v'+names.indexOf('Peso (kg)'))?.focus)$('v'+names.indexOf('Peso (kg)')).focus({preventScroll:true})
  dirty=false;window.scrollTo(0,0)
@@ -686,7 +687,10 @@ function lacking(){
  const miss=[],need=(k,t)=>{if(v(k)==='')miss.push(t)}
  if(dg)need('Resultado','resultado')
  if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
- if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final')need('Origem da prenhez','origem da prenhez')
+ if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
+ const a=gestRead();if(!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional')
+ }
+ if(dg&&/^1/.test(v('Resultado'))&&$('dgStage')?.value==='final'&&!['natural','unknown'].includes($('iaRef')?.value))need('Origem da prenhez','origem da prenhez')
  if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
  else if(s.ops.includes('ECC'))need('ECC','ECC')
  for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição'],['Causa da morte','causa'],['Destino da venda','destino']])if((k!=='Peso (kg)'||!s.ops.includes('Venda'))&&!(k==='Destino da venda'&&canSell(s)))need(k,t)
@@ -800,7 +804,7 @@ function saveRow(){
  if(stage!=='final')values['Origem da prenhez']=''
  else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
- else if(!values['Origem da prenhez'])issues.push('Origem da prenhez')
+ else if(!values['Origem da prenhez']&&!['natural','unknown'].includes($('iaRef')?.value))issues.push('Origem da prenhez')
  }}
  if(values.Touro&&typeof bullIdentity==='function'){
  const meta=bullIdentity('v'+fieldNames(s).indexOf('Touro'))
@@ -818,7 +822,11 @@ function saveRow(){
  if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
  Object.assign(z,{id:r2[8],rfid:r2[4],local:r2[21],loteIA:values['Lote IATF']||r2[59],loteReprodutivo:reproductiveLot(r2),tipo:r2[13],categoria:isMale(r2)?'':ask.strip.cat.v,sexo:r2[1]})
  if(lotOnly)z.deFora=true;else delete z.deFora
- if(s.ops.includes('Parto')){const m=calfEvent(s,r2,values);if(m)issues.push(m)}
+ if(s.ops.includes('Parto')){
+ const g=resumoMatriz(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
+ if(g.estimada&&g.origem==='Monta natural'&&g.estado.startsWith('Prenha')&&!/parcial/i.test(historyStatus)){values['Origem da gestação']='Monta natural';values['Reprodutor natural']=g.reprodutor||'';values['Concepção estimada']=frDia(g.concepcao)}
+ const m=calfEvent(s,r2,values);if(m)issues.push(m)
+ }
  if(s.ops.includes('IATF')||s.ops.includes('Retirada')){
  z.d0Ref=$('d0Ref')?.value||''
  if(!z.d0Ref)issues.push('Vincular D0')
@@ -830,6 +838,8 @@ function saveRow(){
  values.Conduta=implant?'Novo D0':values.Resultado==='Descarte'?'Descarte':'Só DG'
  }
  z.iaRef=$('iaRef')?.value||''
+ gestCapture(values,issues,s.date,z.iaRef)
+ if(z.iaRef==='natural'&&/^1/.test(values.Resultado))values['Origem da prenhez']='Repasse'
  delete z.iaSnapshot
  if(z.iaRef.startsWith('ficha:')){
  const ia=cycles().find(t=>t.farm===s.farm&&t.envio===z.iaRef)
