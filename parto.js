@@ -28,7 +28,7 @@ function contaPartos(list){
  const crias=partos.flatMap(p=>p.crias)
  return {partos:partos.length,crias:crias.length,gemelares:partos.filter(p=>p.crias.length>1).length,natimortas:crias.filter(c=>c.estado==='Natimorta').length}
 }
-function birthWords(n){const w=(q,a,b)=>num(q)+' '+(q===1?a:b);return w(n.partos,'parto','partos')+' · '+w(n.crias,'cria','crias')+(n.gemelares?' · '+w(n.gemelares,'de gêmeos','de gêmeos'):'')+(n.natimortas?' · '+w(n.natimortas,'natimorta','natimortas'):'')}
+function birthWords(n){const w=(q,a,b)=>num(q)+' '+(q===1?a:b);return w(n.partos,'parto','partos')+' · '+w(n.crias,'cria','crias')+(n.gemelares?n.partos===1?' · gêmeos':' · '+num(n.gemelares)+' de gêmeos':'')+(n.natimortas?' · '+w(n.natimortas,'natimorta','natimortas'):'')}
 function birthCount(s,list=s.records){return contaPartos(list.map(z=>({id:z.id,d:frStamp(s.date),values:z.values})))}
 function birthFacts(s){return s.ops.includes('Parto')&&s.records.length?fact('Nascimentos',birthWords(birthCount(s))):''}
 
@@ -37,9 +37,9 @@ function twinPanel(v={}){
  const on=isTwin(v),k=criaKeys[1],id=untagged(v[k.id])?'':v[k.id]||''
  const pick=(f,opts,label)=>'<div class="brAsk"><span class="brLab">'+label+'</span><div class="brPicks c2" role="group" aria-label="'+label+' da 2ª cria">'+opts.map(x=>'<button type="button" data-tw="'+f+'" data-v="'+x+'" aria-pressed="'+(x===(v[k[f]]||''))+'" onclick="twinPick(this)">'+x+'</button>').join('')+'</div><input type="hidden" id="tw-'+f+'" value="'+esc(v[k[f]]||'')+'"></div>'
  return '<button type="button" id="twBtn" class="brSaleLine" aria-expanded="'+on+'" onclick="twinToggle()">'+twinLabel(on)+'</button><input type="hidden" id="twOn" value="'+(on?'2':'1')+'"><section id="twBox" class="brAsks brTwin"'+(on?'':' hidden')+'><h3>2ª cria</h3>'+
- '<label class="brAsk"><span class="brLab">Brinco da cria</span><input id="tw-id" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="Se já tiver" value="'+esc(id)+'"></label>'+
+ '<label class="brAsk" data-k="Brinco da cria"><span class="brLab">Brinco da cria</span><input id="tw-id" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="Se já tiver" value="'+esc(id)+'"></label>'+
  pick('sexo',lists['Sexo da cria'],'Sexo da cria')+
- '<div class="brAsk brKg"><span class="brLab">Peso ao nascer</span><div class="brKgBox"><input id="tw-kg" class="num" inputmode="decimal" autocomplete="off" aria-label="Peso ao nascer da 2ª cria" value="'+esc(v[k.kg]||'')+'" oninput="paintOk()"><span>kg</span></div></div>'+
+ '<div class="brAsk brKg" data-k="Peso ao nascer (kg)"><span class="brLab">Peso ao nascer</span><div class="brKgBox"><input id="tw-kg" class="num" inputmode="decimal" autocomplete="off" aria-label="Peso ao nascer da 2ª cria" value="'+esc(v[k.kg]||'')+'" oninput="paintOk()"><span>kg</span></div></div>'+
  pick('estado',lists['Condição'],'Condição')+'</section>'
 }
 function twinLabel(on){return on?'Não são gêmeos. Tirar a 2ª cria':'São gêmeos? Lançar a 2ª cria'}

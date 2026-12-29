@@ -218,7 +218,7 @@ function dgTotals(s){
 function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
- ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
+ ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte sem DG'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
  '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
@@ -249,7 +249,7 @@ function refreshDG(){
  gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
  wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
  $('implantBody').hidden=!implant
- if($('destBox'))$('destBox').hidden=implant||!v.startsWith('0')
+ if($('destBox')){$('destBox').hidden=implant||!v.startsWith('0');$('capture').classList?.toggle('vazia',!$('destBox').hidden)}
  syncPicks();paintStrip();paintOk()
 }
 function updateExam(s,r,t,z){

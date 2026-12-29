@@ -1,3 +1,19 @@
+## Versão 1.46 · consolidação: gêmeos, cria sem brinco e destino da vazia (Curral e Central Web, em teste)
+
+Junta a 1.43 (crias na consulta da matriz) e a 1.44 (DG direto) à Central 1.45 e recupera a 1.26, que estava só na página de teste.
+
+- **Matriz vazia com destino.** No diagnóstico, *Vazia* abre *Fica no rebanho*, *Monta natural* e *Descarte*. O destino fica em campo próprio (`Destino da matriz`). A situação reprodutiva continua Vazia, a vaca continua no rebanho e nada conta como cobertura. Sem escolha, o DG é salvo igual e o resumo mostra *sem destino definido*. Vale até o próximo diagnóstico, protocolo, inseminação, parto ou aborto. Marcada para descarte avisa no D0 e na IATF, sem impedir. O código 0D das fichas antigas é lido como vazia com destino descarte. O Concept Plus segue com 0 e 1.
+- **Cria sem brinco entra no rebanho.** A identificação automática é mãe-ano-mês-dia, a mesma forma usada no JetBov e no servidor do WhatsApp, e aparece como *Cria da 3087*. Não vira pendência. A cria é achada pelo número da mãe no manejo, nos lançamentos rápidos e na consulta, e na morte o Curral pergunta quem morreu. O brinco definitivo entra depois em *É de uma cria sem brinco* ou em *Editar cadastro*, com o histórico junto, e não volta atrás.
+- **Gêmeos no mesmo parto.** *São gêmeos? Lançar a 2ª cria* abre a segunda ficha, com brinco, sexo, peso e condição próprios. É um registro de parto com duas crias, cada uma com o próprio cadastro. Sem brinco, a segunda recebe `-2`. Partos da mesma mãe com até 3 dias de diferença contam um parto só, também quando dois aparelhos lançam o mesmo nascimento. Nesse caso, a repetição fica em *Atualizações de cadastro*, na Central, para conferir.
+- **Ficha da matriz** mostra as duas crias do último parto, com peso e sexo de cada uma, no Curral e na Central. O peso ao nascer entra como primeiro peso da cria.
+- **Central** mostra partos e crias por sessão e o quadro *Destino das matrizes vazias*.
+- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). A 2ª cria usa campos novos no mesmo registro, e as versões antigas continuam lendo a primeira e o cadastro das duas.
+- Crias sem brinco lançadas antes desta versão, ou pelo WhatsApp, continuam só no registro do parto.
+
+O parto fica em `parto.js`, o destino em `destino.js` e a identificação em `identidade.js`. Execute `node teste-consolidacao.cjs`, `node teste-cria-sem-brinco.cjs` e `python3 teste-consolidacao-ui.py`.
+
+Para reverter, publique a base 1.45 (c08d98a) com número e cache posteriores. Nunca limpe o armazenamento do aparelho com envios pendentes.
+
 ## Versão 1.45 · Fazendas na Central Web
 
 - Abertura na lista da conta. O último rebanho continua disponível em Visão geral. O filtro Com fila local considera apenas o navegador atual. Não é uma consulta a outros aparelhos.
