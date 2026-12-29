@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.42', windowsBuild=0
-const curralVersion='1.42',centralVersion='1.42',windowsVersion='1.31'
+const appVersion='1.45', windowsBuild=0
+const curralVersion='1.42',centralVersion='1.45',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -289,8 +289,61 @@ async function deskData(slot,data){
  })
 }
 const areas=[['overview','Visão geral','home'],['team','WhatsApp','chat'],['performance','Desempenho','list'],['find','Consultar animal','find'],['sessions','Manejos do Curral','clip'],['farms','Fazendas','farm'],['import','Importar','up']]
+// Central Web: a fila pertence à conta neste navegador, não à fazenda inteira.
+let farmBoard=null
+function farmCards(){
+ const pending=queue(),byFarm=new Map(),byBase=new Map()
+ const cards=herdOptions.map((h,i)=>{
+  const card={h,i,pending:0,done:loadedSessions?0:null,receipt:0,refused:0,ids:new Set(),handled:new Set(),local:new Set()}
+  byFarm.set(h.fazenda,byFarm.has(h.fazenda)?null:card)
+  byBase.set(h.envio,card)
+  return card
+ })
+ // A base muda a cada importação. Preserve a associação histórica usada por inFarm.
+ const findCard=s=>{
+  const card=byFarm.get(s.farm)
+  if(!s.base||!card||byBase.has(s.base)&&byBase.get(s.base)!==card)return null
+  return card
+ }
+ if(loadedSessions)for(const s of received){
+  const c=findCard(s)
+  if(!c||!s.envio||!s.end||!hasContent(s)||!Array.isArray(s.ops))continue
+  c.ids.add(s.envio)
+  if(isRegistry(s)||s.correction||c.handled.has(s.envio))continue
+  c.handled.add(s.envio);c.done++
+ }
+ for(const s of pending){
+  const c=findCard(s)
+  if(!c||s.envio&&c.local.has(s.envio))continue
+  c.local.add(s.envio);c.pending++
+  if(c.ids.has(s.envio))c.receipt++
+  else if(refusalReason(s))c.refused++
+ }
+ return cards
+}
+function renderFarmBoard(only=farmBoard?.only){
+ const root=$('herds')
+ if(!central||nativeCentral||!root||!farmBoard||farmBoard.owner!==userId())return
+ farmBoard.only=only
+ const cards=farmCards(),shown=cards.filter(c=>!only||c.pending)
+ const buttons=['Todas','Com fila local'].map((label,i)=>'<button aria-pressed="'+(only===!!i)+'" onclick="renderFarmBoard('+!!i+')">'+label+'</button>').join('')
+ root.innerHTML=(farmBoard.online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
+ '<p class="farmScope">Fila desta conta neste navegador. A situação de outros aparelhos é desconhecida.</p>'+
+ '<div class="farmFilters">'+buttons+'</div><div class="farmGrid">'+(shown.map(c=>{
+  const h=c.h
+  return '<article class="panel farmCard"><h2>'+esc(h.fazenda)+'</h2><p>'+num(h.animais)+' animais na base · '+(farmBoard.cached.has(h.envio)?'Disponível offline':'Abrir e baixar')+'</p>'+
+   fact('Manejos recebidos',c.done===null?'Indisponível':num(c.done))+fact('Fila neste navegador',num(c.pending-c.receipt-c.refused)+' a enviar')+
+   (c.receipt?fact('Recebidos sem confirmação local',num(c.receipt)):'')+
+   (c.refused?fact('Recusados pela nuvem',num(c.refused)):'')+
+   btn('Abrir fazenda '+icon('go'),'inspectFarm('+c.i+')','item')+'</article>'
+ }).join('')||'<p>'+(cards.length?'Nenhuma fazenda listada com fila local.':'Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.')+'</p>')+'</div>'
+}
+addEventListener('storage',e=>{
+ if(central&&!nativeCentral&&deskPage==='farms'&&e.key?.startsWith(storeKey))renderFarmBoard()
+})
 function deskNav(name){
  deskPage=name
+ if(name==='farms')renderFarmBoard()
  for(const [k] of areas){
  const item=$('nav-'+k)
  if(item)item.setAttribute('aria-current',name===k?'page':'false')
@@ -302,7 +355,7 @@ function deskNav(name){
  $('deskTitle').textContent=areas.find(a=>a[0]===name)[1]
  if($('repro')){$('repro').hidden=name!=='overview';$('study').hidden=name==='overview'&&!!inspected;$('study').className=name;if(name==='overview'&&inspected)reproPanel();if(name==='find'&&inspected&&$('animalSearch'))searchHerd()}
  window.scrollTo(0,0)
- for(const el of [$('farmPick'),$('deskSaved'),$('deskTime')])if(el?.style)el.style.display=name==='team'?'none':''
+ for(const el of [$('farmPick'),$('deskSaved'),$('deskTime')])if(el?.style)el.style.display=name==='team'||(!nativeCentral&&name==='farms'&&el!==$('deskTime'))?'none':''
  paintWa()
  if(name==='team')waPage()
  if(name==="import"){showQueue();renderImport();importMode(false)}
@@ -310,14 +363,17 @@ function deskNav(name){
 }
 function applySessions(result){
  received=result;packages=applyCorrections(result);loadedSessions=true
+ renderFarmBoard()
  if(inspected){syncIdentity();const tag=inspected.matches?.[inspected.focus]?.[8];indexWeights(inspected);filterHerd();reproPanel();if(tag){const i=inspected.matches.findIndex(r=>r[8]===tag);if(i>=0)animalReport(i,false)}}
 }
 async function dashboard(){
  const id=++deskVersion,owner=userId()
+ farmBoard=null;herdOptions=[]
  packages=[];received=[];loadedSessions=false;inspected=null;reviewVersion++
- const nav=areas.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+(k==='team'?'<b class="waBadge" id="waBadge" hidden></b>':'')+'</button>').join('')
+ const ordered=nativeCentral?areas:[...areas.filter(a=>a[0]==='farms'),...areas.filter(a=>a[0]!=='farms')]
+ const nav=ordered.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+(k==='team'?'<b class="waBadge" id="waBadge" hidden></b>':'')+'</button>').join('')
  show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div id="waAlert" aria-live="polite"></div><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar dados','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><div class="updates">'+updatePanel()+'</div><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-team" hidden></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
- deskNav('overview');startWa()
+ deskNav(nativeCentral?'overview':'farms');startWa()
  showQueue();if(herdReview&&herdReview.owner===owner)drawReview()
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
  let result=[],batch,stamp,stored=false,live=false
@@ -892,7 +948,10 @@ async function listHerds(){
  }catch{}
  if(id!==loadNumber||owner!==userId()||!$('herds'))return
  herdOptions=online?result:local
- $('herds').innerHTML=(online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
+ if(central&&!nativeCentral){
+  farmBoard={owner,online,only:false,cached:new Set(local.map(h=>h.envio))}
+  renderFarmBoard()
+ }else $('herds').innerHTML=(online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
  (herdOptions.map((h,i)=>{
  const cached=local.find(x=>x.envio===h.envio)
  const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(central?(cached?'Disponível offline':'Abrir e baixar'):cached?'No aparelho':'Baixar e abrir')+'</p></span>'+icon('go')
@@ -900,7 +959,7 @@ async function listHerds(){
  }).join('')||'<p>Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.</p>')
  if(central){
  const preferred=herdOptions.findIndex(h=>h.fazenda===localStorage.getItem(storeKey+'.deskChoice'))
- if(herdOptions.length)await inspectFarm(preferred<0?0:preferred)
+ if(herdOptions.length)await inspectFarm(preferred<0?0:preferred,!nativeCentral)
  else if($('study'))$('study').innerHTML='<p>Selecione Importar para adicionar a primeira fazenda ou atualize com internet.</p>'
  }
 }
@@ -1004,7 +1063,7 @@ function monthlyView(r){
  return '<button class="rr" style="--height:'+100*a.length/max+'%;--bar:#5ab8ff" onclick="'+choice('IATF em '+name,a)+'"><span>'+name+'<small>'+num(new Set(a.map(e=>e.id)).size)+' fêmeas</small></span><i><u></u></i><strong>'+num(a.length)+'</strong></button>'
  }).join('')
 }
-async function inspectFarm(i){
+async function inspectFarm(i,background=false){
  const h=herdOptions[i],version=++reviewVersion,owner=userId(),root=$('study')
  if(!root||!h)return
  inspected=null
@@ -1037,9 +1096,14 @@ async function inspectFarm(i){
  herdDashboard()
  if($('deskFarm'))$('deskFarm').textContent='REPROGEN CENTRAL · '+displayedVersion()
  if($('deskSaved'))$('deskSaved').textContent=stored?'Rebanho salvo neste dispositivo':'Rebanho sem cópia offline'
- if(deskPage==='farms')deskNav('overview')
+ if(farmBoard&&stored){farmBoard.cached.add(h.envio);renderFarmBoard()}
+ if(!background&&deskPage==='farms')deskNav('overview')
  
- }catch{if(version===reviewVersion)root.innerHTML='<p>Não foi possível abrir o cadastro. Verifique a conexão e selecione a fazenda novamente.</p>'}
+ }catch{
+  if(version!==reviewVersion)return
+  root.innerHTML='<p>Não foi possível abrir o cadastro. Verifique a conexão e selecione a fazenda novamente.</p>'
+  if(!background&&deskPage==='farms'&&farmBoard&&owner===userId())alert('Não foi possível abrir esta fazenda. Confira a conexão.')
+ }
 }
 // Aplica no rebanho aberto as trocas feitas no Curral. A base importada continua intacta.
 function syncIdentity(){

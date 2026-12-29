@@ -1,3 +1,9 @@
+## Versão 1.45 · Fazendas na Central Web
+
+- Abertura na lista da conta. O último rebanho continua disponível em Visão geral. O filtro Com fila local considera apenas o navegador atual. Não é uma consulta a outros aparelhos.
+- Manejos recebidos são sessões encerradas com conteúdo, sem cadastros, correções e simulações. A fila inclui também envios de cadastro e correção. Recusas e confirmações locais em aberto aparecem em separado. Em modo offline confira a data da cópia.
+- Curral 1.42 e Windows 1.31 mantidos. Cache compartilhado 1.45. Para reverter, restaurar a base 1.42 em nova entrega com cache posterior, sem apagar dados locais.
+
 ## Versão 1.42 · identificação visual e eletrônica (Curral e Central Web)
 
 - Brinco em destaque, chip completo logo abaixo, menor e legível. Ausência conhecida e ausência de informação histórica são distintas.

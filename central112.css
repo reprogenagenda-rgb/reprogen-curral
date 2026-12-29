@@ -167,3 +167,13 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
 .waCard .waWho{font-size:15px}.waCard .waState{margin-top:4px;font-size:14px;color:#ffc766}.waCard .waState.ok{color:#74e0bf}.waCard .waState.odd{color:#ff8d7e}
 .waEmpty{display:flex;align-items:center;gap:14px}.waEmpty svg{width:30px;flex:none;color:var(--muted)}.waEmpty p{margin:0}
 .central .desk .waOld{padding:4px 16px;margin-top:12px}.central .desk .waOld details{padding:12px 0;margin:0;border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}.waOld details:last-child{border-bottom:0}.waOld summary b{display:block}.waOld summary small{color:var(--muted);font-size:14px;letter-spacing:0;text-transform:none}.waOld p{margin:8px 0 0}
+
+/* Fazendas da Central Web */
+.central .farmGrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.central .farmCard{margin:0;display:flex;flex-direction:column;gap:8px}
+.central .farmCard h2,.central .farmCard p{margin:0}
+.central .farmCard .item{margin-top:auto;color:#ffb638}
+.central .farmScope{background:#142827;color:#a9e1d4;border-radius:12px;padding:12px}
+.central .farmFilters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.central .farmFilters button{width:auto;min-height:44px}
+.central .farmFilters [aria-pressed=true]{background:#ffb638;color:#14191e}
