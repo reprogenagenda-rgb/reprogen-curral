@@ -37,7 +37,6 @@ function calfText(r,day){const t=[calfSex(r),calfAge(r,day),untagged(r[8])?'sem 
 function identityPlan(base,events){
  const seen=new Set(),list=events.filter(e=>e&&e.uid&&!seen.has(e.uid)&&seen.add(e.uid)).sort((a,b)=>a.time.localeCompare(b.time)||a.uid.localeCompare(b.uid))
  const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map(),taken=new Set()
- let byDam=null
  base.forEach((r,j)=>{exact.set(stateKey({id:r[8],rfid:r[4]}),j);ids.set(key(r[8]),j);if(r[4])chips.set(chipKey(r[4]),j)})
  for(const e of list){
   if(e.tipo==='dados')continue
@@ -61,15 +60,28 @@ function identityPlan(base,events){
    c.row=j;c.start=k
    if(c.states[k].rfid&&free(c.states[k],j))setRow(j,c.states[k])
   }
-  // Cria lançada sem brinco que chegou numa base nova já com o número: mesma mãe e nascimento próximo.
-  const first=c.events[0],code=key(first.depois.id),end=c.states.at(-1)
-  if(c.row<0&&first.tipo==='novo'&&untagged(end.id)&&first.ficha){
-   const born=dayOf(first.ficha[10]),dam=key(first.ficha[28]),sex=key(first.ficha[1])
-   if(!byDam){byDam=new Map();base.forEach((r,j)=>{const k=key(r[28]);if(k)byDam.has(k)?byDam.get(k).push(j):byDam.set(k,[j])})}
-   const twin=(byDam.get(dam)||[]).filter(j=>{const r=base[j];return Math.abs(dayOf(r[10])-born)<=7&&(!sex||!r[1]||key(r[1])===sex)&&(!end.rfid||!r[4]||chipKey(end.rfid)===chipKey(r[4]))&&!taken.has(j)})
-   if(twin.length===1){c.row=twin[0];c.start=c.states.length-1;moves.set(code,[{antes:{id:code,rfid:null},depois:{id:base[c.row][8],rfid:base[c.row][4]||null},time:first.time,sempre:true}])}
-  }
   if(c.row>=0)taken.add(c.row)
+ }
+ // Cria lançada sem brinco que chegou numa base nova já com o número: mesma mãe, sexo compatível e nascimento próximo.
+ // Só junta quando há tantas crias esperando quantas na lista. Gêmeas do mesmo sexo se separam pelo peso ao nascer e, sem ele, pela ordem.
+ const waiting=chains.filter(c=>c.row<0&&c.events[0].tipo==='novo'&&untagged(c.states.at(-1).id)&&c.events[0].ficha)
+ if(waiting.length){
+  const byDam=new Map(),code=c=>key(c.events[0].depois.id),card=c=>c.events[0].ficha,fused=new Map()
+  base.forEach((r,j)=>{const k=key(r[28]);if(k)byDam.has(k)?byDam.get(k).push(j):byDam.set(k,[j])})
+  const mate=(x,y)=>!x||!y||key(x)===key(y),fits=(c,j)=>{const f=card(c),r=base[j],end=c.states.at(-1);return !taken.has(j)&&Math.abs(dayOf(r[10])-dayOf(f[10]))<=7&&mate(f[1],r[1])&&(!end.rfid||!r[4]||chipKey(end.rfid)===chipKey(r[4]))}
+  for(const c of waiting){
+   if(!fused.has(code(c))){
+    const dam=key(card(c)[28]),mine=(byDam.get(dam)||[]).filter(j=>fits(c,j))
+    const rivals=[...new Map(waiting.filter(o=>!fused.has(code(o))&&key(card(o)[28])===dam&&mine.some(j=>fits(o,j))).map(o=>[code(o),o])).values()].sort((x,y)=>code(x)<code(y)?-1:1)
+    if(!mine.length||mine.length!==rivals.length)continue
+    const kg=card(c)[49],same=kg?mine.filter(j=>Number(base[j][49])===Number(kg)):[]
+    fused.set(code(c),same.length===1?same[0]:mine.sort((x,y)=>key(base[x][8])<key(base[y][8])?-1:1)[rivals.findIndex(o=>code(o)===code(c))])
+   }
+   c.row=fused.get(code(c));c.start=c.states.length-1;taken.add(c.row)
+   moves.set(code(c),[{antes:{id:code(c),rfid:null},depois:{id:base[c.row][8],rfid:base[c.row][4]||null},time:c.events[0].time,sempre:true}])
+  }
+ }
+ for(const c of chains){
   const shift=c.events[0].tipo==='novo'?0:1
   c.events.forEach((e,n)=>{if(c.row>=0&&n+shift<=c.start)status.set(e.uid,'base')})
  }

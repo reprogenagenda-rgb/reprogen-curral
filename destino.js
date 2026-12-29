@@ -41,11 +41,17 @@ function destinoFacts(s){
 }
 // Matrizes com destino em vigor, para o filtro da consulta e para a Central.
 function destinoLista(animals,pool,hoje){
- const by=new Map(),out=[]
- for(const t of pool)if(t.end&&isDiagnosis(t.ops||[]))for(const z of t.records||[])if(destinoDe(z.values))by.set(t.farm+'|'+key(z.id),true)
- for(const r of animals)if(by.has(r[0]+'|'+key(r[8]))&&!goneOf(r)){
-  const x=destinoAtual(resumoMatriz(r,pool.filter(t=>t.farm===r[0]).map(t=>({...t,records:(t.records||[]).filter(z=>key(z.id)===key(r[8]))})),hoje,false,animals.filter(c=>c[28]&&key(c[28])===key(r[8])&&c[0]===r[0]).map(c=>c[10])))
-  if(x)out.push({r,...x})
+ const by=new Map(),born=new Map(),id=(f,x)=>f+'|'+key(x)
+ for(const t of pool)if(t.end&&isDiagnosis(t.ops||[]))for(const z of t.records||[])if(destinoDe(z.values))by.set(id(t.farm,z.id),[])
+ if(!by.size)return []
+ for(const t of pool){
+  const mine=new Map()
+  for(const z of t.records||[]){const k=id(t.farm,z.id);if(by.has(k)){if(!mine.has(k))mine.set(k,[]);mine.get(k).push(z)}}
+  for(const [k,records] of mine)by.get(k).push({...t,records})
  }
- return out
+ for(const c of animals)if(c[28]){const k=id(c[0],c[28]);if(by.has(k)){if(!born.has(k))born.set(k,[]);born.get(k).push(c[10])}}
+ return animals.flatMap(r=>{
+  const k=id(r[0],r[8]);if(!by.has(k)||goneOf(r))return []
+  const x=destinoAtual(resumoMatriz(r,by.get(k),hoje,false,born.get(k)||[]));return x?[{r,...x}]:[]
+ })
 }

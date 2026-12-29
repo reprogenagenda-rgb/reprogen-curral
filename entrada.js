@@ -183,7 +183,7 @@ function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
  var r=rows[j]
- return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(nameAt(r))+'</h2>'+chipLine(r[4])+(untagged(r[8])?fact('Identificação automática',r[8]):'')+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(nameAt(r))+'</h2>'+chipLine(r[4])+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+(untagged(r[8])?fact('Identificação automática',r[8]):'')+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)

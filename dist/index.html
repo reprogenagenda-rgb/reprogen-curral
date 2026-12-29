@@ -343,6 +343,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brTwin{margin-top:10px;padding-top:10px;border-top:1px solid #3b444e}.brTwin[hidden]{display:none}.brTwin h3{grid-column:1/-1;margin:0;font-size:20px;color:var(--g)}
 @media(max-height:820px){.brAnimal.parto .brAsks .brPicks button{min-height:48px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:50px;height:50px}.brAnimal.parto .brAsks{gap:7px}.brAnimal.parto .brAsks .brLab{margin-bottom:3px}.brAnimal.parto #twBtn{margin-top:0}}
 @media(max-height:720px){.brAnimal.parto .brAsks .brPicks button{min-height:42px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:46px;height:46px}.brAnimal.parto .brAsks{gap:6px}.brAnimal.parto .brAsks .brLab{margin-bottom:2px}}
+@media(max-height:660px){.brAnimal.parto .brStrip button{min-height:46px;padding:2px 10px}.brAnimal.parto .brAsks .brPicks button{min-height:38px}.brAnimal.parto .brAsks{gap:4px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:40px;height:40px}.brAnimal.parto #twBtn{min-height:32px;padding:2px 8px}.brAnimal.parto .brFoot .brMain{min-height:54px;font-size:21px}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -531,7 +532,7 @@ function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
  var r=rows[j]
- return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(nameAt(r))+'</h2>'+chipLine(r[4])+(untagged(r[8])?fact('Identificação automática',r[8]):'')+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(nameAt(r))+'</h2>'+chipLine(r[4])+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+(untagged(r[8])?fact('Identificação automática',r[8]):'')+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)
@@ -844,7 +845,6 @@ function calfText(r,day){const t=[calfSex(r),calfAge(r,day),untagged(r[8])?'sem 
 function identityPlan(base,events){
  const seen=new Set(),list=events.filter(e=>e&&e.uid&&!seen.has(e.uid)&&seen.add(e.uid)).sort((a,b)=>a.time.localeCompare(b.time)||a.uid.localeCompare(b.uid))
  const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map(),taken=new Set()
- let byDam=null
  base.forEach((r,j)=>{exact.set(stateKey({id:r[8],rfid:r[4]}),j);ids.set(key(r[8]),j);if(r[4])chips.set(chipKey(r[4]),j)})
  for(const e of list){
   if(e.tipo==='dados')continue
@@ -868,15 +868,28 @@ function identityPlan(base,events){
    c.row=j;c.start=k
    if(c.states[k].rfid&&free(c.states[k],j))setRow(j,c.states[k])
   }
-  // Cria lançada sem brinco que chegou numa base nova já com o número: mesma mãe e nascimento próximo.
-  const first=c.events[0],code=key(first.depois.id),end=c.states.at(-1)
-  if(c.row<0&&first.tipo==='novo'&&untagged(end.id)&&first.ficha){
-   const born=dayOf(first.ficha[10]),dam=key(first.ficha[28]),sex=key(first.ficha[1])
-   if(!byDam){byDam=new Map();base.forEach((r,j)=>{const k=key(r[28]);if(k)byDam.has(k)?byDam.get(k).push(j):byDam.set(k,[j])})}
-   const twin=(byDam.get(dam)||[]).filter(j=>{const r=base[j];return Math.abs(dayOf(r[10])-born)<=7&&(!sex||!r[1]||key(r[1])===sex)&&(!end.rfid||!r[4]||chipKey(end.rfid)===chipKey(r[4]))&&!taken.has(j)})
-   if(twin.length===1){c.row=twin[0];c.start=c.states.length-1;moves.set(code,[{antes:{id:code,rfid:null},depois:{id:base[c.row][8],rfid:base[c.row][4]||null},time:first.time,sempre:true}])}
-  }
   if(c.row>=0)taken.add(c.row)
+ }
+ // Cria lançada sem brinco que chegou numa base nova já com o número: mesma mãe, sexo compatível e nascimento próximo.
+ // Só junta quando há tantas crias esperando quantas na lista. Gêmeas do mesmo sexo se separam pelo peso ao nascer e, sem ele, pela ordem.
+ const waiting=chains.filter(c=>c.row<0&&c.events[0].tipo==='novo'&&untagged(c.states.at(-1).id)&&c.events[0].ficha)
+ if(waiting.length){
+  const byDam=new Map(),code=c=>key(c.events[0].depois.id),card=c=>c.events[0].ficha,fused=new Map()
+  base.forEach((r,j)=>{const k=key(r[28]);if(k)byDam.has(k)?byDam.get(k).push(j):byDam.set(k,[j])})
+  const mate=(x,y)=>!x||!y||key(x)===key(y),fits=(c,j)=>{const f=card(c),r=base[j],end=c.states.at(-1);return !taken.has(j)&&Math.abs(dayOf(r[10])-dayOf(f[10]))<=7&&mate(f[1],r[1])&&(!end.rfid||!r[4]||chipKey(end.rfid)===chipKey(r[4]))}
+  for(const c of waiting){
+   if(!fused.has(code(c))){
+    const dam=key(card(c)[28]),mine=(byDam.get(dam)||[]).filter(j=>fits(c,j))
+    const rivals=[...new Map(waiting.filter(o=>!fused.has(code(o))&&key(card(o)[28])===dam&&mine.some(j=>fits(o,j))).map(o=>[code(o),o])).values()].sort((x,y)=>code(x)<code(y)?-1:1)
+    if(!mine.length||mine.length!==rivals.length)continue
+    const kg=card(c)[49],same=kg?mine.filter(j=>Number(base[j][49])===Number(kg)):[]
+    fused.set(code(c),same.length===1?same[0]:mine.sort((x,y)=>key(base[x][8])<key(base[y][8])?-1:1)[rivals.findIndex(o=>code(o)===code(c))])
+   }
+   c.row=fused.get(code(c));c.start=c.states.length-1;taken.add(c.row)
+   moves.set(code(c),[{antes:{id:code(c),rfid:null},depois:{id:base[c.row][8],rfid:base[c.row][4]||null},time:c.events[0].time,sempre:true}])
+  }
+ }
+ for(const c of chains){
   const shift=c.events[0].tipo==='novo'?0:1
   c.events.forEach((e,n)=>{if(c.row>=0&&n+shift<=c.start)status.set(e.uid,'base')})
  }
@@ -1415,13 +1428,19 @@ function destinoFacts(s){
 }
 // Matrizes com destino em vigor, para o filtro da consulta e para a Central.
 function destinoLista(animals,pool,hoje){
- const by=new Map(),out=[]
- for(const t of pool)if(t.end&&isDiagnosis(t.ops||[]))for(const z of t.records||[])if(destinoDe(z.values))by.set(t.farm+'|'+key(z.id),true)
- for(const r of animals)if(by.has(r[0]+'|'+key(r[8]))&&!goneOf(r)){
-  const x=destinoAtual(resumoMatriz(r,pool.filter(t=>t.farm===r[0]).map(t=>({...t,records:(t.records||[]).filter(z=>key(z.id)===key(r[8]))})),hoje,false,animals.filter(c=>c[28]&&key(c[28])===key(r[8])&&c[0]===r[0]).map(c=>c[10])))
-  if(x)out.push({r,...x})
+ const by=new Map(),born=new Map(),id=(f,x)=>f+'|'+key(x)
+ for(const t of pool)if(t.end&&isDiagnosis(t.ops||[]))for(const z of t.records||[])if(destinoDe(z.values))by.set(id(t.farm,z.id),[])
+ if(!by.size)return []
+ for(const t of pool){
+  const mine=new Map()
+  for(const z of t.records||[]){const k=id(t.farm,z.id);if(by.has(k)){if(!mine.has(k))mine.set(k,[]);mine.get(k).push(z)}}
+  for(const [k,records] of mine)by.get(k).push({...t,records})
  }
- return out
+ for(const c of animals)if(c[28]){const k=id(c[0],c[28]);if(by.has(k)){if(!born.has(k))born.set(k,[]);born.get(k).push(c[10])}}
+ return animals.flatMap(r=>{
+  const k=id(r[0],r[8]);if(!by.has(k)||goneOf(r))return []
+  const x=destinoAtual(resumoMatriz(r,by.get(k),hoje,false,born.get(k)||[]));return x?[{r,...x}]:[]
+ })
 }
 
 // Tela do brete · um animal por vez, com o mesmo passo a passo em todos os manejos.

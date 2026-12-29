@@ -40,6 +40,8 @@ function dg(a,id,resultado,destino,dia){
 const gemeos=(a,o={})=>{Object.assign(a.el('twOn'),{value:'2'});for(const k of ['id','sexo','kg','estado'])a.el('tw-'+k).value=o[k]??({sexo:'Macho',estado:'Viva'}[k]||'')}
 function parto(a,mae,um={},dois){a.ler(mae);a.campo({'Sexo da cria':'Fêmea','Condição':'Viva',...um});if(dois)gemeos(a,dois);a.salvar()}
 const COD='3087-'+HOJE
+// Espera o envio em andamento terminar, sem depender da pressa do computador.
+const quieto=async a=>{for(let i=0;i<2000;i++){await new Promise(r=>setTimeout(r,2));if(!a.run('sending'))return}throw Error('o envio não terminou')}
 
 for(const [n,destino,texto] of [['01','Monta natural','Encaminhada para monta natural'],['02','Descarte','Marcada para descarte'],['03','Permanece no rebanho','Permanece no rebanho']])
 test(n+' · DG de matriz vazia: '+destino,()=>{
@@ -90,6 +92,17 @@ test('06 · Parto gemelar com brincos, misto e com brinco repetido',()=>{
  parto(a,'3089',{'Brinco da cria':'9010'},{id:'9010'});assert.deepEqual(a.ultimo().issues,['Conferir brinco da 2ª cria']);assert.equal(a.rows().filter(r=>r[8]==='9010').length,1)
  parto(a,'3090',{'Brinco da cria':'9001'},{id:'9012'});assert.deepEqual(a.ultimo().issues,['Conferir brinco da cria']);assert.equal(a.acha('9001')[28],'3087','o brinco continua da primeira dona')
 })
+test('06b · Lista nova da fazenda já com os números: gêmeos não duplicam nem trocam de identidade',()=>{
+ const soma=(a,...n)=>{a.c.novas=n.map(([id,sexo,kg])=>linha('FAZENDA TESTE',id,sexo,{10:'22/12/2026',28:'3087',49:kg??null}));a.run('baseRows=B.dados[1].concat(novas);rebuild()');return a.rows().filter(r=>r[28]==='3087').map(r=>r[8]).sort()}
+ const monta=(um,dois)=>{const a=aparelho();a.abrir(['Parto']);parto(a,'3087',um,dois);a.run('finish()');return a},hoje=(a,id)=>a.run("currentIdentity(plan,'"+id+"',null,'2026-12-22T00:00:00Z').id")
+ let a=monta({'Sexo da cria':'Fêmea'},{sexo:'Macho'});assert.deepEqual(soma(a,['9302','MACHO'],['9301','FÊMEA']),['9301','9302']);assert.equal(hoje(a,COD),'9301');assert.equal(hoje(a,COD+'-2'),'9302')
+ // Mesmo sexo: o peso ao nascer decide.
+ a=monta({'Sexo da cria':'Fêmea','Peso ao nascer (kg)':'25'},{sexo:'Fêmea',kg:'29'});assert.deepEqual(soma(a,['9301','FÊMEA',29],['9302','FÊMEA',25]),['9301','9302']);assert.equal(hoje(a,COD),'9302');assert.equal(hoje(a,COD+'-2'),'9301')
+ // Só uma das gêmeas iguais voltou na lista: não dá para saber qual. Nada é juntado por palpite.
+ a=monta({'Sexo da cria':'Fêmea'},{sexo:'Fêmea'});assert.deepEqual(soma(a,['9301','FÊMEA']),[COD,COD+'-2','9301'].sort())
+ // Dois aparelhos lançaram o mesmo parto e depois veio a lista: continua um animal só.
+ a=monta({'Sexo da cria':'Fêmea'});const b=monta({'Sexo da cria':'Fêmea'});a.c.outra=plain(b.run('sessions'));a.run('farmHistory=outra');assert.deepEqual(soma(a,['9301','FÊMEA']),['9301'])
+})
 // Nascimento rápido, a tela mais usada no campo.
 function nascer(a,mae,um={},dois){
  a.run('quickMenu();quickBirth()');a.le();a.el('qbMother').value=mae;a.run('quickSelect()');a.le();a.el('qbMother').value=mae;a.el('qbDate').value=HOJE;a.el('qbSecond').hidden=!dois
@@ -98,23 +111,23 @@ function nascer(a,mae,um={},dois){
 }
 test('07 · Parto gemelar offline e sincronização posterior',async()=>{
  const s=nuvem(),a=aparelho({servidor:s});s.ligada=false;a.c.navigator.onLine=false
- nascer(a,'3087',{kg:'28'},{kg:'26',sexo:'Macho'});await new Promise(r=>setTimeout(r,5))
+ nascer(a,'3087',{kg:'28'},{kg:'26',sexo:'Macho'});await quieto(a)
  assert.equal(s.linhas.size,0);assert.equal(a.run('queue().length'),1);assert(a.acha(COD)&&a.acha(COD+'-2'),'as duas crias já existem no aparelho')
  // Fecha e abre o aplicativo ainda sem rede.
- const b=aparelho({servidor:s,storage:a.storage});b.c.navigator.onLine=false;assert.equal(b.run('queue().length'),1);assert(b.acha(COD+'-2'));await new Promise(r=>setTimeout(r,5))
+ const b=aparelho({servidor:s,storage:a.storage});b.c.navigator.onLine=false;assert.equal(b.run('queue().length'),1);assert(b.acha(COD+'-2'));await quieto(b)
  s.ligada=true;b.c.navigator.onLine=true;await b.run('sendPending()');assert.equal(b.run('queue().length'),0);assert.equal(s.linhas.size,1)
  // Outro aparelho baixa e vê o mesmo parto, com as mesmas identificações.
  const c=aparelho({servidor:s,history:s.sessoes()});assert.deepEqual(c.rows().filter(r=>r[28]==='3087').map(r=>[r[8],r[1],r[49]]),[[COD,'FÊMEA',28],[COD+'-2','MACHO',26]])
  assert.deepEqual(plain(c.run('contaPartos(cycles().flatMap(t=>t.records.map(z=>({id:z.id,d:frStamp(t.date),values:z.values}))))')),{partos:1,crias:2,gemelares:1,natimortas:0})
 })
 test('08 · Reenvio sem duplicidade, inclusive de dois aparelhos sem rede',async()=>{
- const s=nuvem(),a=aparelho({servidor:s});nascer(a,'3087',{},{sexo:'Macho'});await new Promise(r=>setTimeout(r,5));await a.run('sendPending()');assert.equal(s.linhas.size,1)
+ const s=nuvem(),a=aparelho({servidor:s});nascer(a,'3087',{},{sexo:'Macho'});await quieto(a);await a.run('sendPending()');assert.equal(s.linhas.size,1)
  // A confirmação se perde e o manejo vai de novo: a nuvem responde 409 e nada duplica.
  const envio=a.run('sessions[0].envio');a.storage.delete('rp.curral.'+CONTA+envio);assert.equal(a.run('queue().length'),1);await a.run('sendPending()');assert.equal(s.linhas.size,1);assert.equal(a.run('queue().length'),0)
  // A mesma sessão no aparelho e no histórico baixado conta uma vez.
  const b=aparelho({storage:a.storage,servidor:s,history:s.sessoes()});assert.equal(b.rows().filter(r=>r[28]==='3087').length,2);assert.equal(b.run('cycles().length'),1)
  // Outro aparelho, também sem rede, lançou o mesmo parto: fica um parto com duas crias, e a repetição vai para revisão.
- const d=aparelho({servidor:s});nascer(d,'3087',{},{sexo:'Macho'});await new Promise(r=>setTimeout(r,5));await d.run('sendPending()');assert.equal(s.linhas.size,2)
+ const d=aparelho({servidor:s});nascer(d,'3087',{},{sexo:'Macho'});await quieto(d);await d.run('sendPending()');assert.equal(s.linhas.size,2)
  const e=aparelho({servidor:s,history:s.sessoes()});assert.equal(e.rows().filter(r=>r[28]==='3087').length,2);assert.equal(plain(e.run("[...plan.status.values()]")).filter(x=>x==='conflito').length,2)
  assert.deepEqual(plain(e.run('contaPartos(cycles().flatMap(t=>t.records.map(z=>({id:z.id,d:frStamp(t.date),values:z.values}))))')),{partos:1,crias:2,gemelares:1,natimortas:0})
  // Gêmeos lançados em duas vezes, com confirmação, também são um parto.
@@ -145,7 +158,7 @@ test('10 · Histórico reprodutivo protegido',()=>{
 test('11 · Isolamento entre propriedades com os mesmos números',async()=>{
  const s=nuvem(),storage=new Map(),a=aparelho({servidor:s,storage});nascer(a,'3087',{},{sexo:'Macho'});dg(a,'3088','0 · Vazia','Descarte');a.run('finish()')
  const b=aparelho({farm:'FAZENDA TESTE B',servidor:s,storage});assert.equal(b.run('sessions.length'),0);assert.equal(b.rows().length,5);assert.equal(b.rumo('3088'),null);assert.equal(b.run("find('"+COD+"')"),undefined)
- nascer(b,'3087',{sexo:'Macho'});assert.equal(b.acha(COD)[0],'FAZENDA TESTE B');await new Promise(r=>setTimeout(r,5));await b.run('sendPending()')
+ nascer(b,'3087',{sexo:'Macho'});assert.equal(b.acha(COD)[0],'FAZENDA TESTE B');await quieto(b);await b.run('sendPending()')
  const fazendas=[...s.linhas.values()].map(x=>[x.fazenda,x.dados.farm]);assert(fazendas.every(([x,y])=>x===y));assert.equal(new Set(fazendas.map(x=>x[0])).size,2)
  const c=aparelho({servidor:s,history:s.sessoes()});assert.equal(c.rows().filter(r=>r[28]==='3087').length,2,'a cria da outra fazenda não entra');assert.equal(c.acha(COD)[1],'FÊMEA')
 })
