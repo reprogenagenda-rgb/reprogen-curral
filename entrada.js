@@ -198,12 +198,13 @@ function dgCombo(){
 function dgTotals(s){
  const rows=s.records
  const a=[rows.length,rows.filter(z=>/^1/.test(z.values.Resultado)).length,rows.filter(z=>/^0/.test(z.values.Resultado)).length,rows.filter(z=>hasD0(s,z)).length]
+ if(dgFree(s))return '<div class="dgTotals">'+['Examinadas','Prenhas','Vazias','SDG'].map((k,i)=>'<span><b>'+(i===0?dgExamined(s):i===3?rows.filter(z=>z.values.Resultado==='SDG').length:a[i])+'</b>'+k+'</span>').join('')+'</div>'+fact('Descarte',rows.filter(z=>z.values.Resultado==='Descarte').length)
  return '<div class="dgTotals">'+['Avaliadas','Prenhas','Vazias','Novos D0'].map((k,i)=>'<span><b>'+a[i]+'</b>'+k+'</span>').join('')+'</div>'
 }
 function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
- ['Prenha','Vazia','Reavaliar','Descarte'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
+ ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
  '</div><p id="dgAlert"></p><div id="dgAction" hidden><div class="brPicks c2">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
@@ -377,19 +378,20 @@ function toggle(j){var idx=selection.indexOf(j);
  if(idx<0)selection.slice().forEach(function(k){if(isExit([op[j]])||isExit([op[k]]))toggle(k)});
  if(idx>=0)selection.splice(idx,1);else selection.push(j);var b=$('c'+j);b.setAttribute('aria-pressed',idx<0?'true':'false');b.firstChild.textContent=idx<0?'✓':'';preview()}
 function preview(){
- const dg=isDiagnosis(selection.map(i=>op[i])),slot=$('dgFilter')
+ const direct=dgDirect(selection.map(i=>op[i])),dg=!direct&&isDiagnosis(selection.map(i=>op[i])),slot=$('dgFilter')
  if(!dg)delete filters[65]
  if(slot){
   slot.hidden=!dg
   if(!dg)slot.innerHTML=''
   else if(!$('f65'))slot.innerHTML=filterFields([65])
  }
- if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var exit=isExit(selection.map(i=>op[i])),n=rows.filter(function(r){return (exit||inside(r,filters))&&alive(r)}).length;if($('groupBox'))$('groupBox').hidden=exit;$('expected').textContent=exit?'O animal sai do rebanho e continua na consulta, com o histórico.':num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
+ if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var exit=isExit(selection.map(i=>op[i])),n=rows.filter(function(r){return (direct||exit||inside(r,filters))&&alive(r)}).length;if($('groupBox'))$('groupBox').hidden=exit||direct;$('expected').textContent=direct?'Identifique cada animal pelo brinco ou chip.':exit?'O animal sai do rebanho e continua na consulta, com o histórico.':num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
 // O responsável repete o do último manejo deste aparelho.
 function lastTeam(){var s=sessions.find(function(x){return !isRegistry(x)&&x.team&&x.team!=='Não informado'});return s?s.team:''}
 function start(){
  if(page!=='setup'||$('start').disabled)return;
  var s={date:$('date').value||localDay(),team:$('team').value.trim()||'Não informado',farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:isExit(selection.map(i=>op[i]))?{}:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)&&alive(r)}).length,records:[]}
+ if(dgDirect(s.ops)){s.filters={};s.expected=0}
  if(isDiagnosis(s.ops)&&s.ops.includes('D0')&&s.ops.length>2){$('warning').textContent='Use DG + D0 sem outras atividades nesta sessão.';return}
  if(s.ops.filter(k=>['D0','Retirada','IATF'].includes(k)).length>1||s.ops.includes('IATF')&&s.ops.some(k=>k.startsWith('DG'))){$('warning').textContent='Registre as etapas em sessões separadas para preservar cada data.';return}
  if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
@@ -418,7 +420,7 @@ function dropSession(){
 function summary(i){
  if(!leave())return;
  var s=cycles().find(t=>t.envio===sessions[i].envio)||sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
- show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+(isExit(s.ops)?'':fact('Previstos',num(s.expected)))+fact('Registrados',s.records.length)+gnrhFacts(s)+saleFacts(s)+(isExit(s.ops)?'':fact('Faltam no grupo',Math.max(0,s.expected-done)))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
+ show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+(dgFree(s)?'':fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda'))+(dgFree(s)||isExit(s.ops)?'':fact('Previstos',num(s.expected)))+fact('Registrados',s.records.length)+gnrhFacts(s)+saleFacts(s)+(dgFree(s)||isExit(s.ops)?'':fact('Faltam no grupo',Math.max(0,s.expected-done)))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
