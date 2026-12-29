@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.47', windowsBuild=0
-const curralVersion='1.47',centralVersion='1.47',windowsVersion='1.31'
+const appVersion='1.48', windowsBuild=0
+const curralVersion='1.48',centralVersion='1.48',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -1362,7 +1362,7 @@ function dgClass(v){
  if(!s)return ''
  if(/^0\s*D\b|DESCART/.test(s))return 'descarte'
  if(/^1\b|PRENH|POSITIV|GESTA/.test(s))return 'prenhe'
- if(/^0\b|VAZI|NEGATIV/.test(s))return 'vazia'
+ if(/^0\s*B?\b|VAZI|NEGATIV/.test(s))return 'vazia'
  return 'pendente'
 }
 function rpSeason(d){

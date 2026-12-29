@@ -1,3 +1,11 @@
+## Versão 1.48 · código 0B das planilhas (Curral e Central Web)
+
+- **0B é vazia que foi para o touro.** Entra nas vazias da IATF e aparece com destino *Monta natural*. Antes era lido como sem diagnóstico, e a concepção saía maior do que a real. 0D continua vazia para descarte.
+- **"Sem DG" no cadastro não atrapalha o DG novo.** O texto *SEM DG* ou *SDG* da lista de animais deixou de contar como diagnóstico sem data. A prenhez confirmada depois aparece com a IATF e o parto previsto.
+- Sem mudança em banco, funções, WhatsApp, APK ou Windows (1.31). Nenhuma ficha é alterada: muda só a leitura.
+
+Execute `node teste-codigo-0b.cjs`. Para reverter, publique a base 1.47 (2734cef) com número e cache posteriores.
+
 ## Versão 1.47 · nada trava o DG e um descarte só (Curral e Central Web)
 
 - **DG de animal que saiu do rebanho.** O DG sem D0 usa o mesmo aviso dos outros manejos: *Está no rebanho* desfaz a saída, e *Registrar assim mesmo* grava o DG e deixa para conferir. Antes só havia *Voltar*, e a vaca com morte ou venda lançada por engano não passava.

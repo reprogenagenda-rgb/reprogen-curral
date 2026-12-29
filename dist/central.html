@@ -1570,11 +1570,11 @@ function twinCapture(values,issues){
 const destinoKey='Destino da matriz',destinos=['Permanece no rebanho','Monta natural','Descarte']
 // Descarte sem DG: a vaca vai para descarte sem receber diagnóstico. É descarte como o da vazia, na mesma lista.
 function semDG(v){return key(v?.Resultado)==='DESCARTE'}
-// Fichas antigas trazem o descarte junto do resultado, no código 0D.
+// Fichas antigas trazem o destino junto do resultado: 0D é descarte e 0B é a vazia que foi para o touro.
 function destinoDe(v={}){
  if(semDG(v))return 'Descarte'
  const r=String(v?.Resultado||'');if(!/^0/.test(r))return ''
- return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':''
+ return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':/^0B/.test(r)?'Monta natural':''
 }
 // O último destino vale até o próximo diagnóstico, protocolo, inseminação, parto ou aborto.
 function destinoAtual(m){
@@ -2963,8 +2963,8 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  const resultado=x=>{
   const v=key(String(x??''))
   if(/^(1\b|PRENH[AE]\b|POSITIV[OA]\b|PERMANECE PRENH[AE]\b)/.test(v))return 'Prenha'
-  if(/^(0\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
-  return v&&v!=='-'?'A conferir':'Sem DG'
+  if(/^(0\s*B?\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
+  return v&&!/^(-|SEM DG|SDG)$/.test(v)?'A conferir':'Sem DG'
  }
  const data=x=>frStamp(String(x||'').slice(0,10))
  for(const t of pool){
@@ -2993,7 +2993,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  for(const x of [r[69],...crias].filter(x=>data(x)!=null||x).sort((a,b)=>(data(b)??0)-(data(a)??0)))if(x&&!eventos.some(e=>e.tipo==='Parto'&&data(x)!=null&&Math.abs(e.d-data(x))<=sameBirth))add(data(x),'Parto')
  const cobertura=data(r[61]),cad=data(r[67]),res=resultado(r[65])
  if(r[65]&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
- if(r[65]&&cad==null)avisos.add('DG do cadastro sem data válida')
+ if(r[65]&&res!=='Sem DG'&&cad==null)avisos.add('DG do cadastro sem data válida')
  if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
  eventos.sort((a,b)=>b.d-a.d)
  const ias=eventos.filter(e=>e.tipo==='IATF')

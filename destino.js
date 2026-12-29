@@ -3,11 +3,11 @@
 const destinoKey='Destino da matriz',destinos=['Permanece no rebanho','Monta natural','Descarte']
 // Descarte sem DG: a vaca vai para descarte sem receber diagnóstico. É descarte como o da vazia, na mesma lista.
 function semDG(v){return key(v?.Resultado)==='DESCARTE'}
-// Fichas antigas trazem o descarte junto do resultado, no código 0D.
+// Fichas antigas trazem o destino junto do resultado: 0D é descarte e 0B é a vazia que foi para o touro.
 function destinoDe(v={}){
  if(semDG(v))return 'Descarte'
  const r=String(v?.Resultado||'');if(!/^0/.test(r))return ''
- return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':''
+ return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':/^0B/.test(r)?'Monta natural':''
 }
 // O último destino vale até o próximo diagnóstico, protocolo, inseminação, parto ou aborto.
 function destinoAtual(m){

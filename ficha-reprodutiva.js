@@ -17,8 +17,8 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  const resultado=x=>{
   const v=key(String(x??''))
   if(/^(1\b|PRENH[AE]\b|POSITIV[OA]\b|PERMANECE PRENH[AE]\b)/.test(v))return 'Prenha'
-  if(/^(0\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
-  return v&&v!=='-'?'A conferir':'Sem DG'
+  if(/^(0\s*B?\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
+  return v&&!/^(-|SEM DG|SDG)$/.test(v)?'A conferir':'Sem DG'
  }
  const data=x=>frStamp(String(x||'').slice(0,10))
  for(const t of pool){
@@ -47,7 +47,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  for(const x of [r[69],...crias].filter(x=>data(x)!=null||x).sort((a,b)=>(data(b)??0)-(data(a)??0)))if(x&&!eventos.some(e=>e.tipo==='Parto'&&data(x)!=null&&Math.abs(e.d-data(x))<=sameBirth))add(data(x),'Parto')
  const cobertura=data(r[61]),cad=data(r[67]),res=resultado(r[65])
  if(r[65]&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
- if(r[65]&&cad==null)avisos.add('DG do cadastro sem data válida')
+ if(r[65]&&res!=='Sem DG'&&cad==null)avisos.add('DG do cadastro sem data válida')
  if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
  eventos.sort((a,b)=>b.d-a.d)
  const ias=eventos.filter(e=>e.tipo==='IATF')
