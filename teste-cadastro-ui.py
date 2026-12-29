@@ -1,5 +1,5 @@
 """Cadastro direto no Curral: navegador, dados fictícios, sem nuvem."""
-import http.server, shutil, threading, os, tempfile, subprocess
+import http.server, shutil, threading, os, tempfile, subprocess, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -82,9 +82,12 @@ with sync_playwright() as pw:
         for f in ['index.html','sw.js','manifest.webmanifest','icon192.png','icon512.png']:
             shutil.copyfile(Path('previa')/f,td/f)
         p.evaluate("""async()=>{const r=await navigator.serviceWorker.ready;await r.update()}""")
-        p.wait_for_function("""async()=> (await caches.keys()).includes('rp-teste-137-v1')""")
-        p.wait_for_function("""async()=> {const response=await (await caches.open('rp-teste-137-v1')).match('index.html');return !!response&&(await response.text()).includes('cadastroOpen')}""")
-        p.wait_for_function("""async()=>{const r=await navigator.serviceWorker.ready;return !r.installing&&!r.waiting&&r.active?.state==="activated"}""")
+        # A troca acontece por conta própria. Pergunta de novo até o cache novo assumir: função assíncrona em wait_for_function não espera a resposta.
+        novo=re.search(r"name='([^']+)'",Path('previa/sw.js').read_text()).group(1)
+        for _ in range(150):
+            if p.evaluate("""async nome=>{const r=await navigator.serviceWorker.ready,k=await caches.keys();if(r.installing||r.waiting||r.active?.state!=='activated'||!k.includes(nome)||k.some(x=>x.startsWith('rp-teste-')&&x!==nome))return false;const x=await (await caches.open(nome)).match('index.html');return !!x&&(await x.text()).includes('cadastroOpen')}""",novo):break
+            p.wait_for_timeout(100)
+        else:raise AssertionError('a versão nova não assumiu')
         p.reload();p.locator('#quickOpen').click();p.get_by_role('button',name='Cadastrar animal',exact=True).wait_for()
         assert p.evaluate('JSON.stringify(sessions)')==before
         c.set_offline(True);p.reload();p.locator('#quickOpen').click();p.get_by_role('button',name='Cadastrar animal',exact=True).click()

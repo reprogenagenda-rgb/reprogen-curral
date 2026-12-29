@@ -1,3 +1,17 @@
+## Versão 1.48 · concepção conferida em todas as fazendas (Central Web e Curral)
+
+- **Concepção = prenhas ÷ inseminadas, nas IATFs que já têm DG.** A 1.40 tinha passado a dividir só pelos DG conclusivos. SDG, reavaliar, faltou no DG e campo em branco voltam ao denominador quando o DG da leva foi feito, e aparecem em *Pendências*.
+- **Leva** é o lote inseminado no dia. O DG dela vale quando ao menos metade tem resultado anotado. Antes disso, aparece *Aguardando DG* ou *DG em andamento*, nunca 0%.
+- **Quem não foi inseminada não entra.** Linha da ficha sem touro, com traço ou com recado no lugar do touro (faltou, pariu, não passou, prenha, descarte) fica fora da conta e à vista em *Sem inseminação, fora da conta*. IATF lançada no Curral sem touro continua contando, porque a vaca foi inseminada e só falta o nome.
+- **0B é vazia que foi para o touro**, na Central e na ficha do animal. 0D também é lida como vazia na ficha do animal. *SEM DG* no cadastro é campo vazio e não contradiz um DG lançado.
+- **Vaca que já estava prenha no protocolo** (ficha com PRENHA e sem touro) não ganha mais uma inseminação que não houve, mas continua prenha, de origem desconhecida, e continua avisando antes do D0 e da IATF.
+- **Lote e retiro saem da ficha da IATF**, não do pasto em que a vaca está hoje. Depois do DG, prenhas e vazias mudam de pasto, e a tela mostrava o mesmo lote com 100% e com 0%. Sem retiro no nome do lote, vale o retiro conhecido da maioria. Mês de parto sem ano, maior que o mês da IATF, é do ano anterior.
+- **Mesmo touro com grafia diferente** só em ponto ou espaço conta como um. Nome diferente de verdade continua na tela de apelidos.
+- *Concepção 1ª IATF* e *Concepção geral*, com prenhas e inseminadas, abrem a Visão geral, antes das gestações e dos destinos.
+- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). Para reverter, publique a base 1.47 (2734cef) com número e cache posteriores.
+
+A regra fica em `concepcao.js`, a mesma para o Curral e a Central. Execute `node teste-concepcao.cjs`, que compara com uma conta feita à parte em 3.000 fazendas sorteadas.
+
 ## Versão 1.47 · nada trava o DG e um descarte só (Curral e Central Web)
 
 - **DG de animal que saiu do rebanho.** O DG sem D0 usa o mesmo aviso dos outros manejos: *Está no rebanho* desfaz a saída, e *Registrar assim mesmo* grava o DG e deixa para conferir. Antes só havia *Voltar*, e a vaca com morte ou venda lançada por engano não passava.
@@ -240,7 +254,7 @@ Abra uma sessão por etapa. Confira os vínculos entre D0, retirada, IATF e diag
 1. No Android, abra o Curral no Chrome e selecione Instalar Curral ou use o menu do navegador.
 2. Teste Consultar animal com o brinco A001. Para lançar, escolha Iniciar manejo e selecione as atividades.
 3. Encerre a sessão e confira o contador de envios. Se faltar rede, abra o Curral ao reconectar e use Sincronizar.
-4. Na Central, atualize a lista. Filtre por fazenda, brinco ou lote e abra uma sessão para ver detalhes e baixar JSON. Os indicadores contam lançamentos, inclusive simulações. O percentual considera somente DG com resultado conclusivo.
+4. Na Central, atualize a lista. Filtre por fazenda, brinco ou lote e abra uma sessão para ver detalhes e baixar JSON. Os indicadores contam lançamentos, inclusive simulações. O percentual dessa tela considera somente DG com resultado conclusivo. A concepção da Visão geral é prenhas ÷ inseminadas (versão 1.48).
 5. Para carregar outra base, use Importar rebanho na Central. No Curral, abra Minhas fazendas, selecione a propriedade e baixe sua versão mais recente. Cada rebanho tem uma cópia local e um histórico próprio. Use nomes diferentes por propriedade. Encerre o manejo antes da troca.
 
 O histórico local e o último rebanho baixado permanecem no aparelho ao sair. Evite abas simultâneas durante a coleta. A Central recebe pacotes fechados por conta. O histórico de lançamentos ainda não altera o cadastro de origem. A demonstração separada dist/demo.html de cadastro de lotes e animais é local e não sincroniza.

@@ -35,9 +35,9 @@ assert.equal(run('out[0].bull'),'POWERBALL')
 assert.equal(run('out[1].bullReview'),'skipped')
 assert.equal(run('out[2].bullReview'),'pending')
 assert.equal(run('out[2].bull'),'')
-// Inseminação com touro não identificado permanece no denominador.
-assert.equal(run('rpModel({...inspected,sheets:out}).a.length'),5)
-assert.equal(run("rpModel({...inspected,sheets:out}).a.filter(e=>e.bull==='TOURO NÃO INFORMADO').length"),2)
+// Touro com nome duvidoso (???) foi inseminada e continua na conta. A linha marcada como Não inseminada sai, como diz o botão.
+assert.equal(run('rpModel({...inspected,sheets:out}).a.length'),4)
+assert.equal(run("rpModel({...inspected,sheets:out}).a.filter(e=>e.bull==='TOURO NÃO INFORMADO').length"),1)
 run("inspected.sheets=out;reviewSavedBulls()")
 assert.equal(run('draftIA.audit.issues.length'),1)
 el('bullName2').value='NOVO'

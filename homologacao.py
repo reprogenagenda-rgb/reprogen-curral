@@ -28,7 +28,13 @@ ANTES=r'''
    r('3091','FÊMEA',{69:br(40)}),r('3092','FÊMEA'),r('3093','FÊMEA'),
    r('4501','FÊMEA',{13:'Novilha',42:'Novilhas 02',59:'Novilhas 02',10:br(800)}),r('4502','FÊMEA',{13:'Novilha',42:'Novilhas 02',59:'Novilhas 02',10:br(790)}),
    r('9001','FÊMEA',{13:'Bezerra',10:br(40),28:'3091',27:'TOURO TESTE 1',42:null,59:null,24:null,48:br(40),49:31}),
+   ...Array.from({length:24},(_,i)=>r('60'+String(i+1).padStart(2,'0'),'FÊMEA',i<16?{}:{13:'Novilha',42:'Novilhas 02',59:'Novilhas 02',10:br(800)})),
    r('8801','MACHO',{13:'Garrote',24:'ENGORDA',42:null,59:null,10:br(420),50:br(20),51:268}),r('T1','MACHO',{13:'Touro',42:null,59:null})]
+ }
+ // Fichas de IATF: um lote com DG feito e outro ainda esperando, com códigos e recados como nas planilhas.
+ function fichas(){
+  const l=(i,dg,bull,d,raw)=>({id:'60'+String(i).padStart(2,'0'),dg,bull,date:dia(d),raw,tech:'Técnico teste',ecc:'3.00',sheet:'IATF',updated:dia(1)+'T10:00:00.000Z'}),a='VACAS PARIDAS ROT 01',b='NOVILHAS LOTE II'
+  return ['1','1','1','1','1','1','1','1','0','0','0','0B','0D','SDG'].map((x,i)=>l(i+1,x,i%2?'TOURO TESTE 1':'TOURO TESTE. 1',55,a)).concat(l(15,'DESCARTE',null,55,a),l(16,'-','FALTOU NO D8',55,a),[17,18,19,20,21,22,23,24].map(i=>l(i,'','TOURO TESTE 2',20,b)))
  }
  function manejos(){
   const s=(d,op,recs,ident)=>({envio:uuid(),base:BA,farm:A,date:dia(d),team:'Equipe teste',ops:[op],filters:{},start:dia(d)+'T10:00:00.000Z',end:dia(d)+'T12:00:00.000Z',expected:recs.length,guia:{modo:'usual',regras:{}},records:recs.map((x,i)=>({local:'Pasto do Açude',loteIA:'Multíparas 01',loteReprodutivo:'Multíparas 01',tipo:'Multípara',sexo:'FÊMEA',matrizRaca:'NELORE',rfid:null,issues:[],time:dia(d)+'T10:'+('0'+i).slice(-2)+':00.000Z',...x})),...(ident?{ident}:{})})
@@ -68,6 +74,7 @@ ANTES=r'''
    let l=d.linhas.slice().reverse();if(q('tipo'))l=l.filter(x=>x.tipo===q('tipo'));if(q('envio'))l=l.filter(x=>x.envio===q('envio'));if(q('fazenda'))l=l.filter(x=>x.fazenda===q('fazenda'))
    const pula=+(url.match(/offset=(\d+)/)?.[1]||0),lim=+(url.match(/limit=(\d+)/)?.[1]||1000);return resp(200,l.slice(pula,pula+lim))
   }
+  if(/rp_central_fichas/.test(url)&&o?.method!=='POST')return resp(200,q('fazenda')===A&&!+(url.match(/offset=(\d+)/)?.[1]||0)?[{fazenda:A,fichas:fichas()}]:[])
   if(/rp_curral_fazendas/.test(url))return resp(200,d.linhas.filter(x=>x.tipo==='rebanho').map(x=>({envio:x.envio,fazenda:x.fazenda,animais:x.dados[1].length,criado:x.criado})))
   return resp(200,[])
  }

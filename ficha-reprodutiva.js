@@ -14,12 +14,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
   if(d==null||d>limite){avisos.add('Conferir data do manejo');return}
   eventos.push({d,tipo,...campos})
  }
- const resultado=x=>{
-  const v=key(String(x??''))
-  if(/^(1\b|PRENH[AE]\b|POSITIV[OA]\b|PERMANECE PRENH[AE]\b)/.test(v))return 'Prenha'
-  if(/^(0\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
-  return v&&v!=='-'?'A conferir':'Sem DG'
- }
+ const resultado=dgSituacao
  const data=x=>frStamp(String(x||'').slice(0,10))
  for(const t of pool){
   if(t.farm!==r[0])continue
@@ -45,16 +40,17 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  const partos=juntaPartos(eventos.filter(e=>e.tipo==='Parto'))
  eventos.splice(0,eventos.length,...eventos.filter(e=>e.tipo!=='Parto'),...partos)
  for(const x of [r[69],...crias].filter(x=>data(x)!=null||x).sort((a,b)=>(data(b)??0)-(data(a)??0)))if(x&&!eventos.some(e=>e.tipo==='Parto'&&data(x)!=null&&Math.abs(e.d-data(x))<=sameBirth))add(data(x),'Parto')
- const cobertura=data(r[61]),cad=data(r[67]),res=resultado(r[65])
- if(r[65]&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
- if(r[65]&&cad==null)avisos.add('DG do cadastro sem data válida')
+ // "SEM DG" no cadastro é campo vazio: não diverge de um diagnóstico lançado.
+ const cobertura=data(r[61]),res=resultado(r[65]),temDG=res!=='Sem DG',cad=temDG?data(r[67]):null
+ if(temDG&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
+ if(temDG&&cad==null)avisos.add('DG do cadastro sem data válida')
  if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
  eventos.sort((a,b)=>b.d-a.d)
  const ias=eventos.filter(e=>e.tipo==='IATF')
  const ult=eventos[0],ia=ias[0],dg=eventos.find(e=>e.tipo==='DG')
  const fim=eventos.find(e=>['Parto','Aborto'].includes(e.tipo))
  const out={eventos,avisos,estado:'Sem vínculo confirmado',ia,fim}
- if(!ult){if(r[65])out.estado=res+' · cadastro';return out}
+ if(!ult){if(temDG)out.estado=res+' · cadastro';return out}
  if(fim&&fim.d===ult.d){out.estado=fim.tipo+' registrado';out.ia=null;return out}
  const corte=fim?.d??-Infinity
  const falha=msg=>{avisos.add(msg);out.estado='A conferir';out.ia=null;return out}
@@ -189,7 +185,7 @@ function reproState(r,pool,hoje,crias=[],summary=null){
   if(['Parto','Aborto'].includes(e.tipo))add(e.d,'Vazia',3,e.time)
  }
  const cov=frStamp(r[61]);add(cov,'Aguardando DG',1)
- const raw=key(String(r[65]??'')),undated=/^(1\b|PRENH|POSITIV)/.test(raw)?'Prenha':/^(0\b|VAZI|NEGATIV)/.test(raw)?'Vazia':'Sem informação'
+ const cadastro=dgSituacao(r[65]),undated=['Prenha','Vazia'].includes(cadastro)?cadastro:'Sem informação'
  let status=frStamp(r[67])==null?undated:'Sem informação',coverage,divergent=false
  // Data e hora do manejo; retificação e IA na mesma passagem respeitam a ordem.
  for(const e of events.sort((a,b)=>a.d-b.d||String(a.time).localeCompare(String(b.time))||a.rank-b.rank)){
