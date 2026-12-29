@@ -217,13 +217,18 @@ function applyCorrections(pool){
  return out
 }
 var fixDraft=null
+// O texto acessível da ação permanece estável. O chip fica visível e na descrição.
+function pendingIdentityButton(z,fn){
+ const a=nowOf(z),label=esc(a.id+' · Corrigir'),desc=esc(chipText(z.rfid===undefined?undefined:a.rfid))
+ return btn(recordIdentity(z)+' · Corrigir',fn,'item').replace('<button ','<button aria-label="'+label+'" aria-description="'+desc+'" ')
+}
 function pendingBox(s){
  const p=pending(s);if(!p.length)return editRequests(s)+'<h2>Informações pendentes</h2><p>Nenhuma pendência.</p>'
  const n={};for(const z of p)for(const k of new Set(z.issues))n[k]=(n[k]||0)+1
  const lot=!s.end&&s.ops.includes('D0')&&lotKeys.some(k=>n[k]),i=sessions.findIndex(t=>t.envio===s.envio)
  return editRequests(s)+'<h2>Informações pendentes</h2>'+(s.end?'':'<p>Não impedem o manejo. Complete quando puder.</p>')+
- Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>'<details><summary><span>'+esc(k)+'</span><b>'+num(q)+(q>1?' animais':' animal')+'</b></summary>'+p.filter(z=>z.issues.includes(k)).map(z=>s.end&&fixKinds.includes(k)?btn(esc(nowOf(z).id)+' · Corrigir','openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):(!s.end?btn(esc(nowOf(z).id)+' · Corrigir','work();openRow('+lookup[key(nowOf(z).id)]+')','item'):fact(nowOf(z).id,'Revisão técnica necessária'))).join('')+'</details>').join('')+
- (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?'<div class="panel"><b>'+esc(nowOf(z).id)+'</b>'+z.issues.map(k=>fixKinds.includes(k)?btn(esc(k),'openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):fact('Pendência',k)).join('')+'</div>':btn(esc(nowOf(z).id+' · '+z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
+ Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,q])=>'<details><summary><span>'+esc(k)+'</span><b>'+num(q)+(q>1?' animais':' animal')+'</b></summary>'+p.filter(z=>z.issues.includes(k)).map(z=>s.end&&fixKinds.includes(k)?pendingIdentityButton(z,'openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')'):(!s.end?pendingIdentityButton(z,'work();openRow('+lookup[key(nowOf(z).id)]+')'):recordIdentity(z)+fact('Pendência','Revisão técnica necessária'))).join('')+'</details>').join('')+
+ (lot?btn('Completar o protocolo do lote','prepare()'):'')+'<details><summary>Ver por animal · '+num(p.length)+'</summary>'+p.map(z=>s.end?'<div class="panel">'+recordIdentity(z)+''+z.issues.map(k=>fixKinds.includes(k)?btn(esc(k),'openPendingFix('+i+','+s.records.indexOf(z)+','+fixKinds.indexOf(k)+')','item'):fact('Pendência',k)).join('')+'</div>':btn(recordIdentity(z)+esc(z.issues.join(', ')),'work();openRow('+lookup[key(nowOf(z).id)]+')','item')).join('')+'</details>'
 }
 function openPendingFix(i,j,k){
  if(!leave()||!quickAllowed())return
@@ -235,7 +240,7 @@ function openPendingFix(i,j,k){
  else if(kind==='Dados do serviço D0')html='<p>Completar os dados em branco de toda esta sessão, sem alterar os já informados.</p>'+['Estado','Município','Estação','Regional'].map((name,n)=>'<label>'+name+'<input id="fixSvc'+n+'" value="'+esc(s.service?.[name]||'')+'"'+(s.service?.[name]?' readonly':'')+'></label>').join('')
  else if([reproReviewIssue,'Conferir possível perda gestacional'].includes(kind))html='<label>Resultado da revisão<input id="fixNote" placeholder="Confirmação e conduta" maxlength="300"></label>'
  else if(isDiagnosis(s.ops))html=cyclePick(s,z,'IATF','iaRef')+gestPanel(z.values,'fixGest')
- show('pendingFix',pageHeading('Corrigir pendência',z.id+' · '+s.date)+'<div class="panel"><h2>'+esc(kind)+'</h2>'+html+'<label>Responsável<input id="fixTeam" value="'+esc(who())+'"></label></div>'+btn('Salvar correção','savePendingFix()','primary')+btn('Voltar','summary('+i+')','item'))
+ show('pendingFix',pageHeading('Corrigir pendência',s.date)+recordIdentity(z)+'<div class="panel"><h2>'+esc(kind)+'</h2>'+html+'<label>Responsável<input id="fixTeam" value="'+esc(who())+'"></label></div>'+btn('Salvar correção','savePendingFix()','primary')+btn('Voltar','summary('+i+')','item'))
  if($('iaRef')){const refresh=()=>gestRefresh(s.date,true,$('iaRef').value,'fixGest');$('iaRef').onchange=refresh;$('fixGestBox').oninput=refresh;refresh()}
 }
 function savePendingFix(){
@@ -330,7 +335,7 @@ function paintHits(q,chip){
   const row=rows[h.i],home=homeLot(row,L?.k??lotKey(s)),small=h.gone&&!h.done?goneText(h.gone):chip?'Chip '+tail(row[4]):h.done?'Já passou':L&&h.group?'Deste '+lotWord(L.k):home||'Sem '+lotWord(L?.k??lotKey(s))
   const at=chip||h.kind===.5?-1:h.kind===2?h.id.lastIndexOf(k):h.id.indexOf(k)
   const label=at<0?esc(h.id):esc(h.id.slice(0,at))+'<i>'+esc(h.id.slice(at,at+k.length))+'</i>'+esc(h.id.slice(at+k.length))
-  return '<button type="button" class="'+[h.done?'done':h.group&&!h.gone?'':'out',h.kind===0&&'same',h.id.length>7&&'long'].filter(Boolean).join(' ')+'" aria-label="'+esc('Abrir '+h.id+', '+small)+'" onpointerdown="event.preventDefault()" onclick="openHit('+n+')"><b class="num">'+label+'</b><small>'+esc(small)+'</small></button>'
+  return '<button type="button" class="'+[h.done?'done':h.group&&!h.gone?'':'out',h.kind===0&&'same',h.id.length>7&&'long'].filter(Boolean).join(' ')+'" aria-label="'+esc('Abrir '+h.id+', '+small)+'" onpointerdown="event.preventDefault()" onclick="openHit('+n+')"><b class="num idVisual">'+label+'</b>'+chipLine(row[4])+'<small>'+esc(small)+'</small></button>'
  }).join('')||'<p>Nenhum '+(chip?'chip':'número')+' parecido</p>'
  return all.length
 }
@@ -417,7 +422,7 @@ function partMatches(k){
 function partAlert(id,list){
  const s=sessions[0],code=linking||null,more=list.length-5
  alertBox({quiet:true,title:'Qual é o animal?',big:id,sub:more>0?'Mais '+num(more)+' com esse número. Digite mais um algarismo para reduzir.':'',back:'Corrigir',actions:[
- ...list.slice(0,5).map(i=>({label:rows[i][8],small:[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>renaming?enter(i,{id:renaming}):code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
+ ...list.slice(0,5).map(i=>({label:rows[i][8],chip:rows[i][4],small:[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>renaming?enter(i,{id:renaming}):code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
  {label:'Nenhum destes',run:()=>renaming?gateFail('Confira o número antigo.'):unknownAlert(id)}]})
 }
 function showGate(){$('result').innerHTML='';$('gate').hidden=false;active=null;ask=null;gateMsg='';$('q').value='';paintGate();focusQ()}
@@ -429,22 +434,22 @@ function alertBox(o){
  const list=(o.actions||[]).filter(Boolean)
  list.forEach((a,i)=>alertAct[i]=a.run)
  $('result').innerHTML='<div class="br brAlert'+(o.quiet?' calm':'')+'" role="alertdialog" aria-label="'+esc(o.title+', '+o.big)+'"><div class="brTop"><strong><svg viewBox="0 0 32 30" fill="none" aria-hidden="true"><path d="M16 3 30 27H2Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path class="cut" d="M16 11v7.5M16 22.8v.2" stroke-width="3.2" stroke-linecap="round"/></svg>'+esc(o.title)+'</strong>'+btn(o.back||'Não é este','notThis()','brNo')+'</div>'+
- '<div class="brWho"><h1 class="num" '+tagSize(o.big)+'>'+esc(o.big)+'</h1>'+(o.head?'<h2 class="num">'+esc(o.head)+'</h2>':'')+(o.sub?'<p>'+esc(o.sub)+'</p>':'')+'</div><div class="brActs">'+
- list.map((a,i)=>'<button type="button" class="'+(i?'':'first')+(a.small?'':' slim')+'" onclick="alertAct['+i+']()"><b>'+esc(a.label)+'</b>'+(a.small?'<span>'+esc(a.small)+'</span>':'')+'</button>').join('')+
+ '<div class="brWho"><h1 class="num" '+tagSize(o.big)+'>'+esc(o.big)+'</h1>'+(Object.prototype.hasOwnProperty.call(o,'chip')?chipLine(o.chip):'')+(o.head?'<h2 class="num">'+esc(o.head)+'</h2>':'')+(o.sub?'<p>'+esc(o.sub)+'</p>':'')+'</div><div class="brActs">'+
+ list.map((a,i)=>'<button type="button" class="'+(i?'':'first')+(a.small?'':' slim')+'" onclick="alertAct['+i+']()"><b>'+esc(a.label)+'</b>'+(Object.prototype.hasOwnProperty.call(a,'chip')?chipLine(a.chip):'')+(a.small?'<span>'+esc(a.small)+'</span>':'')+'</button>').join('')+
  (o.same?'<button type="button" id="brSame" class="brCheck" role="checkbox" aria-checked="false" onclick="markSame()"><i></i><span>'+esc(o.same)+'</span></button>':'')+'</div></div>'
  window.scrollTo(0,0)
 }
 function markSame(){const b=$('brSame'),on=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(on));markSame.on=on}
 function formerAlert(old,what){
  const r=rows[old.j]
- alertBox({title:'Alerta: identificação antiga',big:r[8],head:lotLabel(r),sub:what+' foi trocado em '+old.e.date.split('-').reverse().join('/')+'. Hoje é o '+r[8]+'.',back:'Voltar',actions:[{label:'Abrir o '+r[8],run:()=>enter(old.j)}]})
+ alertBox({title:'Alerta: identificação antiga',big:r[8],chip:r[4],head:lotLabel(r),sub:what+' foi trocado em '+old.e.date.split('-').reverse().join('/')+'. Hoje é o '+r[8]+'.',back:'Voltar',actions:[{label:'Abrir o '+r[8],run:()=>enter(old.j)}]})
 }
 function pickAlert(q,list,title){
- alertBox({title,big:q,sub:list.length?'Qual é o animal?':'Confira o número ou marque Número usual.',back:'Voltar',actions:list.slice(0,4).map(j=>({label:'É o '+rows[j][8],small:[rows[j][4]?'chip '+tail(rows[j][4]):'sem chip',lotLabel(rows[j])].join(' · '),run:()=>enter(j)}))})
+ alertBox({title,big:q,sub:list.length?'Qual é o animal?':'Confira o número ou marque Número usual.',back:'Voltar',actions:list.slice(0,4).map(j=>({label:'É o '+rows[j][8],chip:rows[j][4],small:lotLabel(rows[j]),run:()=>enter(j)}))})
 }
 function swapAlert(j,code){
  const r=rows[j]
- alertBox({title:'Alerta: já tem chip',big:r[8],head:'Chip '+tail(r[4]),sub:'Trocar pelo chip '+tail(code)+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
+ alertBox({title:'Alerta: já tem chip',big:r[8],chip:r[4],sub:'Trocar pelo chip '+code+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
 }
 function unknownAlert(typed,plainId){
  const s=sessions[0],code=linking||null,pre=!plainId&&/^\d{1,8}$/.test(typed)?herdPrefix():'',id=pre+typed,bad=tagProblem(id,-1)
@@ -543,7 +548,7 @@ function lotAlert(r,L){
  const s=sessions[0],w=lotWord(L.k),W=w[0].toUpperCase()+w.slice(1),casa=ask.casa
  markSame.on=false
  const go=(rule,lot,pick)=>{ask.lot=lot;if(markSame.on)ask.rule=rule;ask.marked=markSame.on;form(ask.j);if(pick)openPick('lote')}
- alertBox({title:casa?'Alerta: outro '+w:'Alerta: sem '+w,big:r[8],head:casa?W+' '+casa:'Sem '+w+' no cadastro',sub:'Este manejo é do '+L.name,actions:[
+ alertBox({title:casa?'Alerta: outro '+w:'Alerta: sem '+w,big:r[8],chip:r[4],head:casa?W+' '+casa:'Sem '+w+' no cadastro',sub:'Este manejo é do '+L.name,actions:[
  {label:casa?'Passar para este '+w:'Colocar neste '+w,small:casa?'Sai do '+casa:'Entra no '+L.name,run:()=>go('passar',L.name)},
  {label:casa?'Manter onde está':'Deixar sem '+w,small:casa?'Faz o manejo e segue no '+casa:'Só faz o manejo',run:()=>go('manter',casa)},
  {label:'Escolher outro '+w,run:()=>go('',casa,true)}],same:casa?'Fazer igual com os próximos do '+casa:'Fazer igual com os próximos sem '+w})
@@ -735,11 +740,11 @@ function form(j){
  if($('gate'))$('gate').hidden=true
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
- '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
+ '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+chipLine(r[4])+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
  (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
- '<div class="brExtra" id="brExtra"><div class="brExTop"><h2 class="num">'+esc(ask.id||r[8])+'</h2>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
+ '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||r[8])+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
  if(dg&&$('gestBox'))$('gestBox').oninput=()=>{gestRefresh(s.date,fieldEl(s,'Resultado').value.startsWith('1'),$('iaRef').value);paintOk()}

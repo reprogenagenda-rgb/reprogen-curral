@@ -74,14 +74,14 @@ function quickBirth(){
 }
 function quickMatches(){
  const q=key($('qbMother').value)
- $('qbMatches').innerHTML=q?rows.map((r,j)=>[r,j]).filter(([r])=>alive(r)&&!isMale(r)&&(key(r[8]).includes(q)||key(r[4]).endsWith(q))).slice(0,6).map(([r,j])=>btn(esc(r[8])+' · '+esc(r[21]||r[59]||'Sem lote'),'quickSelect('+j+')','item')).join('')||'<p>Confira o brinco ou o chip.</p>':''
+ $('qbMatches').innerHTML=q?rows.map((r,j)=>[r,j]).filter(([r])=>alive(r)&&!isMale(r)&&(key(r[8]).includes(q)||key(r[4]).endsWith(q))).slice(0,6).map(([r,j])=>btn(animalIdentity(r[8],r[4])+'<span class="dim">'+esc(r[21]||r[59]||'Sem lote')+'</span>','quickSelect('+j+')','item')).join('')||'<p>Confira o brinco ou o chip.</p>':''
 }
 function quickSelect(j=find($('qbMother').value)){
  const r=rows[j]
  if(!r||!alive(r)||isMale(r))return quickMatches()
  $('qbMother').value=r[8];$('qbMother').disabled=true
  $('qbMatches').innerHTML=btn('Trocar matriz','if(leave())quickBirth()','item gold')
- $('qbForm').innerHTML='<div class="panel">'+fact('Lote',r[59]||r[21]||'Não informado')+fact('Raça da matriz',r[14]||'Não informada')+
+ $('qbForm').innerHTML='<div class="panel">'+animalIdentity(r[8],r[4])+fact('Lote',r[59]||r[21]||'Não informado')+fact('Raça da matriz',r[14]||'Não informada')+
  '<label>Data do parto<input type="date" id="qbDate" max="'+localDay()+'" value="'+localDay()+'" onchange="quickOrigin()"></label><div id="qbOrigin"></div></div>'+
  '<div class="panel"><div class="cap gold">Cria</div><label>Brinco<input id="qbTag" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Ex. 0023A"></label>'+
  '<label>Sexo</label><div class="grid">'+lists['Sexo da cria'].map((x,i)=>'<button class="choice" aria-pressed="false" onclick="quickSex('+i+')">'+x+'</button>').join('')+'</div>'+
@@ -138,7 +138,7 @@ function quickSave(){
  const saved=quickStoreClosed(s)
  if(saved<0){$('qbSave').disabled=false;return warn('Não foi salvo. Confira o acesso e o espaço no aparelho.')}
  dirty=false;rebuild()
- show('quickDone',pageHeading('Nascimento salvo',r[8]+' · '+(id||'Sem brinco'))+
+ show('quickDone',pageHeading('Nascimento salvo','Matriz · '+r[8]+' · '+(id||'Sem brinco'))+animalIdentity(r[8],r[4])+
  '<div class="panel"><p>Registrado no aparelho.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
  btn('Próximo nascimento','quickBirth()','primary')+btn('Conferir sessão','summary('+saved+')','item')+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()
@@ -163,13 +163,13 @@ function search(){
 }
 function renderList(){var typed=$('q').value.trim();
  if(!matches.length&&typed){$('result').innerHTML=find(typed)!==undefined?'<p>Animal encontrado fora dos filtros. Limpe os filtros para consultar.</p>':unknownBox(typed);return}
- $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+'Resultado com os filtros atuais'+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(goneOf(r)?'<span class="gold noChip">'+esc(goneText(goneOf(r)))+'</span>':r[4]?'':'<span class="gold noChip">Sem chip</span>')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
+ $('result').innerHTML='<div class="panel"><b>'+num(matches.length)+' animais</b><p>'+'Resultado com os filtros atuais'+'</p>'+matches.slice(0,limit).map(function(j){var r=rows[j];return btn('<div>'+animalIdentity(r[8],r[4])+'<span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(goneOf(r)?'<span class="gold noChip">'+esc(goneText(goneOf(r)))+'</span>':'')+'</div>'+icon('go'),'openRow('+j+')','item')}).join('')+(limit<matches.length?btn('Mostrar mais','limit+=25;renderList()','sp'):'')+'</div>'}
 // Morte e venda tiram o animal do rebanho. Vão sempre sozinhas na sessão.
 function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
  var r=rows[j]
- return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2>'+esc(r[8])+'</h2><p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(r[8])+'</h2>'+chipLine(r[4])+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)
@@ -423,13 +423,13 @@ function summary(i){
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
  ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
- (s.correction?'<h2>Correção registrada</h2>'+fact('Animal',s.correction.id)+fact('Pendência',s.correction.kind)+fact('Responsável',s.team):'')+pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+openTools(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return fact(nowOf(z).id,Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))}).join('')+'</details>')
+ (s.correction?'<h2>Correção registrada</h2>'+fact('Animal',s.correction.id)+fact('Pendência',s.correction.kind)+fact('Responsável',s.team):'')+pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+openTools(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return '<div class="recordIdentity">'+recordIdentity(z)+fact('Registro',Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))+'</div>'}).join('')+'</details>')
 }
 // Quem ainda não passou no manejo aberto.
 function missingList(s){
  if(s.end||isRegistry(s)||isExit(s.ops))return ''
  const past=new Set(s.records.map(z=>key(nowOf(z).id))),list=rows.flatMap((r,j)=>inGroup(r,s)&&alive(r)&&!past.has(key(r[8]))?[j]:[])
- return list.length?'<details><summary>Ainda não passaram · '+num(list.length)+'</summary>'+list.slice(0,60).map(j=>btn('<div><b>'+esc(rows[j][8])+'</b><span class="dim">'+esc(lotLabel(rows[j]))+'</span></div>'+icon('go'),'work();openRow('+j+')','item')).join('')+(list.length>60?'<p>Mostrando os primeiros 60.</p>':'')+'</details>':''
+ return list.length?'<details><summary>Ainda não passaram · '+num(list.length)+'</summary>'+list.slice(0,60).map(j=>btn('<div>'+animalIdentity(rows[j][8],rows[j][4])+'<span class="dim">'+esc(lotLabel(rows[j]))+'</span></div>'+icon('go'),'work();openRow('+j+')','item')).join('')+(list.length>60?'<p>Mostrando os primeiros 60.</p>':'')+'</details>':''
 }
 function registryLog(){const a=sessions.filter(isRegistry).flatMap(s=>s.ident).reverse();return a.length?'<details><summary>Atualizações de cadastro · '+a.length+'</summary>'+a.map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo,identText(e))).join('')+'</details>':''}
 function identSummary(s){return s.ident?.length?'<h2>Atualizações de cadastro · '+s.ident.length+'</h2><div class="panel">'+s.ident.map(e=>fact(e.motivo,identText(e))).join('')+'</div>':''}

@@ -40,7 +40,7 @@ function resumoConsulta(r){
  const lotes=[[42,'Reprodutivo'],[43,'Alimentar'],[59,'Estação de IA'],[60,'Monta'],[23,'Avaliação']]
  const ordem=p.grupo==='repro'?[0,2,1,4,3]:p.grupo==='touro'?[3,0,1,4,2]:[1,4,0,2,3]
  const lote=ordem.map(i=>lotes[i]).find(([k])=>limpo(r[k]))
- const filhos=crias.length?'<details><summary>Crias no cadastro · '+crias.length+'</summary>'+crias.map(j=>btn(esc(rows[j][8])+' · '+esc(rows[j][10]||'Sem data'),'openRow('+j+')')).join('')+'</details>':''
+ const filhos=crias.length?'<details><summary>Crias no cadastro · '+crias.length+'</summary>'+crias.map(j=>btn(animalIdentity(rows[j][8],rows[j][4])+esc(rows[j][10]||'Sem data'),'openRow('+j+')')).join('')+'</details>':''
  let html='<div class="qaInfo">'+fact('Finalidade',p.finalidade||'Não informada')+fact(lote?'Lote · '+lote[1]:'Lote atual',lote?r[lote[0]]:'Não informado')+fact('Local atual',limpo(r[21])||'Não informado')+
  '<details><summary>Origem · '+esc(origem)+'</summary>'+fact('Origem de compra',limpo(r[46]))+fact('Origem de movimentação',limpo(r[47]))+fact('Lote de entrada',r[44])+fact('Local anterior',r[22])+fact('Aquisição',r[11])+'</details></div>'
  if(p.grupo==='repro')return html+fichaMatriz(r)+filhos
@@ -48,7 +48,7 @@ function resumoConsulta(r){
  const u=pesos.at(-1),a=pesos.at(-2),mae=r[28]?plan?.ids.get(key(r[28])):undefined
  let corpo=''
  if(p.grupo==='cria'){
-  corpo+=mae===undefined?fact('Mãe',r[28]||'Não informada'):btn('Mãe · '+esc(r[28])+' ›','openRow('+mae+')')
+  corpo+=mae===undefined?fact('Mãe',r[28]||'Não informada'):btn('Mãe · '+animalIdentity(rows[mae][8],rows[mae][4])+' ›','openRow('+mae+')')
   corpo+=fact('Nascimento',r[10])+fact('Desmama',p.desmama?'Registrada':'Sem registro')
  }
  if(p.grupo==='touro')corpo+=fact('Lote de monta',r[60])+fact('Circunferência escrotal',r[54])

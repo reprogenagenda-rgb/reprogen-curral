@@ -87,7 +87,7 @@ function cadastroSave(){
  if(saved<0){$('caSave').disabled=false;return warn('Não foi salvo. Confira os registros e o espaço do aparelho.')}
  cadastroRepeat=repeat?{context,mode,values:{sex,purpose,lot,local,race,origin,source}}:null
  cadastroLast={mode,context};dirty=false;rebuild()
- show('cadastroDone',pageHeading('Animal cadastrado',id)+
+ show('cadastroDone',pageHeading('Animal cadastrado','Registro individual')+animalIdentity(id,row[4])+
  '<div class="panel"><p>Salvo no aparelho. Confira o envio em Sessões e pendências.</p>'+fact('Sexo',row[1])+fact('Finalidade',row[24])+fact('Lote de entrada',row[44])+fact('Origem',origin||null)+'</div>'+
  btn('Cadastrar próximo','cadastroNext()','primary')+btn('Consultar animal','readOnly()','item')+
  (sessions[0]&&!sessions[0].end?btn('Continuar manejo','work()','item gold'):btn('Voltar','cadastroBack()','item'))+btn('Sessões e pendências','historyPage()','item'))

@@ -45,7 +45,7 @@ function quickEventMatches(){
  const matches=q?found!==undefined?[found]:rows.map((r,j)=>[r,j]).filter(([r])=>key(r[8]).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
  $('qeMatches').innerHTML=matches.map(j=>{
   const r=rows[j],g=goneOf(r)
-  return btn('<div><b>'+esc(r[8])+'</b><span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
+  return btn('<div>'+animalIdentity(r[8],r[4])+'<span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
  }).join('')||(q?'<p>Não encontrei o animal. Confira a identificação.</p>':'')
 }
 function quickEventFind(){
@@ -68,7 +68,7 @@ function quickEventChoose(j){
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
  $('qeAnimal').value=r[8];$('qeAnimal').disabled=true;quickWarn('')
- $('qeMatches').innerHTML='<div class="panel">'+fact('Brinco',r[8])+fact('Chip',r[4])+fact('Sexo',r[1])+fact('Raça',r[14])+fact('Lote',reproductiveLot(r)||r[59]||r[21])+
+ $('qeMatches').innerHTML='<div class="panel">'+animalIdentity(r[8],r[4])+fact('Sexo',r[1])+fact('Raça',r[14])+fact('Lote',reproductiveLot(r)||r[59]||r[21])+
  btn('Trocar animal','quickEvent('+op.indexOf(quickDraft.kind)+')','item gold')+'</div>'
  const k=quickDraft.kind,exit=k==='Morte'||k==='Venda',dg=isDiagnosis([k])
  $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
@@ -163,7 +163,7 @@ function quickEventSave(){
  const saved=quickStoreClosed(s)
  if(saved<0){$('qeSave').disabled=false;return quickWarn('Não foi salvo. Confira o espaço e os registros em aberto.')}
  dirty=false;quickDraft=null;rebuild();signalAlert(issues.length?'pending':'ok')
- show('quickDone',pageHeading(kind+' — salvo',r[8])+'<div class="panel"><p>Registrado no aparelho. Confira a sincronização em Sessões e pendências.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
+ show('quickDone',pageHeading(kind+' — salvo','Registro individual')+animalIdentity(r[8],r[4])+'<div class="panel"><p>Registrado no aparelho. Confira a sincronização em Sessões e pendências.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
  btn('Novo lançamento','quickMenu()','primary')+btn('Conferir sessão','summary('+saved+')','item')+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()
 }

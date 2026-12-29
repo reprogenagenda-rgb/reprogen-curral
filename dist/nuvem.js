@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.41', windowsBuild=0
-const curralVersion='1.41',centralVersion='1.41',windowsVersion='1.31'
+const appVersion='1.42', windowsBuild=0
+const curralVersion='1.42',centralVersion='1.42',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -365,7 +365,7 @@ function renderReport(){
  if(dg.startsWith('1'))p++
  if(dg.startsWith('0'))v++
  if(r.issues.length)issues++
- return '<div class="panel"><b class="gold">'+esc(r.id)+'</b> · '+esc(r.loteIA||r.loteReprodutivo||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+(r.corrections?.length?'<details><summary>Correções · '+r.corrections.length+'</summary>'+r.corrections.map(c=>fact(c.kind,c.team+' · '+c.time)).join('')+'</details>':'')+'</div>'
+ return '<div class="panel">'+animalIdentity(r.id,r.rfid)+' · '+esc(r.loteIA||r.loteReprodutivo||r.local)+Object.entries(r.values).map(([a,b])=>fact(a,b)).join('')+(r.issues.length?'<p class="issue">Pendência · '+esc(r.issues.join(' · '))+'</p>':'')+(r.corrections?.length?'<details><summary>Correções · '+r.corrections.length+'</summary>'+r.corrections.map(c=>fact(c.kind,c.team+' · '+c.time)).join('')+'</details>':'')+'</div>'
  }).join('')
  const asks=(s.pedidos||[]).filter(x=>!q||key(x.id).includes(q));issues+=asks.length
  detail=asks.map(x=>'<div class="panel"><b class="gold">'+esc(x.id)+'</b> · Pedido de edição<p class="issue">'+esc(x.texto)+'. O parto de '+esc(x.parto.split('-').reverse().join('/'))+' não entrou.</p></div>').join('')+detail
@@ -1125,7 +1125,7 @@ function searchHerd(){
 function drawAnimals(){
  const {matches,limit}=inspected,typed=$('animalSearch').value.trim()
  if(!matches.length&&typed&&inspected.plan){$('herdList').innerHTML=inspected.animals.some(r=>key(r[8])===key(typed))?'<p>Animal encontrado fora dos filtros. Limpe os filtros para consultar.</p>':unknownBox(typed);return}
- $('herdList').innerHTML='<p>'+num(matches.length)+' encontrados</p><div class="animalRows">'+matches.slice(0,limit).map((r,i)=>btn('<strong>'+esc(r[8])+'</strong><span>'+esc([r[38],r[1],r[14],rowInfo(r)].filter(Boolean).join(' · '))+'</span>'+icon('go'),'animalReport('+i+')','item')).join('')+'</div>'+(matches.length>limit?btn('Mostrar mais','inspected.limit+=24;drawAnimals()'):'')
+ $('herdList').innerHTML='<p>'+num(matches.length)+' encontrados</p><div class="animalRows">'+matches.slice(0,limit).map((r,i)=>btn(animalIdentity(r[8],r[4])+'<span>'+esc([r[38],r[1],r[14],rowInfo(r)].filter(Boolean).join(' · '))+'</span>'+icon('go'),'animalReport('+i+')','item')).join('')+'</div>'+(matches.length>limit?btn('Mostrar mais','inspected.limit+=24;drawAnimals()'):'')
 }
 function weightNumber(n){
  const w=Number(String(n).replace(',','.'))
@@ -1280,7 +1280,7 @@ function animalReport(i,scroll=true){
  inspected.focus=i
  const events=packages.filter(s=>s.base&&s.farm===r[0]).flatMap(s=>s.records.filter(z=>key(z.id)===key(r[8])&&(!z.rfid||!r[4]||chipKey(z.rfid)===chipKey(r[4]))).map(z=>({s,z}))).sort((a,b)=>a.s.date.localeCompare(b.s.date))
  const facts=keys=>keys.filter(k=>r[k]!=null&&r[k]!=='').map(k=>fact(cols[k],r[k])).join('')
- file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+(inspected.plan?editButton(inspected.animals.indexOf(r)):'')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2>Animal '+esc(r[8])+'</h2><p>'+esc([r[38],r[1],r[14],r[13],lotLabel(r)].filter(Boolean).join(' · '))+'</p><p>'+esc(r[4]?'Chip '+r[4]:'Sem chip eletrônico')+'</p>'+(inspected.plan?flash()+goneBox(inspected.animals.indexOf(r))+pastBox(inspected.animals.indexOf(r)):'')+timeline(r)+'<div>'+weightPerformance(historyFor(r,events))+'</div><div class="columns"><div>'+facts([4,10,27,28,42,59])+'</div><div>'+facts([61,65,67,69,71])+'</div></div>'+'<h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
+ file.innerHTML='<article class="animalPaper"><div class="sync">'+btn('Voltar à busca','document.getElementById(&quot;animalSearch&quot;).focus()')+(inspected.plan?editButton(inspected.animals.indexOf(r)):'')+btn('Imprimir / Salvar PDF','window.print()','primary')+'</div><small class="gold">REPROGEN · '+esc(r[0])+'</small><h2 class="idVisual">Animal '+esc(r[8])+'</h2>'+chipLine(r[4])+'<p>'+esc([r[38],r[1],r[14],r[13],lotLabel(r)].filter(Boolean).join(' · '))+'</p>'+(inspected.plan?flash()+goneBox(inspected.animals.indexOf(r))+pastBox(inspected.animals.indexOf(r)):'')+timeline(r)+'<div>'+weightPerformance(historyFor(r,events))+'</div><div class="columns"><div>'+facts([4,10,27,28,42,59])+'</div><div>'+facts([61,65,67,69,71])+'</div></div>'+'<h3>Manejos recebidos do Curral</h3>'+(events.slice().reverse().map(({s,z})=>'<section><b>'+esc(s.date.split('-').reverse().join('/'))+' · '+esc(s.ops.join(' + '))+'</b>'+Object.entries(z.values).filter(([,v])=>v).map(([k,v])=>fact(k,v)).join('')+'</section>').join('')||(loadedSessions?'<p>Sem sessões vinculadas a este animal.</p>':'<p>Sessões ainda não disponíveis. Confira a conexão antes de imprimir.</p>'))+
  [['Cadastro e genealogia',0,48],['Pesagens',48,55],['Sanidade',55,59],['Reprodução',59,72]].map(([t,a,b])=>'<details><summary>'+t+'</summary>'+facts(Array.from({length:b-a},(_,j)=>a+j))+'</details>').join('')+'<p>Cadastro importado em '+new Date(inspected.h.criado).toLocaleDateString('pt-BR')+' e lançamentos recebidos. O gráfico liga apenas as medições disponíveis.</p></article>'
  if(scroll)file.scrollIntoView({block:'start'})
 }
@@ -1467,11 +1467,11 @@ function detailGroups(){
 function detailRows(limit=30){
  const q=key($('query112').value),i=$('result112').selectedIndex
  const rows=activeCut.rows=activeCut.a.filter(e=>e.id.includes(q)&&[true,e.status==='prenhe',['vazia','descarte'].includes(e.status),e.ress,['aguarda','pendente','descarte'].includes(e.status)||e.status==='vazia'&&!inspected.latest.get(e.id)?.ress][i])
- $('rows112').innerHTML='<p>'+num(rows.length)+' registros · '+num(new Set(rows.map(e=>e.id)).size)+' fêmeas</p>'+rows.slice(0,limit).map((e,j)=>`<button class="animal112" onclick="cutAnimal(${j})"><b>${esc(e.id)}</b><span style="color:${rpColor[e.status]}">${esc(statusText(e))}</span><span>${esc(e.bull)}</span><span>ECC ${esc(e.ecc||'—')}</span><span>${esc(e.tech)} ›</span></button>`).join('')+(rows.length>limit?btn('Mostrar mais','detailRows('+(limit+50)+')'):'')
+ $('rows112').innerHTML='<p>'+num(rows.length)+' registros · '+num(new Set(rows.map(e=>e.id)).size)+' fêmeas</p>'+rows.slice(0,limit).map((e,j)=>`<button class="animal112" onclick="cutAnimal(${j})"><div>${animalIdentity(e.id,e.r?.[4])}</div><span style="color:${rpColor[e.status]}">${esc(statusText(e))}</span><span>${esc(e.bull)}</span><span>ECC ${esc(e.ecc||'—')}</span><span>${esc(e.tech)} ›</span></button>`).join('')+(rows.length>limit?btn('Mostrar mais','detailRows('+(limit+50)+')'):'')
 }
 function cutAnimal(i){
  const e=activeCut.rows[i]
- if(!e.r){$('rows112').innerHTML=btn('Voltar','detailRows()')+'<h2>'+esc(e.id)+'</h2><p>Sem cadastro MultBovinos vinculado</p>'+timeline([,,,,,,,,e.id]);return}
+ if(!e.r){$('rows112').innerHTML=btn('Voltar','detailRows()')+'<h2 class="idVisual">'+esc(e.id)+'</h2>'+chipLine(undefined)+'<p>Sem cadastro MultBovinos vinculado</p>'+timeline([,,,,,,,,e.id]);return}
  deskNav('find');$('animalSearch').value=e.id;searchHerd();animalReport(inspected.matches.indexOf(e.r))
 }
 function exportData(){
@@ -1553,7 +1553,7 @@ function pregnancyPanel(m,season){
  const list=pregnancyList(m,season),types=['IA / IATF','Monta natural','Origem desconhecida']
  return '<section class="panel"><h2>Gestações em acompanhamento</h2>'+cards(types.map(x=>[x,num(list.filter(t=>t.origin===x).length),'Prenhas']))+
  '<details><summary>Previsão de partos · '+num(list.length)+' matrizes</summary>'+
- list.sort((a,b)=>(a.g.previsao??Infinity)-(b.g.previsao??Infinity)).map(({r,g,origin})=>fact(r[8]+' · '+origin,[g.reprodutor||g.ia?.touro||'Touro não informado',g.previsao?'Parto previsto '+frDia(g.previsao):'Sem previsão',g.dias!=null?g.dias+' dias':'',g.previsao&&g.previsao-frStamp(localDay())<=30*DAY?'Conferir parto':''].filter(Boolean).join(' · '))).join('')+
+ list.sort((a,b)=>(a.g.previsao??Infinity)-(b.g.previsao??Infinity)).map(({r,g,origin})=>animalIdentity(r[8],r[4])+fact(origin,[g.reprodutor||g.ia?.touro||'Touro não informado',g.previsao?'Parto previsto '+frDia(g.previsao):'Sem previsão',g.dias!=null?g.dias+' dias':'',g.previsao&&g.previsao-frStamp(localDay())<=30*DAY?'Conferir parto':''].filter(Boolean).join(' · '))).join('')+
  '</details><p>Estimativas não entram no índice de concepção de IATF.</p></section>'
 }
 let gestation=290
@@ -1716,14 +1716,14 @@ function bullTasks(i){
  return all.map((r,j)=>{
   if(!needsBull(r))return ''
   const same=sameBull(all,r);if(same[0]!==r)return ''
-  return btn('Completar touro · '+esc(r.values.Touro||'Sem nome')+' · '+(same.length>1?num(same.length)+' matrizes':esc(r.id)),'fixBull('+i+','+j+')','item')
+  return btn('Completar touro · '+esc(r.values.Touro||'Sem nome')+' · '+(same.length>1?num(same.length)+' matrizes':esc(r.id)+chipLine(r.rfid)),'fixBull('+i+','+j+')','item')
  }).join('')
 }
 // Mesmo nome na mesma sessão é o mesmo touro. Sem nome, cada matriz é completada à parte.
 function sameBull(list,r){const k=key(r.values.Touro);return k?list.filter(z=>needsBull(z)&&key(z.values.Touro)===k):[r]}
 function fixBull(i,j){
  const r=sessions[i].records[j],n=sameBull(sessions[i].records,r).length
- show('bull',pageHeading('Completar touro',(n>1?'Vale para '+num(n)+' matrizes':'Matriz '+r.id)+' · '+sessions[i].date)+'<section class="panel">'+bullPicker('fix',r.values)+btn('Salvar identificação','completeBull('+i+','+j+')','primary')+btn('Voltar','dirty=false;summary('+i+')')+'</section>')
+ show('bull',pageHeading('Completar touro',(n>1?'Vale para '+num(n)+' matrizes':'Matriz '+r.id)+' · '+sessions[i].date)+(n===1?animalIdentity(r.id,r.rfid):'')+'<section class="panel">'+bullPicker('fix',r.values)+btn('Salvar identificação','completeBull('+i+','+j+')','primary')+btn('Voltar','dirty=false;summary('+i+')')+'</section>')
  lookupBull('fix')
 }
 function completeBull(i,j){

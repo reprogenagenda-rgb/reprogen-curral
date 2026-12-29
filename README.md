@@ -1,3 +1,9 @@
+## Versão 1.42 · identificação visual e eletrônica (Curral e Central Web)
+
+- Brinco em destaque, chip completo logo abaixo, menor e legível. Ausência conhecida e ausência de informação histórica são distintas.
+- Apresentação em consultas, manejo, lançamentos rápidos, cadastro, pendências e relatórios. Não muda identificadores, dados, filas, regras, permissões nem integrações.
+- Central Windows permanece na versão 1.31. Reversão: retornar à entrega 1.41, sem apagar o armazenamento local.
+
 ## Versão 1.41 (candidata local)
 
 Retificação reprodutiva no manejo, conferência de idade e alertas diferenciados de som e vibração. Aguardar testes e aprovação funcional.

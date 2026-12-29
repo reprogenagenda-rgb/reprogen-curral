@@ -2,6 +2,11 @@
 // Toda ficha aberta, no Curral ou na Central, permite atualizar. Cada mudança vira um evento e a base importada nunca é alterada.
 var baseRows=rows,plan=null,farmPast=[],boxMsg='',boxBusy=false
 var numberReasons=['Brinco visual caiu','Número ilegível','Renumeração da fazenda','Erro de digitação'],wrongChip='Estava no animal errado',chipReasons=['Caiu ou perdido','Não lê mais','Danificado',wrongChip],goneReasons=['Caiu, ainda sem chip novo',wrongChip]
+// Apresentação somente: conserva cada algarismo e distingue ausência de dado histórico.
+function chipText(v){return v===undefined?'Chip não informado no registro':v==null||v===''?'Sem chip cadastrado':String(v)}
+function chipLine(v){return '<small class="idChip">'+esc(chipText(v))+'</small>'}
+function animalIdentity(id,chip){return '<span class="animalIdentity"><b class="idVisual">'+esc(id)+'</b>'+chipLine(chip)+'</span>'}
+function recordIdentity(z){return animalIdentity(nowOf(z).id,z.rfid===undefined?undefined:nowOf(z).rfid)}
 function chipKey(v){const t=key(v),d=t.replace(/[\s.\-]/g,'');return /^\d{15}$/.test(d)?d:t}
 function isChip(v){return /^\d{15}$/.test(chipKey(v))}
 function stateKey(a){return key(a.id)+'|'+chipKey(a.rfid)}
@@ -301,7 +306,7 @@ function openEditor(j,preset={}){
   return '<div class="edF" id="edF'+k+'"><label>'+label+input+'</label><small class="was" id="edWas'+k+'"></small><div class="edMsg" id="edMsg'+k+'" role="status"></div></div>'
  }
  const group=(title,html)=>'<section><h3>'+title+'</h3>'+html+'</section>'
- box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2>'+esc(shown[8]||'')+'</h2></div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
+ box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2 class="idVisual">'+esc(shown[8]||'')+'</h2>'+(fresh?'':chipLine(shown[4]))+'</div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
  group('Identificação',field(8)+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
  group('Dados do animal','<div class="grid">'+[38,1,14,13,10,16].map(k=>field(k)).join('')+'</div>')+
  group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+(cow?group('Reprodução','<div class="grid">'+field(69)+'</div>'):'')+
