@@ -4,6 +4,9 @@ const source=fs.readFileSync('entrada.js','utf8'),brete=fs.readFileSync('brete.j
 vm.runInContext(source.slice(source.indexOf('function cycleMatch('),source.indexOf('function cyclePick(')),ctx)
 vm.runInContext(source.slice(source.indexOf('const fixKinds='),source.indexOf('var db=')),ctx)
 vm.runInContext(brete.slice(brete.indexOf('function correctionView('),brete.indexOf('var fixDraft=')),ctx)
+// As regras do parto e do destino ficam em arquivos próprios e entram junto na página.
+vm.runInContext("var plan=null;function inDesk(){return false};function untagged(){return false}",ctx)
+for(const f of ['parto.js','destino.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
 vm.runInContext(fs.readFileSync('ficha-reprodutiva.js','utf8'),ctx)
 const base='base-ficticia',farm='MODELO',s={base,farm,date:'2026-12-28'},r={id:'A01',rfid:'100'}
 const tk=(envio,date,op,z={},extra={})=>({envio,date,end:date,start:date+'T09:00:00Z',base,farm,ops:[op],records:[{...r,time:date+'T09:00:00Z',values:{},issues:[],...z}],...extra})

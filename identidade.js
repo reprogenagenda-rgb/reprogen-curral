@@ -5,14 +5,39 @@ var numberReasons=['Brinco visual caiu','Número ilegível','Renumeração da fa
 // Apresentação somente: conserva cada algarismo e distingue ausência de dado histórico.
 function chipText(v){return v===undefined?'Chip não informado no registro':v==null||v===''?'Sem chip cadastrado':String(v)}
 function chipLine(v){return '<small class="idChip">'+esc(chipText(v))+'</small>'}
-function animalIdentity(id,chip){return '<span class="animalIdentity"><b class="idVisual">'+esc(id)+'</b>'+chipLine(chip)+'</span>'}
+function animalIdentity(id,chip){return '<span class="animalIdentity"><b class="idVisual">'+esc(showName(id))+'</b>'+chipLine(chip)+'</span>'}
 function recordIdentity(z){return animalIdentity(nowOf(z).id,z.rfid===undefined?undefined:nowOf(z).rfid)}
 function chipKey(v){const t=key(v),d=t.replace(/[\s.\-]/g,'');return /^\d{15}$/.test(d)?d:t}
 function isChip(v){return /^\d{15}$/.test(chipKey(v))}
 function stateKey(a){return key(a.id)+'|'+chipKey(a.rfid)}
+// Cria sem brinco · entra no rebanho com o código da mãe e do dia (mãe-ano-mês-dia) até receber o número dela.
+var noTag=/-\d{4}-\d\d-\d\d(-\d)?$/,tagWhy='Brinco colocado',calfDays=240
+function untagged(id){return noTag.test(key(id))}
+function damOf(id){return key(id).replace(noTag,'')}
+function calfName(id,dam){const n=key(id).match(/-\d{4}-\d\d-\d\d-(\d)$/)?.[1];return 'Cria '+(n?n+' ':'')+'da '+dam}
+function nameAt(r){return untagged(r[8])?calfName(r[8],r[28]||damOf(r[8])):String(r[8]??'')}
+function showName(id){
+ if(!untagged(id))return String(id??'')
+ const p=inDesk()?inspected?.plan:plan,j=p?.ids.get(key(id))
+ return j===undefined?calfName(id,damOf(id)):nameAt(p.rows[j])
+}
+function seekId(r){return untagged(r[8])?key(r[28]||damOf(r[8])):key(r[8])}
+function dayOf(v){return Date.parse(damDate(v)+'T12:00:00Z')/864e5}
+// Crias vivas da vaca: as sem brinco e as nascidas até a desmama.
+function calvesOf(j,day){
+ const p=tagPlan(),id=key(p.rows[j]?.[8]),now=dayOf(day||localDay());if(!id)return []
+ return p.rows.flatMap((r,i)=>{
+  if(i===j||!r[28]||key(r[28])!==id||!alive(r))return []
+  const d=now-dayOf(r[10]);return d>=0&&d<=calfDays||untagged(r[8])&&!(d<0)?[i]:[]
+ })
+}
+function calfSex(r){return ({MACHO:'macho','FÊMEA':'fêmea'})[key(r[1])]||''}
+function calfAge(r,day){const d=dayOf(day||localDay())-dayOf(r[10]);return d>=0&&d<60?d===0?'nasceu hoje':d+(d===1?' dia':' dias'):ageText(r[10])}
+function calfText(r,day){const t=[calfSex(r),calfAge(r,day),untagged(r[8])?'sem brinco':'brinco '+r[8]].filter(Boolean).join(', ');return t[0].toUpperCase()+t.slice(1)}
 function identityPlan(base,events){
  const seen=new Set(),list=events.filter(e=>e&&e.uid&&!seen.has(e.uid)&&seen.add(e.uid)).sort((a,b)=>a.time.localeCompare(b.time)||a.uid.localeCompare(b.uid))
- const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map()
+ const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map(),taken=new Set()
+ let byDam=null
  base.forEach((r,j)=>{exact.set(stateKey({id:r[8],rfid:r[4]}),j);ids.set(key(r[8]),j);if(r[4])chips.set(chipKey(r[4]),j)})
  for(const e of list){
   if(e.tipo==='dados')continue
@@ -36,6 +61,15 @@ function identityPlan(base,events){
    c.row=j;c.start=k
    if(c.states[k].rfid&&free(c.states[k],j))setRow(j,c.states[k])
   }
+  // Cria lançada sem brinco que chegou numa base nova já com o número: mesma mãe e nascimento próximo.
+  const first=c.events[0],code=key(first.depois.id),end=c.states.at(-1)
+  if(c.row<0&&first.tipo==='novo'&&untagged(end.id)&&first.ficha){
+   const born=dayOf(first.ficha[10]),dam=key(first.ficha[28]),sex=key(first.ficha[1])
+   if(!byDam){byDam=new Map();base.forEach((r,j)=>{const k=key(r[28]);if(k)byDam.has(k)?byDam.get(k).push(j):byDam.set(k,[j])})}
+   const twin=(byDam.get(dam)||[]).filter(j=>{const r=base[j];return Math.abs(dayOf(r[10])-born)<=7&&(!sex||!r[1]||key(r[1])===sex)&&(!end.rfid||!r[4]||chipKey(end.rfid)===chipKey(r[4]))&&!taken.has(j)})
+   if(twin.length===1){c.row=twin[0];c.start=c.states.length-1;moves.set(code,[{antes:{id:code,rfid:null},depois:{id:base[c.row][8],rfid:base[c.row][4]||null},time:first.time,sempre:true}])}
+  }
+  if(c.row>=0)taken.add(c.row)
   const shift=c.events[0].tipo==='novo'?0:1
   c.events.forEach((e,n)=>{if(c.row>=0&&n+shift<=c.start)status.set(e.uid,'base')})
  }
@@ -86,9 +120,9 @@ function identityPlan(base,events){
 function currentIdentity(p,id,rfid,time){
  let a={id,rfid:rfid||null}
  while(p){
-  const e=(p.moves.get(key(a.id))||[]).find(e=>e.time>time&&(!a.rfid||!e.antes.rfid||chipKey(a.rfid)===chipKey(e.antes.rfid)))
+  const e=(p.moves.get(key(a.id))||[]).find(e=>(e.sempre||e.time>time)&&(!a.rfid||!e.antes.rfid||chipKey(a.rfid)===chipKey(e.antes.rfid)))
   if(!e)break
-  a=e.depois;time=e.time
+  a=e.depois;if(!e.sempre)time=e.time
  }
  return a
 }
@@ -158,19 +192,20 @@ function trailFacts(p,j){
  return (p?.trail.get(j)||[]).slice().reverse().map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo+(e.team?' · '+e.team:''),identText(e))).join('')
 }
 function identText(e){
+ if(e.tipo==='novo'&&untagged(e.depois.id))return 'Nascimento · '+showName(e.depois.id).toLowerCase()+', sem brinco'
  if(e.tipo==='novo')return 'Cadastro do '+e.depois.id+(e.depois.rfid?' · chip '+e.depois.rfid:' · sem chip')
- if(e.tipo==='numero')return 'Nº '+e.antes.id+' → '+e.depois.id
+ if(e.tipo==='numero')return (untagged(e.antes.id)?showName(e.antes.id):'Nº '+e.antes.id)+' → '+e.depois.id
  if(e.tipo==='retirar')return 'Chip '+e.antes.rfid+' retirado do '+e.antes.id
  if(e.motivo===backWord)return e.antes.id+' conta de novo no rebanho'
  if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).filter(([k])=>+k!==42||!(59 in e.campos)).map(([k,[a,b]])=>fieldLabel(+k)+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
  if(!e.depois.rfid)return 'Chip '+e.antes.rfid+' perdido · '+e.antes.id+' sem chip'
- return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+' ligado ao '+e.depois.id
+ return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+(untagged(e.depois.id)?' ligado à '+showName(e.depois.id).toLowerCase():' ligado ao '+e.depois.id)
 }
 function tagProblem(id,j){
  const p=tagPlan(),k=key(id),old=p.former.get(k),has=p.ids.get(k)
  if(!k)return 'Informe o número do brinco visual.'
  if(isChip(id))return 'Este é um número de chip. Informe o número do brinco visual.'
- if(k.length>20||['SN','S/N','SEM NÚMERO','-'].includes(k))return 'Confira o número do brinco visual.'
+ if(k.length>20&&!untagged(k)||['SN','S/N','SEM NÚMERO','-'].includes(k))return 'Confira o número do brinco visual.'
  if(has!==undefined&&has!==j)return 'O número '+k+' já é de outro animal ('+lotLabel(p.rows[has])+').'
  if(old&&old.j!==j)return 'O número '+k+' era do animal que hoje é '+p.rows[old.j][8]+'. Use outro para não misturar os históricos.'
  return ''
@@ -250,7 +285,7 @@ function edValues(){
 // Compara a tela com a ficha e devolve erros, mudanças e os eventos a gravar.
 function editPlan(j,v,opt={}){
  const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10||k===69?damDate(r[k]).split('-').reverse().join('/'):k===59&&j>=0?homeLot(r,59):String(r[k]??'')
- const newId=key(v[8]),chip=v[4]||'',oldChip=r[4]||null
+ const newId=key(v[8])||(j>=0&&untagged(r[8])?key(r[8]):''),chip=v[4]||'',oldChip=r[4]||null
  if(j<0||newId!==key(r[8])){const bad=tagProblem(newId,j);if(bad)errors[8]=bad;changed.push(8)}
  let owner
  if(chipKey(chip)!==chipKey(oldChip)){
@@ -271,7 +306,7 @@ function editPlan(j,v,opt={}){
    list.push(newEvent('novo',null,{id:newId,rfid:code},'Animal cadastrado',{ficha},list.length*5));return list
   }
   let now={id:r[8],rfid:oldChip}
-  if(changed.includes(8)){add('numero',now,{id:newId,rfid:now.rfid},opt.why8||numberReasons[0]);now={id:newId,rfid:now.rfid}}
+  if(changed.includes(8)){add('numero',now,{id:newId,rfid:now.rfid},untagged(r[8])?tagWhy:opt.why8||numberReasons[0]);now={id:newId,rfid:now.rfid}}
   if(changed.includes(4)){
    const why=opt.why4||chipReasons[0]
    if(now.rfid&&why===wrongChip){add('retirar',now,{id:now.id,rfid:null},why);now={id:now.id,rfid:null}}
@@ -289,6 +324,7 @@ function openEditor(j,preset={}){
   const race={};p.rows.filter(x=>inside(x,f)).forEach(x=>{if(x[14])race[x[14]]=(race[x[14]]||0)+1})
   shown[1]='FÊMEA';shown[14]=Object.entries(race).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';shown[59]=plain(f[59]||!inDesk()&&s&&!s.end&&s.defaults?.['Lote IATF'])||''
  }
+ const calf=!fresh&&untagged(r[8]);if(calf)shown[8]=''
  if(preset.id)shown[8]=preset.id
  if(preset.rfid)shown[4]=preset.rfid
  if(!fresh)shown[59]=homeLot(r,59)
@@ -306,8 +342,8 @@ function openEditor(j,preset={}){
   return '<div class="edF" id="edF'+k+'"><label>'+label+input+'</label><small class="was" id="edWas'+k+'"></small><div class="edMsg" id="edMsg'+k+'" role="status"></div></div>'
  }
  const group=(title,html)=>'<section><h3>'+title+'</h3>'+html+'</section>'
- box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2 class="idVisual">'+esc(shown[8]||'')+'</h2>'+(fresh?'':chipLine(shown[4]))+'</div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
- group('Identificação',field(8)+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
+ box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2 class="idVisual">'+esc(calf?nameAt(r):shown[8]||'')+'</h2>'+(fresh?'':chipLine(shown[4]))+'</div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
+ group('Identificação',(calf?'<p class="edHint">Identificação automática: '+esc(r[8])+'. Quando o brinco for colocado, escreva o número aqui. O histórico continua.</p>':'')+field(8,calf?'placeholder="Ainda sem brinco"':'')+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
  group('Dados do animal','<div class="grid">'+[38,1,14,13,10,16].map(k=>field(k)).join('')+'</div>')+
  group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+(cow?group('Reprodução','<div class="grid">'+field(69)+'</div>'):'')+
  '</div><div class="edFoot"><div id="idMsg" class="gold" role="alert"></div><button type="button" id="edSave" class="primary" onclick="saveEditor()">Salvar</button></div></form>'
@@ -336,10 +372,10 @@ function checkEditor(){
  for(const k of ed.keys){
   const on=st.changed.includes(k),box=$('edF'+k)
   box.classList?.toggle('changed',!!r&&on);box.classList?.toggle('bad',!!st.errors[k]&&(on||!!r))
-  $('edWas'+k).textContent=r&&on&&r[k]?'Antes: '+r[k]:''
+  $('edWas'+k).textContent=r&&on&&r[k]&&!(k===8&&untagged(r[8]))?'Antes: '+r[k]:''
   $('edMsg'+k).innerHTML=st.errors[k]&&(k!==8||v[8])?esc(st.errors[k]):''
  }
- $('edWhy8').hidden=!r||!st.changed.includes(8)
+ $('edWhy8').hidden=!r||!st.changed.includes(8)||untagged(r[8])
  const swap=!!r?.[4]&&st.changed.includes(4)
  $('edWhy4').hidden=!swap
  const mode=!swap?'':typed?'troca':'sem'
@@ -404,7 +440,7 @@ function fullId(v){const id=key(v);return /^\d{1,8}$/.test(id)?herdPrefix()+id:i
 // Número inteiro ou, quando só um animal termina assim, os algarismos finais.
 function byEnding(p,q){
  const k=key(q),j=p.ids.get(k);if(j!==undefined||k.length<3)return j
- const list=p.rows.flatMap((r,i)=>key(r[8]).endsWith(k)?[i]:[]);return list.length===1?list[0]:undefined
+ const list=p.rows.flatMap((r,i)=>!untagged(r[8])&&key(r[8]).endsWith(k)?[i]:[]);return list.length===1?list[0]:undefined
 }
 function renameFrom(){
  const id=fullId(seekBox().value),bad=tagProblem(id,-1)
@@ -429,20 +465,33 @@ function blankRow(date,a,extra){
  for(const k of [42,59,21])if(f[k]&&!/^Sem /.test(f[k]))r[k]=f[k]
  return Object.assign(r,extra)
 }
-// Parto · a cria com brinco entra no rebanho ligada à mãe.
-function calfEvent(s,mother,values){
- const tag='cria:'+(s.envio||s.start)+':'+key(mother[8]),id=key(values['Brinco da cria']),kept=(s.ident||[]).filter(e=>e.uid!==tag)
- const old=(s.ident||[]).find(e=>e.uid===tag)
- if(old&&key(old.depois.id)===id&&values['Condição']!=='Natimorta'){old.ficha[1]=key(values['Sexo da cria'])||null;return ''}
+// Parto · cada cria entra no rebanho ligada à mãe. Sem brinco, recebe a identificação automática mãe-ano-mês-dia,
+// que também vai para o registro do parto. A gêmea sem brinco recebe -2. O número definitivo entra depois, sem perder o histórico.
+function calfCode(s,mother,own,used){
+ const base=key(mother[8])+'-'+s.date
+ for(let n=1;n<10;n++){const id=base+(n>1?'-'+n:'');if(id===own||!used.has(id)&&!tagProblem(id,-1))return id}
+ return ''
+}
+function calfUid(s,mother,n=1){return 'cria:'+(s.envio||s.start)+':'+key(mother[8])+(n>1?':'+n:'')}
+function calfEvent(s,mother,values,n=1){
+ const k=criaKeys[n-1],tag=calfUid(s,mother,n),kept=(s.ident||[]).filter(e=>e.uid!==tag),off=n>1&&!isTwin(values),dead=off||values[k.estado]==='Natimorta'
+ const old=(s.ident||[]).find(e=>e.uid===tag),own=old&&untagged(old.depois.id)?key(old.depois.id):''
+ // As duas crias são salvas juntas: a segunda não pode repetir a identificação da primeira.
+ const used=new Set(kept.filter(e=>e.tipo==='novo').map(e=>key(e.depois.id)))
+ const typed=key(values[k.id]),id=typed||(dead?'':calfCode(s,mother,own,used)),kg=Number(String(values[k.kg]||'').replace(',','.')),day=s.date.split('-').reverse().join('/')
+ const data=f=>{f[1]=key(values[k.sexo])||null;f[14]=k.raca in values?values[k.raca]||null:f[14];f[48]=kg>0?day:null;f[49]=kg>0?kg:null}
+ if(old&&key(old.depois.id)===id&&!dead){data(old.ficha);values[k.id]=id;return ''}
  if(old&&kept.some(e=>stateKey(e.antes||{})===stateKey(old.depois)))return 'Cria já identificada · conferir o brinco'
  if(old)s.ident=kept
- if(!id||values['Condição']==='Natimorta')return ''
- const bad=old&&lookup[id]!==undefined&&key(rows[lookup[id]][8])===key(old.depois.id)?'':tagProblem(id,-1)
- if(bad)return 'Conferir brinco da cria'
- const day=s.date.split('-').reverse().join('/'),a={id,rfid:null},e=newEvent('novo',null,a,'Nascimento',{ficha:blankRow(s.date,a,{1:key(values['Sexo da cria'])||null,10:day,28:mother[8],14:mother[14],21:mother[21],42:null,59:null})})
+ if(!id||dead)return ''
+ const bad=used.has(id)?'repetido':old&&lookup[id]!==undefined&&key(rows[lookup[id]][8])===key(old.depois.id)?'':tagProblem(id,-1)
+ if(bad)return 'Conferir brinco da '+(n>1?'2ª ':'')+'cria'
+ const a={id,rfid:null},e=newEvent('novo',null,a,'Nascimento',{ficha:blankRow(s.date,a,{10:day,28:mother[8],14:mother[14],21:mother[21],42:null,59:null})},n-1)
+ data(e.ficha);values[k.id]=id
  e.uid=tag;s.ident=(s.ident||[]).concat(e)
  return ''
 }
+function calfEvents(s,mother,values){return [1,2].map(n=>calfEvent(s,mother,values,n)).filter(Boolean)}
 function readEnter(input){
  const q=input.value
  // O bastão envia Enter. O campo fica selecionado para a próxima leitura substituir esta.
