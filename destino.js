@@ -1,8 +1,11 @@
-// Destino da matriz vazia. É decisão de manejo, separada do diagnóstico: a situação reprodutiva continua Vazia
+// Destino da matriz. É decisão de manejo, separada do diagnóstico: a situação reprodutiva não muda com ele,
 // e o destino não muda o cadastro, não tira a vaca do rebanho e não conta como cobertura.
 const destinoKey='Destino da matriz',destinos=['Permanece no rebanho','Monta natural','Descarte']
+// Descarte sem DG: a vaca vai para descarte sem receber diagnóstico. É descarte como o da vazia, na mesma lista.
+function semDG(v){return key(v?.Resultado)==='DESCARTE'}
 // Fichas antigas trazem o descarte junto do resultado, no código 0D.
 function destinoDe(v={}){
+ if(semDG(v))return 'Descarte'
  const r=String(v?.Resultado||'');if(!/^0/.test(r))return ''
  return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':''
 }
@@ -12,11 +15,11 @@ function destinoAtual(m){
  const day=list.filter(e=>e.d===d).sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')))
  if(!day.length||day.some(e=>e.tipo!=='DG'))return null
  const destino=destinoDe(day[0].values)
- return destino?{destino,d}:null
+ return destino?{destino,d,semDG:semDG(day[0].values)}:null
 }
-function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte':'Encaminhada para monta natural'}
+function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte'+(x.semDG?', sem DG':''):'Encaminhada para monta natural'}
 function destinoPick(v){
- const now=destinoDe(v)
+ const now=semDG(v)?'':destinoDe(v)
  return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Destino da matriz</span><div class="brPicks c3">'+destinos.map((x,i)=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(x===now)+'" onclick="setDestino('+i+')">'+['Fica no rebanho','Monta natural','Descarte'][i]+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
 }
 function setDestino(i){
@@ -29,15 +32,15 @@ function destinoCapture(values,skip){
  const v=$('destV')?.value||''
  if(!skip&&/^0/.test(values.Resultado||'')&&destinos.includes(v))values[destinoKey]=v
 }
-// Só entram as vazias que não receberam um protocolo novo na mesma passagem.
+// Entram as vazias que não receberam um protocolo novo na mesma passagem e as descartadas sem DG.
 function destinoConta(s,list=s.records){
- const vazias=list.filter(z=>/^0/.test(z.values?.Resultado||'')&&!hasD0(s,z)),n=x=>vazias.filter(z=>destinoDe(z.values)===x).length
- return {total:vazias.length,rebanho:n(destinos[0]),monta:n(destinos[1]),descarte:n(destinos[2]),aberto:n('')}
+ const sem=list.filter(z=>semDG(z.values)&&!hasD0(s,z)).length,vazias=list.filter(z=>/^0/.test(z.values?.Resultado||'')&&!hasD0(s,z)),n=x=>vazias.filter(z=>destinoDe(z.values)===x).length
+ return {total:vazias.length+sem,rebanho:n(destinos[0]),monta:n(destinos[1]),descarte:n(destinos[2])+sem,semDG:sem,aberto:n('')}
 }
 function destinoFacts(s){
  const n=isDiagnosis(s.ops)&&destinoConta(s)
  if(!n||!n.total)return ''
- return fact('Destino das vazias',[[n.rebanho,'no rebanho'],[n.monta,'para monta natural'],[n.descarte,'para descarte'],[n.aberto,'sem destino definido']].filter(x=>x[0]).map(([q,t])=>num(q)+' '+t).join(' · '))
+ return fact('Destino das matrizes',[[n.rebanho,'no rebanho'],[n.monta,'para monta natural'],[n.descarte,'para descarte'+(n.semDG?' ('+num(n.semDG)+' sem DG)':'')],[n.aberto,'sem destino definido']].filter(x=>x[0]).map(([q,t])=>num(q)+' '+t).join(' · '))
 }
 // Matrizes com destino em vigor, para o filtro da consulta e para a Central.
 function destinoLista(animals,pool,hoje){

@@ -344,6 +344,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 @media(max-height:820px){.brAnimal.parto .brAsks .brPicks button{min-height:48px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:50px;height:50px}.brAnimal.parto .brAsks{gap:7px}.brAnimal.parto .brAsks .brLab{margin-bottom:3px}.brAnimal.parto #twBtn{margin-top:0}}
 @media(max-height:720px){.brAnimal.parto .brAsks .brPicks button{min-height:42px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:46px;height:46px}.brAnimal.parto .brAsks{gap:6px}.brAnimal.parto .brAsks .brLab{margin-bottom:2px}}
 @media(max-height:660px){.brAnimal.parto .brStrip button{min-height:46px;padding:2px 10px}.brAnimal.parto .brAsks .brPicks button{min-height:38px}.brAnimal.parto .brAsks{gap:4px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:40px;height:40px}.brAnimal.parto #twBtn{min-height:32px;padding:2px 8px}.brAnimal.parto .brFoot .brMain{min-height:54px;font-size:21px}}
+.brAlert .brWho .idChip{color:var(--ink);opacity:.85}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -512,7 +513,7 @@ function inside(r,f){return Object.keys(f).every(function(k){return !f[k]||value
 function applyFilters(){Object.keys(catalog).forEach(function(k){if($('f'+k))filters[k]=$('f'+k).value});if(page==='setup')preview();else search()}
 function searchBox(){return '<div class="search">'+icon('find')+'<input id="q" placeholder="Brinco ou RFID" aria-label="Brinco ou RFID" autocomplete="off" autocapitalize="characters" oninput="search()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();readEnter(this)}"><button aria-label="Limpar" onclick="clearQ()">×</button></div>'}
 function clearQ(){if(!leave())return;$('q').value='';search();window.scrollTo(0,0);$('q').focus()}
-function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1])+'<label>Situação reprodutiva<select id="readRepro" onchange="search()">'+option('','Todas')+reproOptions().map(x=>option(x,x)).join('')+'</select></label><label>Finalidade<select id="readPurpose" onchange="search()">'+option('','Todas')+['Reprodução','Recria','Engorda'].map(x=>option(x,x)).join('')+'</select></label><label>Destino da vazia<select id="readDestino" onchange="search()">'+option('','Todos')+destinos.map(x=>option(x,x)).join('')+'</select></label><label>Chip<select id="readChipFilter" onchange="search()">'+option('','Todos')+option('sim','Com chip')+option('nao','Sem chip')+'</select></label>'+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
+function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1])+'<label>Situação reprodutiva<select id="readRepro" onchange="search()">'+option('','Todas')+reproOptions().map(x=>option(x,x)).join('')+'</select></label><label>Finalidade<select id="readPurpose" onchange="search()">'+option('','Todas')+['Reprodução','Recria','Engorda'].map(x=>option(x,x)).join('')+'</select></label><label>Destino da matriz<select id="readDestino" onchange="search()">'+option('','Todos')+destinos.map(x=>option(x,x)).join('')+'</select></label><label>Chip<select id="readChipFilter" onchange="search()">'+option('','Todos')+option('sim','Com chip')+option('nao','Sem chip')+'</select></label>'+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
 function search(){
  if(page==='work')return readNumber($('q').value)
  var q=key($('q').value),j=find(q)
@@ -561,7 +562,7 @@ function dgCombo(){
 function dgTotals(s){
  const rows=s.records
  const a=[rows.length,rows.filter(z=>/^1/.test(z.values.Resultado)).length,rows.filter(z=>/^0/.test(z.values.Resultado)).length,rows.filter(z=>hasD0(s,z)).length]
- if(dgFree(s))return '<div class="dgTotals">'+['Examinadas','Prenhas','Vazias','SDG'].map((k,i)=>'<span><b>'+(i===0?dgExamined(s):i===3?rows.filter(z=>z.values.Resultado==='SDG').length:a[i])+'</b>'+k+'</span>').join('')+'</div>'+fact('Descarte',rows.filter(z=>z.values.Resultado==='Descarte').length)+destinoFacts(s)
+ if(dgFree(s))return '<div class="dgTotals">'+['Examinadas','Prenhas','Vazias','SDG'].map((k,i)=>'<span><b>'+(i===0?dgExamined(s):i===3?rows.filter(z=>z.values.Resultado==='SDG').length:a[i])+'</b>'+k+'</span>').join('')+'</div>'+destinoFacts(s)
  return '<div class="dgTotals">'+['Avaliadas','Prenhas','Vazias','Novos D0'].map((k,i)=>'<span><b>'+a[i]+'</b>'+k+'</span>').join('')+'</div>'+destinoFacts(s)
 }
 function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
@@ -1385,11 +1386,14 @@ function twinCapture(values,issues){
  if(kg&&(!Number.isFinite(n)||n<=0||oddKg('Peso ao nascer (kg)',n)))issues.push('Conferir '+k.kg)
 }
 
-// Destino da matriz vazia. É decisão de manejo, separada do diagnóstico: a situação reprodutiva continua Vazia
+// Destino da matriz. É decisão de manejo, separada do diagnóstico: a situação reprodutiva não muda com ele,
 // e o destino não muda o cadastro, não tira a vaca do rebanho e não conta como cobertura.
 const destinoKey='Destino da matriz',destinos=['Permanece no rebanho','Monta natural','Descarte']
+// Descarte sem DG: a vaca vai para descarte sem receber diagnóstico. É descarte como o da vazia, na mesma lista.
+function semDG(v){return key(v?.Resultado)==='DESCARTE'}
 // Fichas antigas trazem o descarte junto do resultado, no código 0D.
 function destinoDe(v={}){
+ if(semDG(v))return 'Descarte'
  const r=String(v?.Resultado||'');if(!/^0/.test(r))return ''
  return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':''
 }
@@ -1399,11 +1403,11 @@ function destinoAtual(m){
  const day=list.filter(e=>e.d===d).sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')))
  if(!day.length||day.some(e=>e.tipo!=='DG'))return null
  const destino=destinoDe(day[0].values)
- return destino?{destino,d}:null
+ return destino?{destino,d,semDG:semDG(day[0].values)}:null
 }
-function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte':'Encaminhada para monta natural'}
+function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte'+(x.semDG?', sem DG':''):'Encaminhada para monta natural'}
 function destinoPick(v){
- const now=destinoDe(v)
+ const now=semDG(v)?'':destinoDe(v)
  return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Destino da matriz</span><div class="brPicks c3">'+destinos.map((x,i)=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(x===now)+'" onclick="setDestino('+i+')">'+['Fica no rebanho','Monta natural','Descarte'][i]+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
 }
 function setDestino(i){
@@ -1416,15 +1420,15 @@ function destinoCapture(values,skip){
  const v=$('destV')?.value||''
  if(!skip&&/^0/.test(values.Resultado||'')&&destinos.includes(v))values[destinoKey]=v
 }
-// Só entram as vazias que não receberam um protocolo novo na mesma passagem.
+// Entram as vazias que não receberam um protocolo novo na mesma passagem e as descartadas sem DG.
 function destinoConta(s,list=s.records){
- const vazias=list.filter(z=>/^0/.test(z.values?.Resultado||'')&&!hasD0(s,z)),n=x=>vazias.filter(z=>destinoDe(z.values)===x).length
- return {total:vazias.length,rebanho:n(destinos[0]),monta:n(destinos[1]),descarte:n(destinos[2]),aberto:n('')}
+ const sem=list.filter(z=>semDG(z.values)&&!hasD0(s,z)).length,vazias=list.filter(z=>/^0/.test(z.values?.Resultado||'')&&!hasD0(s,z)),n=x=>vazias.filter(z=>destinoDe(z.values)===x).length
+ return {total:vazias.length+sem,rebanho:n(destinos[0]),monta:n(destinos[1]),descarte:n(destinos[2])+sem,semDG:sem,aberto:n('')}
 }
 function destinoFacts(s){
  const n=isDiagnosis(s.ops)&&destinoConta(s)
  if(!n||!n.total)return ''
- return fact('Destino das vazias',[[n.rebanho,'no rebanho'],[n.monta,'para monta natural'],[n.descarte,'para descarte'],[n.aberto,'sem destino definido']].filter(x=>x[0]).map(([q,t])=>num(q)+' '+t).join(' · '))
+ return fact('Destino das matrizes',[[n.rebanho,'no rebanho'],[n.monta,'para monta natural'],[n.descarte,'para descarte'+(n.semDG?' ('+num(n.semDG)+' sem DG)':'')],[n.aberto,'sem destino definido']].filter(x=>x[0]).map(([q,t])=>num(q)+' '+t).join(' · '))
 }
 // Matrizes com destino em vigor, para o filtro da consulta e para a Central.
 function destinoLista(animals,pool,hoje){
@@ -1952,10 +1956,6 @@ function startNew(id,code){
 // Entrada do animal · confere o lote antes de abrir.
 function enter(j,opt={}){
  const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
- if(dgDirect(s.ops)&&!rec){
-  const reason=dgBlock(r,s)
-  if(reason)return alertBox({title:'DG indisponível',big:r[8],chip:r[4],head:reason,back:'Voltar'})
- }
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
@@ -1965,6 +1965,8 @@ function enter(j,opt={}){
  if(calves.length&&s.ops.includes('Morte'))return alertBox({quiet:true,title:'Quem morreu?',big:nameAt(r),back:'Corrigir',actions:[{label:'A vaca',small:'Nº '+r[8],run:()=>enter(j,{...opt,mae:true})},...calfActions(calves)]})
  const cedo=!rec&&earlyBirth(r,s)
  if(cedo)return birthAlert(j,opt,cedo)
+ const estranho=!rec&&!opt.conferir&&dgDirect(s.ops)&&dgCheck(r,s)
+ if(estranho)return dgAlertBox(j,opt,estranho)
  if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
  if(L&&!rec&&!opt.sel&&j>=0&&key(casa)!==key(L.name)){
   const rule=guide(s).regras[key(casa)||'+sem']
@@ -1979,6 +1981,12 @@ function goneAlert(j,opt,g){
  ...calfActions(opt.id||opt.chip?[]:calfList(j)),
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
+}
+// DG de animal que, pelo cadastro, não deveria passar por ele.
+function dgAlertBox(j,opt,why){
+ const r=rowAt(j)
+ alertBox({title:'Alerta: confira o animal',big:nameAt(r),chip:r[4],head:why,sub:'O cadastro não combina com diagnóstico de gestação.',back:'Corrigir',actions:[
+ {label:'Registrar assim mesmo',small:'Fica para conferir o cadastro',run:()=>enter(j,{...opt,conferir:true})}]})
 }
 // Tempo fisiológico da matriz, a mesma conta do servidor do WhatsApp. Gestação do Nelore: uns 293 dias.
 // Com menos de 270 dias entre partos não cabe outra gestação, e antes de 15 meses de idade não dá tempo de parir.
@@ -2351,7 +2359,6 @@ function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
- if(dgDirect(s.ops)&&!z&&dgBlock(r,s))return
  const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
  if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
  if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
@@ -2395,6 +2402,7 @@ function saveRow(){
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
+ else if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
  if(!z){z={};s.records.push(z)}
  // O parto entrou depois da correção: o pedido de edição sai.
  if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
@@ -2433,7 +2441,7 @@ function saveRow(){
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
  z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;if(scaleSaved(values))z.pesoDe='Balança';else delete z.pesoDe;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
  if(ask.rule!=null&&ask.rule!=='')s.guia={...guide(s),regras:{...guide(s).regras,[key(ask.casa)||'+sem']:ask.rule}}
- const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora,mae:true}}
+ const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora,mae:true,conferir:true}}
  if(put(next)){
   if(events.length||s.ops.includes('Parto')||isExit(s.ops)||sale)rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming='';calfTag=false
@@ -2473,9 +2481,9 @@ function refreshAnimal(){
 function dgExamined(s){return s.records.filter(z=>/^(0|1|SDG)/.test(z.values?.Resultado||'')).length}
 function dgDirect(ops){return ops.length===1&&isDiagnosis(ops)}
 function dgFree(s){return dgDirect(s.ops)&&!Object.values(s.filters||{}).some(Boolean)}
-function dgBlock(r,s){
- const g=goneOf(r)
- if(g&&g.date<=s.date)return goneText(g)
+// Cadastro que não combina com DG. Avisa e fica para conferir, mas não impede: o cadastro também pode estar errado.
+// Morte e venda lançadas têm aviso próprio, igual ao dos outros manejos.
+function dgCheck(r,s){
  if(frStamp(r[31])!=null&&frStamp(r[31])<=frStamp(s.date))return 'Animal vendido'
  if(/^(M|MACHO)$/.test(key(r[1])))return 'Macho'
  if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
@@ -3153,7 +3161,7 @@ function quickEventInput(k,n){
  const id='qeV'+n,opts=k==='Resultado'?lists[k].filter(x=>!x.startsWith('0D')):k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
  const label=k==='Fase estimada'?'Fase estimada da gestação':k
  return '<label>'+esc(label)+(opts?
- '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):x,'')).join('')+'</select>':
+ '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):k==='Resultado'&&x==='Descarte'?'Descarte sem DG':x,'')).join('')+'</select>':
  '<input id="'+id+'" '+(k==='Peso (kg)'?'inputmode="decimal" data-quick-kg maxlength="12"':'maxlength="120"')+' autocomplete="off">')+'</label>'
 }
 function quickEventChoose(j){

@@ -4,7 +4,7 @@ p=Path('dist')
 out=Path('previa')
 out.mkdir(exist_ok=True)
 s=(p/'nuvem.js').read_text()
-rotulo='CURRAL · TESTE 1.46'
+rotulo='CURRAL · TESTE 1.47'
 assert "curralVersion='" + rotulo.split()[-1] + "'" in s, 'Versão de teste incompatível'
 def take(a,b):return s[s.index(a):s.index(b,s.index(a))]
 js=take('function weightNumber','function indexWeights')+take('function excelBook','function excelCut')+take('const geneticsSites=','function searchGenetics')

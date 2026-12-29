@@ -1,4 +1,12 @@
-## Versão 1.46 · consolidação: gêmeos, cria sem brinco e destino da vazia (Curral e Central Web, em teste)
+## Versão 1.47 · nada trava o DG e um descarte só (Curral e Central Web)
+
+- **DG de animal que saiu do rebanho.** O DG sem D0 usa o mesmo aviso dos outros manejos: *Está no rebanho* desfaz a saída, e *Registrar assim mesmo* grava o DG e deixa para conferir. Antes só havia *Voltar*, e a vaca com morte ou venda lançada por engano não passava.
+- **Cadastro que não combina com DG** (macho, bezerra, sexo em branco, vendida na lista da fazenda ou nascimento depois do manejo). Avisa, permite *Registrar assim mesmo* e vira pendência: *Conferir sexo* ou *Conferir cadastro*. Quem está certo não vê aviso.
+- **Descarte em uma lista só.** *Descarte sem DG* e vazia com destino *Descarte* aparecem juntos no resumo da sessão, no filtro *Destino da matriz*, no aviso do D0 e da IATF e no quadro *Destino das matrizes* da Central, que mostra quantas estão sem DG. O registro gravado não muda, o descarte sem DG continua sem virar vazia, e os já lançados entram na lista.
+- O chip fica legível nos alertas de tela inteira, onde saía claro sobre o amarelo.
+- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). Para reverter, publique a base 1.46 (086c204) com número e cache posteriores.
+
+## Versão 1.46 · consolidação: gêmeos, cria sem brinco e destino da vazia (Curral e Central Web, publicada em 29/12/2026)
 
 Junta a 1.43 (crias na consulta da matriz) e a 1.44 (DG direto) à Central 1.45 e recupera a 1.26, que estava só na página de teste.
 

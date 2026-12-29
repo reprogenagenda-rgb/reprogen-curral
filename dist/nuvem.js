@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.46', windowsBuild=0
-const curralVersion='1.46',centralVersion='1.46',windowsVersion='1.31'
+const appVersion='1.47', windowsBuild=0
+const curralVersion='1.47',centralVersion='1.47',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -1620,11 +1620,12 @@ function pregnancyPanel(m,season){
  list.sort((a,b)=>(a.g.previsao??Infinity)-(b.g.previsao??Infinity)).map(({r,g,origin})=>animalIdentity(r[8],r[4])+fact(origin,[g.reprodutor||g.ia?.touro||'Touro não informado',g.previsao?'Parto previsto '+frDia(g.previsao):'Sem previsão',g.dias!=null?g.dias+' dias':'',g.previsao&&g.previsao-frStamp(localDay())<=30*DAY?'Conferir parto':''].filter(Boolean).join(' · '))).join('')+
  '</details><p>Estimativas não entram no índice de concepção de IATF.</p></section>'
 }
-// Destino das vazias: decisão de manejo em vigor, sem mudar a situação reprodutiva nem os índices.
+// Destino das matrizes: decisão de manejo em vigor, sem mudar a situação reprodutiva nem os índices.
+// O descarte reúne a vazia marcada para descarte e a descartada sem DG.
 function destinoPanel(m){
  const list=destinoLista(m.animals.filter(r=>r[0]===m.h.fazenda),fieldCycles(m.h.fazenda,packages,m.sheets||[]),localDay())
- return list.length?'<section class="panel"><h2>Destino das matrizes vazias</h2>'+cards(destinos.map(x=>[x,num(list.filter(t=>t.destino===x).length),'Vazias no último diagnóstico']))+
- destinos.map(x=>{const a=list.filter(t=>t.destino===x);return a.length?'<details><summary>'+x+' · '+num(a.length)+'</summary>'+a.map(t=>animalIdentity(t.r[8],t.r[4])+fact('Definido em '+frDia(t.d),lotLabel(t.r))).join('')+'</details>':''}).join('')+'</section>':''
+ return list.length?'<section class="panel"><h2>Destino das matrizes</h2>'+cards(destinos.map(x=>{const a=list.filter(t=>t.destino===x),sem=a.filter(t=>t.semDG).length;return [x,num(a.length),sem?num(sem)+' sem DG':'Vazias no último diagnóstico']}))+
+ destinos.map(x=>{const a=list.filter(t=>t.destino===x);return a.length?'<details><summary>'+x+' · '+num(a.length)+'</summary>'+a.map(t=>animalIdentity(t.r[8],t.r[4])+fact('Definido em '+frDia(t.d)+(t.semDG?' · sem DG':''),lotLabel(t.r))).join('')+'</details>':''}).join('')+'</section>':''
 }
 let gestation=290
 function timeline(r){

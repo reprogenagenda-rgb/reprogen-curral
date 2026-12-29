@@ -60,17 +60,25 @@ def percurso(b,url,w,h):
     p.evaluate("()=>{for(const s of allSessions())localStorage.removeItem(storeKey+s.envio)}");p.evaluate('sendPending()');p.wait_for_function('queue().length===0');assert p.evaluate("HM.ler().linhas.length")==n
     # Morte pelo lançamento rápido: a mãe leva à cria.
     p.click('#quickOpen');p.get_by_role('button',name='Morte',exact=True).click();p.fill('#qeAnimal','3092');p.press('#qeAnimal','Enter');assert 'Escolha a vaca ou a cria' in p.locator('#qeWarn').inner_text();olha('morte-cria');inicio()
+    # 1.47: morte lançada por engano não trava o DG, e o descarte sem DG entra na mesma lista do descarte da vazia.
+    p.click('#quickOpen');p.get_by_role('button',name='Morte',exact=True).click();p.fill('#qeAnimal','3085');p.press('#qeAnimal','Enter');p.locator('#qeV0').select_option(index=1);p.click('#qeSave');p.wait_for_function("!alive(rows[find('3085')])");inicio()
+    manejo('Diagnóstico de gestação')
+    p.fill('#q','T1');p.click('#brGo');p.get_by_text('Alerta: confira o animal').wait_for();assert 'Macho' in p.locator('#result').inner_text();olha('dg-macho');p.get_by_role('button',name='Corrigir').click()
+    p.fill('#q','3085');p.click('#brGo');p.get_by_text('Alerta: saiu do rebanho').wait_for();b=p.get_by_role('button',name=re.compile('Está no rebanho'));assert b.is_visible() and p.get_by_role('button',name=re.compile('Registrar assim mesmo')).is_visible();olha('dg-saiu');b.click();p.wait_for_selector('#capture')
+    p.get_by_role('button',name='Descarte sem DG').click();assert p.locator('#destBox').is_hidden();olha('dg-descarte');p.click('#dgSave');p.wait_for_selector('#brGo');assert p.evaluate("alive(rows[find('3085')])&&sessions[0].records.length===1")
+    encerra();t=p.locator('#app').inner_text();assert '1 para descarte (1 sem DG)' in t,t[:600];olha('resumo-descarte');inicio();p.wait_for_function('queue().length===0')
+    p.get_by_role('button',name='Consultar animal').click();p.locator('summary',has_text='Filtrar rebanho').click();p.select_option('#readDestino','Descarte');assert p.evaluate("matches.map(i=>rows[i][8]).sort().join()")=='3083,3085,3093';olha('filtro-descarte');inicio()
     # Central: fazendas, partos e crias, destino e ficha com as duas crias.
     p.locator('#hmModo button').nth(1).click();p.locator('.farmCard').nth(1).wait_for();t=p.locator('.farmGrid').inner_text();assert 'FAZENDA TESTE B' in t;olha('central-fazendas')
-    p.get_by_role('button',name='Visão geral').click();x=p.locator('section.panel',has=p.get_by_role('heading',name='Destino das matrizes vazias'));x.wait_for();assert re.search(r'permanece no rebanho\s+1\b[\s\S]*monta natural\s+2\b[\s\S]*descarte\s+2\b',x.inner_text().lower()),x.inner_text();olha('central-visao+')
+    p.get_by_role('button',name='Visão geral').click();x=p.locator('section.panel',has=p.get_by_role('heading',name='Destino das matrizes'));x.wait_for();assert re.search(r'permanece no rebanho\s+1\b[\s\S]*monta natural\s+2\b[\s\S]*descarte\s+3\b\s*1 sem dg',x.inner_text().lower()),x.inner_text();olha('central-visao+')
     p.get_by_role('button',name='Manejos do Curral').click();p.wait_for_function("document.querySelector('#totals')?.innerText.includes('parto')");assert p.locator('#totals').inner_text().count('1 parto · 2 crias · gêmeos')>=3;olha('central-manejos')
     p.locator('nav').get_by_role('button',name='Consultar animal').click();p.fill('#animalSearch','3087');p.wait_for_timeout(300);p.locator('#herdList button').first.click();p.wait_for_function("document.querySelector('#animalFile')?.innerText.includes('Crias do último parto · 2')");t=p.locator('#animalFile').inner_text();assert '9205' in t and '28 kg' in t and '26 kg' in t;olha('central-ficha+')
     # A outra fazenda tem uma 3087 própria, sem nada disso.
     p.locator('#hmModo button').nth(0).click();p.get_by_role('button',name='Minhas fazendas').click();p.get_by_role('button',name=re.compile('FAZENDA TESTE B')).click();p.get_by_role('button',name='Consultar animal').click();p.fill('#q','3087');t=p.locator('#result').inner_text();assert 'FAZENDA TESTE B' in t and 'Crias do último parto' not in t and p.evaluate("rows.length")==4
-    assert not erros,erros;assert not fora,fora;c.close();print(f'OK · {w}×{h} gêmeos sem internet, destino da vazia, sincronização, Central e fazendas separadas')
+    assert not erros,erros;assert not fora,fora;c.close();print(f'OK · {w}×{h} gêmeos sem internet, destino da vazia, DG sem trava, um descarte só, sincronização, Central e fazendas separadas')
 def troca(b):
-    """1.45 no ar com um manejo na fila: a versão nova entra e a fila continua."""
-    base='c08d98a1fd97b05f7bab6d82c7f46c17aa46c7fe'
+    """1.46 no ar com um manejo na fila: a versão nova entra e a fila continua."""
+    base='086c204c8875291e02118ff8e949afb5c824238a'
     if subprocess.run(['git','cat-file','-e',base],capture_output=True).returncode:subprocess.run(['git','fetch','--depth=1','origin',base],check=True)
     with tempfile.TemporaryDirectory() as d:
         def publica(antiga):
@@ -88,7 +96,7 @@ def troca(b):
             r.fulfill(json=x)
         c.route(re.compile(r'supabase\.co'),rede);p=c.new_page();p.set_default_timeout(20000);erros=[];p.on('pageerror',lambda e:erros.append(str(e)));p.on('dialog',lambda x:x.accept())
         p.add_init_script("localStorage.setItem('rp.auth.1',JSON.stringify({user:{id:'teste',email:'teste@teste'},access_token:'simulado',expires_at:9e12}))")
-        p.goto(url+'index.html');p.get_by_role('button',name=re.compile('FAZENDA TESTE')).click();p.get_by_role('button',name='Iniciar manejo').wait_for();p.get_by_text(re.compile('Versão 1.42 · Atualizado')).wait_for()
+        p.goto(url+'index.html');p.get_by_role('button',name=re.compile('FAZENDA TESTE')).click();p.get_by_role('button',name='Iniciar manejo').wait_for();p.get_by_text(re.compile('Versão 1.46 · Atualizado')).wait_for()
         p.click('#quickOpen');p.get_by_role('button',name='Pesagem',exact=True).click();p.fill('#qeAnimal','3087');p.press('#qeAnimal','Enter');p.fill('#qeV0','430');p.click('#qeSave');p.get_by_role('button',name='Início').click();fila=p.evaluate('queue().map(s=>s.envio)');assert len(fila)==1
         publica(False);nova=versao.le()['curralVersion'];p.wait_for_function('!checking');p.evaluate('checkApp()');p.get_by_text('Atualizar agora').wait_for();p.get_by_text('Atualizar agora').click();assert 'sincronize os manejos' in p.locator('#appUpdate').inner_text(),'com envio na fila, o botão pede para sincronizar'
         # Mesmo fechando e abrindo antes de sincronizar, a versão nova abre com a fila inteira, inclusive sem internet.
@@ -96,7 +104,7 @@ def troca(b):
         assert p.evaluate("caches.keys().then(k=>k.filter(x=>x.startsWith('rp-curral-')).join())")=='rp-curral-'+versao.le()['appVersion'].replace('.','-')
         c.set_offline(False);nuvem['ok']=True;p.evaluate('sendPending()');p.wait_for_function('queue().length===0');assert nuvem['posts'][-1]==fila[0]
         p.goto(url+'central.html');p.get_by_text(re.compile('Versão '+re.escape(versao.le()['centralVersion']))).first.wait_for();assert not erros,erros;c.close()
-    print('OK · atualização da 1.45 com envio na fila, uso offline, cache novo e Central')
+    print('OK · atualização da 1.46 com envio na fila, uso offline, cache novo e Central')
 if __name__=='__main__':
     if FOTOS:Path(FOTOS).mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:

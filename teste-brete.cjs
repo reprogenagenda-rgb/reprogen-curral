@@ -200,8 +200,8 @@ run("linking='076000000099999';paintGate()");assert.deepEqual(type('30'),['0308'
 ctx.herd=herdPlus.map(r=>{r=r.slice();r[13]=r[1]==='MACHO'?'REPRODUTOR':'REPRODUÇÃO';return r})
 open(['Pesagem']);read('423460');assert.equal(strip().cat,'');assert.deepEqual(plain(run("pickList('cat')")),plain(run('lists.Categoria')));run("choosePick('cat','Primípara')");set(base);run('confirmRow()');assert.equal(cell('423460',13),'REPRODUÇÃO');assert.equal(S().ident,undefined);assert.equal(rec().categoria,'Primípara');run('finish();setup()')
 run("toggle(op.indexOf('DG 30–60'))");el('team').value='T';run('start();beginWork()');el('dgPast').dataset={};read('423460');assert.equal(strip().cat,'Primípara');run('notThis()')
-// No DG o touro é bloqueado. A verificação de categoria e lote continua na pesagem.
-read('T12');assert.match(alerta(),/DG indisponível/);assert.match(alerta(),/Macho/);assert.equal(S().records.length,0);run('notThis()')
+// No DG o touro avisa e não abre sozinho. Dá para registrar assim mesmo, porque o cadastro também erra. Categoria e lote continuam na pesagem.
+read('T12');assert.match(alerta(),/confira o animal/);assert.match(alerta(),/Macho/);assert.match(alerta(),/Registrar assim mesmo/);assert.equal(S().records.length,0);run('notThis()')
 open(['Pesagem'])
 read('T12');act('Deixar sem lote');assert.equal(strip().cat,'REPRODUTOR');run('notThis()')
 open(['Vacina']);read('3087');set({Vacina:'X'});run('confirmRow()');read('7777');act('É animal novo');set({Vacina:'X'});run('confirmRow()');assert.equal(cell('7777',13),'REPRODUÇÃO')
