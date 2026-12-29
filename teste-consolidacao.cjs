@@ -59,7 +59,7 @@ test(n+' · DG de matriz vazia: '+destino,()=>{
 })
 test('02b · Vaca marcada para descarte avisa no protocolo novo, sem impedir, e 0D antigo continua lido',()=>{
  const a=aparelho();dg(a,'3087','0 · Vazia','Descarte');a.abrir(['IATF'],'2026-12-23');a.el('v0Source').dataset={};a.ler('3087');assert.match(a.el('brNotes').innerHTML,/Marcada para descarte em 22\/12\/2026/)
- assert.equal(a.run("destinoDe({Resultado:'0D · Vazia para descarte'})"),'Descarte');assert.equal(a.run("destinoDe({Resultado:'1 · Prenhe','Destino da matriz':'Descarte'})"),'');assert.equal(a.run("destinoDe({Resultado:'Descarte'})"),'')
+ assert.equal(a.run("destinoDe({Resultado:'0D · Vazia para descarte'})"),'Descarte');assert.equal(a.run("destinoDe({Resultado:'1 · Prenhe','Destino da matriz':'Descarte'})"),'');assert.deepEqual(plain(a.run("[destinoDe({Resultado:'Descarte'}),semDG({Resultado:'Descarte'}),semDG({Resultado:'0D · Vazia para descarte'})]")),['Descarte',true,false],'descarte sem DG entra na mesma lista desde a 1.47')
  // Sem escolher destino, nada trava e nada é inventado.
  const b=aparelho();dg(b,'3087','0 · Vazia');assert.equal(b.ultimo().values['Destino da matriz'],undefined);assert.equal(b.rumo('3087'),null);b.run('finish()');assert.match(b.run('destinoFacts(sessions[0])'),/1 sem destino definido/)
  // Concept Plus mantém 0 e 1.
@@ -189,4 +189,46 @@ test('14 · Funções das versões 1.42 a 1.45 continuam juntas e o formato anti
  // Os campos da 1ª cria e os eventos seguem no formato que o Windows 1.31 e o WhatsApp já leem.
  const c=aparelho();nascer(c,'3087',{kg:'28'},{sexo:'Macho'});const s=plain(c.run('sessions[0]'));assert.deepEqual(['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição'].map(k=>s.records[0].values[k]),[COD,'Fêmea','28','Viva']);assert(Object.values(s.records[0].values).every(v=>typeof v==='string'))
  assert.deepEqual(s.ident.map(e=>[e.tipo,e.depois.id,e.ficha.length]),[['novo',COD,72],['novo',COD+'-2',72]]);assert.equal(new Set(s.ident.map(e=>e.uid)).size,2)
+})
+
+// 1.47 · nada trava o DG, e o descarte é uma lista só.
+const tela=a=>a.el('result').innerHTML.replace(/<[^>]+>/g,'|').replace(/\|+/g,'|')
+const toque=(a,t)=>{const m=[...a.el('result').innerHTML.matchAll(/alertAct\[(\d)\]\(\)"><b>([^<]*)/g)].find(m=>m[2].startsWith(t));assert(m,'sem a opção '+t);a.run('alertAct['+m[1]+']()');a.le()}
+function baixa(a,id,tipo='Morte'){a.abrir([tipo],'2026-12-20');a.ler(id);a.campo(tipo==='Morte'?{'Causa da morte':'Outra'}:{'Destino da venda':'Abate'});a.salvar();a.run('finish()')}
+for(const tipo of ['Morte','Venda'])test('15 · DG de vaca com '+tipo.toLowerCase()+' lançada por engano: mesmo aviso dos outros manejos',()=>{
+ for(const [opcao,viva] of [['Está no rebanho',true],['Registrar assim mesmo',false]]){
+  const a=aparelho();baixa(a,'3089',tipo);assert.equal(a.run("alive(rows[find('3089')])"),false)
+  a.abrir(['DG 30–60']);a.ler('3089');assert.match(tela(a),/Alerta: saiu do rebanho/);assert.doesNotMatch(tela(a),/indisponível/);assert.equal(a.run('sessions[0].records.length'),0,'nada é gravado sem a escolha')
+  toque(a,opcao);a.campo({Resultado:'0 · Vazia','Ciclicidade DG':'SIM'});a.salvar()
+  assert.equal(a.run('sessions[0].records.length'),1);assert.equal(a.ultimo().values.Resultado,'0 · Vazia');assert.equal(a.run("alive(rows[find('3089')])"),viva)
+  assert.equal(a.ultimo().issues.includes('Conferir saída do rebanho'),!viva)
+  // A saída lançada continua no histórico, e corrigir o DG não pergunta de novo.
+  a.ler('3089');assert.doesNotMatch(tela(a),/saiu do rebanho/);a.run('notThis()');a.run('finish()');assert(a.run("sessions.some(s=>s.ops[0]==='"+tipo+"'&&s.records[0].id==='3089')"));assert.equal(a.estado('3089'),'Vazia')
+ }
+})
+test('16 · DG com cadastro que não combina: avisa, deixa registrar e fica para conferir',()=>{
+ const casos=[['T1','Macho','Conferir sexo'],['3090','Bezerra','Conferir cadastro','r[10]="01/10/2026"'],['3089','Confira o sexo','Conferir cadastro','r[1]=null'],['3088','Animal vendido','Conferir cadastro','r[31]="01/12/2026"']]
+ for(const [id,motivo,pendencia,muda] of casos){
+  const a=aparelho();if(muda)a.run("(()=>{const r=rows[find('"+id+"')];"+muda+"})()")
+  a.abrir(['DG 30–60']);a.ler(id);assert.match(tela(a),/confira o animal/);assert.match(tela(a),new RegExp(motivo));assert.equal(a.run('sessions[0].records.length'),0)
+  toque(a,'Registrar assim mesmo');a.campo({Resultado:'0 · Vazia','Ciclicidade DG':'SIM'});a.salvar();assert.equal(a.run('sessions[0].records.length'),1,id);assert(a.ultimo().issues.includes(pendencia),id+' '+a.ultimo().issues)
+ }
+ // Quem está certo não vê aviso nenhum, e os outros manejos não mudam.
+ const b=aparelho();b.abrir(['DG 30–60']);b.ler('3087');assert.match(b.el('result').innerHTML,/id="capture"/);b.run('notThis();finish()');b.abrir(['Pesagem']);b.ler('T1');assert.match(b.el('result').innerHTML,/id="capture"/)
+})
+test('17 · Descarte sem DG e vazia para descarte ficam na mesma lista, sem inventar diagnóstico',()=>{
+ const a=aparelho(),antes=a.estado('3088');dg(a,'3087','0 · Vazia','Descarte');a.ler('3088');a.campo({Resultado:'Descarte','Ciclicidade DG':''});a.salvar()
+ const z=a.ultimo();assert.equal(z.values.Resultado,'Descarte');assert.equal(z.values['Destino da matriz'],undefined,'o registro não muda de formato')
+ assert.match(a.run('dgTotals(sessions[0])').replace(/<[^>]+>/g,'|').replace(/\|+/g,'|'),/Destino das matrizes\|2 para descarte \(1 sem DG\)/);assert.match(a.run('dgTotals(sessions[0])').replace(/<[^>]+>/g,'|').replace(/\|+/g,'|'),/\|1\|Vazias/);assert.equal(a.run('countText(sessions[0])'),'1 examinada')
+ a.run('finish()');const lista=()=>plain(a.run('destinoLista(rows,cycles(),localDay()).map(x=>[x.r[8],x.destino,x.semDG])'));assert.deepEqual(lista(),[['3087','Descarte',false],['3088','Descarte',true]])
+ assert.equal(a.estado('3088'),antes,'descarte sem DG não vira vazia');assert.equal(a.run("alive(rows[find('3088')])"),true);assert.match(a.ficha('3088'),/Marcada para descarte, sem DG/)
+ // Filtro da consulta acha as duas, e a IATF avisa nas duas.
+ a.run('readOnly()');a.el('readDestino').value='Descarte';a.el('q').value='';a.run('search()');assert.deepEqual(plain(a.run('matches.map(i=>rows[i][8])')),['3087','3088']);a.el('readDestino').value=''
+ a.abrir(['IATF'],'2026-12-23');a.el('v0Source').dataset={};a.ler('3088');assert.match(a.el('brNotes').innerHTML,/Marcada para descarte em 22\/12\/2026/);a.run('notThis();finish()')
+ // Na Central, um quadro só.
+ a.c.pack=plain(a.run('sessions'));for(const k of ['db1','db21','db43','measurements'])a.el(k).value=''
+ const quadro=a.run("central=true;deskPage='find';loadedSessions=true;inspected={h:{envio:B.envio,fazenda:'FAZENDA TESTE',criado:'2026-12-01'},base:B.dados[1],animals:B.dados[1],sheets:[]};packages=received=pack;syncIdentity();destinoPanel(inspected)").replace(/<[^>]+>/g,'|').replace(/\|+/g,'|')
+ assert.match(quadro,/Destino das matrizes\|/);assert.match(quadro,/Descarte\|2\|1 sem DG/);assert.match(quadro,/3088\|[^3]*076000000003088\|Definido em 22\/12\/2026 · sem DG/)
+ // Trocar o resultado para vazia na correção não deixa o descarte marcado sozinho, e um DG novo encerra o destino.
+ const b=aparelho();dg(b,'3087','Descarte');b.ler('3087');assert.equal(b.el('destV').value,'');b.run('notThis();finish()');dg(b,'3087','1 · Prenhe','','2027-02-20');b.run('finish()');assert.equal(b.rumo('3087','2027-02-21'),null)
 })

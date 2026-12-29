@@ -61,7 +61,7 @@ function quickEventInput(k,n){
  const id='qeV'+n,opts=k==='Resultado'?lists[k].filter(x=>!x.startsWith('0D')):k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
  const label=k==='Fase estimada'?'Fase estimada da gestação':k
  return '<label>'+esc(label)+(opts?
- '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):x,'')).join('')+'</select>':
+ '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):k==='Resultado'&&x==='Descarte'?'Descarte sem DG':x,'')).join('')+'</select>':
  '<input id="'+id+'" '+(k==='Peso (kg)'?'inputmode="decimal" data-quick-kg maxlength="12"':'maxlength="120"')+' autocomplete="off">')+'</label>'
 }
 function quickEventChoose(j){

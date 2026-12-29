@@ -507,10 +507,6 @@ function startNew(id,code){
 // Entrada do animal · confere o lote antes de abrir.
 function enter(j,opt={}){
  const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
- if(dgDirect(s.ops)&&!rec){
-  const reason=dgBlock(r,s)
-  if(reason)return alertBox({title:'DG indisponível',big:r[8],chip:r[4],head:reason,back:'Voltar'})
- }
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
@@ -520,6 +516,8 @@ function enter(j,opt={}){
  if(calves.length&&s.ops.includes('Morte'))return alertBox({quiet:true,title:'Quem morreu?',big:nameAt(r),back:'Corrigir',actions:[{label:'A vaca',small:'Nº '+r[8],run:()=>enter(j,{...opt,mae:true})},...calfActions(calves)]})
  const cedo=!rec&&earlyBirth(r,s)
  if(cedo)return birthAlert(j,opt,cedo)
+ const estranho=!rec&&!opt.conferir&&dgDirect(s.ops)&&dgCheck(r,s)
+ if(estranho)return dgAlertBox(j,opt,estranho)
  if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
  if(L&&!rec&&!opt.sel&&j>=0&&key(casa)!==key(L.name)){
   const rule=guide(s).regras[key(casa)||'+sem']
@@ -534,6 +532,12 @@ function goneAlert(j,opt,g){
  ...calfActions(opt.id||opt.chip?[]:calfList(j)),
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
+}
+// DG de animal que, pelo cadastro, não deveria passar por ele.
+function dgAlertBox(j,opt,why){
+ const r=rowAt(j)
+ alertBox({title:'Alerta: confira o animal',big:nameAt(r),chip:r[4],head:why,sub:'O cadastro não combina com diagnóstico de gestação.',back:'Corrigir',actions:[
+ {label:'Registrar assim mesmo',small:'Fica para conferir o cadastro',run:()=>enter(j,{...opt,conferir:true})}]})
 }
 // Tempo fisiológico da matriz, a mesma conta do servidor do WhatsApp. Gestação do Nelore: uns 293 dias.
 // Com menos de 270 dias entre partos não cabe outra gestação, e antes de 15 meses de idade não dá tempo de parir.
@@ -906,7 +910,6 @@ function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
- if(dgDirect(s.ops)&&!z&&dgBlock(r,s))return
  const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
  if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
  if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
@@ -950,6 +953,7 @@ function saveRow(){
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
+ else if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
  if(!z){z={};s.records.push(z)}
  // O parto entrou depois da correção: o pedido de edição sai.
  if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
@@ -988,7 +992,7 @@ function saveRow(){
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
  z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;if(scaleSaved(values))z.pesoDe='Balança';else delete z.pesoDe;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
  if(ask.rule!=null&&ask.rule!=='')s.guia={...guide(s),regras:{...guide(s).regras,[key(ask.casa)||'+sem']:ask.rule}}
- const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora,mae:true}}
+ const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora,mae:true,conferir:true}}
  if(put(next)){
   if(events.length||s.ops.includes('Parto')||isExit(s.ops)||sale)rebuild()
   undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming='';calfTag=false
@@ -1028,9 +1032,9 @@ function refreshAnimal(){
 function dgExamined(s){return s.records.filter(z=>/^(0|1|SDG)/.test(z.values?.Resultado||'')).length}
 function dgDirect(ops){return ops.length===1&&isDiagnosis(ops)}
 function dgFree(s){return dgDirect(s.ops)&&!Object.values(s.filters||{}).some(Boolean)}
-function dgBlock(r,s){
- const g=goneOf(r)
- if(g&&g.date<=s.date)return goneText(g)
+// Cadastro que não combina com DG. Avisa e fica para conferir, mas não impede: o cadastro também pode estar errado.
+// Morte e venda lançadas têm aviso próprio, igual ao dos outros manejos.
+function dgCheck(r,s){
  if(frStamp(r[31])!=null&&frStamp(r[31])<=frStamp(s.date))return 'Animal vendido'
  if(/^(M|MACHO)$/.test(key(r[1])))return 'Macho'
  if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
