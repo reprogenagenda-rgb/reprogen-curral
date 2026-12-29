@@ -553,7 +553,7 @@ function animalCard(j){
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)
- var r=rows[j];active=j;if(!typed){$('q').value=seekId(r);window.scrollTo(0,0)}
+ var r=rows[j];active=j;if(!typed){$('q').value=r[8];window.scrollTo(0,0)}
  var card='<div id="cardBox">'+animalCard(j)+'</div>';
  if(page==='read'){
  $('result').innerHTML=card+[['Cadastro e genealogia',0,48],['Pesagens e medições',48,55],['Sanidade',55,59],['Dados reprodutivos importados',59,72]].map(function(g){return '<details><summary>'+g[0]+'</summary>'+cols.slice(g[1],g[2]).map(function(c,k){return fact(c,r[k+g[1]])}).join('')+'</details>'}).join('')+btn('Consultar outro animal','clearQ()')

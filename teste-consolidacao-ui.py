@@ -76,6 +76,8 @@ def troca(b):
         def publica(antiga):
             for f in ('index.html','central.html','nuvem.js','sw.js','config.js','manifest.webmanifest','central.webmanifest','icon192.png','icon512.png','catalogo.json','atualizar.html'):
                 (Path(d)/f).write_bytes(subprocess.check_output(['git','show',base+':dist/'+f]) if antiga else Path('dist',f).read_bytes())
+                # O servidor local compara a data em segundos inteiros: as duas entregas precisam de datas distantes.
+                os.utime(Path(d)/f,(1700000000,)*2 if antiga else (1800000000,)*2)
         publica(True);url=servir(d);cols,_=json.loads(Path('exemplo.json').read_text(encoding='utf-8'));vaca=[None]*72;vaca[0],vaca[1],vaca[8],vaca[13],vaca[14]='FAZENDA TESTE','FÊMEA','3087','Multípara','NELORE';env='00000000-0000-4000-8000-00000000000a'
         c=b.new_context(viewport={'width':360,'height':780},has_touch=True,is_mobile=True,locale='pt-BR');nuvem={'ok':False,'posts':[]}
         def rede(r):
