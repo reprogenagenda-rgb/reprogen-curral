@@ -4,7 +4,7 @@ p=Path('dist')
 out=Path('previa')
 out.mkdir(exist_ok=True)
 s=(p/'nuvem.js').read_text()
-rotulo='CURRAL · TESTE 1.43'
+rotulo='CURRAL · TESTE 1.44'
 assert "curralVersion='" + rotulo.split()[-1] + "'" in s, 'Versão de teste incompatível'
 def take(a,b):return s[s.index(a):s.index(b,s.index(a))]
 js=take('function weightNumber','function indexWeights')+take('function excelBook','function excelCut')+take('const geneticsSites=','function searchGenetics')
@@ -52,7 +52,7 @@ m=json.loads((p/'manifest.webmanifest').read_text())
 m.update(name='REPROGEN Curral · Teste',short_name='Curral Teste',description='Manejo simulado de IATF')
 (out/'manifest.webmanifest').write_text(json.dumps(m))
 (out/'sw.js').write_text("""
-const name='rp-teste-143-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
+const name='rp-teste-144-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(['index.html']).then(()=>Promise.allSettled(files.slice(1).map(f=>c.add(f))))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-119-v1').then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{

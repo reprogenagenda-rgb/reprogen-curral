@@ -65,7 +65,7 @@ function prepare(){
  dirty=false;active=null;ask=null
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
  show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div><div id="rdBox" role="status" hidden></div><button type="button" id="rdBtn" class="brSaleLine" onclick="testReader()" hidden>Testar bastão</button>'+(fieldNames(s).includes('Peso (kg)')?'<div id="scBox" role="status" hidden></div><button type="button" id="scBtn" class="brSaleLine" onclick="openScaleBox()">Ligar balança</button>':'')+
- (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
+ (dgFree(s)?'':d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
  (s.ops.includes('IATF')?gnrhBox():'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
  prepare.modo=g.modo;reader.test=false;reader.odd='';paintReader()
@@ -270,7 +270,7 @@ function beginWork(){
  if(s.ops.includes('IATF'))s.guia.gnrh=prepare.gnrh||''
  if(s.ops.includes('Venda')&&$('salePrice'))keepPrice(s)
  if(s.ops.includes('D0')&&$('lot0')){s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]));fillLot(s)}
- else if(!s.ops.includes('D0')&&!isExit(s.ops)&&lot!=null&&lot!==now){
+ else if(!dgFree(s)&&!s.ops.includes('D0')&&!isExit(s.ops)&&lot!=null&&lot!==now){
   s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
   if(lot)s.filters[k]=lot
   const past=new Set(s.records.map(z=>key(nowOf(z).id)));s.expected=rows.filter(r=>inside(r,s.filters)&&(alive(r)||past.has(key(r[8])))).length
@@ -289,6 +289,7 @@ function lotControls(s){
 
 // Número do animal.
 function countText(s){
+ if(dgFree(s)){const n=dgExamined(s);return num(n)+(n===1?' examinada':' examinadas')}
  if(isExit(s.ops)){const n=s.records.length,w=s.ops.includes('Morte')?'morte':'venda';return num(n)+' '+w+(n===1?'':'s')}
  const out=s.records.filter(z=>z.deFora||z.issues.includes('Fora do grupo')).length
  return num(s.records.length-out)+' de '+num(s.expected)+(out?', '+num(out)+' de fora':'')
@@ -472,6 +473,10 @@ function startNew(id,code){
 // Entrada do animal · confere o lote antes de abrir.
 function enter(j,opt={}){
  const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
+ if(dgDirect(s.ops)&&!rec){
+  const reason=dgBlock(r,s)
+  if(reason)return alertBox({title:'DG indisponível',big:r[8],chip:r[4],head:reason,back:'Voltar'})
+ }
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
@@ -740,9 +745,9 @@ function form(j){
  if($('gate'))$('gate').hidden=true
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
- '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+chipLine(r[4])+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
- (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
+ '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+chipLine(r[4])+(dgFree(s)?dgSituation(r,s,reproPool,reproChildren):'')+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dgFree(s)?dgPanel(s,fill)+parts.dg:'')+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
+ (dg?(dgFree(s)?'':dgPanel(s,fill)+parts.dg)+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||r[8])+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
@@ -857,6 +862,7 @@ function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
+ if(dgDirect(s.ops)&&!z&&dgBlock(r,s))return
  const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
  if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
  if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
@@ -896,7 +902,7 @@ function saveRow(){
  }
  const events=askEvents(s,r,values),r2=rowAfter(r,events),was=active>=0&&inGroup(r,s)&&(!!z||alive(r)),is=inGroup(r2,s),lotOnly=!is&&onlyLotDiffers(r2,s)
  if(events.length)s.ident=(s.ident||[]).concat(events)
- s.expected+=(is?1:0)-(was?1:0)
+ if(!dgFree(s))s.expected+=(is?1:0)-(was?1:0)
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
@@ -967,4 +973,40 @@ function refreshAnimal(){
  ask.fill={values,...keep};ask.sel={strip};ask.redo=true
  form(ask.j);syncStrip();dirty=true
  if(more)toggleMore(true)
+}
+
+// O DG avulso não seleciona lote. Sessões antigas com filtros continuam no grupo original.
+function dgExamined(s){return s.records.filter(z=>/^(0|1|SDG)/.test(z.values?.Resultado||'')).length}
+function dgDirect(ops){return ops.length===1&&isDiagnosis(ops)}
+function dgFree(s){return dgDirect(s.ops)&&!Object.values(s.filters||{}).some(Boolean)}
+function dgBlock(r,s){
+ const g=goneOf(r)
+ if(g&&g.date<=s.date)return goneText(g)
+ if(frStamp(r[31])!=null&&frStamp(r[31])<=frStamp(s.date))return 'Animal vendido'
+ if(/^(M|MACHO)$/.test(key(r[1])))return 'Macho'
+ if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
+ const birth=frStamp(r[10]),at=frStamp(s.date)
+ if(birth!=null&&birth>at)return 'Nascimento posterior à data do manejo'
+ if(key(r[13])==='BEZERRA'||(birth!=null&&at-birth<365*864e5&&frStamp(r[19])==null))return 'Bezerra'
+ return ''
+}
+function dgSituation(r,s,pool,children){
+ const m=resumoMatriz(r,pool,s.date,/parcial/i.test(historyStatus),children)
+ const state=reproState(r,pool,s.date,children,m),at=frStamp(s.date)
+ const days=d=>Math.floor((at-d)/864e5)
+ const lines=[]
+ if(animalPurpose(r)==='Engorda')lines.push('Fêmea de engorda · conferir finalidade')
+ if(state.conflict)lines.push('Histórico divergente · conferir')
+ else if(state.status==='Prenha')lines.push('Reconfirmação · prenhez anterior')
+ else if(state.status==='Aguardando DG'){
+  const ia=m.ia&&state.coverage===m.ia.d
+  lines.push(ia&&!state.pending?'IA recente · '+days(state.coverage)+' dias':'Aguardando DG')
+ }else if(m.fim?.tipo==='Parto'&&!m.eventos.some(e=>e.d>m.fim.d&&e.tipo.startsWith('DG'))){
+  lines.push('Pós-parto · '+days(m.fim.d)+' dias')
+  const crias=rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])&&frStamp(c[10])===m.fim.d)
+  if(crias.length)lines.push('Cria · '+crias.map(c=>[c[8],c[4]].filter(Boolean).join(' · ')).join(', '))
+ }else lines.push(state.status==='Vazia'?'Último estado · Vazia':'Histórico incompleto · avaliar')
+ if(m.origem==='Monta natural'||(r[60]&&frStamp(r[61])!=null&&state.coverage===frStamp(r[61])&&m.ia?.d!==state.coverage))lines.push(m.origem==='Monta natural'?'Monta natural':'Lote de monta · '+r[60])
+ if(/parcial/i.test(historyStatus))lines.push('Histórico parcial')
+ return '<div id="dgSituation" class="gold" role="status">'+lines.map(esc).join('<br>')+'</div>'
 }

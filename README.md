@@ -9,6 +9,11 @@
 - Último parto com crias vinculadas por mãe, fazenda e data. Fichas anteriores disponíveis. Peso de nascimento só do evento identificado, sem estimativas.
 - Central Web 1.42 e Windows 1.31 mantidos. Sem migração, alterações na fila ou no servidor.
 
+## Versão 1.44 · DG direto (Curral)
+
+- DG avulso por brinco ou chip, sem lote obrigatório ou total previsto. Exibe a situação registrada e conta as passagens. DG combinado com D0 mantém o protocolo.
+- Candidata independente sobre 1.42. Central Web 1.42 e Windows 1.31 mantidos.
+
 ## Versão 1.42 · identificação visual e eletrônica (Curral e Central Web)
 
 - Brinco em destaque, chip completo logo abaixo, menor e legível. Ausência conhecida e ausência de informação histórica são distintas.
