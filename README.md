@@ -4,6 +4,11 @@
 - Manejos recebidos são sessões encerradas com conteúdo, sem cadastros, correções e simulações. A fila inclui também envios de cadastro e correção. Recusas e confirmações locais em aberto aparecem em separado. Em modo offline confira a data da cópia.
 - Curral 1.42 e Windows 1.31 mantidos. Cache compartilhado 1.45. Para reverter, restaurar a base 1.42 em nova entrega com cache posterior, sem apagar dados locais.
 
+## Versão 1.43 · cria na consulta da matriz (Curral)
+
+- Último parto com crias vinculadas por mãe, fazenda e data. Fichas anteriores disponíveis. Peso de nascimento só do evento identificado, sem estimativas.
+- Central Web 1.42 e Windows 1.31 mantidos. Sem migração, alterações na fila ou no servidor.
+
 ## Versão 1.42 · identificação visual e eletrônica (Curral e Central Web)
 
 - Brinco em destaque, chip completo logo abaixo, menor e legível. Ausência conhecida e ausência de informação histórica são distintas.
