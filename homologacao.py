@@ -51,7 +51,7 @@ ANTES=r'''
  const novaNuvem=()=>({versao:VERSAO,linhas:[[A,BA],[B,BB]].map(([f,e])=>({envio:e,tipo:'rebanho',fazenda:f,criado:dia(20)+'T09:00:00Z',titular:'homologacao',dados:[COLS,rebanho(f)]})).concat(manejos().reverse().map(x=>({envio:x.envio,tipo:'sessao',fazenda:x.farm,dados:x})))})
  const H=window.HM={rede:localStorage.getItem('hm.rede')!=='0',limpa,A,
   ler(){try{return JSON.parse(localStorage.getItem('hm.nuvem'))}catch(e){return null}},gravar(d){localStorage.setItem('hm.nuvem',JSON.stringify(d))},
-  recomecar(){limpa();window.onbeforeunload=null;location.reload()},
+  recomecar(){limpa();try{sessionStorage.removeItem('hm.central')}catch(e){}window.onbeforeunload=null;location.reload()},
   aviso(t){const a=document.getElementById('hmAviso');if(!a)return;a.textContent=t;a.hidden=false;clearTimeout(a.t);a.t=setTimeout(()=>{a.hidden=true},5200)}}
  if(H.ler()?.versao!==VERSAO){limpa();H.rede=true;H.gravar(novaNuvem())}
  localStorage.setItem('rp.auth.1',JSON.stringify({user:{id:'homologacao',email:'teste@fazenda-teste'},access_token:'simulado',expires_at:9e12}))
@@ -122,7 +122,7 @@ def gerar(pasta):
     fim='<script src="config.js"></script><script src="nuvem.js"></script></html>';assert html.count(fim)==1
     html=html.replace(fim,'<script>window.RP={url:"https://nuvem.simulada"}\n'+js.replace('</script','<\\/script').replace('navigator.serviceWorker','undefined')+'\n'+DEPOIS+'</script></html>')
     a=html.index('<script id="db"');html=html[:a]+'<script>'+ANTES.replace('__COLS__',json.dumps(cols,ensure_ascii=False)).replace('__VERSAO__',carimbo)+'</script>'+html[a:]
-    html=html.replace('</style>',ESTILO+'</style>',1).replace('<title>REPROGEN Central</title>','<title>REPROGEN '+v+' · Prévia de homologação</title>')
+    html=html.replace('</style>',ESTILO+'</style>',1).replace('<title>REPROGEN Central</title>','<title>REPROGEN '+v+' · Prévia de homologação</title><meta name="claude:search" content="Prévia navegável do REPROGEN Curral e da REPROGEN Central, com rebanho inventado e nuvem simulada. Serve para testar no celular parto de gêmeos, cria sem brinco, diagnóstico de matriz vazia com destino, lançamentos rápidos, consulta de animais e envio sem internet. Tela escura com dourado. Aplicativo de manejo de gado, IATF e curral.">')
     html=re.sub(r'<link rel="(manifest|icon)"[^>]*>','',html)
     assert html.count('</style><header>')==1;html=html.replace('</style><header>','</style>'+BARRA.replace('__VERSAO__',v)+'<header>')
     sobra=re.findall(r'.{40}supabase\.co|.{20}sb_publishable.{10}',html);assert not sobra,'a prévia não pode conhecer a nuvem de verdade: '+str(sobra)
