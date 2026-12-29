@@ -16,7 +16,7 @@ const nomes=(p,n)=>Array.from({length:n},(_,i)=>p+i)
 test('leitura do DG: um código, um significado, na Central e na ficha do animal',()=>{
  const casos=[['1','prenhe','Prenha'],['PRENHA','prenhe','Prenha'],['1 · Prenhe','prenhe','Prenha'],['Positivo','prenhe','Prenha'],['0','vazia','Vazia'],[0,'vazia','Vazia'],['0 · Vazia','vazia','Vazia'],['Negativo','vazia','Vazia'],
   ['0B','vazia','Vazia'],['0 b','vazia','Vazia'],['0D','descarte','Vazia'],['0D · Vazia para descarte','descarte','Vazia'],['DESCARTE','descarte','A conferir'],
-  ['SDG','pendente','A conferir'],['REAVALIAR','pendente','A conferir'],['FALTOU NO DG','pendente','A conferir'],['Dúvida','pendente','A conferir'],['POSSÍVEL PRENHEZ','pendente','A conferir'],['NÃO PRENHE','vazia','Vazia'],
+  ['SDG','pendente','Sem DG'],['REAVALIAR','pendente','A conferir'],['FALTOU NO DG','pendente','A conferir'],['Dúvida','pendente','A conferir'],['POSSÍVEL PRENHEZ','pendente','A conferir'],['NÃO PRENHE','vazia','Vazia'],
   ['','','Sem DG'],[null,'','Sem DG'],['-','','Sem DG'],['SEM DG','','Sem DG']]
  for(const [v,a,b] of casos){ctx.V=v;assert.equal(run('dgClass(V)'),a,String(v));assert.equal(run('dgSituacao(V)'),b,String(v))}
 })

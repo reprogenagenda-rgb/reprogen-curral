@@ -80,8 +80,8 @@ def percurso(b,url,w,h):
     p.locator('#hmModo button').nth(0).click();p.get_by_role('button',name='Minhas fazendas').click();p.get_by_role('button',name=re.compile('FAZENDA TESTE B')).click();p.get_by_role('button',name='Consultar animal').click();p.fill('#q','3087');t=p.locator('#result').inner_text();assert 'FAZENDA TESTE B' in t and 'Crias do último parto' not in t and p.evaluate("rows.length")==4
     assert not erros,erros;assert not fora,fora;c.close();print(f'OK · {w}×{h} gêmeos sem internet, destino da vazia, DG sem trava, um descarte só, sincronização, Central e fazendas separadas')
 def troca(b):
-    """1.47 no ar com um manejo na fila: a versão nova entra e a fila continua."""
-    base='2734cef5193d129bd241133f2ed5b3f0c27b53e7'
+    """1.48 no ar com um manejo na fila: a versão nova entra e a fila continua."""
+    base='909dae2cb65c29b0477d71a67dbd4b0540ba2b88'
     if subprocess.run(['git','cat-file','-e',base],capture_output=True).returncode:subprocess.run(['git','fetch','--depth=1','origin',base],check=True)
     with tempfile.TemporaryDirectory() as d:
         def publica(antiga):
@@ -99,7 +99,7 @@ def troca(b):
             r.fulfill(json=x)
         c.route(re.compile(r'supabase\.co'),rede);p=c.new_page();p.set_default_timeout(20000);erros=[];p.on('pageerror',lambda e:erros.append(str(e)));p.on('dialog',lambda x:x.accept())
         p.add_init_script("localStorage.setItem('rp.auth.1',JSON.stringify({user:{id:'teste',email:'teste@teste'},access_token:'simulado',expires_at:9e12}))")
-        p.goto(url+'index.html');p.get_by_role('button',name=re.compile('FAZENDA TESTE')).click();p.get_by_role('button',name='Iniciar manejo').wait_for();p.get_by_text(re.compile('Versão 1.47 · Atualizado')).wait_for()
+        p.goto(url+'index.html');p.get_by_role('button',name=re.compile('FAZENDA TESTE')).click();p.get_by_role('button',name='Iniciar manejo').wait_for();p.get_by_text(re.compile('Versão 1.48 · Atualizado')).wait_for()
         p.click('#quickOpen');p.get_by_role('button',name='Pesagem',exact=True).click();p.fill('#qeAnimal','3087');p.press('#qeAnimal','Enter');p.fill('#qeV0','430');p.click('#qeSave');p.get_by_role('button',name='Início').click();fila=p.evaluate('queue().map(s=>s.envio)');assert len(fila)==1
         publica(False);nova=versao.le()['curralVersion'];p.wait_for_function('!checking');p.evaluate('checkApp()');p.get_by_text('Atualizar agora').wait_for();p.get_by_text('Atualizar agora').click();assert 'sincronize os manejos' in p.locator('#appUpdate').inner_text(),'com envio na fila, o botão pede para sincronizar'
         # Mesmo fechando e abrindo antes de sincronizar, a versão nova abre com a fila inteira, inclusive sem internet.
@@ -107,7 +107,7 @@ def troca(b):
         assert p.evaluate("caches.keys().then(k=>k.filter(x=>x.startsWith('rp-curral-')).join())")=='rp-curral-'+versao.le()['appVersion'].replace('.','-')
         c.set_offline(False);nuvem['ok']=True;p.evaluate('sendPending()');p.wait_for_function('queue().length===0');assert nuvem['posts'][-1]==fila[0]
         p.goto(url+'central.html');p.get_by_text(re.compile('Versão '+re.escape(versao.le()['centralVersion']))).first.wait_for();assert not erros,erros;c.close()
-    print('OK · atualização da 1.47 com envio na fila, uso offline, cache novo e Central')
+    print('OK · atualização da 1.48 com envio na fila, uso offline, cache novo e Central')
 if __name__=='__main__':
     if FOTOS:Path(FOTOS).mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as d,sync_playwright() as pw:

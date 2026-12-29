@@ -11,8 +11,8 @@ function dgLeitura(v){
  if(/^1\b|^(DG |PERMANECE )?(PRENH|POSITIV|GESTA)/.test(s))return 'prenhe'
  return 'pendente'
 }
-// Situação para a ficha do animal. Descarte sem código de DG não dá diagnóstico.
-function dgSituacao(v){return /^DESCART/.test(semAcento(v))?'A conferir':{prenhe:'Prenha',vazia:'Vazia',descarte:'Vazia',pendente:'A conferir'}[dgLeitura(v)]||'Sem DG'}
+// Situação para a ficha do animal. Descarte sem código de DG não dá diagnóstico, e SDG é sem diagnóstico.
+function dgSituacao(v){const s=semAcento(v);return /^DESCART/.test(s)?'A conferir':s==='SDG'?'Sem DG':{prenhe:'Prenha',vazia:'Vazia',descarte:'Vazia',pendente:'A conferir'}[dgLeitura(v)]||'Sem DG'}
 // Na ficha, fêmea sem touro não foi inseminada. A coluna do touro também recebe recado: faltou, pariu, não passou, prenha.
 const touroVazio=/^(0+|NI|ND|NA|SNT|SEMTOURO)?$/
 // Aqui houve inseminação e falta só o nome do touro: conta, como touro não informado.

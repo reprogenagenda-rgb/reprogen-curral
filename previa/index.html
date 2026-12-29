@@ -1351,8 +1351,8 @@ function dgLeitura(v){
  if(/^1\b|^(DG |PERMANECE )?(PRENH|POSITIV|GESTA)/.test(s))return 'prenhe'
  return 'pendente'
 }
-// Situação para a ficha do animal. Descarte sem código de DG não dá diagnóstico.
-function dgSituacao(v){return /^DESCART/.test(semAcento(v))?'A conferir':{prenhe:'Prenha',vazia:'Vazia',descarte:'Vazia',pendente:'A conferir'}[dgLeitura(v)]||'Sem DG'}
+// Situação para a ficha do animal. Descarte sem código de DG não dá diagnóstico, e SDG é sem diagnóstico.
+function dgSituacao(v){const s=semAcento(v);return /^DESCART/.test(s)?'A conferir':s==='SDG'?'Sem DG':{prenhe:'Prenha',vazia:'Vazia',descarte:'Vazia',pendente:'A conferir'}[dgLeitura(v)]||'Sem DG'}
 // Na ficha, fêmea sem touro não foi inseminada. A coluna do touro também recebe recado: faltou, pariu, não passou, prenha.
 const touroVazio=/^(0+|NI|ND|NA|SNT|SEMTOURO)?$/
 // Aqui houve inseminação e falta só o nome do touro: conta, como touro não informado.
@@ -1454,11 +1454,11 @@ function twinCapture(values,issues){
 const destinoKey='Destino da matriz',destinos=['Permanece no rebanho','Monta natural','Descarte']
 // Descarte sem DG: a vaca vai para descarte sem receber diagnóstico. É descarte como o da vazia, na mesma lista.
 function semDG(v){return key(v?.Resultado)==='DESCARTE'}
-// Fichas antigas trazem o descarte junto do resultado, no código 0D.
+// Fichas antigas trazem o destino junto do resultado: 0D é descarte e 0B é a vazia que foi para o touro.
 function destinoDe(v={}){
  if(semDG(v))return 'Descarte'
  const r=String(v?.Resultado||'');if(!/^0/.test(r))return ''
- return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':''
+ return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':/^0B/.test(r)?'Monta natural':''
 }
 // O último destino vale até o próximo diagnóstico, protocolo, inseminação, parto ou aborto.
 function destinoAtual(m){
