@@ -2495,7 +2495,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    }
    if(isDiagnosis(t.ops))add(d,'DG',{time:z.time||'',ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
-   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{cria:v['Brinco da cria'],sexo:v['Sexo da cria'],peso:v['Peso ao nascer (kg)']?v['Peso ao nascer (kg)']+' kg':'',parto:v['Tipo de parto']}:{} )
+   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{cria:v['Brinco da cria'],racaCria:v['Raça da cria'],sexo:v['Sexo da cria'],peso:v['Peso ao nascer (kg)']?v['Peso ao nascer (kg)']+' kg':'',parto:v['Tipo de parto']}:{} )
   }
  }
  for(const x of [r[69],...crias])if(x&&!eventos.some(e=>e.tipo==='Parto'&&e.d===data(x)))add(data(x),'Parto')
@@ -2551,7 +2551,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  return out
 }
 // Resumo comum: último evento histórico é distinto da origem da gestação atual.
-function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
+function reproSnapshot(r,pool,hoje,partial=false,crias=[],mostrarCrias=false){
  const m=resumoMatriz(r,pool,hoje,partial,crias),lastIA=m.eventos.find(e=>e.tipo==='IATF'),lastDG=m.eventos.find(e=>e.tipo==='DG'||e.tipo==='DG do cadastro')
  const state=reproState(r,pool,hoje,crias,m),sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=state.status==='Prenha'
  const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':state.status==='Aguardando DG'&&state.coverage!=null?Math.floor((frStamp(hoje)-state.coverage)/864e5)+(lastIA&&lastIA.d===state.coverage?' dias desde a IA':' dias desde a cobertura'):'—'
@@ -2559,12 +2559,13 @@ function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
  const history=(title,events)=>'<details><summary>'+title+' · '+events.length+'</summary>'+ (events.map(line).join('')||'<p>Sem registros disponíveis.</p>')+'</details>'
  return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(state.status+(positive&&m.origem?' · '+m.origem.toLowerCase():''))+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',positive&&m.dias==null?'Não informada':dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):positive?'Sem previsão':'—')+'</div>'+
  (state.divergent?'<p class="gold">Há cobertura posterior à prenhez sem retificação. Avalie o histórico.</p>':'')+(m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
+ (mostrarCrias?criasDaMatriz(r,m.eventos,hoje):'')+
  [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
  '<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+history('Inseminações',m.eventos.filter(e=>e.tipo==='IATF'))+history('Partos',m.eventos.filter(e=>e.tipo==='Parto'))+history('Demais eventos',m.eventos.filter(e=>!['IATF','Parto'].includes(e.tipo)))+'</details></section>'
 }
 function fichaMatriz(r){
  if(!/^F/.test(key(r[1])))return ''
- return reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))+'<small>'+esc(historyStatus)+'</small>'
+ return reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]),true)+'<small>'+esc(historyStatus)+'</small>'
 }
 
 // Os dados do exame ficam no próprio registro DG (JSON já sincronizado), não em uma IA fictícia.
@@ -2745,6 +2746,33 @@ function resumoConsulta(r){
  if(pesos.length)corpo+='<details><summary>Histórico de pesagens</summary>'+pesos.slice().reverse().map(x=>fact(frDia(x.d),x.conflict?'Conferir':x.kg+' kg')).join('')+'</details>'
  const anterior=p.femea&&['Engorda','Recria'].includes(p.finalidade)?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
  return html+'<section class="fr qa-'+p.grupo+'"><small class="gold">CONSULTA INDIVIDUAL</small><div class="frState">'+esc(p.titulo)+'</div>'+corpo+'</section>'+anterior
+}
+
+// Só leitura. A data sozinha não identifica uma cria, em especial num parto gemelar.
+function criasDaMatriz(r,eventos,hoje){
+ const at=frStamp(hoje),mae=key(r[8])
+ if(!mae||at==null)return ''
+ const filhos=[],partos=eventos.filter(e=>e.tipo==='Parto'&&e.d<=at)
+ rows.forEach((c,j)=>{
+  const d=frStamp(c[10])
+  if(c!==r&&c[0]===r[0]&&key(c[28])===mae&&d!=null&&d<=at)filhos.push({c,j,d})
+ })
+ if(!filhos.length)return ''
+ const ultimo=Math.max(...partos.map(e=>e.d),...filhos.map(x=>x.d))
+ const ficha=({c,j,d})=>{
+  const matches=partos.filter(e=>e.d===d&&e.cria&&key(e.cria)===key(c[8]))
+  const e=matches.length===1?matches[0]:null
+  const dias=Math.floor((at-d)/864e5),saida=goneOf(c)
+  const status=saida?goneText(saida):frStamp(c[19])!=null?'Desmama registrada':'Sem desmama registrada'
+  return '<div class="criaFicha panel">'+animalIdentity(c[8],c[4])+
+   fact('Nascimento',frDia(d))+fact('Idade',dias+(dias===1?' dia':' dias'))+
+   fact('Sexo',c[1]||e?.sexo)+fact('Raça',e?.racaCria||c[14])+fact('Pai registrado',c[27]||'Não informado')+
+   fact('Peso ao nascer',e?.peso||'Não informado')+fact('Tipo de parto',e?.parto||'Não informado')+
+   fact('Situação',status)+btn('Consultar ficha da cria ›','openRow('+j+')','primary')+'</div>'
+ }
+ const atuais=filhos.filter(x=>x.d===ultimo),anteriores=filhos.filter(x=>x.d<ultimo).sort((a,b)=>b.d-a.d)
+ return (atuais.length?'<h3 class="gold">'+(atuais.length>1?'Crias do último parto':'Última cria')+'</h3>'+atuais.map(ficha).join(''):'<p>Último parto sem cria vinculada nesta data.</p>')+
+  (anteriores.length?'<details><summary>Crias anteriores · '+anteriores.length+'</summary>'+anteriores.map(ficha).join('')+'</details>':'')
 }
 
 // Lançamento individual: sem setup(), sem estado do brete e sem sessão aberta até confirmar.

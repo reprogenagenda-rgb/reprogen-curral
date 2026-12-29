@@ -63,3 +63,30 @@ function resumoConsulta(r){
  const anterior=p.femea&&['Engorda','Recria'].includes(p.finalidade)?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
  return html+'<section class="fr qa-'+p.grupo+'"><small class="gold">CONSULTA INDIVIDUAL</small><div class="frState">'+esc(p.titulo)+'</div>'+corpo+'</section>'+anterior
 }
+
+// Só leitura. A data sozinha não identifica uma cria, em especial num parto gemelar.
+function criasDaMatriz(r,eventos,hoje){
+ const at=frStamp(hoje),mae=key(r[8])
+ if(!mae||at==null)return ''
+ const filhos=[],partos=eventos.filter(e=>e.tipo==='Parto'&&e.d<=at)
+ rows.forEach((c,j)=>{
+  const d=frStamp(c[10])
+  if(c!==r&&c[0]===r[0]&&key(c[28])===mae&&d!=null&&d<=at)filhos.push({c,j,d})
+ })
+ if(!filhos.length)return ''
+ const ultimo=Math.max(...partos.map(e=>e.d),...filhos.map(x=>x.d))
+ const ficha=({c,j,d})=>{
+  const matches=partos.filter(e=>e.d===d&&e.cria&&key(e.cria)===key(c[8]))
+  const e=matches.length===1?matches[0]:null
+  const dias=Math.floor((at-d)/864e5),saida=goneOf(c)
+  const status=saida?goneText(saida):frStamp(c[19])!=null?'Desmama registrada':'Sem desmama registrada'
+  return '<div class="criaFicha panel">'+animalIdentity(c[8],c[4])+
+   fact('Nascimento',frDia(d))+fact('Idade',dias+(dias===1?' dia':' dias'))+
+   fact('Sexo',c[1]||e?.sexo)+fact('Raça',e?.racaCria||c[14])+fact('Pai registrado',c[27]||'Não informado')+
+   fact('Peso ao nascer',e?.peso||'Não informado')+fact('Tipo de parto',e?.parto||'Não informado')+
+   fact('Situação',status)+btn('Consultar ficha da cria ›','openRow('+j+')','primary')+'</div>'
+ }
+ const atuais=filhos.filter(x=>x.d===ultimo),anteriores=filhos.filter(x=>x.d<ultimo).sort((a,b)=>b.d-a.d)
+ return (atuais.length?'<h3 class="gold">'+(atuais.length>1?'Crias do último parto':'Última cria')+'</h3>'+atuais.map(ficha).join(''):'<p>Último parto sem cria vinculada nesta data.</p>')+
+  (anteriores.length?'<details><summary>Crias anteriores · '+anteriores.length+'</summary>'+anteriores.map(ficha).join('')+'</details>':'')
+}
