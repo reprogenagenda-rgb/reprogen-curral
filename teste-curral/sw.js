@@ -1,5 +1,5 @@
 
-const name='rp-teste-142-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
+const name='rp-teste-146-v1', files=['index.html','manifest.webmanifest','icon192.png','icon512.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(['index.html']).then(()=>Promise.allSettled(files.slice(1).map(f=>c.add(f))))).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.delete('rp-teste-119-v1').then(()=>self.clients.claim())))
 self.addEventListener('fetch',e=>{

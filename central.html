@@ -338,6 +338,12 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .central .animalRows .animalIdentity{flex:0 1 auto;width:auto}
 @media(max-width:400px) and (max-height:619px){#brHits{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(50px,auto)}}
 .fTop .idChip,.edHead .idChip,.idChip{text-transform:none;letter-spacing:.02em}
+.brCalfTxt{margin:4px 0 0;font-size:18px;color:var(--mute,#b0b9c4)}
+.vazia #dgButtons button{min-height:58px;font-size:21px}
+.brTwin{margin-top:10px;padding-top:10px;border-top:1px solid #3b444e}.brTwin[hidden]{display:none}.brTwin h3{grid-column:1/-1;margin:0;font-size:20px;color:var(--g)}
+@media(max-height:820px){.brAnimal.parto .brAsks .brPicks button{min-height:48px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:50px;height:50px}.brAnimal.parto .brAsks{gap:7px}.brAnimal.parto .brAsks .brLab{margin-bottom:3px}.brAnimal.parto #twBtn{margin-top:0}}
+@media(max-height:720px){.brAnimal.parto .brAsks .brPicks button{min-height:42px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:46px;height:46px}.brAnimal.parto .brAsks{gap:6px}.brAnimal.parto .brAsks .brLab{margin-bottom:2px}}
+@media(max-height:660px){.brAnimal.parto .brStrip button{min-height:46px;padding:2px 10px}.brAnimal.parto .brAsks .brPicks button{min-height:38px}.brAnimal.parto .brAsks{gap:4px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:40px;height:40px}.brAnimal.parto #twBtn{min-height:32px;padding:2px 8px}.brAnimal.parto .brFoot .brMain{min-height:54px;font-size:21px}}
 body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
 .central #app{max-width:none;padding:22px 3%}
 .central .desk *{min-width:0;overflow-wrap:anywhere}
@@ -596,30 +602,40 @@ function quickBirth(){
 }
 function quickMatches(){
  const q=key($('qbMother').value)
- $('qbMatches').innerHTML=q?rows.map((r,j)=>[r,j]).filter(([r])=>alive(r)&&!isMale(r)&&(key(r[8]).includes(q)||key(r[4]).endsWith(q))).slice(0,6).map(([r,j])=>btn(animalIdentity(r[8],r[4])+'<span class="dim">'+esc(r[21]||r[59]||'Sem lote')+'</span>','quickSelect('+j+')','item')).join('')||'<p>Confira o brinco ou o chip.</p>':''
+ $('qbMatches').innerHTML=q?rows.map((r,j)=>[r,j]).filter(([r])=>alive(r)&&!isMale(r)&&!untagged(r[8])&&(key(r[8]).includes(q)||key(r[4]).endsWith(q))).slice(0,6).map(([r,j])=>btn(animalIdentity(r[8],r[4])+'<span class="dim">'+esc(r[21]||r[59]||'Sem lote')+'</span>','quickSelect('+j+')','item')).join('')||'<p>Confira o brinco ou o chip.</p>':''
 }
 function quickSelect(j=find($('qbMother').value)){
  const r=rows[j]
- if(!r||!alive(r)||isMale(r))return quickMatches()
+ if(!r||!alive(r)||isMale(r)||untagged(r[8]))return quickMatches()
  $('qbMother').value=r[8];$('qbMother').disabled=true
  $('qbMatches').innerHTML=btn('Trocar matriz','if(leave())quickBirth()','item gold')
  $('qbForm').innerHTML='<div class="panel">'+animalIdentity(r[8],r[4])+fact('Lote',r[59]||r[21]||'Não informado')+fact('Raça da matriz',r[14]||'Não informada')+
  '<label>Data do parto<input type="date" id="qbDate" max="'+localDay()+'" value="'+localDay()+'" onchange="quickOrigin()"></label><div id="qbOrigin"></div></div>'+
- '<div class="panel"><div class="cap gold">Cria</div><label>Brinco<input id="qbTag" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Ex. 0023A"></label>'+
- '<label>Sexo</label><div class="grid">'+lists['Sexo da cria'].map((x,i)=>'<button class="choice" aria-pressed="false" onclick="quickSex('+i+')">'+x+'</button>').join('')+'</div>'+
- '<label>Peso ao nascer (kg) · opcional<input id="qbKg" inputmode="decimal" placeholder="Não pesado"></label>'+
- '<label>Raça ou cruzamento da cria<input id="qbBreed" maxlength="80" placeholder="Se conhecido"></label>'+
- '<label>Condição<select id="qbState">'+lists['Condição'].map(x=>option(x,x,'Viva')).join('')+'</select></label>'+
- '<label>Observação<input id="qbNote" maxlength="500"></label></div>'+
+ quickCalf(1)+'<button type="button" id="qbTwin" class="item gold" aria-expanded="false" onclick="quickTwin()">'+twinLabel(false)+'</button><div id="qbSecond" hidden>'+quickCalf(2)+'</div>'+
+ '<div class="panel"><label>Observação<input id="qbNote" maxlength="500"></label></div>'+
  '<div class="stick"><div role="alert" id="qbWarn" class="gold"></div><button class="primary" id="qbSave" onclick="quickSave()">Salvar nascimento</button></div>'
  $('qbForm').dataset.index=j
  $('qbForm').oninput=()=>{dirty=true}
  quickOrigin()
  $('qbTag').focus()
 }
-function quickSex(i){
+// Uma ficha por cria. A segunda só aparece no parto de gêmeos.
+function quickCalf(n){
+ const s=n>1?n:''
+ return '<div class="panel" id="qbCalf'+n+'"><div class="cap gold">'+(n>1?'2ª cria':'Cria')+'</div><label>Brinco<input id="qbTag'+s+'" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Se já tiver"></label>'+
+ '<label>Sexo</label><div class="grid">'+lists['Sexo da cria'].map((x,i)=>'<button class="choice" aria-pressed="false" onclick="quickSex('+i+','+n+')">'+x+'</button>').join('')+'</div>'+
+ '<label>Peso ao nascer (kg) · opcional<input id="qbKg'+s+'" inputmode="decimal" placeholder="Não pesado"></label>'+
+ '<label>Raça ou cruzamento da cria<input id="qbBreed'+s+'" maxlength="80" placeholder="Se conhecido"></label>'+
+ '<label>Condição<select id="qbState'+s+'">'+lists['Condição'].map(x=>option(x,x,'Viva')).join('')+'</select></label></div>'
+}
+function quickTwin(){
+ const on=$('qbSecond').hidden
+ $('qbSecond').hidden=!on;$('qbTwin').textContent=twinLabel(on);$('qbTwin').setAttribute('aria-expanded',String(on));dirty=true
+ if(on)$('qbTag2').focus()
+}
+function quickSex(i,n=1){
  dirty=true
- $('qbForm').querySelectorAll('.choice').forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
+ $('qbCalf'+n).querySelectorAll('.choice').forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))
 }
 function quickOrigin(){
  if(!quickScopeOk())return warn('A fazenda ou os registros mudaram. Reabra a ficha.')
@@ -635,33 +651,37 @@ function quickSave(){
  if(page!=='quickBirth'||!quickAllowed()||$('qbSave').disabled)return
  const warn=t=>{$('qbWarn').textContent=t}
  if(!quickScopeOk())return warn('A fazenda ou os registros mudaram. Reabra a ficha.')
- const r=rows[+$('qbForm').dataset.index],date=$('qbDate').value,id=key($('qbTag').value),kg=$('qbKg').value.trim().replace(',','.'),breed=$('qbBreed').value.trim(),state=$('qbState').value
+ const r=rows[+$('qbForm').dataset.index],date=$('qbDate').value,twins=!$('qbSecond').hidden
+ const calves=(twins?['','2']:['']).map((k,i)=>({k:criaKeys[i],nome:i?' da 2ª cria':twins?' da 1ª cria':'',id:key($('qbTag'+k).value),kg:$('qbKg'+k).value.trim().replace(',','.'),breed:$('qbBreed'+k).value.trim(),state:$('qbState'+k).value,sex:$('qbCalf'+(i+1)).querySelector('[aria-pressed=true]')?.textContent||''}))
  if(!r||key(r[8])!==key($('qbMother').value)||!alive(r)||isMale(r))return warn('Confira a matriz.')
  if(frStamp(date)==null||date>localDay())return warn('Confira a data do parto.')
- if(id&&tagProblem(id,-1))return warn(tagProblem(id,-1))
- if(kg&&(!/^\d+(\.\d{1,2})?$/.test(kg)||+kg<=0))return warn('Confira o peso em kg.')
+ for(const c of calves){
+  if(c.id&&tagProblem(c.id,-1))return warn(tagProblem(c.id,-1))
+  if(c.kg&&(!/^\d+(\.\d{1,2})?$/.test(c.kg)||+c.kg<=0))return warn('Confira o peso'+c.nome+' em kg.')
+ }
+ if(twins&&calves[0].id&&calves[0].id===calves[1].id)return warn('As duas crias estão com o mesmo brinco.')
  const now=new Date().toISOString(),s={envio:crypto.randomUUID(),base:typeof activeBase==='undefined'?'':activeBase,start:now,end:now,date,team:lastTeam()||'Não informado',farm:r[0],ops:['Parto'],filters:{},expected:1,records:[]}
  const block=earlyBirth(r,s)
  if(block)return warn(block.head+' · '+block.sub)
  const twin=cycles().some(t=>t.farm===s.farm&&t.ops.includes('Parto')&&Math.abs(frStamp(t.date)-frStamp(date))<=3*864e5&&t.records.some(z=>key(z.id)===key(r[8])))
- if(twin&&!confirm('Já existe parto próximo desta data. Confirmar outra cria do mesmo parto?'))return
- const ia=quickOrigin(),sex=$('qbForm').querySelector('[aria-pressed=true]')?.textContent||''
- const values={'Brinco da cria':id,'Sexo da cria':sex,'Peso ao nascer (kg)':kg,'Condição':state,'Raça da cria':breed,'Touro da IA':ia?.touro||'','Observação':$('qbNote').value.trim()}
+ if(twin&&!confirm('Já existe parto próximo desta data. '+(twins?'Registrar mais 2 crias no mesmo parto?':'Confirmar outra cria do mesmo parto?')))return
+ const ia=quickOrigin(),values=twins?{[twinKey]:'2'}:{},issues=[]
+ for(const c of calves)Object.assign(values,{[c.k.id]:c.id,[c.k.sexo]:c.sex,[c.k.kg]:c.kg,[c.k.estado]:c.state,[c.k.raca]:c.breed})
+ Object.assign(values,{'Touro da IA':ia?.touro||'','Observação':$('qbNote').value.trim()})
  if(ia?.natural){values['Origem da gestação']='Monta natural';values['Reprodutor natural']=ia.reprodutor||'';values['Concepção estimada']=frDia(ia.concepcao)}
- const issues=[]
- if(!id&&state==='Viva')issues.push('Brinco da cria')
- if(!sex)issues.push('Sexo da cria')
- if(kg&&(+kg<10||+kg>80))issues.push('Conferir peso ao nascer')
- const problem=calfEvent(s,r,values)
- if(problem)return warn(problem)
- if(s.ident?.length)s.ident[0].ficha[14]=breed||null
+ for(const c of calves){
+  if(!c.sex)issues.push(c.k.sexo)
+  if(c.kg&&(+c.kg<10||+c.kg>80))issues.push('Conferir peso ao nascer'+c.nome)
+ }
+ const problem=calfEvents(s,r,values)
+ if(problem.length)return warn(problem.join(' · '))
  s.records.push({id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],sexo:r[1],matrizRaca:r[14],iaRef:ia?.ref||'',values,issues,time:now})
  $('qbSave').disabled=true
  const saved=quickStoreClosed(s)
  if(saved<0){$('qbSave').disabled=false;return warn('Não foi salvo. Confira o acesso e o espaço no aparelho.')}
  dirty=false;rebuild()
- show('quickDone',pageHeading('Nascimento salvo','Matriz · '+r[8]+' · '+(id||'Sem brinco'))+animalIdentity(r[8],r[4])+
- '<div class="panel"><p>Registrado no aparelho.</p>'+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
+ show('quickDone',pageHeading('Nascimento salvo','Matriz · '+r[8]+' · '+birthWords(birthCount(s)))+animalIdentity(r[8],r[4])+
+ '<div class="panel"><p>Registrado no aparelho.</p>'+criasDoParto(values).map((c,i)=>fact(twins?(i+1)+'ª cria':'Cria',criaTexto(c))).join('')+issues.map(x=>fact('Pendência',x)).join('')+'</div>'+
  btn('Próximo nascimento','quickBirth()','primary')+btn('Conferir sessão','summary('+saved+')','item')+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()
 }
@@ -671,16 +691,16 @@ function inside(r,f){return Object.keys(f).every(function(k){return !f[k]||value
 function applyFilters(){Object.keys(catalog).forEach(function(k){if($('f'+k))filters[k]=$('f'+k).value});if(page==='setup')preview();else search()}
 function searchBox(){return '<div class="search">'+icon('find')+'<input id="q" placeholder="Brinco ou RFID" aria-label="Brinco ou RFID" autocomplete="off" autocapitalize="characters" oninput="search()" onkeydown="if(event.key===&quot;Enter&quot;){event.preventDefault();readEnter(this)}"><button aria-label="Limpar" onclick="clearQ()">×</button></div>'}
 function clearQ(){if(!leave())return;$('q').value='';search();window.scrollTo(0,0);$('q').focus()}
-function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1])+'<label>Situação reprodutiva<select id="readRepro" onchange="search()">'+option('','Todas')+reproOptions().map(x=>option(x,x)).join('')+'</select></label><label>Finalidade<select id="readPurpose" onchange="search()">'+option('','Todas')+['Reprodução','Recria','Engorda'].map(x=>option(x,x)).join('')+'</select></label><label>Chip<select id="readChipFilter" onchange="search()">'+option('','Todos')+option('sim','Com chip')+option('nao','Sem chip')+'</select></label>'+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
+function readOnly(){if(!leave())return;filters={};show('read','<h2>Consultar animal</h2><p>' + esc(rows[0][0]) + ' · 72 campos por animal</p>'+searchBox()+'<details><summary>Filtrar rebanho</summary><div class="grid">'+filterFields([42,59,21,1])+'<label>Situação reprodutiva<select id="readRepro" onchange="search()">'+option('','Todas')+reproOptions().map(x=>option(x,x)).join('')+'</select></label><label>Finalidade<select id="readPurpose" onchange="search()">'+option('','Todas')+['Reprodução','Recria','Engorda'].map(x=>option(x,x)).join('')+'</select></label><label>Destino da vazia<select id="readDestino" onchange="search()">'+option('','Todos')+destinos.map(x=>option(x,x)).join('')+'</select></label><label>Chip<select id="readChipFilter" onchange="search()">'+option('','Todos')+option('sim','Com chip')+option('nao','Sem chip')+'</select></label>'+'</div>'+btn('Limpar filtros','readOnly()','sp')+'</details><div id="result"></div>');search()}
 function search(){
  if(page==='work')return readNumber($('q').value)
  var q=key($('q').value),j=find(q)
  active=null;limit=25;matches=[];
- const rf=$('readRepro')?.value,pf=$('readPurpose')?.value,cf=$('readChipFilter')?.value,idx=rf?reproIndex(rows,cycles(),localDay()):null,eligible=r=>inside(r,filters)&&(!rf||reproFilter(idx.get(r),rf))&&(!pf||animalPurpose(r)===pf)&&(!cf||(cf==='sim')===!!r[4]);
+ const rf=$('readRepro')?.value,pf=$('readPurpose')?.value,cf=$('readChipFilter')?.value,df=$('readDestino')?.value,rumo=df?new Set(destinoLista(rows,cycles(),localDay()).filter(x=>x.destino===df).map(x=>x.r)):null,idx=rf?reproIndex(rows,cycles(),localDay()):null,eligible=r=>inside(r,filters)&&(!rumo||rumo.has(r))&&(!rf||reproFilter(idx.get(r),rf))&&(!pf||animalPurpose(r)===pf)&&(!cf||(cf==='sim')===!!r[4]);
  if(j!==undefined&&eligible(rows[j])){openRow(j,true);return}
- rows.forEach(function(r,i){if(!eligible(r))return;var at=key(r[8]).indexOf(q);if(!q||at===0||at>0&&q.length>1||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
+ rows.forEach(function(r,i){if(!eligible(r))return;var at=seekId(r).indexOf(q);if(!q||at===0||at>0&&q.length>1||key(r[4]).indexOf(q)===0||q.length>3&&chipKey(r[4]).indexOf(q)>=0)matches.push(i)});
  // Quem começa ou termina com o que foi digitado vem primeiro.
- if(q){var edge=[],mid=[];matches.forEach(function(i){var id=key(rows[i][8]);(id.indexOf(q)===0||id.slice(-q.length)===q?edge:mid).push(i)});matches=edge.concat(mid)}
+ if(q){var edge=[],mid=[];matches.forEach(function(i){var id=seekId(rows[i]);(id.indexOf(q)===0||id.slice(-q.length)===q?edge:mid).push(i)});matches=edge.concat(mid)}
  renderList()
 }
 function renderList(){var typed=$('q').value.trim();
@@ -691,7 +711,7 @@ function isExit(ops){return ops.some(k=>k==='Morte'||k==='Venda')}
 function isDiagnosis(ops){return ops.some(k=>k==='DG 30–60'||k==='DG final')}
 function animalCard(j){
  var r=rows[j]
- return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(r[8])+'</h2>'+chipLine(r[4])+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
+ return '<div class="panel"><div class="fTop"><div><small class="gold">'+esc(page==='read'?r[0]:lotLabel(r))+'</small><h2 class="idVisual">'+esc(nameAt(r))+'</h2>'+chipLine(r[4])+'<p>'+esc([r[1],r[14],page==='read'?ageText(r[10]):r[13]].filter(Boolean).join(' · '))+'</p></div>'+editButton(j)+'</div>'+(untagged(r[8])?fact('Identificação automática',r[8]):'')+flash()+goneBox(j)+(page==='read'?resumoConsulta(r):'')+glance(j)+pastBox(j)+'</div>'
 }
 function openRow(j,typed){
  if(page==='work')return enter(j)
@@ -720,13 +740,14 @@ function dgCombo(){
 function dgTotals(s){
  const rows=s.records
  const a=[rows.length,rows.filter(z=>/^1/.test(z.values.Resultado)).length,rows.filter(z=>/^0/.test(z.values.Resultado)).length,rows.filter(z=>hasD0(s,z)).length]
- return '<div class="dgTotals">'+['Avaliadas','Prenhas','Vazias','Novos D0'].map((k,i)=>'<span><b>'+a[i]+'</b>'+k+'</span>').join('')+'</div>'
+ if(dgFree(s))return '<div class="dgTotals">'+['Examinadas','Prenhas','Vazias','SDG'].map((k,i)=>'<span><b>'+(i===0?dgExamined(s):i===3?rows.filter(z=>z.values.Resultado==='SDG').length:a[i])+'</b>'+k+'</span>').join('')+'</div>'+fact('Descarte',rows.filter(z=>z.values.Resultado==='Descarte').length)+destinoFacts(s)
+ return '<div class="dgTotals">'+['Avaliadas','Prenhas','Vazias','Novos D0'].map((k,i)=>'<span><b>'+a[i]+'</b>'+k+'</span>').join('')+'</div>'+destinoFacts(s)
 }
 function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
- ['Prenha','Vazia','Reavaliar','Descarte'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
- '</div><p id="dgAlert"></p><div id="dgAction" hidden><div class="brPicks c2">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+
+ ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte sem DG'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
+ '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
 function chooseDG(i){
@@ -756,6 +777,7 @@ function refreshDG(){
  gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
  wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
  $('implantBody').hidden=!implant
+ if($('destBox')){$('destBox').hidden=implant||!v.startsWith('0');$('capture').classList?.toggle('vazia',!$('destBox').hidden)}
  syncPicks();paintStrip();paintOk()
 }
 function updateExam(s,r,t,z){
@@ -899,19 +921,20 @@ function toggle(j){var idx=selection.indexOf(j);
  if(idx<0)selection.slice().forEach(function(k){if(isExit([op[j]])||isExit([op[k]]))toggle(k)});
  if(idx>=0)selection.splice(idx,1);else selection.push(j);var b=$('c'+j);b.setAttribute('aria-pressed',idx<0?'true':'false');b.firstChild.textContent=idx<0?'✓':'';preview()}
 function preview(){
- const dg=isDiagnosis(selection.map(i=>op[i])),slot=$('dgFilter')
+ const direct=dgDirect(selection.map(i=>op[i])),dg=!direct&&isDiagnosis(selection.map(i=>op[i])),slot=$('dgFilter')
  if(!dg)delete filters[65]
  if(slot){
   slot.hidden=!dg
   if(!dg)slot.innerHTML=''
   else if(!$('f65'))slot.innerHTML=filterFields([65])
  }
- if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var exit=isExit(selection.map(i=>op[i])),n=rows.filter(function(r){return (exit||inside(r,filters))&&alive(r)}).length;if($('groupBox'))$('groupBox').hidden=exit;$('expected').textContent=exit?'O animal sai do rebanho e continua na consulta, com o histórico.':num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
+ if($('d0Service'))$('d0Service').hidden=!selection.includes(0);var exit=isExit(selection.map(i=>op[i])),n=rows.filter(function(r){return (direct||exit||inside(r,filters))&&alive(r)}).length;if($('groupBox'))$('groupBox').hidden=exit||direct;$('expected').textContent=direct?'Identifique cada animal pelo brinco ou chip.':exit?'O animal sai do rebanho e continua na consulta, com o histórico.':num(n)+' animais no grupo';$('start').disabled=!n||!selection.length;$('start').textContent=selection.length?'Iniciar · '+selection.map(function(j){return j===2?'DG':op[j]}).join(' + '):'Selecione uma atividade'}
 // O responsável repete o do último manejo deste aparelho.
 function lastTeam(){var s=sessions.find(function(x){return !isRegistry(x)&&x.team&&x.team!=='Não informado'});return s?s.team:''}
 function start(){
  if(page!=='setup'||$('start').disabled)return;
  var s={envio:crypto.randomUUID(),base:activeBase,date:$('date').value||localDay(),team:$('team').value.trim()||'Não informado',farm:rows[0][0],ops:selection.map(function(j){return op[j]}),filters:isExit(selection.map(i=>op[i]))?{}:filters,start:new Date().toISOString(),expected:rows.filter(function(r){return inside(r,filters)&&alive(r)}).length,records:[]}
+ if(dgDirect(s.ops)){s.filters={};s.expected=0}
  if(isDiagnosis(s.ops)&&s.ops.includes('D0')&&s.ops.length>2){$('warning').textContent='Use DG + D0 sem outras atividades nesta sessão.';return}
  if(s.ops.filter(k=>['D0','Retirada','IATF'].includes(k)).length>1||s.ops.includes('IATF')&&s.ops.some(k=>k.startsWith('DG'))){$('warning').textContent='Registre as etapas em sessões separadas para preservar cada data.';return}
  if(s.ops.includes('D0'))s.service=Object.fromEntries(['Estação','Estado','Município','Regional'].map((k,i)=>[k,$('svc'+i)?.value.trim()||'']))
@@ -940,7 +963,7 @@ function dropSession(){
 function summary(i){
  if(!leave())return;
  var s=cycles().find(t=>t.envio===sessions[i].envio)||sessions[i],p=pending(s),done=s.records.filter(function(z){return !z.deFora&&z.issues.indexOf('Fora do grupo')<0}).length
- show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda')+(isExit(s.ops)?'':fact('Previstos',num(s.expected)))+fact('Registrados',s.records.length)+gnrhFacts(s)+saleFacts(s)+(isExit(s.ops)?'':fact('Faltam no grupo',Math.max(0,s.expected-done)))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
+ show('summary',pageHeading('Resumo da sessão',operationName(s))+(isDiagnosis(s.ops)?dgTotals(s):'')+'<div class="panel">'+fact('Equipe',s.team)+fact('Data',s.date.split('-').reverse().join('/'))+(dgFree(s)?'':fact('Grupo',Object.keys(s.filters).map(function(k){return s.filters[k]}).filter(Boolean).join(' · ')||'Toda a fazenda'))+(dgFree(s)||isExit(s.ops)?'':fact('Previstos',num(s.expected)))+fact('Registrados',s.records.length)+birthFacts(s)+gnrhFacts(s)+saleFacts(s)+(dgFree(s)||isExit(s.ops)?'':fact('Faltam no grupo',Math.max(0,s.expected-done)))+(s.records.length>done?fact('De outro lote',s.records.length-done):'')+fact('Com pendências',p.length)+'</div>'+
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
@@ -969,14 +992,38 @@ var numberReasons=['Brinco visual caiu','Número ilegível','Renumeração da fa
 // Apresentação somente: conserva cada algarismo e distingue ausência de dado histórico.
 function chipText(v){return v===undefined?'Chip não informado no registro':v==null||v===''?'Sem chip cadastrado':String(v)}
 function chipLine(v){return '<small class="idChip">'+esc(chipText(v))+'</small>'}
-function animalIdentity(id,chip){return '<span class="animalIdentity"><b class="idVisual">'+esc(id)+'</b>'+chipLine(chip)+'</span>'}
+function animalIdentity(id,chip){return '<span class="animalIdentity"><b class="idVisual">'+esc(showName(id))+'</b>'+chipLine(chip)+'</span>'}
 function recordIdentity(z){return animalIdentity(nowOf(z).id,z.rfid===undefined?undefined:nowOf(z).rfid)}
 function chipKey(v){const t=key(v),d=t.replace(/[\s.\-]/g,'');return /^\d{15}$/.test(d)?d:t}
 function isChip(v){return /^\d{15}$/.test(chipKey(v))}
 function stateKey(a){return key(a.id)+'|'+chipKey(a.rfid)}
+// Cria sem brinco · entra no rebanho com o código da mãe e do dia (mãe-ano-mês-dia) até receber o número dela.
+var noTag=/-\d{4}-\d\d-\d\d(-\d)?$/,tagWhy='Brinco colocado',calfDays=240
+function untagged(id){return noTag.test(key(id))}
+function damOf(id){return key(id).replace(noTag,'')}
+function calfName(id,dam){const n=key(id).match(/-\d{4}-\d\d-\d\d-(\d)$/)?.[1];return 'Cria '+(n?n+' ':'')+'da '+dam}
+function nameAt(r){return untagged(r[8])?calfName(r[8],r[28]||damOf(r[8])):String(r[8]??'')}
+function showName(id){
+ if(!untagged(id))return String(id??'')
+ const p=inDesk()?inspected?.plan:plan,j=p?.ids.get(key(id))
+ return j===undefined?calfName(id,damOf(id)):nameAt(p.rows[j])
+}
+function seekId(r){return untagged(r[8])?key(r[28]||damOf(r[8])):key(r[8])}
+function dayOf(v){return Date.parse(damDate(v)+'T12:00:00Z')/864e5}
+// Crias vivas da vaca: as sem brinco e as nascidas até a desmama.
+function calvesOf(j,day){
+ const p=tagPlan(),id=key(p.rows[j]?.[8]),now=dayOf(day||localDay());if(!id)return []
+ return p.rows.flatMap((r,i)=>{
+  if(i===j||!r[28]||key(r[28])!==id||!alive(r))return []
+  const d=now-dayOf(r[10]);return d>=0&&d<=calfDays||untagged(r[8])&&!(d<0)?[i]:[]
+ })
+}
+function calfSex(r){return ({MACHO:'macho','FÊMEA':'fêmea'})[key(r[1])]||''}
+function calfAge(r,day){const d=dayOf(day||localDay())-dayOf(r[10]);return d>=0&&d<60?d===0?'nasceu hoje':d+(d===1?' dia':' dias'):ageText(r[10])}
+function calfText(r,day){const t=[calfSex(r),calfAge(r,day),untagged(r[8])?'sem brinco':'brinco '+r[8]].filter(Boolean).join(', ');return t[0].toUpperCase()+t.slice(1)}
 function identityPlan(base,events){
  const seen=new Set(),list=events.filter(e=>e&&e.uid&&!seen.has(e.uid)&&seen.add(e.uid)).sort((a,b)=>a.time.localeCompare(b.time)||a.uid.localeCompare(b.uid))
- const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map()
+ const out=base.slice(),exact=new Map(),ids=new Map(),chips=new Map(),chains=[],status=new Map(),former=new Map(),moves=new Map(),trail=new Map(),taken=new Set()
  base.forEach((r,j)=>{exact.set(stateKey({id:r[8],rfid:r[4]}),j);ids.set(key(r[8]),j);if(r[4])chips.set(chipKey(r[4]),j)})
  for(const e of list){
   if(e.tipo==='dados')continue
@@ -1000,6 +1047,28 @@ function identityPlan(base,events){
    c.row=j;c.start=k
    if(c.states[k].rfid&&free(c.states[k],j))setRow(j,c.states[k])
   }
+  if(c.row>=0)taken.add(c.row)
+ }
+ // Cria lançada sem brinco que chegou numa base nova já com o número: mesma mãe, sexo compatível e nascimento próximo.
+ // Só junta quando há tantas crias esperando quantas na lista. Gêmeas do mesmo sexo se separam pelo peso ao nascer e, sem ele, pela ordem.
+ const waiting=chains.filter(c=>c.row<0&&c.events[0].tipo==='novo'&&untagged(c.states.at(-1).id)&&c.events[0].ficha)
+ if(waiting.length){
+  const byDam=new Map(),code=c=>key(c.events[0].depois.id),card=c=>c.events[0].ficha,fused=new Map()
+  base.forEach((r,j)=>{const k=key(r[28]);if(k)byDam.has(k)?byDam.get(k).push(j):byDam.set(k,[j])})
+  const mate=(x,y)=>!x||!y||key(x)===key(y),fits=(c,j)=>{const f=card(c),r=base[j],end=c.states.at(-1);return !taken.has(j)&&Math.abs(dayOf(r[10])-dayOf(f[10]))<=7&&mate(f[1],r[1])&&(!end.rfid||!r[4]||chipKey(end.rfid)===chipKey(r[4]))}
+  for(const c of waiting){
+   if(!fused.has(code(c))){
+    const dam=key(card(c)[28]),mine=(byDam.get(dam)||[]).filter(j=>fits(c,j))
+    const rivals=[...new Map(waiting.filter(o=>!fused.has(code(o))&&key(card(o)[28])===dam&&mine.some(j=>fits(o,j))).map(o=>[code(o),o])).values()].sort((x,y)=>code(x)<code(y)?-1:1)
+    if(!mine.length||mine.length!==rivals.length)continue
+    const kg=card(c)[49],same=kg?mine.filter(j=>Number(base[j][49])===Number(kg)):[]
+    fused.set(code(c),same.length===1?same[0]:mine.sort((x,y)=>key(base[x][8])<key(base[y][8])?-1:1)[rivals.findIndex(o=>code(o)===code(c))])
+   }
+   c.row=fused.get(code(c));c.start=c.states.length-1;taken.add(c.row)
+   moves.set(code(c),[{antes:{id:code(c),rfid:null},depois:{id:base[c.row][8],rfid:base[c.row][4]||null},time:c.events[0].time,sempre:true}])
+  }
+ }
+ for(const c of chains){
   const shift=c.events[0].tipo==='novo'?0:1
   c.events.forEach((e,n)=>{if(c.row>=0&&n+shift<=c.start)status.set(e.uid,'base')})
  }
@@ -1050,9 +1119,9 @@ function identityPlan(base,events){
 function currentIdentity(p,id,rfid,time){
  let a={id,rfid:rfid||null}
  while(p){
-  const e=(p.moves.get(key(a.id))||[]).find(e=>e.time>time&&(!a.rfid||!e.antes.rfid||chipKey(a.rfid)===chipKey(e.antes.rfid)))
+  const e=(p.moves.get(key(a.id))||[]).find(e=>(e.sempre||e.time>time)&&(!a.rfid||!e.antes.rfid||chipKey(a.rfid)===chipKey(e.antes.rfid)))
   if(!e)break
-  a=e.depois;time=e.time
+  a=e.depois;if(!e.sempre)time=e.time
  }
  return a
 }
@@ -1122,19 +1191,20 @@ function trailFacts(p,j){
  return (p?.trail.get(j)||[]).slice().reverse().map(e=>fact(e.date.split('-').reverse().join('/')+' · '+e.motivo+(e.team?' · '+e.team:''),identText(e))).join('')
 }
 function identText(e){
+ if(e.tipo==='novo'&&untagged(e.depois.id))return 'Nascimento · '+showName(e.depois.id).toLowerCase()+', sem brinco'
  if(e.tipo==='novo')return 'Cadastro do '+e.depois.id+(e.depois.rfid?' · chip '+e.depois.rfid:' · sem chip')
- if(e.tipo==='numero')return 'Nº '+e.antes.id+' → '+e.depois.id
+ if(e.tipo==='numero')return (untagged(e.antes.id)?showName(e.antes.id):'Nº '+e.antes.id)+' → '+e.depois.id
  if(e.tipo==='retirar')return 'Chip '+e.antes.rfid+' retirado do '+e.antes.id
  if(e.motivo===backWord)return e.antes.id+' conta de novo no rebanho'
  if(e.tipo==='dados')return e.antes.id+' · '+Object.entries(e.campos).filter(([k])=>+k!==42||!(59 in e.campos)).map(([k,[a,b]])=>fieldLabel(+k)+': '+(a||'vazio')+' → '+(b||'vazio')).join(' · ')
  if(!e.depois.rfid)return 'Chip '+e.antes.rfid+' perdido · '+e.antes.id+' sem chip'
- return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+' ligado ao '+e.depois.id
+ return e.antes.rfid?'Chip '+e.antes.rfid+' → '+e.depois.rfid:'Chip '+e.depois.rfid+(untagged(e.depois.id)?' ligado à '+showName(e.depois.id).toLowerCase():' ligado ao '+e.depois.id)
 }
 function tagProblem(id,j){
  const p=tagPlan(),k=key(id),old=p.former.get(k),has=p.ids.get(k)
  if(!k)return 'Informe o número do brinco visual.'
  if(isChip(id))return 'Este é um número de chip. Informe o número do brinco visual.'
- if(k.length>20||['SN','S/N','SEM NÚMERO','-'].includes(k))return 'Confira o número do brinco visual.'
+ if(k.length>20&&!untagged(k)||['SN','S/N','SEM NÚMERO','-'].includes(k))return 'Confira o número do brinco visual.'
  if(has!==undefined&&has!==j)return 'O número '+k+' já é de outro animal ('+lotLabel(p.rows[has])+').'
  if(old&&old.j!==j)return 'O número '+k+' era do animal que hoje é '+p.rows[old.j][8]+'. Use outro para não misturar os históricos.'
  return ''
@@ -1214,7 +1284,7 @@ function edValues(){
 // Compara a tela com a ficha e devolve erros, mudanças e os eventos a gravar.
 function editPlan(j,v,opt={}){
  const p=tagPlan(),r=j<0?[]:p.rows[j],errors={},campos={},changed=[],was=k=>k===10||k===69?damDate(r[k]).split('-').reverse().join('/'):k===59&&j>=0?homeLot(r,59):String(r[k]??'')
- const newId=key(v[8]),chip=v[4]||'',oldChip=r[4]||null
+ const newId=key(v[8])||(j>=0&&untagged(r[8])?key(r[8]):''),chip=v[4]||'',oldChip=r[4]||null
  if(j<0||newId!==key(r[8])){const bad=tagProblem(newId,j);if(bad)errors[8]=bad;changed.push(8)}
  let owner
  if(chipKey(chip)!==chipKey(oldChip)){
@@ -1235,7 +1305,7 @@ function editPlan(j,v,opt={}){
    list.push(newEvent('novo',null,{id:newId,rfid:code},'Animal cadastrado',{ficha},list.length*5));return list
   }
   let now={id:r[8],rfid:oldChip}
-  if(changed.includes(8)){add('numero',now,{id:newId,rfid:now.rfid},opt.why8||numberReasons[0]);now={id:newId,rfid:now.rfid}}
+  if(changed.includes(8)){add('numero',now,{id:newId,rfid:now.rfid},untagged(r[8])?tagWhy:opt.why8||numberReasons[0]);now={id:newId,rfid:now.rfid}}
   if(changed.includes(4)){
    const why=opt.why4||chipReasons[0]
    if(now.rfid&&why===wrongChip){add('retirar',now,{id:now.id,rfid:null},why);now={id:now.id,rfid:null}}
@@ -1253,6 +1323,7 @@ function openEditor(j,preset={}){
   const race={};p.rows.filter(x=>inside(x,f)).forEach(x=>{if(x[14])race[x[14]]=(race[x[14]]||0)+1})
   shown[1]='FÊMEA';shown[14]=Object.entries(race).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';shown[59]=plain(f[59]||!inDesk()&&s&&!s.end&&s.defaults?.['Lote IATF'])||''
  }
+ const calf=!fresh&&untagged(r[8]);if(calf)shown[8]=''
  if(preset.id)shown[8]=preset.id
  if(preset.rfid)shown[4]=preset.rfid
  if(!fresh)shown[59]=homeLot(r,59)
@@ -1270,8 +1341,8 @@ function openEditor(j,preset={}){
   return '<div class="edF" id="edF'+k+'"><label>'+label+input+'</label><small class="was" id="edWas'+k+'"></small><div class="edMsg" id="edMsg'+k+'" role="status"></div></div>'
  }
  const group=(title,html)=>'<section><h3>'+title+'</h3>'+html+'</section>'
- box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2 class="idVisual">'+esc(shown[8]||'')+'</h2>'+(fresh?'':chipLine(shown[4]))+'</div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
- group('Identificação',field(8)+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
+ box.innerHTML='<form id="edForm" onsubmit="event.preventDefault()" oninput="idFail(&quot;&quot;);checkEditor()" onchange="checkEditor()"><div class="edHead"><div><small class="gold">'+(fresh?'Animal novo':'Editar cadastro')+'</small><h2 class="idVisual">'+esc(calf?nameAt(r):shown[8]||'')+'</h2>'+(fresh?'':chipLine(shown[4]))+'</div>'+'<button type="button" class="edClose" aria-label="Fechar" onclick="closeEditor()">×</button>'+'</div><div class="edBody">'+
+ group('Identificação',(calf?'<p class="edHint">Identificação automática: '+esc(r[8])+'. Quando o brinco for colocado, escreva o número aqui. O histórico continua.</p>':'')+field(8,calf?'placeholder="Ainda sem brinco"':'')+why(8,numberReasons)+field(4,'placeholder="Aproxime o bastão ou digite" onkeydown="chipEnter(event)"')+why(4,chipReasons)+'<p class="edHint">'+icon('scan')+' O bastão preenche o chip sozinho com esta tela aberta.</p><div class="grid">'+field(36)+field(2)+'</div>')+
  group('Dados do animal','<div class="grid">'+[38,1,14,13,10,16].map(k=>field(k)).join('')+'</div>')+
  group('Origem','<div class="grid">'+field(28)+field(27)+field(59)+'</div>')+(cow?group('Reprodução','<div class="grid">'+field(69)+'</div>'):'')+
  '</div><div class="edFoot"><div id="idMsg" class="gold" role="alert"></div><button type="button" id="edSave" class="primary" onclick="saveEditor()">Salvar</button></div></form>'
@@ -1300,10 +1371,10 @@ function checkEditor(){
  for(const k of ed.keys){
   const on=st.changed.includes(k),box=$('edF'+k)
   box.classList?.toggle('changed',!!r&&on);box.classList?.toggle('bad',!!st.errors[k]&&(on||!!r))
-  $('edWas'+k).textContent=r&&on&&r[k]?'Antes: '+r[k]:''
+  $('edWas'+k).textContent=r&&on&&r[k]&&!(k===8&&untagged(r[8]))?'Antes: '+r[k]:''
   $('edMsg'+k).innerHTML=st.errors[k]&&(k!==8||v[8])?esc(st.errors[k]):''
  }
- $('edWhy8').hidden=!r||!st.changed.includes(8)
+ $('edWhy8').hidden=!r||!st.changed.includes(8)||untagged(r[8])
  const swap=!!r?.[4]&&st.changed.includes(4)
  $('edWhy4').hidden=!swap
  const mode=!swap?'':typed?'troca':'sem'
@@ -1368,7 +1439,7 @@ function fullId(v){const id=key(v);return /^\d{1,8}$/.test(id)?herdPrefix()+id:i
 // Número inteiro ou, quando só um animal termina assim, os algarismos finais.
 function byEnding(p,q){
  const k=key(q),j=p.ids.get(k);if(j!==undefined||k.length<3)return j
- const list=p.rows.flatMap((r,i)=>key(r[8]).endsWith(k)?[i]:[]);return list.length===1?list[0]:undefined
+ const list=p.rows.flatMap((r,i)=>!untagged(r[8])&&key(r[8]).endsWith(k)?[i]:[]);return list.length===1?list[0]:undefined
 }
 function renameFrom(){
  const id=fullId(seekBox().value),bad=tagProblem(id,-1)
@@ -1393,20 +1464,33 @@ function blankRow(date,a,extra){
  for(const k of [42,59,21])if(f[k]&&!/^Sem /.test(f[k]))r[k]=f[k]
  return Object.assign(r,extra)
 }
-// Parto · a cria com brinco entra no rebanho ligada à mãe.
-function calfEvent(s,mother,values){
- const tag='cria:'+(s.envio||s.start)+':'+key(mother[8]),id=key(values['Brinco da cria']),kept=(s.ident||[]).filter(e=>e.uid!==tag)
- const old=(s.ident||[]).find(e=>e.uid===tag)
- if(old&&key(old.depois.id)===id&&values['Condição']!=='Natimorta'){old.ficha[1]=key(values['Sexo da cria'])||null;return ''}
+// Parto · cada cria entra no rebanho ligada à mãe. Sem brinco, recebe a identificação automática mãe-ano-mês-dia,
+// que também vai para o registro do parto. A gêmea sem brinco recebe -2. O número definitivo entra depois, sem perder o histórico.
+function calfCode(s,mother,own,used){
+ const base=key(mother[8])+'-'+s.date
+ for(let n=1;n<10;n++){const id=base+(n>1?'-'+n:'');if(id===own||!used.has(id)&&!tagProblem(id,-1))return id}
+ return ''
+}
+function calfUid(s,mother,n=1){return 'cria:'+(s.envio||s.start)+':'+key(mother[8])+(n>1?':'+n:'')}
+function calfEvent(s,mother,values,n=1){
+ const k=criaKeys[n-1],tag=calfUid(s,mother,n),kept=(s.ident||[]).filter(e=>e.uid!==tag),off=n>1&&!isTwin(values),dead=off||values[k.estado]==='Natimorta'
+ const old=(s.ident||[]).find(e=>e.uid===tag),own=old&&untagged(old.depois.id)?key(old.depois.id):''
+ // As duas crias são salvas juntas: a segunda não pode repetir a identificação da primeira.
+ const used=new Set(kept.filter(e=>e.tipo==='novo').map(e=>key(e.depois.id)))
+ const typed=key(values[k.id]),id=typed||(dead?'':calfCode(s,mother,own,used)),kg=Number(String(values[k.kg]||'').replace(',','.')),day=s.date.split('-').reverse().join('/')
+ const data=f=>{f[1]=key(values[k.sexo])||null;f[14]=k.raca in values?values[k.raca]||null:f[14];f[48]=kg>0?day:null;f[49]=kg>0?kg:null}
+ if(old&&key(old.depois.id)===id&&!dead){data(old.ficha);values[k.id]=id;return ''}
  if(old&&kept.some(e=>stateKey(e.antes||{})===stateKey(old.depois)))return 'Cria já identificada · conferir o brinco'
  if(old)s.ident=kept
- if(!id||values['Condição']==='Natimorta')return ''
- const bad=old&&lookup[id]!==undefined&&key(rows[lookup[id]][8])===key(old.depois.id)?'':tagProblem(id,-1)
- if(bad)return 'Conferir brinco da cria'
- const day=s.date.split('-').reverse().join('/'),a={id,rfid:null},e=newEvent('novo',null,a,'Nascimento',{ficha:blankRow(s.date,a,{1:key(values['Sexo da cria'])||null,10:day,28:mother[8],14:mother[14],21:mother[21],42:null,59:null})})
+ if(!id||dead)return ''
+ const bad=used.has(id)?'repetido':old&&lookup[id]!==undefined&&key(rows[lookup[id]][8])===key(old.depois.id)?'':tagProblem(id,-1)
+ if(bad)return 'Conferir brinco da '+(n>1?'2ª ':'')+'cria'
+ const a={id,rfid:null},e=newEvent('novo',null,a,'Nascimento',{ficha:blankRow(s.date,a,{10:day,28:mother[8],14:mother[14],21:mother[21],42:null,59:null})},n-1)
+ data(e.ficha);values[k.id]=id
  e.uid=tag;s.ident=(s.ident||[]).concat(e)
  return ''
 }
+function calfEvents(s,mother,values){return [1,2].map(n=>calfEvent(s,mother,values,n)).filter(Boolean)}
 function readEnter(input){
  const q=input.value
  // O bastão envia Enter. O campo fica selecionado para a próxima leitura substituir esta.
@@ -1415,9 +1499,132 @@ function readEnter(input){
 }
 rebuild()
 
+// Parto · um evento da matriz, com uma ou duas crias. Cada cria tem identificação, sexo, peso e condição próprios.
+// A 2ª cria fica em campos próprios do mesmo registro: quem só conhece o formato antigo continua lendo a primeira.
+const criaKeys=[
+ {id:'Brinco da cria',sexo:'Sexo da cria',kg:'Peso ao nascer (kg)',estado:'Condição',raca:'Raça da cria'},
+ {id:'Brinco da 2ª cria',sexo:'Sexo da 2ª cria',kg:'Peso ao nascer da 2ª cria (kg)',estado:'Condição da 2ª cria',raca:'Raça da 2ª cria'}]
+const twinKey='Crias do parto',sameBirth=3*864e5
+function isTwin(v){return v?.[twinKey]==='2'}
+function criasDoParto(v={}){
+ return criaKeys.slice(0,isTwin(v)?2:1).map(k=>({id:key(v[k.id]),sexo:v[k.sexo]||'',kg:v[k.kg]||'',estado:v[k.estado]||'',raca:v[k.raca]||''}))
+}
+function criaTexto(c){return [c.id&&(untagged(c.id)?'identificação '+c.id:c.id),c.sexo,c.kg&&c.kg+' kg',c.estado==='Natimorta'&&'natimorta'].filter(Boolean).join(' · ')}
+// Crias de vários lançamentos do mesmo parto. A mesma identificação é a mesma cria.
+function somaCrias(a,b){return a.concat(b.filter(c=>!c.id||!a.some(x=>x.id===c.id)))}
+// Até 3 dias é o mesmo parto: gêmeos lançados em duas vezes, ou o mesmo nascimento enviado por dois aparelhos, contam um parto só.
+function juntaPartos(list){
+ const out=[]
+ for(const p of list.slice().sort((a,b)=>a.d-b.d)){
+  const last=out.at(-1)
+  if(last&&p.d-last.ini<=sameBirth)Object.assign(last,{d:p.d,crias:somaCrias(last.crias,p.crias||[]),parto:last.parto||p.parto})
+  else out.push({...p,ini:p.d,crias:p.crias||[]})
+ }
+ return out
+}
+function contaPartos(list){
+ const by=new Map(),partos=[]
+ for(const {id,d,values} of list){const k=key(id);if(!by.has(k))by.set(k,[]);by.get(k).push({d:d??0,crias:criasDoParto(values)})}
+ for(const a of by.values())partos.push(...juntaPartos(a))
+ const crias=partos.flatMap(p=>p.crias)
+ return {partos:partos.length,crias:crias.length,gemelares:partos.filter(p=>p.crias.length>1).length,natimortas:crias.filter(c=>c.estado==='Natimorta').length}
+}
+function birthWords(n){const w=(q,a,b)=>num(q)+' '+(q===1?a:b);return w(n.partos,'parto','partos')+' · '+w(n.crias,'cria','crias')+(n.gemelares?n.partos===1?' · gêmeos':' · '+num(n.gemelares)+' de gêmeos':'')+(n.natimortas?' · '+w(n.natimortas,'natimorta','natimortas'):'')}
+function birthCount(s,list=s.records){return contaPartos(list.map(z=>({id:z.id,d:frStamp(s.date),values:z.values})))}
+function birthFacts(s){return s.ops.includes('Parto')&&s.records.length?fact('Nascimentos',birthWords(birthCount(s))):''}
+
+// 2ª cria no manejo. Fica fora dos campos comuns do parto para não pesar na tela de quem tem uma cria só.
+function twinPanel(v={}){
+ const on=isTwin(v),k=criaKeys[1],id=untagged(v[k.id])?'':v[k.id]||''
+ const pick=(f,opts,label)=>'<div class="brAsk"><span class="brLab">'+label+'</span><div class="brPicks c2" role="group" aria-label="'+label+' da 2ª cria">'+opts.map(x=>'<button type="button" data-tw="'+f+'" data-v="'+x+'" aria-pressed="'+(x===(v[k[f]]||''))+'" onclick="twinPick(this)">'+x+'</button>').join('')+'</div><input type="hidden" id="tw-'+f+'" value="'+esc(v[k[f]]||'')+'"></div>'
+ return '<button type="button" id="twBtn" class="brSaleLine" aria-expanded="'+on+'" onclick="twinToggle()">'+twinLabel(on)+'</button><input type="hidden" id="twOn" value="'+(on?'2':'1')+'"><section id="twBox" class="brAsks brTwin"'+(on?'':' hidden')+'><h3>2ª cria</h3>'+
+ '<label class="brAsk" data-k="Brinco da cria"><span class="brLab">Brinco da cria</span><input id="tw-id" autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="Se já tiver" value="'+esc(id)+'"></label>'+
+ pick('sexo',lists['Sexo da cria'],'Sexo da cria')+
+ '<div class="brAsk brKg" data-k="Peso ao nascer (kg)"><span class="brLab">Peso ao nascer</span><div class="brKgBox"><input id="tw-kg" class="num" inputmode="decimal" autocomplete="off" aria-label="Peso ao nascer da 2ª cria" value="'+esc(v[k.kg]||'')+'" oninput="paintOk()"><span>kg</span></div></div>'+
+ pick('estado',lists['Condição'],'Condição')+'</section>'
+}
+function twinLabel(on){return on?'Não são gêmeos. Tirar a 2ª cria':'São gêmeos? Lançar a 2ª cria'}
+function twinOn(){return $('twOn')?.value==='2'}
+function twinToggle(){
+ const on=!twinOn();$('twOn').value=on?'2':'1';$('twBox').hidden=!on;$('twBtn').textContent=twinLabel(on);$('twBtn').setAttribute('aria-expanded',String(on))
+ dirty=true;paintOk();if(on)$('twBox').scrollIntoView?.({block:'start'})
+}
+function twinPick(b){
+ const f=b.dataset.tw,e=$('tw-'+f);e.value=e.value===b.dataset.v?'':b.dataset.v;dirty=true
+ for(const x of $('twBox').querySelectorAll('[data-tw="'+f+'"]'))x.setAttribute('aria-pressed',String(x.dataset.v===e.value))
+ paintOk()
+}
+function twinLacking(){return twinOn()?[['sexo','sexo da 2ª cria'],['estado','condição da 2ª cria']].filter(([f])=>!$('tw-'+f).value).map(x=>x[1]):[]}
+function twinCapture(values,issues){
+ for(const k of [twinKey,...Object.values(criaKeys[1])])delete values[k]
+ if(!twinOn())return
+ const k=criaKeys[1],kg=$('tw-kg').value.trim(),n=Number(kg.replace(',','.'))
+ Object.assign(values,{[twinKey]:'2',[k.id]:key($('tw-id').value),[k.sexo]:$('tw-sexo').value,[k.kg]:kg,[k.estado]:$('tw-estado').value})
+ if(!values[k.sexo])issues.push(k.sexo)
+ if(kg&&(!Number.isFinite(n)||n<=0||oddKg('Peso ao nascer (kg)',n)))issues.push('Conferir '+k.kg)
+}
+
+// Destino da matriz vazia. É decisão de manejo, separada do diagnóstico: a situação reprodutiva continua Vazia
+// e o destino não muda o cadastro, não tira a vaca do rebanho e não conta como cobertura.
+const destinoKey='Destino da matriz',destinos=['Permanece no rebanho','Monta natural','Descarte']
+// Fichas antigas trazem o descarte junto do resultado, no código 0D.
+function destinoDe(v={}){
+ const r=String(v?.Resultado||'');if(!/^0/.test(r))return ''
+ return destinos.includes(v[destinoKey])?v[destinoKey]:/^0D/.test(r)?'Descarte':''
+}
+// O último destino vale até o próximo diagnóstico, protocolo, inseminação, parto ou aborto.
+function destinoAtual(m){
+ const list=m.eventos.filter(e=>['DG','DG do cadastro','D0','IATF','Parto','Aborto','Retificação reprodutiva'].includes(e.tipo)),d=list[0]?.d
+ const day=list.filter(e=>e.d===d).sort((a,b)=>String(b.time||'').localeCompare(String(a.time||'')))
+ if(!day.length||day.some(e=>e.tipo!=='DG'))return null
+ const destino=destinoDe(day[0].values)
+ return destino?{destino,d}:null
+}
+function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte':'Encaminhada para monta natural'}
+function destinoPick(v){
+ const now=destinoDe(v)
+ return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Destino da matriz</span><div class="brPicks c3">'+destinos.map((x,i)=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(x===now)+'" onclick="setDestino('+i+')">'+['Fica no rebanho','Monta natural','Descarte'][i]+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
+}
+function setDestino(i){
+ const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i];dirty=true
+ $('destBox').querySelectorAll('[data-dest]').forEach((b,j)=>b.setAttribute('aria-pressed',String(e.value===destinos[j])))
+ paintOk()
+}
+function destinoCapture(values,skip){
+ delete values[destinoKey]
+ const v=$('destV')?.value||''
+ if(!skip&&/^0/.test(values.Resultado||'')&&destinos.includes(v))values[destinoKey]=v
+}
+// Só entram as vazias que não receberam um protocolo novo na mesma passagem.
+function destinoConta(s,list=s.records){
+ const vazias=list.filter(z=>/^0/.test(z.values?.Resultado||'')&&!hasD0(s,z)),n=x=>vazias.filter(z=>destinoDe(z.values)===x).length
+ return {total:vazias.length,rebanho:n(destinos[0]),monta:n(destinos[1]),descarte:n(destinos[2]),aberto:n('')}
+}
+function destinoFacts(s){
+ const n=isDiagnosis(s.ops)&&destinoConta(s)
+ if(!n||!n.total)return ''
+ return fact('Destino das vazias',[[n.rebanho,'no rebanho'],[n.monta,'para monta natural'],[n.descarte,'para descarte'],[n.aberto,'sem destino definido']].filter(x=>x[0]).map(([q,t])=>num(q)+' '+t).join(' · '))
+}
+// Matrizes com destino em vigor, para o filtro da consulta e para a Central.
+function destinoLista(animals,pool,hoje){
+ const by=new Map(),born=new Map(),id=(f,x)=>f+'|'+key(x)
+ for(const t of pool)if(t.end&&isDiagnosis(t.ops||[]))for(const z of t.records||[])if(destinoDe(z.values))by.set(id(t.farm,z.id),[])
+ if(!by.size)return []
+ for(const t of pool){
+  const mine=new Map()
+  for(const z of t.records||[]){const k=id(t.farm,z.id);if(by.has(k)){if(!mine.has(k))mine.set(k,[]);mine.get(k).push(z)}}
+  for(const [k,records] of mine)by.get(k).push({...t,records})
+ }
+ for(const c of animals)if(c[28]){const k=id(c[0],c[28]);if(by.has(k)){if(!born.has(k))born.set(k,[]);born.get(k).push(c[10])}}
+ return animals.flatMap(r=>{
+  const k=id(r[0],r[8]);if(!by.has(k)||goneOf(r))return []
+  const x=destinoAtual(resumoMatriz(r,by.get(k),hoje,false,born.get(k)||[]));return x?[{r,...x}]:[]
+ })
+}
+
 // Tela do brete · um animal por vez, com o mesmo passo a passo em todos os manejos.
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
-var ask=null,draftRow=null,linking='',renaming='',undoData=null,gateMsg='',alertAct={}
+var ask=null,draftRow=null,linking='',renaming='',calfTag=false,undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
 var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
@@ -1482,7 +1689,7 @@ function prepare(){
  dirty=false;active=null;ask=null
  const card=(m,big,t,d)=>'<button type="button" class="brWay" id="way-'+m+'" aria-pressed="'+(g.modo===m)+'" onclick="pickWay(\''+m+'\')"><b class="num">'+big+'</b><strong>'+t+'</strong><span>'+d+'</span></button>'
  show('work','<section class="br brStart'+(s.ops.includes('Venda')?' sell':'')+'" id="gate"><div class="brTop">'+btn(icon('back'),'summary(0)','brBack')+'<span>'+esc(s.farm)+', '+esc(operationName(s))+'</span></div><h1>Como vai identificar os animais?</h1><div class="brWays">'+card('usual','3087','Número usual','Digitar o brinco visual')+card('chip','076 000 000 003 087','ID eletrônico','Ler o chip com o bastão')+'</div><div id="rdBox" role="status" hidden></div><button type="button" id="rdBtn" class="brSaleLine" onclick="testReader()" hidden>Testar bastão</button>'+(fieldNames(s).includes('Peso (kg)')?'<div id="scBox" role="status" hidden></div><button type="button" id="scBtn" class="brSaleLine" onclick="openScaleBox()">Ligar balança</button>':'')+
- (d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
+ (dgFree(s)?'':d0?lotControls(s):isExit(s.ops)?'<p class="brNote">'+(s.ops.includes('Morte')?'A causa se marca em cada animal.':'Destino e comprador se repetem no próximo animal.')+' Quem for lançado sai do rebanho.</p>'+(s.ops.includes('Venda')?'<div class="grid">'+priceBox(g,'cabeça')+'</div>':''):'<label class="brField">'+(k===21?'Local':'Lote')+' deste manejo<select id="prLot">'+option('','Toda a fazenda, sem alerta de '+lotWord(k),L?.name||'')+lotNames(k).map(x=>option(x,x,L?.name||'')).join('')+'</select></label><p class="brNote">Animal de outro '+lotWord(k)+' gera alerta.</p>')+
  (s.ops.includes('IATF')?gnrhBox():'')+
  '<div class="stick">'+btn(g===s.guia?'Continuar':'Começar','beginWork()','brMain ready')+'</div></section><section id="result"></section><div id="feedback" hidden></div>')
  prepare.modo=g.modo;reader.test=false;reader.odd='';paintReader()
@@ -1636,7 +1843,7 @@ function applyCorrections(pool){
 var fixDraft=null
 // O texto acessível da ação permanece estável. O chip fica visível e na descrição.
 function pendingIdentityButton(z,fn){
- const a=nowOf(z),label=esc(a.id+' · Corrigir'),desc=esc(chipText(z.rfid===undefined?undefined:a.rfid))
+ const a=nowOf(z),label=esc(showName(a.id)+' · Corrigir'),desc=esc(chipText(z.rfid===undefined?undefined:a.rfid))
  return btn(recordIdentity(z)+' · Corrigir',fn,'item').replace('<button ','<button aria-label="'+label+'" aria-description="'+desc+'" ')
 }
 function pendingBox(s){
@@ -1687,7 +1894,7 @@ function beginWork(){
  if(s.ops.includes('IATF'))s.guia.gnrh=prepare.gnrh||''
  if(s.ops.includes('Venda')&&$('salePrice'))keepPrice(s)
  if(s.ops.includes('D0')&&$('lot0')){s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]));fillLot(s)}
- else if(!s.ops.includes('D0')&&!isExit(s.ops)&&lot!=null&&lot!==now){
+ else if(!dgFree(s)&&!s.ops.includes('D0')&&!isExit(s.ops)&&lot!=null&&lot!==now){
   s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
   if(lot)s.filters[k]=lot
   const past=new Set(s.records.map(z=>key(nowOf(z).id)));s.expected=rows.filter(r=>inside(r,s.filters)&&(alive(r)||past.has(key(r[8])))).length
@@ -1706,6 +1913,7 @@ function lotControls(s){
 
 // Número do animal.
 function countText(s){
+ if(dgFree(s)){const n=dgExamined(s);return num(n)+(n===1?' examinada':' examinadas')}
  if(isExit(s.ops)){const n=s.records.length,w=s.ops.includes('Morte')?'morte':'venda';return num(n)+' '+w+(n===1?'':'s')}
  const out=s.records.filter(z=>z.deFora||z.issues.includes('Fora do grupo')).length
  return num(s.records.length-out)+' de '+num(s.expected)+(out?', '+num(out)+' de fora':'')
@@ -1729,7 +1937,7 @@ function focusQ(){const q=$('q');if(q?.focus)q.focus({preventScroll:true})}
 function paintGate(){
  const s=sessions[0],g=guide(s),q=String($('q').value||''),chip=g.modo==='chip'&&!linking&&!renaming,d=q.replace(/[\s.\-]/g,'')
  $('brWayBar').innerHTML=linking?'<div class="brLink"><div><b>Chip '+tail(linking)+' sem animal</b><span>Digite o número usual dele</span></div>'+btn('Ignorar','dropLink()')+'</div>':
- renaming?'<div class="brLink"><div><b>Número novo: '+esc(renaming)+'</b><span>Digite o número antigo ou leia o chip</span></div>'+btn('Voltar','dropLink()')+'</div>':
+ renaming?'<div class="brLink"><div><b>'+(calfTag?'Brinco':'Número')+' novo: '+esc(renaming)+'</b><span>'+(calfTag?'Digite o número da mãe':'Digite o número antigo ou leia o chip')+'</span></div>'+btn('Voltar','dropLink()')+'</div>':
  '<div class="brMode" role="group" aria-label="Como identificar o animal">'+[['usual','Número usual'],['chip','ID eletrônico']].map(([m,t])=>'<button type="button" aria-pressed="'+(g.modo===m)+'" onclick="setWay(\''+m+'\')"><i></i>'+t+'</button>').join('')+'</div>'
  const big=$('brBig'),n=chip&&/^\d+$/.test(d)?d.replace(/(\d{3})(?=\d)/g,'$1 '):key(q)
  big.className='num'+(q?'':chip?' wait':' empty')
@@ -1749,10 +1957,10 @@ function paintHits(q,chip){
  gateHits=all.slice(0,4)
  box.hidden=!q;$('gate').classList?.toggle('typing',!!q)
  box.innerHTML=gateHits.map((h,n)=>{
-  const row=rows[h.i],home=homeLot(row,L?.k??lotKey(s)),small=h.gone&&!h.done?goneText(h.gone):chip?'Chip '+tail(row[4]):h.done?'Já passou':L&&h.group?'Deste '+lotWord(L.k):home||'Sem '+lotWord(L?.k??lotKey(s))
+  const row=rows[h.i],home=homeLot(row,L?.k??lotKey(s)),small=h.gone&&!h.done?goneText(h.gone):untagged(h.id)&&!h.done?calfText(row,s.date):chip?'Chip '+tail(row[4]):h.done?'Já passou':L&&h.group?'Deste '+lotWord(L.k):home||'Sem '+lotWord(L?.k??lotKey(s))
   const at=chip||h.kind===.5?-1:h.kind===2?h.id.lastIndexOf(k):h.id.indexOf(k)
-  const label=at<0?esc(h.id):esc(h.id.slice(0,at))+'<i>'+esc(h.id.slice(at,at+k.length))+'</i>'+esc(h.id.slice(at+k.length))
-  return '<button type="button" class="'+[h.done?'done':h.group&&!h.gone?'':'out',h.kind===0&&'same',h.id.length>7&&'long'].filter(Boolean).join(' ')+'" aria-label="'+esc('Abrir '+h.id+', '+small)+'" onpointerdown="event.preventDefault()" onclick="openHit('+n+')"><b class="num idVisual">'+label+'</b>'+chipLine(row[4])+'<small>'+esc(small)+'</small></button>'
+  const label=untagged(h.id)?esc(nameAt(row)):at<0?esc(h.id):esc(h.id.slice(0,at))+'<i>'+esc(h.id.slice(at,at+k.length))+'</i>'+esc(h.id.slice(at+k.length))
+  return '<button type="button" class="'+[h.done?'done':h.group&&!h.gone?'':'out',h.kind===0&&'same',nameAt(row).length>7&&'long'].filter(Boolean).join(' ')+'" aria-label="'+esc('Abrir '+nameAt(row)+', '+small)+'" onpointerdown="event.preventDefault()" onclick="openHit('+n+')"><b class="num idVisual">'+label+'</b>'+chipLine(row[4])+'<small>'+esc(small)+'</small></button>'
  }).join('')||'<p>Nenhum '+(chip?'chip':'número')+' parecido</p>'
  return all.length
 }
@@ -1762,9 +1970,42 @@ function openHit(n){
  return j===undefined?paintGate():openFound(j)
 }
 function openFound(j){
- if(renaming)return enter(j,{id:renaming})
+ if(renaming)return whoGetsTag(j)
  if(linking&&rows[j][4])return swapAlert(j,linking)
  return enter(j,linking?{chip:linking}:{})
+}
+// Número novo digitado junto com o da mãe: o brinco pode ser da cria que ainda está sem ele.
+function whoGetsTag(j){
+ const id=renaming,calves=calvesOf(j,sessions[0].date).filter(i=>untagged(rows[i][8])),name=nameAt(rows[j])
+ const calf=i=>({...(calves.length>1?calfPick(i):{label:'É da cria dela',small:calfText(rows[i],sessions[0].date)}),run:()=>enter(i,{id})})
+ if(untagged(rows[j][8])||!calves.length&&!calfTag)return enter(j,{id})
+ if(!calves.length)return gateFail('A '+name+' não tem cria sem brinco.')
+ if(calfTag&&calves.length===1)return enter(calves[0],{id})
+ alertBox({quiet:true,title:'De quem é o brinco '+id+'?',big:name,back:'Voltar',actions:[...calves.slice(0,4).map(calf),!calfTag&&{label:'É da vaca '+name,small:'Troca o número dela',run:()=>enter(j,{id})}]})
+}
+function calfPick(i){
+ const r=rows[i],bare=untagged(r[8])
+ return {label:['Cria',calfSex(r),bare?'':r[8]].filter(Boolean).join(' '),small:[calfAge(r,sessions[0].date),bare&&'sem brinco'].filter(Boolean).join(', ')}
+}
+function calfVia(i){return untagged(rows[i][8])?'':'Cria da '+rows[i][28]}
+// Quem digita a mãe para lançar a cria muda para ela com um toque, levando chip e número já lidos.
+function calfOps(s){return !s.ops.some(x=>femaleOps.includes(x))}
+function calfList(j){const s=sessions[0];return j<0||!calfOps(s)||isMale(rows[j])?[]:calvesOf(j,s.date)}
+function toCalf(i){
+ const o={chip:ask?.chip,id:ask?.id,via:calfVia(i)}
+ if(dirty&&!confirm('Trocar para a cria? O que foi preenchido aqui não será salvo.'))return
+ dirty=false;enter(i,o)
+}
+function calfAsk(j){
+ const list=calfList(j),s=sessions[0]
+ if(list.length===1)return toCalf(list[0])
+ const o={chip:ask?.chip,id:ask?.id}
+ alertBox({quiet:true,title:'Qual cria?',big:nameAt(rows[j]),back:'Voltar',actions:list.slice(0,5).map(i=>({...calfPick(i),run:()=>enter(i,{...o,via:calfVia(i)})}))})
+}
+function calfActions(list){const s=sessions[0];return list.slice(0,4).map(i=>({...(list.length>1?calfPick(i):{label:'A cria dela',small:calfText(rows[i],s.date)}),run:()=>enter(i,{via:calfVia(i)})}))}
+function calfLine(j){
+ const list=calfList(j).filter(i=>i!==j);if(!list.length)return ''
+ return '<button type="button" id="brCalf" class="brSaleLine" onclick="calfAsk('+j+')">'+(list.length>1?'É uma das '+list.length+' crias dela':'É a cria dela: '+esc(calfText(rows[list[0]],sessions[0].date)))+'</button>'
 }
 function bare(v){return key(v).replace(/^0+(?=.)/,'')}
 // Ordem: número exato, depois quem é do grupo e ainda não passou, quem já passou e por fim os de fora.
@@ -1772,7 +2013,7 @@ function bare(v){return key(v).replace(/^0+(?=.)/,'')}
 function similar(k){
  if(!k||/^\d{9,}$/.test(k))return []
  const two=k.length>1,b=bare(k)
- return ranked(r=>{const id=key(r[8]);return id===k?0:bare(id)===b?.5:id.startsWith(k)?1:two&&(id.endsWith(k)||key(r[36])===k)?2:two&&id.includes(k)?3:9})
+ return ranked(r=>{const id=key(r[8]);if(untagged(id))return id===k?0:bare(seekId(r))===b?.7:9;return id===k?0:bare(id)===b?.5:id.startsWith(k)?1:two&&(id.endsWith(k)||key(r[36])===k)?2:two&&id.includes(k)?3:9})
 }
 function similarChips(d){
  if(!/^\d{2,14}$/.test(d))return []
@@ -1793,7 +2034,7 @@ function tapKey(k){
  q.value=k==='⌫'?q.value.slice(0,-1):(q.value+k).slice(0,20);typed();focusQ()
 }
 function setWay(m){gateMsg='';$('q').value='';setGuide({modo:m});paintGate();focusQ()}
-function dropLink(){linking='';renaming='';gateMsg='';$('q').value='';paintGate();focusQ()}
+function dropLink(){linking='';renaming='';calfTag=false;gateMsg='';$('q').value='';paintGate();focusQ()}
 function gateFail(text){signalAlert('error');gateMsg=text;$('q').value='';paintGate();focusQ()}
 
 // O número ou o chip lido leva ao animal ou a um alerta.
@@ -1805,7 +2046,7 @@ function readNumber(q){
   if(j===undefined&&renaming)return gateFail('Esse chip não está ligado a nenhum animal.')
   linking=''
   if(!renaming&&g.modo!=='chip')setGuide({modo:'chip'})
-  if(j!==undefined)return enter(j,{via:'Lido pelo chip '+tail(code)})
+  if(j!==undefined)return enter(j,{...(renaming?{id:renaming}:{}),via:'Lido pelo chip '+tail(code)})
   if(old)return formerAlert(old,'O chip '+tail(code))
   linking=code;return showGate()
  }
@@ -1821,7 +2062,7 @@ function readNumber(q){
  const old=plan.former.get(key(q)),near=partMatches(key(q))
  if(renaming){
   // O número antigo também é achado pelo final. A tela mostra o antigo e o novo para conferir.
-  if(near.sure)return enter(near.list[0],{id:renaming})
+  if(near.sure)return whoGetsTag(near.list[0])
   return near.list.length?partAlert(key(q),near.list):gateFail('Não encontrei o número '+key(q)+'.')
  }
  if(old)return formerAlert(old,'O número '+key(q))
@@ -1839,7 +2080,7 @@ function partMatches(k){
 function partAlert(id,list){
  const s=sessions[0],code=linking||null,more=list.length-5
  alertBox({quiet:true,title:'Qual é o animal?',big:id,sub:more>0?'Mais '+num(more)+' com esse número. Digite mais um algarismo para reduzir.':'',back:'Corrigir',actions:[
- ...list.slice(0,5).map(i=>({label:rows[i][8],chip:rows[i][4],small:[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>renaming?enter(i,{id:renaming}):code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
+ ...list.slice(0,5).map(i=>({label:nameAt(rows[i]),chip:rows[i][4],small:untagged(rows[i][8])?calfText(rows[i],s.date):[inGroup(rows[i],s)&&activeLot(s)?'Deste '+lotWord(activeLot(s).k):lotLabel(rows[i]),nice(rows[i][1])].filter(Boolean).join(' · '),run:()=>renaming?whoGetsTag(i):code&&rows[i][4]?swapAlert(i,code):enter(i,code?{chip:code}:{via:'Achado por '+id})})),
  {label:'Nenhum destes',run:()=>renaming?gateFail('Confira o número antigo.'):unknownAlert(id)}]})
 }
 function showGate(){$('result').innerHTML='';$('gate').hidden=false;active=null;ask=null;gateMsg='';$('q').value='';paintGate();focusQ()}
@@ -1862,11 +2103,11 @@ function formerAlert(old,what){
  alertBox({title:'Alerta: identificação antiga',big:r[8],chip:r[4],head:lotLabel(r),sub:what+' foi trocado em '+old.e.date.split('-').reverse().join('/')+'. Hoje é o '+r[8]+'.',back:'Voltar',actions:[{label:'Abrir o '+r[8],run:()=>enter(old.j)}]})
 }
 function pickAlert(q,list,title){
- alertBox({title,big:q,sub:list.length?'Qual é o animal?':'Confira o número ou marque Número usual.',back:'Voltar',actions:list.slice(0,4).map(j=>({label:'É o '+rows[j][8],chip:rows[j][4],small:lotLabel(rows[j]),run:()=>enter(j)}))})
+ alertBox({title,big:q,sub:list.length?'Qual é o animal?':'Confira o número ou marque Número usual.',back:'Voltar',actions:list.slice(0,4).map(j=>({label:'É '+(untagged(rows[j][8])?'a '+nameAt(rows[j]).toLowerCase():'o '+rows[j][8]),chip:rows[j][4],small:lotLabel(rows[j]),run:()=>enter(j)}))})
 }
 function swapAlert(j,code){
  const r=rows[j]
- alertBox({title:'Alerta: já tem chip',big:r[8],chip:r[4],sub:'Trocar pelo chip '+code+' que foi lido agora?',actions:chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))})
+ alertBox({title:'Alerta: já tem chip',big:nameAt(r),chip:r[4],sub:'Trocar pelo chip '+code+' que foi lido agora?',actions:[...calfList(j).filter(i=>!rows[i][4]).slice(0,3).map(i=>({label:'O chip é da cria dela',small:calfText(rows[i],sessions[0].date),run:()=>enter(i,{chip:code})})),...chipReasons.map(why=>({label:why===wrongChip?'O antigo era de outro animal':'Trocar: '+why.toLowerCase(),run:()=>enter(j,{chip:code,why})}))]})
 }
 function unknownAlert(typed,plainId){
  const s=sessions[0],code=linking||null,pre=!plainId&&/^\d{1,8}$/.test(typed)?herdPrefix():'',id=pre+typed,bad=tagProblem(id,-1)
@@ -1875,7 +2116,8 @@ function unknownAlert(typed,plainId){
  markSame.on=false
  alertBox({title:'Alerta: não está no rebanho',big:id,sub:bad||'Confira o brinco antes de continuar.',back:'Corrigir',actions:[
  !bad&&{label:'É animal novo',small:'Cadastra junto com o manejo',run:()=>{if(markSame.on)setGuide({regras:{...guide(sessions[0]).regras,'+novo':'novo'}});startNew(id,code)}},
- !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;showGateOrWork();paintGate()}},
+ !bad&&!code&&rows.some(r=>untagged(r[8])&&alive(r))&&{label:'É de uma cria sem brinco',small:'Digite o número da mãe',run:()=>{renaming=id;calfTag=true;showGateOrWork();paintGate()}},
+ !bad&&!code&&{label:'Mudou de número',small:'Já é do rebanho com outro brinco',run:()=>{renaming=id;calfTag=false;showGateOrWork();paintGate()}},
  pre&&{label:'O número é só '+typed,small:'Sem '+pre.trim()+' na frente',run:()=>unknownAlert(typed,true)}],same:bad?'':'Os próximos que não estiverem no rebanho também são novos'})
 }
 function startNew(id,code){
@@ -1889,10 +2131,17 @@ function startNew(id,code){
 // Entrada do animal · confere o lote antes de abrir.
 function enter(j,opt={}){
  const s=sessions[0],r=rowAt(j),rec=j<0?null:previous(s,j),L=activeLot(s),k=lotKey(s),casa=homeLot(r,k)
+ if(dgDirect(s.ops)&&!rec){
+  const reason=dgBlock(r,s)
+  if(reason)return alertBox({title:'DG indisponível',big:r[8],chip:r[4],head:reason,back:'Voltar'})
+ }
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
+ const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
  if(g&&g.date<=s.date)return goneAlert(j,opt,g)
+ // Na morte, vaca com cria ao pé sempre pergunta: o vaqueiro conhece o bezerro pelo número da mãe.
+ if(calves.length&&s.ops.includes('Morte'))return alertBox({quiet:true,title:'Quem morreu?',big:nameAt(r),back:'Corrigir',actions:[{label:'A vaca',small:'Nº '+r[8],run:()=>enter(j,{...opt,mae:true})},...calfActions(calves)]})
  const cedo=!rec&&earlyBirth(r,s)
  if(cedo)return birthAlert(j,opt,cedo)
  if(opt.sel)Object.assign(ask,{lot:opt.sel.lot,mudou:{...opt.sel.mudou},sel:opt.sel})
@@ -1905,7 +2154,8 @@ function enter(j,opt={}){
 }
 // Animal que já saiu do rebanho: avisa, mas nada impede o manejo.
 function goneAlert(j,opt,g){
- alertBox({title:'Alerta: saiu do rebanho',big:rows[j][8],head:goneText(g),sub:g.info||'Confira o número antes de continuar.',back:'Corrigir',actions:[
+ alertBox({title:'Alerta: saiu do rebanho',big:nameAt(rows[j]),head:goneText(g),sub:g.info||'Confira o número antes de continuar.',back:'Corrigir',actions:[
+ ...calfActions(opt.id||opt.chip?[]:calfList(j)),
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
 }
@@ -1965,7 +2215,7 @@ function lotAlert(r,L){
  const s=sessions[0],w=lotWord(L.k),W=w[0].toUpperCase()+w.slice(1),casa=ask.casa
  markSame.on=false
  const go=(rule,lot,pick)=>{ask.lot=lot;if(markSame.on)ask.rule=rule;ask.marked=markSame.on;form(ask.j);if(pick)openPick('lote')}
- alertBox({title:casa?'Alerta: outro '+w:'Alerta: sem '+w,big:r[8],chip:r[4],head:casa?W+' '+casa:'Sem '+w+' no cadastro',sub:'Este manejo é do '+L.name,actions:[
+ alertBox({title:casa?'Alerta: outro '+w:'Alerta: sem '+w,big:nameAt(r),chip:r[4],head:casa?W+' '+casa:'Sem '+w+' no cadastro',sub:'Este manejo é do '+L.name,actions:[
  {label:casa?'Passar para este '+w:'Colocar neste '+w,small:casa?'Sai do '+casa:'Entra no '+L.name,run:()=>go('passar',L.name)},
  {label:casa?'Manter onde está':'Deixar sem '+w,small:casa?'Faz o manejo e segue no '+casa:'Só faz o manejo',run:()=>go('manter',casa)},
  {label:'Escolher outro '+w,run:()=>go('',casa,true)}],same:casa?'Fazer igual com os próximos do '+casa:'Fazer igual com os próximos sem '+w})
@@ -2015,7 +2265,7 @@ function paintStrip(){
  if(ask.volta)notes.push(['ok','Volta ao rebanho'])
  if(ask.fora)notes.push(['bad','Continua fora do rebanho'])
  if(ask.chip&&ask.j>=0)notes.push(['on',(rowAt(ask.j)[4]?'Troca pelo chip ':'Liga o chip ')+tail(ask.chip)])
- if(ask.id)notes.push(['on','Era o '+rowAt(ask.j)[8]+'. Passa a ser o '+ask.id])
+ if(ask.id)notes.push(['on',untagged(rowAt(ask.j)[8])?'Brinco novo da '+nameAt(rowAt(ask.j)).toLowerCase():'Era o '+rowAt(ask.j)[8]+'. Passa a ser o '+ask.id])
  if(lotChanged)notes.push(['on',ask.casa?(ask.same?'Também sai do ':'Sai do ')+ask.casa:'Entra no '+ask.lot])
  else if(L&&ask.j>=0&&key(ask.lot)!==key(L.name)&&!ask.rec)notes.push(['on',ask.casa?(ask.same?'Também segue no ':'Segue no ')+ask.casa:'Segue sem '+w])
  if(ask.j<0)notes.push(['ok','Animal novo'+(st.de&&['cat','raca','impl'].some(k=>st[k].o==='ant')?', igual ao '+st.de:'')])
@@ -2033,7 +2283,7 @@ function pickList(k){
  return isMale(rowAt(ask.j))?[...new Set(rows.filter(r=>isMale(r)&&r[13]).map(r=>r[13]))].sort():lists.Categoria
 }
 function openPick(k){
- const now=k==='lote'?ask.lot:ask.strip[k].v,list=pickList(k),r=rowAt(ask.j),id=ask.id||r[8],w=lotWord(ask.k),free=k==='lote'||k==='raca'
+ const now=k==='lote'?ask.lot:ask.strip[k].v,list=pickList(k),r=rowAt(ask.j),id=ask.id||nameAt(r),w=lotWord(ask.k),free=k==='lote'||k==='raca'
  const own=k==='cat'&&!writesCategory(r)
  alertAct={};list.forEach((v,i)=>alertAct[i]=()=>choosePick(k,v))
  const box=$('brPick')
@@ -2099,7 +2349,7 @@ function askField(s,n,k,v,r,solo){
  if(k==='ECC')return eccAsk(n,v)
  if(/\(kg\)$/.test(k))return weightAsk(n,k,v,r,solo)
  if(lists[k]){const o=lists[k].map(x=>[x,askTexts[k]?.[x]||x]);return picks(n,k,o,v,k==='Ciclicidade'?'cl':'c'+(o.length===4?2:o.length>4?3:o.length),askLabels[k])}
- return '<label class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(askLabels[k]||k)+'</span><input id="v'+n+'" autocomplete="off" autocapitalize="'+(k==='Brinco da cria'?'characters':'sentences')+'" value="'+esc(v)+'"></label>'
+ return '<label class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(askLabels[k]||k)+'</span><input id="v'+n+'" autocomplete="off" autocapitalize="'+(k==='Brinco da cria'?'characters" placeholder="Se já tiver':'sentences')+'" value="'+esc(v)+'"></label>'
 }
 function form(j){
  var s=sessions[0],r=rowAt(j)
@@ -2108,6 +2358,8 @@ function form(j){
  ask.rec=!!rec;ask.alerts=[];ask.strip=carry(s,r,rec)
  const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!validReproReview(rec?.values)&&reproNeedsReview(s,r,reproPool,reproChildren)
  if(ask.d0Blocked&&!ask.reproAlerted){ask.reproAlerted=true;signalAlert('repro')}
+ const rumo=s.ops.some(k=>k==='D0'||k==='IATF')&&!dg?destinoAtual(resumoMatriz(r,reproPool,s.date,false,reproChildren)):null
+ if(rumo?.destino==='Descarte')ask.alerts.push('Marcada para descarte em '+frDia(rumo.d))
  if(s.ops.includes('D0')&&!dg){const state=reproState(r,reproPool,s.date,reproChildren);if(!ask.d0Blocked&&state.status==='Aguardando DG')ask.alerts.push('Aguardando DG: confira antes de iniciar D0');if(state.conflict)ask.alerts.push('Histórico reprodutivo divergente: confira o diagnóstico')}
  if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
  if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
@@ -2118,6 +2370,7 @@ function form(j){
  names.forEach((k,n)=>{
  const fresh=fill?.values[k]===undefined
  let v=fresh?'':fill.values[k]
+ if(k==='Brinco da cria'&&untagged(v))v=''
  if(fresh){
  if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
  if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
@@ -2154,14 +2407,16 @@ function form(j){
  })
  const z0={...(fill||{}),id:r[8],rfid:r[4]},links=cycleInputs(s,z0),unsure=/data-many="1"/.test(links)
  const cards=Object.entries(groups).map(([k,g])=>'<details class="brCard"'+(g.missing?' open':'')+'><summary><span><small>'+groupAsks[k]+'</small><b>'+esc(g.text.join(' · ')||'Preencher uma vez')+'</b></span><em>Trocar</em></summary><div class="grid">'+g.html+'</div></details>').join('')
+ // No parto, as perguntas da cria vêm antes do histórico da matriz.
+ const birth=s.ops.includes('Parto'),snap=/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):''
  if($('gate'))$('gate').hidden=true
- $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
+ $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
- '<div class="brWho"><h1 class="num" '+tagSize(ask.id||r[8])+'>'+esc(ask.id||r[8])+'</h1>'+chipLine(r[4])+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div></div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):'')+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
- (dg?dgPanel(s,fill)+parts.dg+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+'</div>'+
+ '<div class="brWho"><h1 class="num" '+tagSize(ask.id||nameAt(r))+'>'+esc(ask.id||nameAt(r))+'</h1>'+chipLine(r[4])+(untagged(r[8])&&!ask.id?'<p class="brCalfTxt">'+esc(calfText(r,s.date))+'</p>':'')+(dgFree(s)?dgSituation(r,s,reproPool,reproChildren):'')+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div>'+(ask.id&&untagged(r[8])?'':calfLine(j))+'</div>'+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dgFree(s)?dgPanel(s,fill)+parts.dg:'')+(birth?'':snap)+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
+ (dg?(dgFree(s)?'':dgPanel(s,fill)+parts.dg)+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
- '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||r[8])+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
+ '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||nameAt(r))+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
  if(dg&&$('gestBox'))$('gestBox').oninput=()=>{gestRefresh(s.date,fieldEl(s,'Resultado').value.startsWith('1'),$('iaRef').value);paintOk()}
@@ -2188,6 +2443,7 @@ function lacking(){
  if(s.ops.includes('D0')&&(!dg||implant)){need('Ciclicidade','CL');need('ECC','ECC')}
  else if(s.ops.includes('ECC'))need('ECC','ECC')
  for(const [k,t] of [['Peso (kg)','peso'],['Dispositivo retirado','retirada'],['Dia da ressinc','dia da ressinc'],['Touro','touro'],['Inseminador','inseminador'],['Vacina','vacina'],['Vermífugo','vermífugo'],['Sexo da cria','sexo'],['Condição','condição'],['Causa da morte','causa'],['Destino da venda','destino']])if((k!=='Peso (kg)'||!s.ops.includes('Venda'))&&!(k==='Destino da venda'&&canSell(s)))need(k,t)
+ if(s.ops.includes('Parto'))miss.push(...twinLacking())
  return miss
 }
 function paintOk(){
@@ -2253,7 +2509,7 @@ function askEvents(s,r,values){
  }
  let now={id:r[8],rfid:r[4]||null}
  if(ask.volta)add('dados',now,now,backWord,{campos:{}})
- if(ask.id&&key(ask.id)!==key(r[8])){add('numero',now,{id:key(ask.id),rfid:now.rfid},numberReasons[0]);now={id:key(ask.id),rfid:now.rfid}}
+ if(ask.id&&key(ask.id)!==key(r[8])){add('numero',now,{id:key(ask.id),rfid:now.rfid},untagged(r[8])?tagWhy:numberReasons[0]);now={id:key(ask.id),rfid:now.rfid}}
  if(ask.chip&&chipKey(ask.chip)!==chipKey(r[4])){
   const why=ask.why||chipReasons[0]
   if(now.rfid&&why===wrongChip){add('retirar',now,{id:now.id,rfid:null},why);now={id:now.id,rfid:null}}
@@ -2274,6 +2530,7 @@ function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
+ if(dgDirect(s.ops)&&!z&&dgBlock(r,s))return
  const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
  if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
  if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
@@ -2281,7 +2538,7 @@ function saveRow(){
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
  const sale=canSell(s),out=sale&&$('v'+fieldNames(s).indexOf('Venda')).value==='SIM'
  fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim();if(sale&&!out&&(k==='Venda'||saleKeys.includes(k)))return;var num=Number(v.replace(',','.'));values[k]=v
- if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)','Comprador','Preço'].indexOf(k)<0&&!(k==='Peso (kg)'&&s.ops.includes('Venda')))issues.push(k)
+ if(!v&&['Ciclicidade DG','Origem da prenhez','Protocolo de indução','Ressincronização','Último parto','Observação','Porteira','GnRH','Partida','Cio','Tipo de parto','Condição','Peso ao nascer (kg)','Brinco da cria','Comprador','Preço'].indexOf(k)<0&&!(k==='Peso (kg)'&&s.ops.includes('Venda')))issues.push(k)
  if(v&&(k==='ECC'||k.indexOf('(kg)')>=0)&&(!isFinite(num)||num<=0||oddKg(k,num)||k==='ECC'&&(num<1||num>5||!Number.isInteger(num*4))))issues.push('Conferir '+k)
  if(k==='Preço'&&v&&!brNum(v))issues.push('Conferir preço')
  if(k==='Resultado'&&!v)values[k]='SDG'
@@ -2313,7 +2570,7 @@ function saveRow(){
  }
  const events=askEvents(s,r,values),r2=rowAfter(r,events),was=active>=0&&inGroup(r,s)&&(!!z||alive(r)),is=inGroup(r2,s),lotOnly=!is&&onlyLotDiffers(r2,s)
  if(events.length)s.ident=(s.ident||[]).concat(events)
- s.expected+=(is?1:0)-(was?1:0)
+ if(!dgFree(s))s.expected+=(is?1:0)-(was?1:0)
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
  if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
@@ -2325,7 +2582,8 @@ function saveRow(){
  if(s.ops.includes('Parto')){
  const g=resumoMatriz(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(c=>c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))
  if(g.estimada&&g.origem==='Monta natural'&&g.estado.startsWith('Prenha')&&!/parcial/i.test(historyStatus)){values['Origem da gestação']='Monta natural';values['Reprodutor natural']=g.reprodutor||'';values['Concepção estimada']=frDia(g.concepcao)}
- const m=calfEvent(s,r2,values);if(m)issues.push(m)
+ twinCapture(values,issues)
+ issues.push(...calfEvents(s,r2,values))
  }
  if(s.ops.includes('IATF')||s.ops.includes('Retirada')){
  z.d0Ref=$('d0Ref')?.value||''
@@ -2349,15 +2607,17 @@ function saveRow(){
  if(z.values?.['Revisão de perda gestacional']&&z.values.Resultado===values.Resultado)values['Revisão de perda gestacional']=z.values['Revisão de perda gestacional']
  else if($('dgPast')?.dataset?.positive==='1'&&/^0/.test(values.Resultado))issues.push('Conferir possível perda gestacional')
  if(!z.iaRef)issues.push('Conferir histórico da IATF')
+ destinoCapture(values,implant)
  }
  const now=new Date().toISOString(),lastEvent=events.at(-1)?.time||''
  z.matrizRaca=values['Raça']||ask.strip.raca.v||r2[14]||z.matrizRaca;z.values=values;z.issues=issues;if(scaleSaved(values))z.pesoDe='Balança';else delete z.pesoDe;z.time=now>lastEvent?now:new Date(Date.parse(lastEvent)+1).toISOString()
  if(ask.rule!=null&&ask.rule!=='')s.guia={...guide(s),regras:{...guide(s).regras,[key(ask.casa)||'+sem']:ask.rule}}
- const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora}}
+ const keep={before,z:JSON.parse(JSON.stringify(z)),j:active,draft:active<0?draftRow:null,sel:{lot:ask.lot,mudou:{...ask.mudou},strip:JSON.parse(JSON.stringify(ask.strip))},opt:{via:ask.via,chip:ask.chip,why:ask.why,id:ask.id,volta:ask.volta,fora:ask.fora,mae:true}}
  if(put(next)){
   if(events.length||s.ops.includes('Parto')||isExit(s.ops)||sale)rebuild()
-  undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming=''
-  signalAlert(issues.length?'pending':'ok');work('✓ '+r2[8]+(isExit(s.ops)?', '+s.ops[0].toLowerCase()+' registrada':out?' vendido':' salvo'))
+  undoData={...keep,after:sessionMark(sessions[0])};linking='';renaming='';calfTag=false
+  const calf=untagged(r2[8]),born=s.ops.includes('Parto')?[1,2].map(n=>(s.ident||[]).find(e=>e.uid===calfUid(s,r2,n))).filter(Boolean):[]
+  signalAlert(issues.length?'pending':'ok');work('✓ '+nameAt(r2)+(isExit(s.ops)?', '+s.ops[0].toLowerCase()+' registrada':out?calf?' vendida':' vendido':calf?' salva':born.length>1?' salvo, 2 crias no rebanho':born.some(e=>untagged(e.depois.id))?' salvo, cria sem brinco no rebanho':' salvo'))
  }
 }
 function sessionMark(s){return JSON.stringify({...s,guia:0})}
@@ -2375,6 +2635,8 @@ function undoLast(){
 function refreshAnimal(){
  const s=sessions[0],values={},keep={d0Ref:$('d0Ref')?.value,iaRef:$('iaRef')?.value,dgStage:$('dgStage')?.value,newD0:$('withD0')?.value==='1'},more=$('capture')?.classList?.contains('more')
  fieldNames(s).forEach((k,n)=>values[k]=$('v'+n).value)
+ if($('twOn'))twinCapture(values,[])
+ if($('destV'))destinoCapture(values,false)
  if('Touro' in values&&typeof bullIdentity==='function')Object.assign(values,bullIdentity('v'+fieldNames(s).indexOf('Touro')))
  const r=rowAt(ask.j),casa=homeLot(r,ask.k),strip=ask.strip
  if(key(ask.lot)===key(ask.casa))ask.lot=casa
@@ -2384,6 +2646,44 @@ function refreshAnimal(){
  ask.fill={values,...keep};ask.sel={strip};ask.redo=true
  form(ask.j);syncStrip();dirty=true
  if(more)toggleMore(true)
+}
+
+// O DG avulso não seleciona lote. Sessões antigas com filtros continuam no grupo original.
+function dgExamined(s){return s.records.filter(z=>/^(0|1|SDG)/.test(z.values?.Resultado||'')).length}
+function dgDirect(ops){return ops.length===1&&isDiagnosis(ops)}
+function dgFree(s){return dgDirect(s.ops)&&!Object.values(s.filters||{}).some(Boolean)}
+function dgBlock(r,s){
+ const g=goneOf(r)
+ if(g&&g.date<=s.date)return goneText(g)
+ if(frStamp(r[31])!=null&&frStamp(r[31])<=frStamp(s.date))return 'Animal vendido'
+ if(/^(M|MACHO)$/.test(key(r[1])))return 'Macho'
+ if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
+ const birth=frStamp(r[10]),at=frStamp(s.date)
+ if(birth!=null&&birth>at)return 'Nascimento posterior à data do manejo'
+ if(key(r[13])==='BEZERRA'||(birth!=null&&at-birth<365*864e5&&frStamp(r[19])==null))return 'Bezerra'
+ return ''
+}
+function dgSituation(r,s,pool,children){
+ const m=resumoMatriz(r,pool,s.date,/parcial/i.test(historyStatus),children)
+ const state=reproState(r,pool,s.date,children,m),at=frStamp(s.date)
+ const days=d=>Math.floor((at-d)/864e5)
+ const lines=[]
+ if(animalPurpose(r)==='Engorda')lines.push('Fêmea de engorda · conferir finalidade')
+ if(state.conflict)lines.push('Histórico divergente · conferir')
+ else if(state.status==='Prenha')lines.push('Reconfirmação · prenhez anterior')
+ else if(state.status==='Aguardando DG'){
+  const ia=m.ia&&state.coverage===m.ia.d
+  lines.push(ia&&!state.pending?'IA recente · '+days(state.coverage)+' dias':'Aguardando DG')
+ }else if(m.fim?.tipo==='Parto'&&!m.eventos.some(e=>e.d>m.fim.d&&e.tipo.startsWith('DG'))){
+  lines.push('Pós-parto · '+days(m.fim.d)+' dias')
+  const crias=rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])&&frStamp(c[10])===m.fim.d)
+  if(crias.length)lines.push('Cria · '+crias.map(c=>[nameAt(c),c[4]].filter(Boolean).join(' · ')).join(', '))
+ }else lines.push(state.status==='Vazia'?'Último estado · Vazia':'Histórico incompleto · avaliar')
+ const rumo=destinoAtual(m)
+ if(rumo)lines.push(destinoTexto(rumo)+' · '+frDia(rumo.d))
+ if(m.origem==='Monta natural'||(r[60]&&frStamp(r[61])!=null&&state.coverage===frStamp(r[61])&&m.ia?.d!==state.coverage))lines.push(m.origem==='Monta natural'?'Monta natural':'Lote de monta · '+r[60])
+ if(/parcial/i.test(historyStatus))lines.push('Histórico parcial')
+ return '<div id="dgSituation" class="gold" role="status">'+lines.map(esc).join('<br>')+'</div>'
 }
 
 // Bastão leitor. Ele chega pelo Bluetooth como um teclado: as teclas rápidas são juntadas e viram um chip só,
@@ -2469,7 +2769,7 @@ function readInForm(code){
  if(!same)warn()
  ask.alerts=ask.alerts.filter(own)
  ask.via=same?'Lido pelo chip '+tail(code):''
- if(!same)ask.alerts.push('Leu outro chip. Confirme o '+(ask.id||r[8])+'.')
+ if(!same)ask.alerts.push('Leu outro chip. Confirme '+(ask.id||(untagged(r[8])?'a '+nameAt(r).toLowerCase():'o '+r[8]))+'.')
  paintStrip();paintOk()
 }
 // Última barreira, para o aparelho que não avisa cada tecla: chip no peso não é gravado.
@@ -2642,6 +2942,8 @@ function frStamp(x){
  const d=Date.parse(s+'T00:00:00Z')
  return Number.isFinite(d)&&new Date(d).toISOString().slice(0,10)===s?d:null
 }
+// A cria que recebeu brinco depois do parto é lida pelo número de hoje.
+function criaAtual(id,time){const p=inDesk()?inspected?.plan:plan;return p?key(currentIdentity(p,id,null,time).id):id}
 function frDia(d){return new Date(d).toISOString().slice(0,10).split('-').reverse().join('/')}
 // Somente leitura. A data da ficha é da IA. Nunca inventar uma data de DG.
 function resumoMatriz(r,pool,hoje,partial,crias=[]){
@@ -2674,10 +2976,13 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    }
    if(isDiagnosis(t.ops))add(d,'DG',{time:z.time||'',ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
-   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{cria:v['Brinco da cria'],sexo:v['Sexo da cria'],peso:v['Peso ao nascer (kg)']?v['Peso ao nascer (kg)']+' kg':'',parto:v['Tipo de parto']}:{} )
+   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{crias:criasDoParto(v).map(c=>({...c,id:c.id?criaAtual(c.id,z.time||t.end||''):''})),parto:v['Tipo de parto']}:{} )
   }
  }
- for(const x of [r[69],...crias])if(x&&!eventos.some(e=>e.tipo==='Parto'&&e.d===data(x)))add(data(x),'Parto')
+ // Gêmeos lançados em duas vezes são um parto só, com as duas crias.
+ const partos=juntaPartos(eventos.filter(e=>e.tipo==='Parto'))
+ eventos.splice(0,eventos.length,...eventos.filter(e=>e.tipo!=='Parto'),...partos)
+ for(const x of [r[69],...crias].filter(x=>data(x)!=null||x).sort((a,b)=>(data(b)??0)-(data(a)??0)))if(x&&!eventos.some(e=>e.tipo==='Parto'&&data(x)!=null&&Math.abs(e.d-data(x))<=sameBirth))add(data(x),'Parto')
  const cobertura=data(r[61]),cad=data(r[67]),res=resultado(r[65])
  if(r[65]&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
  if(r[65]&&cad==null)avisos.add('DG do cadastro sem data válida')
@@ -2730,20 +3035,21 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  return out
 }
 // Resumo comum: último evento histórico é distinto da origem da gestação atual.
-function reproSnapshot(r,pool,hoje,partial=false,crias=[]){
+function reproSnapshot(r,pool,hoje,partial=false,crias=[],mostrarCrias=false){
  const m=resumoMatriz(r,pool,hoje,partial,crias),lastIA=m.eventos.find(e=>e.tipo==='IATF'),lastDG=m.eventos.find(e=>e.tipo==='DG'||e.tipo==='DG do cadastro')
- const state=reproState(r,pool,hoje,crias,m),sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=state.status==='Prenha'
+ const rumo=destinoAtual(m),state=reproState(r,pool,hoje,crias,m),sinceIA=lastIA&&Math.floor((frStamp(hoje)-lastIA.d)/864e5),positive=state.status==='Prenha'
  const date=e=>e?frDia(e.d):'—',dia=m.dias!=null&&positive?m.dias+' dias':state.status==='Aguardando DG'&&state.coverage!=null?Math.floor((frStamp(hoje)-state.coverage)/864e5)+(lastIA&&lastIA.d===state.coverage?' dias desde a IA':' dias desde a cobertura'):'—'
- const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.reason,e.cria,e.sexo,e.peso,e.parto].filter(Boolean).join(' · '))+'</div></div>'
+ const line=e=>'<div class="frItem"><b>'+frDia(e.d)+' · '+esc(e.tipo)+'</b><div>'+esc(e.tipo==='IATF'?[e.touro||'Touro a confirmar',e.tecnico,e.ficha?'DG da ficha · '+e.dg:''].filter(Boolean).join(' · '):[e.dg,e.natural?'Monta natural':e.unknown?'Origem desconhecida':'',e.values?.[gestKeys[0]]?[e.values[gestKeys[0]],e.values[gestKeys[1]]].join(' '):'',e.values?.[gestKeys[3]],e.protocolo,e.reason,e.tipo==='DG'&&destinoDe(e.values)&&'Destino · '+destinoDe(e.values),(e.crias||[]).map(criaTexto).filter(Boolean).join(' + '),e.parto].filter(Boolean).join(' · '))+'</div></div>'
  const history=(title,events)=>'<details><summary>'+title+' · '+events.length+'</summary>'+ (events.map(line).join('')||'<p>Sem registros disponíveis.</p>')+'</details>'
  return '<section class="fr reproSnapshot"><small class="gold">REPRODUÇÃO</small><div class="frState">'+esc(state.status+(positive&&m.origem?' · '+m.origem.toLowerCase():''))+'</div><div class="grid">'+fact('Última IA',date(lastIA))+fact('Touro da última IA',lastIA?.touro||'—')+fact('Último DG',date(lastDG))+fact('Resultado DG',lastDG?.dg||lastIA?.dg||'—')+fact(positive?'Idade gestacional':'Dias',positive&&m.dias==null?'Não informada':dia)+fact('Parto previsto',positive&&m.previsao?frDia(m.previsao):positive?'Sem previsão':'—')+'</div>'+
- (state.divergent?'<p class="gold">Há cobertura posterior à prenhez sem retificação. Avalie o histórico.</p>':'')+(m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
+ (rumo?fact('Destino · '+frDia(rumo.d),destinoTexto(rumo)):'')+(state.divergent?'<p class="gold">Há cobertura posterior à prenhez sem retificação. Avalie o histórico.</p>':'')+(m.estimada?fact('Concepção estimada',frDia(m.concepcao)):'')+(m.origem==='Monta natural'?fact('Reprodutor natural',m.reprodutor||'Não informado'):'')+(m.fim?fact('Último '+m.fim.tipo,date(m.fim)):'')+
+ (mostrarCrias?criasDaMatriz(r,m.eventos,hoje):'')+
  [...m.avisos].map(a=>'<p class="gold">'+esc(a)+'</p>').join('')+
  '<details><summary>Histórico reprodutivo · '+m.eventos.length+'</summary>'+history('Inseminações',m.eventos.filter(e=>e.tipo==='IATF'))+history('Partos',m.eventos.filter(e=>e.tipo==='Parto'))+history('Demais eventos',m.eventos.filter(e=>!['IATF','Parto'].includes(e.tipo)))+'</details></section>'
 }
 function fichaMatriz(r){
  if(!/^F/.test(key(r[1])))return ''
- return reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]))+'<small>'+esc(historyStatus)+'</small>'
+ return reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(c=>c[0]===r[0]&&c[28]&&key(c[28])===key(r[8])).map(c=>c[10]),true)+'<small>'+esc(historyStatus)+'</small>'
 }
 
 // Os dados do exame ficam no próprio registro DG (JSON já sincronizado), não em uma IA fictícia.
@@ -2902,7 +3208,9 @@ function resumoConsulta(r){
  const lotes=[[42,'Reprodutivo'],[43,'Alimentar'],[59,'Estação de IA'],[60,'Monta'],[23,'Avaliação']]
  const ordem=p.grupo==='repro'?[0,2,1,4,3]:p.grupo==='touro'?[3,0,1,4,2]:[1,4,0,2,3]
  const lote=ordem.map(i=>lotes[i]).find(([k])=>limpo(r[k]))
- const filhos=crias.length?'<details><summary>Crias no cadastro · '+crias.length+'</summary>'+crias.map(j=>btn(animalIdentity(rows[j][8],rows[j][4])+esc(rows[j][10]||'Sem data'),'openRow('+j+')')).join('')+'</details>':''
+ // As crias com data aparecem na ficha da matriz. Aqui ficam só as que não têm nascimento informado.
+ const semData=crias.filter(j=>frStamp(rows[j][10])==null)
+ const filhos=semData.length?'<details><summary>Crias sem data de nascimento · '+semData.length+'</summary>'+semData.map(j=>btn(animalIdentity(rows[j][8],rows[j][4])+esc(rows[j][10]||'Sem data'),'openRow('+j+')')).join('')+'</details>':''
  let html='<div class="qaInfo">'+fact('Finalidade',p.finalidade||'Não informada')+fact(lote?'Lote · '+lote[1]:'Lote atual',lote?r[lote[0]]:'Não informado')+fact('Local atual',limpo(r[21])||'Não informado')+
  '<details><summary>Origem · '+esc(origem)+'</summary>'+fact('Origem de compra',limpo(r[46]))+fact('Origem de movimentação',limpo(r[47]))+fact('Lote de entrada',r[44])+fact('Local anterior',r[22])+fact('Aquisição',r[11])+'</details></div>'
  if(p.grupo==='repro')return html+fichaMatriz(r)+filhos
@@ -2924,6 +3232,41 @@ function resumoConsulta(r){
  if(pesos.length)corpo+='<details><summary>Histórico de pesagens</summary>'+pesos.slice().reverse().map(x=>fact(frDia(x.d),x.conflict?'Conferir':x.kg+' kg')).join('')+'</details>'
  const anterior=p.femea&&['Engorda','Recria'].includes(p.finalidade)?(p.duplicada?'<p class="gold">Fichas duplicadas · conferir histórico</p>':'')+'<details><summary>Histórico de reprodução</summary>'+fichaMatriz(r)+'</details>'+filhos:''
  return html+'<section class="fr qa-'+p.grupo+'"><small class="gold">CONSULTA INDIVIDUAL</small><div class="frState">'+esc(p.titulo)+'</div>'+corpo+'</section>'+anterior
+}
+
+// Só leitura. A data sozinha não identifica uma cria, em especial num parto gemelar.
+function criasDaMatriz(r,eventos,hoje){
+ const at=frStamp(hoje),mae=key(r[8]),herd=inDesk()?inspected.animals:rows
+ if(!mae||at==null)return ''
+ const filhos=[],partos=eventos.filter(e=>e.tipo==='Parto'&&e.d<=at)
+ herd.forEach((c,j)=>{
+  const d=frStamp(c[10])
+  if(c!==r&&c[0]===r[0]&&key(c[28])===mae&&d!=null&&d<=at)filhos.push({c,j,d})
+ })
+ if(!filhos.length)return ''
+ const ultimo=Math.max(...partos.map(e=>e.d),...filhos.map(x=>x.d))
+ // Cada cria é ligada ao parto pela própria identificação. Sem ela, os dados do parto não são atribuídos.
+ const doParto=(c,d)=>{
+  const list=partos.filter(e=>Math.abs(e.d-d)<=sameBirth).flatMap(e=>(e.crias||[{id:key(e.cria),sexo:e.sexo,raca:e.racaCria,kg:e.peso}]).filter(x=>x.id&&key(x.id)===key(c[8])).map(x=>({...x,parto:e.parto})))
+  return list.length===1?list[0]:null
+ }
+ const ficha=({c,j,d})=>{
+  const e=doParto(c,d),dias=Math.floor((at-d)/864e5),saida=goneOf(c)
+  const status=saida?goneText(saida):frStamp(c[19])!=null?'Desmama registrada':'Sem desmama registrada'
+  return '<div class="criaFicha panel">'+animalIdentity(c[8],c[4])+(untagged(c[8])?fact('Identificação automática',c[8]):'')+
+   fact('Nascimento',frDia(d))+fact('Idade',dias+(dias===1?' dia':' dias'))+
+   fact('Sexo',c[1]||e?.sexo)+fact('Raça',e?.raca||c[14])+fact('Pai registrado',c[27]||'Não informado')+
+   fact('Peso ao nascer',e?.kg?String(e.kg).replace(/ kg$/,'')+' kg':'Não informado')+fact('Tipo de parto',e?.parto||'Não informado')+
+   fact('Situação',status)+btn('Consultar ficha da cria ›','openCalf('+j+')','primary')+'</div>'
+ }
+ const atuais=filhos.filter(x=>ultimo-x.d<=sameBirth),anteriores=filhos.filter(x=>ultimo-x.d>sameBirth).sort((a,b)=>b.d-a.d)
+ return (atuais.length?'<h3 class="gold">'+(atuais.length>1?'Crias do último parto · '+atuais.length:'Última cria')+'</h3>'+atuais.map(ficha).join(''):'<p>Último parto sem cria vinculada nesta data.</p>')+
+  (anteriores.length?'<details><summary>Crias anteriores · '+anteriores.length+'</summary>'+anteriores.map(ficha).join('')+'</details>':'')
+}
+// Na Central a ficha da cria abre na própria busca.
+function openCalf(j){
+ if(!inDesk())return openRow(j)
+ seekBox().value=inspected.animals[j][8];filterHerd()
 }
 
 // Lançamento individual: sem setup(), sem estado do brete e sem sessão aberta até confirmar.
@@ -2966,24 +3309,27 @@ function quickEvent(i){
 }
 function quickWarn(t){const e=$('qeWarn');if(e)e.textContent=t}
 function quickEventJ(q){return find(readChip(q)||q)}
+// Quem digita a mãe também alcança a cria dela, como no manejo.
+function quickCalves(j){return femaleOps.includes(quickDraft?.kind)||isMale(rows[j])?[]:calvesOf(j).slice(0,5)}
 function quickEventMatches(){
  if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
  const q=key($('qeAnimal').value);quickWarn('')
  const found=quickEventJ(q)
- const matches=q?found!==undefined?[found]:rows.map((r,j)=>[r,j]).filter(([r])=>key(r[8]).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
+ const matches=q?found!==undefined?[found,...quickCalves(found)]:rows.map((r,j)=>[r,j]).filter(([r])=>seekId(r).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
  $('qeMatches').innerHTML=matches.map(j=>{
   const r=rows[j],g=goneOf(r)
-  return btn('<div>'+animalIdentity(r[8],r[4])+'<span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
+  return btn('<div>'+animalIdentity(r[8],r[4])+'<span class="dim">'+esc(untagged(r[8])?calfText(r):[r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
  }).join('')||(q?'<p>Não encontrei o animal. Confira a identificação.</p>':'')
 }
 function quickEventFind(){
  if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
  const j=quickEventJ($('qeAnimal').value)
  if(j===undefined){quickEventMatches();return}
+ if(quickDraft.kind==='Morte'&&quickCalves(j).length){quickEventMatches();return quickWarn('Quem morreu? Escolha a vaca ou a cria.')}
  quickEventChoose(j)
 }
 function quickEventInput(k,n){
- const id='qeV'+n,opts=k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
+ const id='qeV'+n,opts=k==='Resultado'?lists[k].filter(x=>!x.startsWith('0D')):k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
  const label=k==='Fase estimada'?'Fase estimada da gestação':k
  return '<label>'+esc(label)+(opts?
  '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):x,'')).join('')+'</select>':
@@ -2995,18 +3341,18 @@ function quickEventChoose(j){
  const g=goneOf(r)
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
- $('qeAnimal').value=r[8];$('qeAnimal').disabled=true;quickWarn('')
+ $('qeAnimal').value=nameAt(r);$('qeAnimal').disabled=true;quickWarn('')
  $('qeMatches').innerHTML='<div class="panel">'+animalIdentity(r[8],r[4])+fact('Sexo',r[1])+fact('Raça',r[14])+fact('Lote',reproductiveLot(r)||r[59]||r[21])+
  btn('Trocar animal','quickEvent('+op.indexOf(quickDraft.kind)+')','item gold')+'</div>'
  const k=quickDraft.kind,exit=k==='Morte'||k==='Venda',dg=isDiagnosis([k])
  $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
- '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
+ '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(dg?'<label id="qeDestBox" hidden>Destino da matriz<select id="qeDest">'+option('','Não definido','')+destinos.map(x=>option(x,x,'')).join('')+'</select></label>':'')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
  (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
  (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
  '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
- const refresh=()=>{dirty=true;if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
+ const refresh=()=>{dirty=true;if(dg)$('qeDestBox').hidden=!$('qeV0').value.startsWith('0');if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
  $('qeForm').oninput=refresh
  $('qeForm').onchange=refresh
  if(dg)gestRefresh($('qeDate').value,false,$('iaRef').value,'qgest')
@@ -3022,7 +3368,7 @@ function quickEventChip(code,restore){
 }
 function quickKeepAnimal(){
  if(page!=='quickEvent'||!quickDraft?.animal||!quickScopeOk())return
- if(confirm('Manter o animal '+quickDraft.animal.id+' mesmo com a leitura de outro chip?')){
+ if(confirm('Manter o animal '+showName(quickDraft.animal.id)+' mesmo com a leitura de outro chip?')){
   quickDraft.chipConflict=false;$('qeChipAlert').innerHTML=''
  }
 }
@@ -3072,6 +3418,7 @@ function quickEventSave(){
   gestCapture(values,issues,date,ref,'qgest')
   if(/^1/.test(values.Resultado)&&ref==='natural')values['Origem da prenhez']='Repasse'
   if(!/^0/.test(values.Resultado))values['Ciclicidade DG']=''
+  else if(destinos.includes($('qeDest').value))values[destinoKey]=$('qeDest').value
  }
  values.Observação=$('qeNote').value.trim();values.Porteira=''
  if(kind==='Pesagem'||kind==='Desmama')values.Venda='NÃO'
@@ -3084,7 +3431,7 @@ function quickEventSave(){
  if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
  const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
  const exit=kind==='Morte'||kind==='Venda'
- if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+r[8]+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
+ if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+nameAt(r)+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
  if(!quickAllowed()||!quickScopeOk())return quickWarn('Os registros mudaram durante a confirmação. Reabra a fazenda.')
  const now=new Date().toISOString(),s={envio:crypto.randomUUID(),base:q.base,start:now,end:now,date,team:$('qeTeam').value.trim()||'Não informado',farm:q.farm,ops:[kind],filters:{},expected:1,records:[{id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],categoria:isMale(r)?'':r[13],sexo:r[1],matrizRaca:r[14],...gestFields,values,issues,time:now}]}
  $('qeSave').disabled=true
