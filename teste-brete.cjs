@@ -37,6 +37,11 @@ const answer={'D0':{Ciclicidade:'Cíclica',ECC:'3.00'},'IATF':{Touro:'Touro A',I
 assert.deepEqual(Object.keys(answer).concat('Morte','Venda').sort(),plain(run('op')).sort())
 for(const [o,a] of Object.entries(answer)){
  open([o],A,o==='D0'?{'Lote IATF':A,'Uso do dispositivo':'Monodose',Categoria:'Multípara'}:undefined)
+ if(o==='DG 30–60'||o==='DG final'){
+  assert.equal(count(),'0 examinadas');assert.deepEqual(plain(S().filters),{});assert.equal(S().expected,0)
+  // Retoma em seguida uma sessão antiga com o lote A, preservando todos os testes de movimentação.
+  run('sessions[0].filters={59:lot};sessions[0].expected=6;work()')
+ }
  if(o==='IATF')el('v0Source').dataset={}
  el('dgPast').dataset={}
  read('3087');assert.equal(alerta(),'',o);assert.match(el('result').innerHTML,/<h1 class="num"[^>]*>3087</,o);assert.match(el('result').innerHTML,/id="brStrip"/,o)
@@ -195,6 +200,9 @@ run("linking='076000000099999';paintGate()");assert.deepEqual(type('30'),['0308'
 ctx.herd=herdPlus.map(r=>{r=r.slice();r[13]=r[1]==='MACHO'?'REPRODUTOR':'REPRODUÇÃO';return r})
 open(['Pesagem']);read('423460');assert.equal(strip().cat,'');assert.deepEqual(plain(run("pickList('cat')")),plain(run('lists.Categoria')));run("choosePick('cat','Primípara')");set(base);run('confirmRow()');assert.equal(cell('423460',13),'REPRODUÇÃO');assert.equal(S().ident,undefined);assert.equal(rec().categoria,'Primípara');run('finish();setup()')
 run("toggle(op.indexOf('DG 30–60'))");el('team').value='T';run('start();beginWork()');el('dgPast').dataset={};read('423460');assert.equal(strip().cat,'Primípara');run('notThis()')
+// No DG o touro é bloqueado. A verificação de categoria e lote continua na pesagem.
+read('T12');assert.match(alerta(),/DG indisponível/);assert.match(alerta(),/Macho/);assert.equal(S().records.length,0);run('notThis()')
+open(['Pesagem'])
 read('T12');act('Deixar sem lote');assert.equal(strip().cat,'REPRODUTOR');run('notThis()')
 open(['Vacina']);read('3087');set({Vacina:'X'});run('confirmRow()');read('7777');act('É animal novo');set({Vacina:'X'});run('confirmRow()');assert.equal(cell('7777',13),'REPRODUÇÃO')
 ctx.herd=keep}

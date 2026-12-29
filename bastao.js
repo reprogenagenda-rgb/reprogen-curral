@@ -81,7 +81,7 @@ function readInForm(code){
  if(!same)warn()
  ask.alerts=ask.alerts.filter(own)
  ask.via=same?'Lido pelo chip '+tail(code):''
- if(!same)ask.alerts.push('Leu outro chip. Confirme o '+(ask.id||r[8])+'.')
+ if(!same)ask.alerts.push('Leu outro chip. Confirme '+(ask.id||(untagged(r[8])?'a '+nameAt(r).toLowerCase():'o '+r[8]))+'.')
  paintStrip();paintOk()
 }
 // Última barreira, para o aparelho que não avisa cada tecla: chip no peso não é gravado.

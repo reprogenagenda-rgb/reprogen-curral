@@ -38,24 +38,27 @@ function quickEvent(i){
 }
 function quickWarn(t){const e=$('qeWarn');if(e)e.textContent=t}
 function quickEventJ(q){return find(readChip(q)||q)}
+// Quem digita a mãe também alcança a cria dela, como no manejo.
+function quickCalves(j){return femaleOps.includes(quickDraft?.kind)||isMale(rows[j])?[]:calvesOf(j).slice(0,5)}
 function quickEventMatches(){
  if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
  const q=key($('qeAnimal').value);quickWarn('')
  const found=quickEventJ(q)
- const matches=q?found!==undefined?[found]:rows.map((r,j)=>[r,j]).filter(([r])=>key(r[8]).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
+ const matches=q?found!==undefined?[found,...quickCalves(found)]:rows.map((r,j)=>[r,j]).filter(([r])=>seekId(r).includes(q)||q.length>=4&&chipKey(r[4]).endsWith(q)).map(([,j])=>j).slice(0,8):[]
  $('qeMatches').innerHTML=matches.map(j=>{
   const r=rows[j],g=goneOf(r)
-  return btn('<div>'+animalIdentity(r[8],r[4])+'<span class="dim">'+esc([r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
+  return btn('<div>'+animalIdentity(r[8],r[4])+'<span class="dim">'+esc(untagged(r[8])?calfText(r):[r[1],r[14],lotLabel(r)].filter(Boolean).join(' · '))+'</span>'+(g?'<span class="gold">'+esc(goneText(g))+'</span>':'')+'</div>','quickEventChoose('+j+')','item')
  }).join('')||(q?'<p>Não encontrei o animal. Confira a identificação.</p>':'')
 }
 function quickEventFind(){
  if(page!=='quickEvent'||!quickScopeOk()||quickDraft.animal)return
  const j=quickEventJ($('qeAnimal').value)
  if(j===undefined){quickEventMatches();return}
+ if(quickDraft.kind==='Morte'&&quickCalves(j).length){quickEventMatches();return quickWarn('Quem morreu? Escolha a vaca ou a cria.')}
  quickEventChoose(j)
 }
 function quickEventInput(k,n){
- const id='qeV'+n,opts=k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
+ const id='qeV'+n,opts=k==='Resultado'?lists[k].filter(x=>!x.startsWith('0D')):k==='ECC'?[...eccMain,...eccRest].sort((a,b)=>Number(a)-Number(b)):lists[k]
  const label=k==='Fase estimada'?'Fase estimada da gestação':k
  return '<label>'+esc(label)+(opts?
  '<select id="'+id+'"><option value="">Não informado</option>'+opts.map(x=>option(x,k==='ECC'?comma(x):x,'')).join('')+'</select>':
@@ -67,18 +70,18 @@ function quickEventChoose(j){
  const g=goneOf(r)
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
- $('qeAnimal').value=r[8];$('qeAnimal').disabled=true;quickWarn('')
+ $('qeAnimal').value=nameAt(r);$('qeAnimal').disabled=true;quickWarn('')
  $('qeMatches').innerHTML='<div class="panel">'+animalIdentity(r[8],r[4])+fact('Sexo',r[1])+fact('Raça',r[14])+fact('Lote',reproductiveLot(r)||r[59]||r[21])+
  btn('Trocar animal','quickEvent('+op.indexOf(quickDraft.kind)+')','item gold')+'</div>'
  const k=quickDraft.kind,exit=k==='Morte'||k==='Venda',dg=isDiagnosis([k])
  $('qeForm').innerHTML='<div class="panel"><label>Data da ocorrência<input type="date" id="qeDate" max="'+localDay()+'" value="'+localDay()+'"></label>'+
- '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
+ '<div class="grid sp qeGrid">'+fields[op.indexOf(k)].map(quickEventInput).join('')+(dg?'<label id="qeDestBox" hidden>Destino da matriz<select id="qeDest">'+option('','Não definido','')+destinos.map(x=>option(x,x,'')).join('')+'</select></label>':'')+(k==='Venda'?priceBox({},'cabeça'):'')+'</div>'+
  (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
  (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
  '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
- const refresh=()=>{dirty=true;if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
+ const refresh=()=>{dirty=true;if(dg)$('qeDestBox').hidden=!$('qeV0').value.startsWith('0');if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
  $('qeForm').oninput=refresh
  $('qeForm').onchange=refresh
  if(dg)gestRefresh($('qeDate').value,false,$('iaRef').value,'qgest')
@@ -94,7 +97,7 @@ function quickEventChip(code,restore){
 }
 function quickKeepAnimal(){
  if(page!=='quickEvent'||!quickDraft?.animal||!quickScopeOk())return
- if(confirm('Manter o animal '+quickDraft.animal.id+' mesmo com a leitura de outro chip?')){
+ if(confirm('Manter o animal '+showName(quickDraft.animal.id)+' mesmo com a leitura de outro chip?')){
   quickDraft.chipConflict=false;$('qeChipAlert').innerHTML=''
  }
 }
@@ -144,6 +147,7 @@ function quickEventSave(){
   gestCapture(values,issues,date,ref,'qgest')
   if(/^1/.test(values.Resultado)&&ref==='natural')values['Origem da prenhez']='Repasse'
   if(!/^0/.test(values.Resultado))values['Ciclicidade DG']=''
+  else if(destinos.includes($('qeDest').value))values[destinoKey]=$('qeDest').value
  }
  values.Observação=$('qeNote').value.trim();values.Porteira=''
  if(kind==='Pesagem'||kind==='Desmama')values.Venda='NÃO'
@@ -156,7 +160,7 @@ function quickEventSave(){
  if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
  const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
  const exit=kind==='Morte'||kind==='Venda'
- if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+r[8]+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
+ if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+nameAt(r)+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
  if(!quickAllowed()||!quickScopeOk())return quickWarn('Os registros mudaram durante a confirmação. Reabra a fazenda.')
  const now=new Date().toISOString(),s={envio:crypto.randomUUID(),base:q.base,start:now,end:now,date,team:$('qeTeam').value.trim()||'Não informado',farm:q.farm,ops:[kind],filters:{},expected:1,records:[{id:r[8],rfid:r[4],local:r[21],loteIA:r[59],loteReprodutivo:reproductiveLot(r),tipo:r[13],categoria:isMale(r)?'':r[13],sexo:r[1],matrizRaca:r[14],...gestFields,values,issues,time:now}]}
  $('qeSave').disabled=true

@@ -1,8 +1,35 @@
+## Versão 1.46 · consolidação: gêmeos, cria sem brinco e destino da vazia (Curral e Central Web, em teste)
+
+Junta a 1.43 (crias na consulta da matriz) e a 1.44 (DG direto) à Central 1.45 e recupera a 1.26, que estava só na página de teste.
+
+- **Matriz vazia com destino.** No diagnóstico, *Vazia* abre *Fica no rebanho*, *Monta natural* e *Descarte*. O destino fica em campo próprio (`Destino da matriz`). A situação reprodutiva continua Vazia, a vaca continua no rebanho e nada conta como cobertura. Sem escolha, o DG é salvo igual e o resumo mostra *sem destino definido*. Vale até o próximo diagnóstico, protocolo, inseminação, parto ou aborto. Marcada para descarte avisa no D0 e na IATF, sem impedir. O botão antigo, que descarta sem dar diagnóstico, passa a se chamar *Descarte sem DG*. O código 0D das fichas antigas é lido como vazia com destino descarte. O Concept Plus segue com 0 e 1.
+- **Cria sem brinco entra no rebanho.** A identificação automática é mãe-ano-mês-dia, a mesma forma usada no JetBov e no servidor do WhatsApp, e aparece como *Cria da 3087*. Não vira pendência. A cria é achada pelo número da mãe no manejo, nos lançamentos rápidos e na consulta, e na morte o Curral pergunta quem morreu. O brinco definitivo entra depois em *É de uma cria sem brinco* ou em *Editar cadastro*, com o histórico junto, e não volta atrás.
+- **Gêmeos no mesmo parto.** *São gêmeos? Lançar a 2ª cria* abre a segunda ficha, com brinco, sexo, peso e condição próprios. É um registro de parto com duas crias, cada uma com o próprio cadastro. Sem brinco, a segunda recebe `-2`. Partos da mesma mãe com até 3 dias de diferença contam um parto só, também quando dois aparelhos lançam o mesmo nascimento. Nesse caso, a repetição fica em *Atualizações de cadastro*, na Central, para conferir.
+- **Lista nova da fazenda não duplica as crias.** Quando a lista traz as crias já com número, cada uma se junta à sua pela mãe, pelo sexo e pela data. Gêmeas do mesmo sexo se separam pelo peso ao nascer e, sem ele, pela ordem. Se só uma delas voltou, nada é juntado por palpite.
+- **Ficha da matriz** mostra as duas crias do último parto, com peso e sexo de cada uma, no Curral e na Central. A lista *Crias no cadastro* fica só para as que não têm data de nascimento, sem repetir as outras. No parto, as perguntas da cria voltam a ficar antes do histórico. O peso ao nascer entra como primeiro peso da cria.
+- **Central** mostra partos e crias por sessão e o quadro *Destino das matrizes vazias*.
+- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). A 2ª cria usa campos novos no mesmo registro, e as versões antigas continuam lendo a primeira e o cadastro das duas.
+- Crias sem brinco lançadas antes desta versão, ou pelo WhatsApp, continuam só no registro do parto.
+
+O parto fica em `parto.js`, o destino em `destino.js` e a identificação em `identidade.js`. Execute `node teste-consolidacao.cjs`, `node teste-cria-sem-brinco.cjs` e `python3 teste-consolidacao-ui.py`. A prévia com Curral, Central e nuvem simulada sai de `python3 homologacao.py`.
+
+Para reverter, publique a base 1.45 (c08d98a) com número e cache posteriores. Nunca limpe o armazenamento do aparelho com envios pendentes.
+
 ## Versão 1.45 · Fazendas na Central Web
 
 - Abertura na lista da conta. O último rebanho continua disponível em Visão geral. O filtro Com fila local considera apenas o navegador atual. Não é uma consulta a outros aparelhos.
 - Manejos recebidos são sessões encerradas com conteúdo, sem cadastros, correções e simulações. A fila inclui também envios de cadastro e correção. Recusas e confirmações locais em aberto aparecem em separado. Em modo offline confira a data da cópia.
 - Curral 1.42 e Windows 1.31 mantidos. Cache compartilhado 1.45. Para reverter, restaurar a base 1.42 em nova entrega com cache posterior, sem apagar dados locais.
+
+## Versão 1.43 · cria na consulta da matriz (Curral)
+
+- Último parto com crias vinculadas por mãe, fazenda e data. Fichas anteriores disponíveis. Peso de nascimento só do evento identificado, sem estimativas.
+- Central Web 1.42 e Windows 1.31 mantidos. Sem migração, alterações na fila ou no servidor.
+
+## Versão 1.44 · DG direto (Curral)
+
+- DG avulso por brinco ou chip, sem lote obrigatório ou total previsto. Exibe a situação registrada e conta as passagens. DG combinado com D0 mantém o protocolo.
+- Candidata independente sobre 1.42. Central Web 1.42 e Windows 1.31 mantidos.
 
 ## Versão 1.42 · identificação visual e eletrônica (Curral e Central Web)
 
