@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.53', windowsBuild=0
-const curralVersion='1.53',centralVersion='1.53',windowsVersion='1.31'
+const appVersion='1.54', windowsBuild=0
+const curralVersion='1.54',centralVersion='1.54',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)

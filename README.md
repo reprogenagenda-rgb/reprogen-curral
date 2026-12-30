@@ -1,9 +1,9 @@
-## Versão 1.53 · fêmeas com touro sem DG e importação que confere (Central Web e Curral)
+## Versão 1.54 · fêmeas com touro sem DG e importação que confere (Central Web e Curral)
 
 - **Com touro, sem DG.** A Visão geral conta as fêmeas em monta natural que ainda não foram diagnosticadas, por lote, com a data de entrada e os dias. Antes só havia *Aguardando DG*, que é da IATF, e a fazenda aparecia sem nada a diagnosticar. Vale o lote com nome de entourada e data, o lote de monta do cadastro e a vazia que foi para o touro (0B). Lote de prenhas, de parto previsto ou de descarte fica de fora. Não entra na concepção.
 - **DG em branco não apaga DG.** Importar de novo uma ficha com o diagnóstico vazio mantém o resultado que já estava lançado para a mesma fêmea e data.
 - **Aviso de data na importação.** Quando o nome da aba e o cabeçalho da ficha dizem datas diferentes, ou quando a maioria das fêmeas já está em uma IATF com até 7 dias de diferença, a tela avisa antes de confirmar. Não impede.
-- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). Para reverter, publique a base 1.52 (e5ecc02) com número e cache posteriores.
+- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). Montada sobre a 1.52 (e5ecc02): juntar com a 1.53 antes de publicar.
 
 A conferência fica em `importacao.js` e a lista do touro em `destino.js`. Execute `node teste-importacao.cjs`.
 
