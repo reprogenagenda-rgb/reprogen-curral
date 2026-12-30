@@ -74,6 +74,8 @@ def percurso(b,url,w,h):
     # Concepção: 8 prenhas de 14 inseminadas na ficha. Descarte e faltou ficam fora, e o lote sem DG espera.
     x=p.evaluate("(()=>{const a=rpModel(inspected).a.filter(e=>e.id.startsWith('60')),m=metrics(a);return [m.ok.length,m.done.length,a.length,groupByKey(a,e=>e.bull).length].join()})()");assert x=='8,14,22,2',x
     t=p.locator('#repro').inner_text().lower();assert 'concepção geral' in t and 'sem inseminação, fora da conta · 2' in t;assert t.index('concepção geral')<t.index('gestações em acompanhamento');olha('central-concepcao+')
+    # 1.53: quem está com o touro e falta diagnosticar.
+    x=p.locator('#touroDG');b=p.locator('.ind button',has_text='Com touro, sem DG');assert int(re.search(r'\n(\d+)\n',b.inner_text())[1])>=3,b.inner_text();b.click();x.locator('summary',has_text='VACAS ENTOURADAS').click();t=x.inner_text();assert '56 dias' in t and '3094' in t and '3095' in t,t;olha('central-touro+')
     p.get_by_role('button',name='Manejos do Curral').click();p.wait_for_function("document.querySelector('#totals')?.innerText.includes('parto')");assert p.locator('#totals').inner_text().count('1 parto · 2 crias · gêmeos')>=3;olha('central-manejos')
     p.locator('nav').get_by_role('button',name='Consultar animal').click();p.fill('#animalSearch','3087');p.wait_for_timeout(300);p.locator('#herdList button').first.click();p.wait_for_function("document.querySelector('#animalFile')?.innerText.includes('Crias do último parto · 2')");t=p.locator('#animalFile').inner_text();assert '9205' in t and '28 kg' in t and '26 kg' in t;olha('central-ficha+')
     # A outra fazenda tem uma 3087 própria, sem nada disso.

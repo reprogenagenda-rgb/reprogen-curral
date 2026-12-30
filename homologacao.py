@@ -25,7 +25,7 @@ ANTES=r'''
   if(f===B)return [r('3087','FÊMEA',{21:'Retiro'}),r('3088','FÊMEA',{21:'Retiro'}),r('3089','FÊMEA',{21:'Retiro'}),r('T9','MACHO',{13:'Touro'})]
   return [r('3081','FÊMEA',{4:chip(3081)}),r('3082','FÊMEA',{4:chip(3082)}),r('3083','FÊMEA'),r('3084','FÊMEA'),r('3085','FÊMEA',{4:chip(3085)}),r('3086','FÊMEA'),
    r('3087','FÊMEA',{4:chip(3087)}),r('3088','FÊMEA'),r('3089','FÊMEA',{4:chip(3089)}),r('3090','FÊMEA'),
-   r('3091','FÊMEA',{69:br(40)}),r('3092','FÊMEA'),r('3093','FÊMEA'),
+   r('3091','FÊMEA',{69:br(40)}),r('3092','FÊMEA'),r('3093','FÊMEA'),r('3094','FÊMEA',{21:'VACAS ENTOURADAS '+br(56).replace(/\//g,'.'),42:null,59:null}),r('3095','FÊMEA',{21:'VACAS ENTOURADAS '+br(56).replace(/\//g,'.'),42:null,59:null}),
    r('4501','FÊMEA',{13:'Novilha',42:'Novilhas 02',59:'Novilhas 02',10:br(800)}),r('4502','FÊMEA',{13:'Novilha',42:'Novilhas 02',59:'Novilhas 02',10:br(790)}),
    r('9001','FÊMEA',{13:'Bezerra',10:br(40),28:'3091',27:'TOURO TESTE 1',42:null,59:null,24:null,48:br(40),49:31}),
    ...Array.from({length:24},(_,i)=>r('60'+String(i+1).padStart(2,'0'),'FÊMEA',i<16?{}:{13:'Novilha',42:'Novilhas 02',59:'Novilhas 02',10:br(800)})),

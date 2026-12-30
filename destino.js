@@ -42,6 +42,30 @@ function destinoFacts(s){
  if(!n||!n.total)return ''
  return fact('Destino das matrizes',[[n.rebanho,'no rebanho'],[n.monta,'para monta natural'],[n.descarte,'para descarte'+(n.semDG?' ('+num(n.semDG)+' sem DG)':'')],[n.aberto,'sem destino definido']].filter(x=>x[0]).map(([q,t])=>num(q)+' '+t).join(' · '))
 }
+// Fêmeas com o touro e ainda sem diagnóstico. Monta natural não entra na concepção, mas também precisa de DG.
+// Vale o lote com nome de entourada e a data de entrada, o lote de monta do cadastro ou a vazia que foi para o touro.
+function comTouro(animals,pool,hoje){
+ const candidatas=new Map(),born=new Map(),id=x=>key(x)
+ for(const r of animals){
+  if(!/^F/.test(key(r[1]))||goneOf(r))continue
+  const lote=semAcento(r[21]),saiu=/P\.? ?P\b|PRENH|DESCART/.test(lote),m=!saiu&&/ENTOURAD|COM TOURO|REPASSE|MONTA NATURAL/.test(lote)&&lote.match(/(\d{1,2})[./](\d{1,2})[./](\d{2,4})/)
+  const desde=m?frStamp(diaExcel(m[0])):!saiu&&r[60]?frStamp(r[61]):null
+  if(desde!=null)candidatas.set(id(r[8]),{r,desde,records:[]})
+ }
+ const vazia=(r,apos)=>{const k=id(r[8]);if(!candidatas.has(k)&&!/P\.? ?P\b|PRENH|DESCART|IATF|INDUZID/.test(semAcento(r[21])))candidatas.set(k,{r,desde:null,apos,records:[]})}
+ for(const x of destinoLista(animals,pool,hoje))if(x.destino==='Monta natural')vazia(x.r,x.d)
+ // 0B anotado na ficha da IATF, sem DG lançado no Curral.
+ const zeroB=new Map();for(const t of pool)for(const z of t.records||[])if(/^0\s*B\b/i.test(String(z.importDG??'').trim())){const k=id(z.id);zeroB.set(k,Math.max(frStamp(t.date),zeroB.get(k)??0))}
+ if(zeroB.size)for(const r of animals)if(/^F/.test(key(r[1]))&&!goneOf(r)&&zeroB.has(id(r[8])))vazia(r,zeroB.get(id(r[8])))
+ for(const t of pool)for(const z of t.records||[]){const c=candidatas.get(id(z.id));if(c)c.records.push({...t,records:[z]})}
+ for(const c of animals)if(c[28]&&candidatas.has(id(c[28]))){const k=id(c[28]);if(!born.has(k))born.set(k,[]);born.get(k).push(c[10])}
+ const limite=frStamp(hoje)
+ return [...candidatas].flatMap(([k,{r,desde,apos,records}])=>{
+  if(desde>limite)return []
+  const depois=resumoMatriz(r,records,hoje,false,born.get(k)||[]).eventos.some(e=>e.d>(desde??apos)&&(['Parto','Aborto','D0','IATF'].includes(e.tipo)||/^DG/.test(e.tipo)&&['Prenha','Vazia'].includes(e.dg)))
+  return depois?[]:[{r,desde,dias:desde==null?null:Math.floor((limite-desde)/864e5)}]
+ })
+}
 // Matrizes com destino em vigor, para o filtro da consulta e para a Central.
 function destinoLista(animals,pool,hoje){
  const by=new Map(),born=new Map(),id=(f,x)=>f+'|'+key(x)
