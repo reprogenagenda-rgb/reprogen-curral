@@ -67,7 +67,7 @@ function quickEventInput(k,n){
 function quickEventChoose(j){
  if(page!=='quickEvent'||!quickAllowed()||!quickScopeOk()||quickDraft.animal)return
  const r=rows[j];if(!r||r[0]!==quickDraft.farm)return quickWarn('Confira a fazenda e o animal.')
- if(isDiagnosis([quickDraft.kind])&&dgMale(r))return quickWarn('Macho não recebe diagnóstico de gestação. Confira o número. Se for fêmea, corrija o sexo em Editar cadastro.')
+ const recusa=foraDaFisiologia(r,[quickDraft.kind]);if(recusa)return quickWarn(recusa+'. Confira o número. Se for fêmea, corrija o sexo em Editar cadastro.')
  const g=goneOf(r)
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
@@ -80,7 +80,7 @@ function quickEventChoose(j){
  (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
- (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
+ '</div>'+
  '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
  const refresh=()=>{dirty=true;if(dg)$('qeDestBox').hidden=!$('qeV0').value.startsWith('0');if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
  $('qeForm').oninput=refresh
@@ -128,9 +128,9 @@ function quickEventSave(){
   if(!v&&!(isDiagnosis([kind])&&k==='Ciclicidade DG'&&!/^0/.test(values.Resultado))&&k!=='Comprador'&&!(kind==='Venda'&&k==='Peso (kg)'))issues.push(k)
   values[k]=v
  }
+ const recusa=foraDaFisiologia(r,[kind]);if(recusa)return quickWarn(recusa+'. Confira o animal.')
  let gestFields={}
  if(isDiagnosis([kind])){
-  if(dgMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
   if(!values.Resultado)return quickWarn('Informe o resultado do diagnóstico.')
   const ref=$('iaRef').value
   if(/^1/.test(values.Resultado)&&!ref)issues.push('Conferir histórico da IATF')
@@ -158,7 +158,7 @@ function quickEventSave(){
   if(values['Preço']&&(!brNum(values['Preço'])||!saleUnits.includes(u)||u==='@'&&(!brNum(y)||brNum(y)>100)))return quickWarn('Confira o preço, a unidade e o rendimento.')
   priceTag(values,{precoPor:u,rendimento:y})
  }
- if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
+ for(const x of sinaisFisiologicos(r,{date,ops:[kind],farm:q.farm},cycles(),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]),/^1/.test(values.Resultado||'')))issues.push(x.k)
  const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
  const exit=kind==='Morte'||kind==='Venda'
  if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+nameAt(r)+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return

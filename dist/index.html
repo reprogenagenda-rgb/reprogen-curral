@@ -617,7 +617,7 @@ function refreshDG(){
  if(!j){b.textContent=prior?'Permanece prenha':'Prenha';b.classList?.toggle('two',prior)}
  b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
  })
- $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':''
+ $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':v.startsWith('1')&&ask?.prenhezCedo?ask.prenhezCedo+'. Fica para conferir.':''
  const born=examLine.due&&(v?v.startsWith('1'):prior)?'Parto em '+examLine.due:''
  $('dgPast').innerHTML=[examLine.ia,[examLine.dg,born].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')
  const final=$('dgStage').value==='final'
@@ -1347,6 +1347,51 @@ function readEnter(input){
 }
 rebuild()
 
+// Lógica biológica: o que o corpo do animal não permite, o sistema não grava.
+// Aqui ficam só as barreiras. O que é estranho, mas possível, continua sendo aviso e pendência.
+// Regra de Tomaz, de 30/12/2026: macho não entra em manejo de fêmea, e não há como registrar assim mesmo.
+var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
+function dgMale(r){return /^(M|MACHO)$/.test(key(r?.[1]))}
+// Motivo da recusa, ou vazio quando pode seguir. Todo caminho que grava passa por aqui.
+function foraDaFisiologia(r,ops){
+ const op=ops.find(k=>femaleOps.includes(k));if(!op||!dgMale(r))return ''
+ return 'Macho não '+(isDiagnosis([op])?'recebe diagnóstico':{IATF:'é inseminado',Parto:'pare',Aborto:'aborta',Retirada:'usa implante'}[op]||'recebe implante')
+}
+// Se a vaca está como macho por engano, o sexo se corrige no cadastro dela, e ela volta para o mesmo manejo.
+function maleAlert(j,opt){
+ const r=rowAt(j);if(ask)ask.fix={edit:j,j,opt}
+ alertBox({title:foraDaFisiologia(r,sessions[0].ops),big:nameAt(r),chip:r[4],head:'Macho no cadastro',sub:'Confira o número do animal.',back:'Corrigir o número',actions:j<0?[]:[
+ {label:'É fêmea',small:'Corrigir o sexo no cadastro dela',run:()=>openEditor(j,{go:1})}]})
+}
+// Possível, mas estranho: avisa com o número de dias, salva e deixa para conferir. Nada disto trava o manejo.
+// Cada linha tem a pendência, que é fixa para agrupar no resumo, e o texto, que diz o caso desta vaca.
+const fisio={bezerra:365,d0Ia:[8,12],entreIas:18,posParto:30,dgCedo:25,gestacao:270}
+function sinaisFisiologicos(r,s,pool,crias=[],prenhe=false){
+ const at=frStamp(s.date),out=[];if(at==null||!r||dgMale(r))return out
+ const eventos=resumoMatriz(r,pool,s.date,false,crias).eventos.filter(e=>e.d<=at),n=e=>Math.round((at-e.d)/864e5),ult=(...t)=>eventos.find(e=>t.includes(e.tipo))
+ const tem=op=>s.ops.includes(op),ha=q=>q===0?'hoje':'há '+q+(q===1?' dia':' dias'),sinal=(k,t)=>out.push({k:'Conferir '+k,t})
+ const nasc=frStamp(r[10]),parto=ult('Parto'),ia=ult('IATF'),d0=ult('D0'),fim=ult('Parto','Aborto'),exame=eventos.find(e=>e.tipo.startsWith('DG')&&['Prenha','Vazia'].includes(e.dg)&&(!fim||e.d>fim.d))
+ if((tem('IATF')||tem('Aborto')||tem('Retirada'))&&(key(r[13])==='BEZERRA'||nasc!=null&&at-nasc<fisio.bezerra*864e5&&!parto))sinal('idade da fêmea','Bezerra: ainda não tem idade para '+(tem('Aborto')?'abortar':tem('IATF')?'inseminar':'implante'))
+ if(tem('IATF')){
+  if(d0&&(!ia||d0.d>ia.d)&&(n(d0)<fisio.d0Ia[0]||n(d0)>fisio.d0Ia[1]))sinal('intervalo entre D0 e IATF','D0 '+ha(n(d0))+': não combina com a IATF')
+  if(ia&&n(ia)>0&&n(ia)<fisio.entreIas)sinal('inseminação repetida','Já inseminada '+ha(n(ia)))
+ }
+ if((tem('IATF')||tem('D0')&&!isDiagnosis(s.ops))&&parto&&n(parto)<(tem('IATF')?fisio.posParto:fisio.posParto-10))sinal('manejo logo após o parto','Pariu '+ha(n(parto))+': útero ainda em recuperação')
+ if(isDiagnosis(s.ops)&&prenhe){
+  if(ia&&(!parto||ia.d>parto.d)&&n(ia)<fisio.dgCedo&&!(exame?.dg==='Prenha'&&exame.d<ia.d))sinal('prenhez cedo demais','Inseminada '+ha(n(ia))+': cedo para confirmar essa prenhez')
+  else if(parto&&n(parto)<fisio.dgCedo)sinal('prenhez cedo demais','Pariu '+ha(n(parto))+': cedo para nova prenhez')
+ }
+ if(tem('Parto')&&exame){
+  if(exame.dg==='Vazia'&&n(exame)<fisio.gestacao)sinal('parto de vaca vazia','Deu vazia '+ha(n(exame))+': não daria tempo de parir')
+  else if(exame.dg==='Prenha'&&!exame.natural&&!exame.unknown&&ia&&ia.d<=exame.d&&n(ia)<fisio.gestacao)sinal('parto antes do tempo','Prenha da IATF '+ha(n(ia)).replace('há','de')+': antes do tempo')
+ }
+ if(tem('Aborto')){
+  if(exame?.dg==='Vazia'&&(!ia||ia.d<=exame.d))sinal('aborto sem prenhez','Último diagnóstico foi vazia, '+ha(n(exame)))
+  else if(ia&&n(ia)<fisio.dgCedo&&exame?.dg!=='Prenha')sinal('aborto sem prenhez','Inseminada '+ha(n(ia))+': cedo para aborto')
+ }
+ return out
+}
+
 // Concepção · uma leitura só do DG e da inseminação, para o Curral e a Central.
 // Concepção = prenhas ÷ inseminadas, nas IATFs que já têm DG. Sem DG não vira vazia, e quem não foi inseminada não entra.
 function semAcento(v){return key(String(v??'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -1529,7 +1574,6 @@ function destinoLista(animals,pool,hoje){
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
 var ask=null,draftRow=null,linking='',renaming='',calfTag=false,undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
-var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
 function comma(v){return String(v).replace('.',',')}
 function tail(v){const d=chipKey(v).slice(-6);return d.slice(0,3)+' '+d.slice(3)}
@@ -2105,7 +2149,7 @@ function enter(j,opt={}){
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
- if(isDiagnosis(s.ops)&&dgMale(r))return maleAlert(j,opt)
+ if(foraDaFisiologia(r,s.ops))return maleAlert(j,opt)
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
  if(g&&g.date<=s.date)return goneAlert(j,opt,g)
  // Na morte, vaca com cria ao pé sempre pergunta: o vaqueiro conhece o bezerro pelo número da mãe.
@@ -2128,15 +2172,6 @@ function goneAlert(j,opt,g){
  ...calfActions(opt.id||opt.chip?[]:calfList(j)),
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
-}
-// Macho não recebe diagnóstico de gestação. Regra de Tomaz, de 30/12/2026: não há como registrar assim mesmo.
-// Se a vaca está como macho por engano, o sexo se corrige no cadastro dela.
-function dgMale(r){return /^(M|MACHO)$/.test(key(r?.[1]))}
-function maleAlert(j,opt){
- const r=rowAt(j)
- if(ask)ask.fix={edit:j,j,opt}
- alertBox({title:'Macho não recebe diagnóstico',big:nameAt(r),chip:r[4],head:'Macho no cadastro',sub:'Confira o número do animal.',back:'Corrigir o número',actions:j<0?[]:[
- {label:'É fêmea',small:'Corrigir o sexo no cadastro dela',run:()=>openEditor(j,{go:1})}]})
 }
 // DG de animal que, pelo cadastro, não deveria passar por ele.
 function dgAlertBox(j,opt,why){
@@ -2346,9 +2381,10 @@ function form(j){
  const rumo=s.ops.some(k=>k==='D0'||k==='IATF')&&!dg?destinoAtual(resumoMatriz(r,reproPool,s.date,false,reproChildren)):null
  if(rumo?.destino==='Descarte')ask.alerts.push('Marcada para descarte em '+frDia(rumo.d))
  if(s.ops.includes('D0')&&!dg){const state=reproState(r,reproPool,s.date,reproChildren);if(!ask.d0Blocked&&state.status==='Aguardando DG')ask.alerts.push('Aguardando DG: confira antes de iniciar D0');if(state.conflict)ask.alerts.push('Histórico reprodutivo divergente: confira o diagnóstico')}
+ ask.prenhezCedo=isDiagnosis(s.ops)?sinaisFisiologicos(r,s,reproPool,reproChildren,true).filter(x=>x.k.includes('prenhez')).map(x=>x.t).join('. '):''
+ for(const x of sinaisFisiologicos(r,s,reproPool,reproChildren))ask.alerts.push(x.t)
  if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
  if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
- if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))ask.alerts.push('Macho em manejo de fêmeas')
  if(r[6])ask.alerts.push('Aviso do cadastro: '+r[6])
  const parts={main:'',dg:'',implant:'',proto:'',extra:'',hidden:''},groups={}
  const sale=canSell(s),soldKeys=saleKeys,asks=names.filter(k=>mainAsks.includes(k)&&!(sale&&soldKeys.includes(k))),solo=!dg&&asks.length===1&&asks[0]==='Peso (kg)'
@@ -2526,7 +2562,7 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const wantsImplant=(!dg||implant)&&s.ops.some(k=>['D0','Ressinc'].includes(k))
- if(dg&&dgMale(r)){maleAlert(active,{});return}
+ if(foraDaFisiologia(r,s.ops)){maleAlert(active,{});return}
  if(wantsImplant&&dgCheck(r,s)){signalAlert('repro');return}
  const pool=cycles().filter(t=>t.envio!==s.envio),children=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])
  const retifNeeded=!validReproReview(z?.values)&&(reproNeedsReview(s,r,pool,children)||implant&&reproState(r,pool,s.date,children).status==='Prenha')
@@ -2575,13 +2611,13 @@ function saveRow(){
  if(!meta.bullReg||!meta.bullCode)issues.push('Conferir registro e código do touro')
  Object.assign(values,meta)
  }
+ for(const x of sinaisFisiologicos(r,s,pool,children,/^1/.test(values.Resultado||'')))issues.push(x.k)
  const events=askEvents(s,r,values),r2=rowAfter(r,events),was=active>=0&&inGroup(r,s)&&(!!z||alive(r)),is=inGroup(r2,s),lotOnly=!is&&onlyLotDiffers(r2,s)
  if(events.length)s.ident=(s.ident||[]).concat(events)
  if(!dgFree(s))s.expected+=(is?1:0)-(was?1:0)
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
- if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
- else if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
+ if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
  if(!z){z={};s.records.push(z)}
  // O parto entrou depois da correção: o pedido de edição sai.
  if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
@@ -3351,7 +3387,7 @@ function quickEventInput(k,n){
 function quickEventChoose(j){
  if(page!=='quickEvent'||!quickAllowed()||!quickScopeOk()||quickDraft.animal)return
  const r=rows[j];if(!r||r[0]!==quickDraft.farm)return quickWarn('Confira a fazenda e o animal.')
- if(isDiagnosis([quickDraft.kind])&&dgMale(r))return quickWarn('Macho não recebe diagnóstico de gestação. Confira o número. Se for fêmea, corrija o sexo em Editar cadastro.')
+ const recusa=foraDaFisiologia(r,[quickDraft.kind]);if(recusa)return quickWarn(recusa+'. Confira o número. Se for fêmea, corrija o sexo em Editar cadastro.')
  const g=goneOf(r)
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
@@ -3364,7 +3400,7 @@ function quickEventChoose(j){
  (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
- (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
+ '</div>'+
  '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
  const refresh=()=>{dirty=true;if(dg)$('qeDestBox').hidden=!$('qeV0').value.startsWith('0');if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
  $('qeForm').oninput=refresh
@@ -3412,9 +3448,9 @@ function quickEventSave(){
   if(!v&&!(isDiagnosis([kind])&&k==='Ciclicidade DG'&&!/^0/.test(values.Resultado))&&k!=='Comprador'&&!(kind==='Venda'&&k==='Peso (kg)'))issues.push(k)
   values[k]=v
  }
+ const recusa=foraDaFisiologia(r,[kind]);if(recusa)return quickWarn(recusa+'. Confira o animal.')
  let gestFields={}
  if(isDiagnosis([kind])){
-  if(dgMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
   if(!values.Resultado)return quickWarn('Informe o resultado do diagnóstico.')
   const ref=$('iaRef').value
   if(/^1/.test(values.Resultado)&&!ref)issues.push('Conferir histórico da IATF')
@@ -3442,7 +3478,7 @@ function quickEventSave(){
   if(values['Preço']&&(!brNum(values['Preço'])||!saleUnits.includes(u)||u==='@'&&(!brNum(y)||brNum(y)>100)))return quickWarn('Confira o preço, a unidade e o rendimento.')
   priceTag(values,{precoPor:u,rendimento:y})
  }
- if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
+ for(const x of sinaisFisiologicos(r,{date,ops:[kind],farm:q.farm},cycles(),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]),/^1/.test(values.Resultado||'')))issues.push(x.k)
  const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
  const exit=kind==='Morte'||kind==='Venda'
  if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+nameAt(r)+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return

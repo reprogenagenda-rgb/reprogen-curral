@@ -2183,7 +2183,22 @@ function renderImport(){
  if(!m)return
  const v=d?.entries||[],a=v.filter(e=>inseminadaNaFicha(e)),sets=groupByKey(a,e=>normalizarLote(e.raw,e.sheet,e.date.slice(2,4)).lot),duplicates=groupByKey(a,e=>key(e.id)+'|'+e.date).filter(([,x])=>x.length>1)
  const aliasUI='<label>Apelidos de touro · nome final à direita<textarea id="dict" rows="4">'+esc(m.aliases??aliasSeed)+'</textarea></label>'
- $('readIA').innerHTML=d?'<h3>1 · Leitura</h3><details><summary>'+d.tabs.length+' abas · '+num(v.length)+' linhas</summary>'+d.tabs.map(t=>fact(t.sheet,t.n)).join('')+'</details><h3>2 · Lotes unificados</h3><details><summary>'+sets.length+' lotes · conferir nomes originais</summary>'+sets.map(([k,x])=>fact(k,[...new Set(x.map(e=>e.raw))].join(' / '))).join('')+'</details><h3>3 · Conferência</h3>'+fact('Sem touro · fora do cálculo',v.length-a.length)+fact('SDG e outros DG pendentes',rpModel({...m,sheets:v},{season:''}).a.filter(e=>e.status==='pendente').length)+fact('Brincos repetidos na mesma data',duplicates.length)+'<p>'+esc(duplicates.map(([k,x])=>x[0].id+' · '+x[0].date).join(', '))+'</p>'+aliasUI+'<div id="bullPanel">'+bullPanel()+'</div><h3>4 · Confirmar importação</h3><p>As linhas repetidas na mesma ficha contam como serviços. A prenhez considera cada brinco uma vez. A última versão por brinco e data prevalece entre fontes.</p>'+btn('Confirmar','saveIATF(true)','primary')+btn('Cancelar','draftIA=null;renderImport()'):bullDirectory(m)+savedBulls(m)+'<details><summary>Editar apelidos de touros</summary>'+aliasUI+btn('Salvar apelidos','saveIATF(false)')+'</details>'
+ $('readIA').innerHTML=d?'<h3>1 · Leitura</h3><details><summary>'+d.tabs.length+' abas · '+num(v.length)+' linhas</summary>'+d.tabs.map(t=>fact(t.sheet,t.n)).join('')+'</details><h3>2 · Lotes unificados</h3><details><summary>'+sets.length+' lotes · conferir nomes originais</summary>'+sets.map(([k,x])=>fact(k,[...new Set(x.map(e=>e.raw))].join(' / '))).join('')+'</details><h3>3 · Conferência</h3>'+fichasFora(m,a)+fact('Sem touro · fora do cálculo',v.length-a.length)+fact('SDG e outros DG pendentes',rpModel({...m,sheets:v},{season:''}).a.filter(e=>e.status==='pendente').length)+fact('Brincos repetidos na mesma data',duplicates.length)+'<p>'+esc(duplicates.map(([k,x])=>x[0].id+' · '+x[0].date).join(', '))+'</p>'+aliasUI+'<div id="bullPanel">'+bullPanel()+'</div><h3>4 · Confirmar importação</h3><p>As linhas repetidas na mesma ficha contam como serviços. A prenhez considera cada brinco uma vez. A última versão por brinco e data prevalece entre fontes.</p>'+btn('Confirmar','saveIATF(true)','primary')+btn('Cancelar','draftIA=null;renderImport()'):bullDirectory(m)+savedBulls(m)+'<details><summary>Editar apelidos de touros</summary>'+aliasUI+btn('Salvar apelidos','saveIATF(false)')+'</details>'
+}
+// Confere a planilha com o cadastro: macho inseminado não entra e novilha com menos de um ano fica à vista.
+function fichasFisiologia(m,list){
+ const roster=new Map(m.animals.map(r=>[key(r[8]),r])),out={macho:[],nova:[]}
+ for(const e of list){
+  if(!inseminadaNaFicha(e))continue
+  const r=roster.get(key(currentIdentity(m.plan,e.id,null,e.date||'').id));if(!r)continue
+  const nasc=frStamp(r[10]),d=dayStamp(e.date)
+  if(dgMale(r))out.macho.push({e,r});else if(nasc!=null&&d!=null&&d-nasc<fisio.bezerra*864e5)out.nova.push({e,r,meses:Math.max(0,Math.floor((d-nasc)/864e5/30.44))})
+ }
+ return out
+}
+function fichasFora(m,list){
+ const {macho,nova}=fichasFisiologia(m,list),bloco=(t,x,f)=>x.length?'<details open><summary class="gold">'+esc(t)+' · '+num(x.length)+'</summary>'+x.map(y=>fact(y.e.id+' · '+y.e.sheet,f(y))).join('')+'</details>':''
+ return bloco('Macho no cadastro: não entra',macho,y=>'Linha '+(y.e.sourceRow||'?')+' · confira o número')+bloco('Menos de 12 meses na IATF: confira',nova,y=>y.meses+' meses · nascida em '+y.r[10])
 }
 async function reviewIATF(file){
  const m=inspected
@@ -2198,7 +2213,9 @@ async function saveIATF(apply){
  let rows=m.sheets||[]
  if(apply){
  if(!draftIA||draftIA.saving)return
- const payload=changedBulls(draftIA)
+ let payload=changedBulls(draftIA)
+ // Macho não é inseminado: a linha não entra, e a planilha precisa do número certo. Ficha que já estava na conta só muda por correção.
+ if(!draftIA.original){const fora=new Set(fichasFisiologia(m,payload).macho.map(x=>x.e));payload=payload.filter(e=>!fora.has(e))}
 
  if(!payload.length)return alert('Confirme pelo menos uma alteração antes de salvar.')
  const pending=payload.filter(e=>e.bullReview==='pending').length

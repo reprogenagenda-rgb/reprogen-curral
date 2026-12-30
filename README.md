@@ -4,13 +4,16 @@
 - **CL "Não avaliada" se repete.** Com CL, Sem CL e ECC continuam em branco em cada matriz, porque são o achado daquela vaca. O dia da ressincronização também se repete.
 - **Ordem da IATF sai do histórico da matriz**: a ordem gravada na última IATF mais uma ou, sem ela, a contagem de IATFs depois do último parto ou aborto, em até 200 dias. Sem histórico, segue a do animal anterior. A ordem que veio do histórico de uma vaca não passa para outra no D0 simples. A contagem nunca diminui a ordem escolhida no lote.
 - **Vazia abre uma segunda tela**, em todo diagnóstico, com uma decisão só: *Novo protocolo* (quando o manejo tem D0), *Vai para o touro*, *Descarte* ou *Fica no rebanho*. O protocolo só aparece para quem vai ser protocolada. Ciclicidade não é pedida para descarte. O botão de confirmar diz o destino. O que fica gravado é o mesmo da 1.46: `Destino da matriz`, com Monta natural, Descarte ou Permanece no rebanho. O número da vaca fica no alto, e *Voltar* não perde nada.
-- **Macho não recebe diagnóstico de gestação.** O manejo, o DG com ressincronização e o lançamento rápido recusam, sem *Registrar assim mesmo*. Se o cadastro estiver errado, *É fêmea* abre a correção do sexo. É a segunda exceção à regra de não travar o manejo, ao lado do parto sem tempo fisiológico. Muda o que a 1.47 permitia.
+- **Lógica biológica em um lugar só, `fisiologia.js`.** O que é impossível não grava. O que é estranho avisa com o número de dias, grava e fica para conferir.
+  - **Impossível:** macho em DG, IATF, D0, ressincronização, retirada, parto ou aborto, no manejo, no lançamento rápido e na planilha importada. Não há *Registrar assim mesmo*. Se o cadastro estiver errado, *É fêmea* abre a correção do sexo e volta para o mesmo manejo. Muda o que a 1.47 permitia.
+  - **Estranho:** IATF com menos de 8 ou mais de 12 dias do D0; IATF com menos de 18 dias da anterior ou 30 do parto; D0 com menos de 20 dias do parto; IATF, retirada ou aborto em fêmea com menos de 12 meses; prenhez com menos de 25 dias da IATF ou do parto; parto de vaca que deu vazia há menos de 270 dias ou prenha de IATF com menos de 270; aborto de vaca vazia ou inseminada há menos de 25 dias.
+  - Parto sem tempo fisiológico e D0 em prenha continuam com as regras próprias.
 - **Agener entre os fabricantes**, agora em botões, com *Outro* para digitar. Indução e ordem também viram botões.
 - **Protocolo em uma linha só.** Completo, fica resumido depois do CL e do ECC, com *Trocar*. A indução só aparece no resumo quando há. Faltando algo, abre antes deles. O vínculo da IA e o histórico ficam na primeira tela.
 - **O lote novo já abre com o protocolo do último D0 da fazenda**, de até 60 dias, com a data para conferir.
 - Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). Para reverter, publique a base 1.52 (e5ecc02) com número e cache posteriores.
 
-Execute `node teste-repete-respostas.cjs`.
+Execute `node teste-repete-respostas.cjs` e `node teste-fisiologia.cjs`.
 
 ## Versão 1.52 · candidata integrada (Curral e Central Web)
 

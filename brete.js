@@ -2,7 +2,6 @@
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
 var ask=null,draftRow=null,linking='',renaming='',calfTag=false,undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
-var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
 function comma(v){return String(v).replace('.',',')}
 function tail(v){const d=chipKey(v).slice(-6);return d.slice(0,3)+' '+d.slice(3)}
@@ -578,7 +577,7 @@ function enter(j,opt={}){
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
- if(isDiagnosis(s.ops)&&dgMale(r))return maleAlert(j,opt)
+ if(foraDaFisiologia(r,s.ops))return maleAlert(j,opt)
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
  if(g&&g.date<=s.date)return goneAlert(j,opt,g)
  // Na morte, vaca com cria ao pé sempre pergunta: o vaqueiro conhece o bezerro pelo número da mãe.
@@ -601,15 +600,6 @@ function goneAlert(j,opt,g){
  ...calfActions(opt.id||opt.chip?[]:calfList(j)),
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
-}
-// Macho não recebe diagnóstico de gestação. Regra de Tomaz, de 30/12/2026: não há como registrar assim mesmo.
-// Se a vaca está como macho por engano, o sexo se corrige no cadastro dela.
-function dgMale(r){return /^(M|MACHO)$/.test(key(r?.[1]))}
-function maleAlert(j,opt){
- const r=rowAt(j)
- if(ask)ask.fix={edit:j,j,opt}
- alertBox({title:'Macho não recebe diagnóstico',big:nameAt(r),chip:r[4],head:'Macho no cadastro',sub:'Confira o número do animal.',back:'Corrigir o número',actions:j<0?[]:[
- {label:'É fêmea',small:'Corrigir o sexo no cadastro dela',run:()=>openEditor(j,{go:1})}]})
 }
 // DG de animal que, pelo cadastro, não deveria passar por ele.
 function dgAlertBox(j,opt,why){
@@ -819,9 +809,10 @@ function form(j){
  const rumo=s.ops.some(k=>k==='D0'||k==='IATF')&&!dg?destinoAtual(resumoMatriz(r,reproPool,s.date,false,reproChildren)):null
  if(rumo?.destino==='Descarte')ask.alerts.push('Marcada para descarte em '+frDia(rumo.d))
  if(s.ops.includes('D0')&&!dg){const state=reproState(r,reproPool,s.date,reproChildren);if(!ask.d0Blocked&&state.status==='Aguardando DG')ask.alerts.push('Aguardando DG: confira antes de iniciar D0');if(state.conflict)ask.alerts.push('Histórico reprodutivo divergente: confira o diagnóstico')}
+ ask.prenhezCedo=isDiagnosis(s.ops)?sinaisFisiologicos(r,s,reproPool,reproChildren,true).filter(x=>x.k.includes('prenhez')).map(x=>x.t).join('. '):''
+ for(const x of sinaisFisiologicos(r,s,reproPool,reproChildren))ask.alerts.push(x.t)
  if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
  if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
- if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))ask.alerts.push('Macho em manejo de fêmeas')
  if(r[6])ask.alerts.push('Aviso do cadastro: '+r[6])
  const parts={main:'',dg:'',implant:'',proto:'',extra:'',hidden:''},groups={}
  const sale=canSell(s),soldKeys=saleKeys,asks=names.filter(k=>mainAsks.includes(k)&&!(sale&&soldKeys.includes(k))),solo=!dg&&asks.length===1&&asks[0]==='Peso (kg)'
@@ -999,7 +990,7 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const wantsImplant=(!dg||implant)&&s.ops.some(k=>['D0','Ressinc'].includes(k))
- if(dg&&dgMale(r)){maleAlert(active,{});return}
+ if(foraDaFisiologia(r,s.ops)){maleAlert(active,{});return}
  if(wantsImplant&&dgCheck(r,s)){signalAlert('repro');return}
  const pool=cycles().filter(t=>t.envio!==s.envio),children=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])
  const retifNeeded=!validReproReview(z?.values)&&(reproNeedsReview(s,r,pool,children)||implant&&reproState(r,pool,s.date,children).status==='Prenha')
@@ -1048,13 +1039,13 @@ function saveRow(){
  if(!meta.bullReg||!meta.bullCode)issues.push('Conferir registro e código do touro')
  Object.assign(values,meta)
  }
+ for(const x of sinaisFisiologicos(r,s,pool,children,/^1/.test(values.Resultado||'')))issues.push(x.k)
  const events=askEvents(s,r,values),r2=rowAfter(r,events),was=active>=0&&inGroup(r,s)&&(!!z||alive(r)),is=inGroup(r2,s),lotOnly=!is&&onlyLotDiffers(r2,s)
  if(events.length)s.ident=(s.ident||[]).concat(events)
  if(!dgFree(s))s.expected+=(is?1:0)-(was?1:0)
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
- if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
- else if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
+ if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
  if(!z){z={};s.records.push(z)}
  // O parto entrou depois da correção: o pedido de edição sai.
  if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
