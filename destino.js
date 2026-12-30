@@ -18,14 +18,20 @@ function destinoAtual(m){
  return destino?{destino,d,semDG:semDG(day[0].values)}:null
 }
 function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte'+(x.semDG?', sem DG':''):'Encaminhada para monta natural'}
-function destinoPick(v){
+// Vazia: uma decisão só. O novo protocolo aparece quando o manejo também tem D0.
+const destinoBotoes=[[1,'Vai para o touro'],[2,'Descarte'],[0,'Fica no rebanho']]
+function destinoPick(v,d0){
  const now=semDG(v)?'':destinoDe(v)
- return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Destino da matriz</span><div class="brPicks c3">'+destinos.map((x,i)=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(x===now)+'" onclick="setDestino('+i+')">'+['Fica no rebanho','Monta natural','Descarte'][i]+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
+ return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Para onde ela vai?</span><div class="brPicks '+(d0?'c2':'c3')+'">'+(d0?'<button type="button" id="destD0" aria-pressed="false" onclick="implantMode(true)">Novo protocolo</button>':'')+destinoBotoes.map(([i,t])=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(destinos[i]===now)+'" onclick="setDestino('+i+')">'+t+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
 }
 function setDestino(i){
- const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i];dirty=true
- $('destBox').querySelectorAll('[data-dest]').forEach((b,j)=>b.setAttribute('aria-pressed',String(e.value===destinos[j])))
- paintOk()
+ const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i]
+ implantMode(false)
+}
+function paintDestino(implant){
+ const v=$('destV').value
+ $('destD0')?.setAttribute('aria-pressed',String(implant))
+ $('destBox').querySelectorAll?.('[data-dest]').forEach(b=>b.setAttribute('aria-pressed',String(!implant&&v===destinos[b.dataset.dest])))
 }
 function destinoCapture(values,skip){
  delete values[destinoKey]

@@ -189,7 +189,7 @@ body:has(.pesoFull[open]){overflow:hidden}
 .dgTotals span:nth-child(2) b{color:#65e1b0}.dgTotals span:nth-child(3) b{color:#ff8d87}.dgTotals span:last-child b{color:#ffba43}
 #dgButtons button:first-child{background:#102c24;color:#65e1b0;border-color:#277157}
 #dgButtons button:nth-child(2){background:#311e22;color:#ff8d87;border-color:#864346}
-#dgButtons button[aria-pressed=true],#dgAction button[aria-pressed=true]{background:#ffba43;color:#141518}
+#dgButtons button[aria-pressed=true]{background:#ffba43;color:#141518}
 #dgButtons button:first-child[aria-pressed=true]{background:#65e1b0;color:#102c24}
 #dgButtons button:nth-child(2)[aria-pressed=true]{background:#ff8d87;color:#311e22}
 #dgButtons button{min-height:60px;padding:8px;font-size:17px}
@@ -269,8 +269,8 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .br button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0f1215}
 [data-k=Ciclicidade] .brLab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .brEcc{display:grid;grid-template-columns:52px 1fr;align-items:center}.brEcc .brLab{margin:0;font-size:21px;font-weight:700}.brEcc .brPicks{grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr)}.brEcc .brPicks button{min-height:56px;border-radius:14px;font-size:21px}.brEcc .others,.brEcc.rest .main{display:none}.brEcc.rest .others{display:grid}.brEcc .brPicks button:not([data-v]){font-size:18px}
-#dgButtons button{min-height:clamp(74px,calc(var(--v)*11),100px);font-size:27px;border-radius:18px}#dgButtons button.two{font-size:21px}#dgAlert{margin:8px 0 0;color:var(--g);font-weight:600}#dgAlert:empty{display:none}#dgAction{margin-top:10px}
-.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgButtons button.two{font-size:14px}.tight #dgAction .brPicks button{min-height:52px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
+#dgButtons button{min-height:clamp(74px,calc(var(--v)*11),100px);font-size:27px;border-radius:18px}#dgButtons button.two{font-size:21px}#dgAlert{margin:8px 0 0;color:var(--g);font-weight:600}#dgAlert:empty{display:none}
+.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgButtons button.two{font-size:14px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
 #implantBody{display:flex;flex-direction:column;gap:10px}
 .brKgBox{display:flex;align-items:baseline;gap:10px;border:2px solid #3b444e;border-radius:18px;background:#12161b;padding:2px 18px}.brKgBox:focus-within{border-color:var(--g)}.brKgBox input{border:0;background:none;padding:0;font-size:62px;line-height:1.1;min-height:74px;text-align:center;outline:0}.brKgBox span{font-size:22px;font-weight:600;color:var(--muted)}
 .brKg.solo{display:flex;flex-direction:column;gap:9px}.brKg.solo .brLab{margin:0 4px -3px}.brKg.solo .brKeys button{min-height:clamp(42px,calc(var(--v)*6.2),60px)}
@@ -348,9 +348,12 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .protoBody{display:grid;gap:12px;padding:0 14px 14px}.protoBody .brAsk[hidden]{display:none}.brPicks.c5{grid-template-columns:repeat(5,1fr)}.protoBody .brPicks button{min-height:52px;font-size:18px;padding:2px 6px}.protoBody .brPicks+input{margin-top:8px}
 #protoCard.done{order:1}#protoCard summary b{font-size:19px}
 .dgHead{display:none;align-items:center;gap:12px}.dgHead .brBack{display:flex;align-items:center;gap:4px;width:auto;font-size:17px}.dgHead b{flex:1;text-align:center;font-size:44px;line-height:1;overflow-wrap:anywhere}.dgHead em{font-style:normal;font-size:19px;font-weight:700;padding:9px 16px;border-radius:14px;background:#ff8f87;color:#2a1210}
-.passos:not(.passo2) :is(#dgAction,#implantBody,#implantReview,#destBox,[data-k="Ciclicidade DG"]){display:none}
+.passos:not(.passo2) :is(#implantBody,#implantReview,#destBox,[data-k="Ciclicidade DG"]){display:none}
 .passo2:not(.more):not(.picking) .dgHead{display:flex}.passo2 :is(.brTop,.brWho,#dgButtons,.dgLink,.dgSnap){display:none}.passo2 .brMainCol,.passo2 .brBody{gap:14px}.passo2 .brStrip{grid-template-columns:1fr}.passo2 .brStrip button:nth-child(-n+2){display:none}.passo2 .brStrip.n2{display:none}.passo2 #implantBody{gap:14px}
 .passo2 .brBody{flex:1}.dgHead b.long{font-size:25px}@media(max-height:700px){.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:8px}}
+.passo2 #destBox .brPicks button{min-height:58px;font-size:19px}.passo2 #destBox [aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--ink)}
+.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:10px}.passo2 [data-k=Resultado]{order:-3}.passo2 [data-k=Resultado]:has(#dgAlert:empty){display:none}.passo2 #destBox{order:-2}.passo2 #destBox .brPicks button{min-height:54px}.passo2 .brStrip button{flex-direction:row;align-items:center;justify-content:space-between;min-height:50px;padding:4px 16px}.passo2 .brStrip small{gap:8px}
+@media(max-height:700px){.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:7px}.passo2 #destBox .brPicks button{min-height:44px}.passo2 .brStrip button{min-height:42px}.passo2 #protoCard summary{min-height:52px;padding:4px 8px 4px 14px}.passo2 #protoCard b{font-size:17px}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -575,7 +578,7 @@ function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
  ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte sem DG'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
- '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Ressinc · Novo protocolo','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
+ '</div><p id="dgAlert"></p>'+'</div>'+destinoPick(z?.values,s.ops.includes('D0'))+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
 function chooseDG(i){
@@ -602,7 +605,7 @@ function ressincClassification(n,immediateDG=false){
  return [14,22,23].includes(n)||n===30&&immediateDG?'R'+n:''
 }
 function implantMode(on){
- $('withD0').value=on?'1':'0';dirty=true;refreshDG()
+ $('withD0').value=on?'1':'0';dirty=true;if(on&&$('destV'))$('destV').value='';refreshDG()
 }
 var examLine={ia:'',dg:'',due:''}
 function refreshDG(){
@@ -610,8 +613,6 @@ function refreshDG(){
  const show=s.ops.includes('D0')&&empty,implant=show&&$('withD0').value==='1'
  if($('implantReview'))$('implantReview').hidden=!implant||!ask?.d0Blocked
  if($('implantInterval'))$('implantInterval').textContent=ask?.ressincDays?'Intervalo real: '+ask.ressincDays+' dias (R'+ask.ressincDays+')':'Intervalo real: informe os dias se a IA anterior não estiver disponível.'
- $('dgAction').hidden=!show
- $('dgAction').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(implant===(j===0))))
  $('dgButtons').querySelectorAll('button').forEach((b,j)=>{
  if(!j){b.textContent=prior?'Permanece prenha':'Prenha';b.classList?.toggle('two',prior)}
  b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
@@ -623,9 +624,9 @@ function refreshDG(){
  const orig=fieldEl(s,'Origem da prenhez')
  if(orig){const order=linkedOrder(s,{id:rowAt(ask?.j??-1)?.[8],rfid:rowAt(ask?.j??-1)?.[4]},$('iaRef')?.value);if(final&&v.startsWith('1')&&order)orig.value=order;wrapOf(orig).hidden=true}
  gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
- wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
+ wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')||$('destV')?.value==='Descarte'
  $('implantBody').hidden=!implant
- if($('destBox')){$('destBox').hidden=implant||!v.startsWith('0');$('capture').classList?.toggle('vazia',!$('destBox').hidden)}
+ if($('destBox')){$('destBox').hidden=!v.startsWith('0');$('capture').classList?.toggle('vazia',!implant&&v.startsWith('0'));paintDestino(implant)}
  syncPicks();paintStrip();paintOk()
 }
 function updateExam(s,r,t,z){
@@ -1477,14 +1478,20 @@ function destinoAtual(m){
  return destino?{destino,d,semDG:semDG(day[0].values)}:null
 }
 function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte'+(x.semDG?', sem DG':''):'Encaminhada para monta natural'}
-function destinoPick(v){
+// Vazia: uma decisão só. O novo protocolo aparece quando o manejo também tem D0.
+const destinoBotoes=[[1,'Vai para o touro'],[2,'Descarte'],[0,'Fica no rebanho']]
+function destinoPick(v,d0){
  const now=semDG(v)?'':destinoDe(v)
- return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Destino da matriz</span><div class="brPicks c3">'+destinos.map((x,i)=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(x===now)+'" onclick="setDestino('+i+')">'+['Fica no rebanho','Monta natural','Descarte'][i]+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
+ return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Para onde ela vai?</span><div class="brPicks '+(d0?'c2':'c3')+'">'+(d0?'<button type="button" id="destD0" aria-pressed="false" onclick="implantMode(true)">Novo protocolo</button>':'')+destinoBotoes.map(([i,t])=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(destinos[i]===now)+'" onclick="setDestino('+i+')">'+t+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
 }
 function setDestino(i){
- const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i];dirty=true
- $('destBox').querySelectorAll('[data-dest]').forEach((b,j)=>b.setAttribute('aria-pressed',String(e.value===destinos[j])))
- paintOk()
+ const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i]
+ implantMode(false)
+}
+function paintDestino(implant){
+ const v=$('destV').value
+ $('destD0')?.setAttribute('aria-pressed',String(implant))
+ $('destBox').querySelectorAll?.('[data-dest]').forEach(b=>b.setAttribute('aria-pressed',String(!implant&&v===destinos[b.dataset.dest])))
 }
 function destinoCapture(values,skip){
  delete values[destinoKey]
@@ -1850,7 +1857,7 @@ function otherBrand(n){const e=$('v'+n);e.type='text';e.value='';syncPicks();pai
 function protoCard(html){return '<details class="brCard" id="protoCard"><summary><span><small id="protoTop"></small><b id="protoTxt"></b></span><em>Trocar</em></summary><div class="protoBody">'+html+'</div></details>'}
 function paintProto(first){
  const card=$('protoCard'),s=sessions[0];if(!card||!ask||!s.ops.includes('D0'))return
- const v=k=>String(fieldEl(s,k)?.value||'').trim(),last=lastD0(s,ownRecord(s)),txt=[v('Protocolo')&&'Protocolo '+v('Protocolo'),v('Fabricante'),v('Indução')==='SIM'?'Com indução'+(v('Protocolo de indução')?' '+v('Protocolo de indução'):''):v('Indução')&&'Sem indução',v('Ordem IATF'),v('Ordem IATF')&&v('Ordem IATF')!=='IATF1'&&v('Ressincronização')].filter(Boolean)
+ const v=k=>String(fieldEl(s,k)?.value||'').trim(),last=lastD0(s,ownRecord(s)),txt=[v('Protocolo')&&'Protocolo '+v('Protocolo'),v('Fabricante'),v('Indução')==='SIM'?'Com indução'+(v('Protocolo de indução')?' '+v('Protocolo de indução'):''):'',v('Ordem IATF'),v('Ordem IATF')&&v('Ordem IATF')!=='IATF1'&&v('Ressincronização')].filter(Boolean)
  const miss=['Protocolo','Fabricante','Indução','Ordem IATF'].filter(k=>!v(k))
  $('protoTop').textContent=miss.length?'Falta '+miss.map(k=>k==='Ordem IATF'?'ordem':k.toLowerCase()).join(', '):last&&lotKeys.every(k=>key(last.values[k])===key(k==='Protocolo de indução'&&v('Indução')!=='SIM'?'':v(k)))?'Igual ao anterior':'Protocolo do animal'
  $('protoTxt').textContent=txt.join(' · ')||'Preencher uma vez'
@@ -2409,7 +2416,7 @@ function lacking(){
  const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),implant=implantOn(s)
  const miss=[],need=(k,t)=>{if(v(k)==='')miss.push(t)}
  if(dg)need('Resultado','resultado')
- if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
+ if(dg&&!implant&&/^0/.test(v('Resultado'))&&$('destV')?.value!=='Descarte')need('Ciclicidade DG','ciclicidade')
  if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
  const a=gestRead();if(a[gestKeys[0]]&&!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional inválida')
  }
@@ -2429,8 +2436,8 @@ function paintOk(){
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  if(isDiagnosis(s.ops)&&!gestCanSave(s.date,res,$('iaRef')?.value)){b.disabled=true;b.textContent='Confira a idade e a origem da gestação';return}
  const kg=oddWeight(s)
- b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
- b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg||/^0/.test(res)&&$('destV')?.value?' long':'')
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':/^0/.test(res)&&$('destV')?.value?'Confirmar '+({Descarte:'descarte','Monta natural':'para o touro'}[$('destV').value]||'no rebanho'):res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  paintSale()
  fitAnimal()
@@ -2546,7 +2553,7 @@ function saveRow(){
  if(s.ops.some(x=>x.startsWith('DG'))){
  if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
  if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
- else if(!values['Ciclicidade DG'])issues.push('Ciclicidade DG')
+ else if(!values['Ciclicidade DG']&&(implant||$('destV')?.value!=='Descarte'))issues.push('Ciclicidade DG')
  if(stage!=='final')values['Origem da prenhez']=''
  else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''

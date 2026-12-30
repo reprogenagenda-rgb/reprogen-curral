@@ -219,7 +219,7 @@ function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
  ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte sem DG'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
- '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Ressinc · Novo protocolo','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
+ '</div><p id="dgAlert"></p>'+'</div>'+destinoPick(z?.values,s.ops.includes('D0'))+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
 function chooseDG(i){
@@ -246,7 +246,7 @@ function ressincClassification(n,immediateDG=false){
  return [14,22,23].includes(n)||n===30&&immediateDG?'R'+n:''
 }
 function implantMode(on){
- $('withD0').value=on?'1':'0';dirty=true;refreshDG()
+ $('withD0').value=on?'1':'0';dirty=true;if(on&&$('destV'))$('destV').value='';refreshDG()
 }
 var examLine={ia:'',dg:'',due:''}
 function refreshDG(){
@@ -254,8 +254,6 @@ function refreshDG(){
  const show=s.ops.includes('D0')&&empty,implant=show&&$('withD0').value==='1'
  if($('implantReview'))$('implantReview').hidden=!implant||!ask?.d0Blocked
  if($('implantInterval'))$('implantInterval').textContent=ask?.ressincDays?'Intervalo real: '+ask.ressincDays+' dias (R'+ask.ressincDays+')':'Intervalo real: informe os dias se a IA anterior não estiver disponível.'
- $('dgAction').hidden=!show
- $('dgAction').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(implant===(j===0))))
  $('dgButtons').querySelectorAll('button').forEach((b,j)=>{
  if(!j){b.textContent=prior?'Permanece prenha':'Prenha';b.classList?.toggle('two',prior)}
  b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
@@ -267,9 +265,9 @@ function refreshDG(){
  const orig=fieldEl(s,'Origem da prenhez')
  if(orig){const order=linkedOrder(s,{id:rowAt(ask?.j??-1)?.[8],rfid:rowAt(ask?.j??-1)?.[4]},$('iaRef')?.value);if(final&&v.startsWith('1')&&order)orig.value=order;wrapOf(orig).hidden=true}
  gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
- wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
+ wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')||$('destV')?.value==='Descarte'
  $('implantBody').hidden=!implant
- if($('destBox')){$('destBox').hidden=implant||!v.startsWith('0');$('capture').classList?.toggle('vazia',!$('destBox').hidden)}
+ if($('destBox')){$('destBox').hidden=!v.startsWith('0');$('capture').classList?.toggle('vazia',!implant&&v.startsWith('0'));paintDestino(implant)}
  syncPicks();paintStrip();paintOk()
 }
 function updateExam(s,r,t,z){

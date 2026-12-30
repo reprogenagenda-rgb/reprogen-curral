@@ -188,7 +188,7 @@ body:has(.pesoFull[open]){overflow:hidden}
 .dgTotals span:nth-child(2) b{color:#65e1b0}.dgTotals span:nth-child(3) b{color:#ff8d87}.dgTotals span:last-child b{color:#ffba43}
 #dgButtons button:first-child{background:#102c24;color:#65e1b0;border-color:#277157}
 #dgButtons button:nth-child(2){background:#311e22;color:#ff8d87;border-color:#864346}
-#dgButtons button[aria-pressed=true],#dgAction button[aria-pressed=true]{background:#ffba43;color:#141518}
+#dgButtons button[aria-pressed=true]{background:#ffba43;color:#141518}
 #dgButtons button:first-child[aria-pressed=true]{background:#65e1b0;color:#102c24}
 #dgButtons button:nth-child(2)[aria-pressed=true]{background:#ff8d87;color:#311e22}
 #dgButtons button{min-height:60px;padding:8px;font-size:17px}

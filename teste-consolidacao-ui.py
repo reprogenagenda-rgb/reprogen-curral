@@ -40,9 +40,13 @@ def percurso(b,url,w,h):
     assert p.evaluate("rows[find('9205')][28]")=='3087' and p.evaluate(f"find('3087-{hoje}-2')")is None
     # DG das vazias, com os três destinos, ainda sem internet.
     manejo('Diagnóstico de gestação')
-    for n,i,texto in (('3081',1,'Monta natural'),('3083',2,'Descarte'),('3084',0,'Permanece no rebanho')):
+    for n,i,texto,acao in (('3081',1,'Monta natural','para o touro'),('3083',2,'Descarte','descarte'),('3084',0,'Permanece no rebanho','no rebanho')):
         animal(n);assert p.locator('#destBox').is_hidden();p.locator('#dgButtons button').nth(1).click();assert p.locator('#destBox').is_visible()
-        p.locator('[data-dest]').nth(i).click();p.locator('[data-k="Ciclicidade DG"] button').first.click();olha('dg-vazia');assert p.locator('#dgSave').inner_text()=='Confirmar';p.click('#dgSave');p.wait_for_selector('#brGo')
+        p.locator(f'[data-dest="{i}"]').click()
+        # Quem vai para descarte não precisa dizer se está ciclando.
+        assert p.locator('[data-k="Ciclicidade DG"]').is_hidden()==(i==2)
+        if i!=2:p.locator('[data-k="Ciclicidade DG"] button').first.click()
+        olha('dg-vazia');assert p.locator('#dgSave').inner_text()=='Confirmar '+acao;p.click('#dgSave');p.wait_for_selector('#brGo')
         z=p.evaluate('sessions[0].records.at(-1)');assert z['values']['Resultado']=='0 · Vazia' and z['values']['Destino da matriz']==texto and z['iaRef']
         assert p.evaluate(f"alive(rows[find('{n}')])")
     animal('3082');p.locator('#dgButtons button').nth(0).click();assert p.locator('#destBox').is_hidden();p.click('#dgSave');p.wait_for_selector('#brGo')

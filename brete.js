@@ -330,7 +330,7 @@ function otherBrand(n){const e=$('v'+n);e.type='text';e.value='';syncPicks();pai
 function protoCard(html){return '<details class="brCard" id="protoCard"><summary><span><small id="protoTop"></small><b id="protoTxt"></b></span><em>Trocar</em></summary><div class="protoBody">'+html+'</div></details>'}
 function paintProto(first){
  const card=$('protoCard'),s=sessions[0];if(!card||!ask||!s.ops.includes('D0'))return
- const v=k=>String(fieldEl(s,k)?.value||'').trim(),last=lastD0(s,ownRecord(s)),txt=[v('Protocolo')&&'Protocolo '+v('Protocolo'),v('Fabricante'),v('Indução')==='SIM'?'Com indução'+(v('Protocolo de indução')?' '+v('Protocolo de indução'):''):v('Indução')&&'Sem indução',v('Ordem IATF'),v('Ordem IATF')&&v('Ordem IATF')!=='IATF1'&&v('Ressincronização')].filter(Boolean)
+ const v=k=>String(fieldEl(s,k)?.value||'').trim(),last=lastD0(s,ownRecord(s)),txt=[v('Protocolo')&&'Protocolo '+v('Protocolo'),v('Fabricante'),v('Indução')==='SIM'?'Com indução'+(v('Protocolo de indução')?' '+v('Protocolo de indução'):''):'',v('Ordem IATF'),v('Ordem IATF')&&v('Ordem IATF')!=='IATF1'&&v('Ressincronização')].filter(Boolean)
  const miss=['Protocolo','Fabricante','Indução','Ordem IATF'].filter(k=>!v(k))
  $('protoTop').textContent=miss.length?'Falta '+miss.map(k=>k==='Ordem IATF'?'ordem':k.toLowerCase()).join(', '):last&&lotKeys.every(k=>key(last.values[k])===key(k==='Protocolo de indução'&&v('Indução')!=='SIM'?'':v(k)))?'Igual ao anterior':'Protocolo do animal'
  $('protoTxt').textContent=txt.join(' · ')||'Preencher uma vez'
@@ -889,7 +889,7 @@ function lacking(){
  const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),implant=implantOn(s)
  const miss=[],need=(k,t)=>{if(v(k)==='')miss.push(t)}
  if(dg)need('Resultado','resultado')
- if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
+ if(dg&&!implant&&/^0/.test(v('Resultado'))&&$('destV')?.value!=='Descarte')need('Ciclicidade DG','ciclicidade')
  if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
  const a=gestRead();if(a[gestKeys[0]]&&!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional inválida')
  }
@@ -909,8 +909,8 @@ function paintOk(){
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  if(isDiagnosis(s.ops)&&!gestCanSave(s.date,res,$('iaRef')?.value)){b.disabled=true;b.textContent='Confira a idade e a origem da gestação';return}
  const kg=oddWeight(s)
- b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
- b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg||/^0/.test(res)&&$('destV')?.value?' long':'')
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':/^0/.test(res)&&$('destV')?.value?'Confirmar '+({Descarte:'descarte','Monta natural':'para o touro'}[$('destV').value]||'no rebanho'):res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  paintSale()
  fitAnimal()
@@ -1026,7 +1026,7 @@ function saveRow(){
  if(s.ops.some(x=>x.startsWith('DG'))){
  if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
  if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
- else if(!values['Ciclicidade DG'])issues.push('Ciclicidade DG')
+ else if(!values['Ciclicidade DG']&&(implant||$('destV')?.value!=='Descarte'))issues.push('Ciclicidade DG')
  if(stage!=='final')values['Origem da prenhez']=''
  else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''

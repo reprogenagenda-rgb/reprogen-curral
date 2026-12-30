@@ -185,7 +185,7 @@ with sync_playwright() as pw:
  p.locator('#brGo').click()
  p.get_by_role('button',name='Vazia',exact=True).click()
  assert p.locator('#implantBody').is_visible()
- p.get_by_text('Só DG',exact=True).click()
+ p.get_by_text('Fica no rebanho',exact=True).click()
  assert not p.locator('#implantBody').is_visible()
  assert p.locator('#dgSave').inner_text()=='Confirmar sem ciclicidade'
  p.get_by_text('Sem ciclar',exact=True).click()
