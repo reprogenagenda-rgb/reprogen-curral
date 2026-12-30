@@ -128,3 +128,7 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brAlert .brWho .idChip{color:var(--ink);opacity:.85}
 .protoBody{display:grid;gap:12px;padding:0 14px 14px}.protoBody .brAsk[hidden]{display:none}.brPicks.c5{grid-template-columns:repeat(5,1fr)}.protoBody .brPicks button{min-height:52px;font-size:18px;padding:2px 6px}.protoBody .brPicks+input{margin-top:8px}
 #protoCard.done{order:1}#protoCard summary b{font-size:19px}
+.dgHead{display:none;align-items:center;gap:12px}.dgHead .brBack{display:flex;align-items:center;gap:4px;width:auto;font-size:17px}.dgHead b{flex:1;text-align:center;font-size:44px;line-height:1;overflow-wrap:anywhere}.dgHead em{font-style:normal;font-size:19px;font-weight:700;padding:9px 16px;border-radius:14px;background:#ff8f87;color:#2a1210}
+.passos:not(.passo2) :is(#dgAction,#implantBody,#implantReview,#destBox,[data-k="Ciclicidade DG"]){display:none}
+.passo2:not(.more):not(.picking) .dgHead{display:flex}.passo2 :is(.brTop,.brWho,#dgButtons,.dgLink,.dgSnap){display:none}.passo2 .brMainCol,.passo2 .brBody{gap:14px}.passo2 .brStrip{grid-template-columns:1fr}.passo2 .brStrip button:nth-child(-n+2){display:none}.passo2 .brStrip.n2{display:none}.passo2 #implantBody{gap:14px}
+.passo2 .brBody{flex:1}.dgHead b.long{font-size:25px}@media(max-height:700px){.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:8px}}

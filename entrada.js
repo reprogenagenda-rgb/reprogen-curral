@@ -226,6 +226,12 @@ function chooseDG(i){
  const s=sessions[0],e=fieldEl(s,'Resultado')
  e.value=['1 · Prenhe','0 · Vazia','SDG','Descarte'][i]
  e.dispatchEvent(new Event('change',{bubbles:true}))
+ dgStep(i===1?2:1)
+}
+// Vazia abre a segunda tela, só com a conduta. O número da vaca continua à vista, e Voltar não perde nada.
+function dgStep(n){
+ const c=$('capture');if(!c?.classList)return
+ c.classList.toggle('passo2',n===2);paintOk();window.scrollTo(0,0)
 }
 // Dias corridos reais, sem aproximar para uma categoria Concept Plus.
 function ressincDays(value){

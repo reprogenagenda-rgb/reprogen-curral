@@ -347,6 +347,10 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .brAlert .brWho .idChip{color:var(--ink);opacity:.85}
 .protoBody{display:grid;gap:12px;padding:0 14px 14px}.protoBody .brAsk[hidden]{display:none}.brPicks.c5{grid-template-columns:repeat(5,1fr)}.protoBody .brPicks button{min-height:52px;font-size:18px;padding:2px 6px}.protoBody .brPicks+input{margin-top:8px}
 #protoCard.done{order:1}#protoCard summary b{font-size:19px}
+.dgHead{display:none;align-items:center;gap:12px}.dgHead .brBack{display:flex;align-items:center;gap:4px;width:auto;font-size:17px}.dgHead b{flex:1;text-align:center;font-size:44px;line-height:1;overflow-wrap:anywhere}.dgHead em{font-style:normal;font-size:19px;font-weight:700;padding:9px 16px;border-radius:14px;background:#ff8f87;color:#2a1210}
+.passos:not(.passo2) :is(#dgAction,#implantBody,#implantReview,#destBox,[data-k="Ciclicidade DG"]){display:none}
+.passo2:not(.more):not(.picking) .dgHead{display:flex}.passo2 :is(.brTop,.brWho,#dgButtons,.dgLink,.dgSnap){display:none}.passo2 .brMainCol,.passo2 .brBody{gap:14px}.passo2 .brStrip{grid-template-columns:1fr}.passo2 .brStrip button:nth-child(-n+2){display:none}.passo2 .brStrip.n2{display:none}.passo2 #implantBody{gap:14px}
+.passo2 .brBody{flex:1}.dgHead b.long{font-size:25px}@media(max-height:700px){.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:8px}}
 body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
 .central #app{max-width:none;padding:22px 3%}
 .central .desk *{min-width:0;overflow-wrap:anywhere}
@@ -757,6 +761,12 @@ function chooseDG(i){
  const s=sessions[0],e=fieldEl(s,'Resultado')
  e.value=['1 · Prenhe','0 · Vazia','SDG','Descarte'][i]
  e.dispatchEvent(new Event('change',{bubbles:true}))
+ dgStep(i===1?2:1)
+}
+// Vazia abre a segunda tela, só com a conduta. O número da vaca continua à vista, e Voltar não perde nada.
+function dgStep(n){
+ const c=$('capture');if(!c?.classList)return
+ c.classList.toggle('passo2',n===2);paintOk();window.scrollTo(0,0)
 }
 // Dias corridos reais, sem aproximar para uma categoria Concept Plus.
 function ressincDays(value){
@@ -2553,11 +2563,11 @@ function form(j){
  // No parto, as perguntas da cria vêm antes do histórico da matriz.
  const birth=s.ops.includes('Parto'),snap=/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):''
  if($('gate'))$('gate').hidden=true
- $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
- '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
+ $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+(dg?' passos':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
+ '<div class="brMainCol">'+(dg?'<div class="dgHead">'+btn(icon('back')+'<span>Voltar</span>','dgStep(1)','brBack')+'<b class="num'+(String(ask.id||nameAt(r)).length>7?' long':'')+'">'+esc(ask.id||nameAt(r))+'</b><em>Vazia</em></div>':'')+'<div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||nameAt(r))+'>'+esc(ask.id||nameAt(r))+'</h1>'+chipLine(r[4])+(untagged(r[8])&&!ask.id?'<p class="brCalfTxt">'+esc(calfText(r,s.date))+'</p>':'')+(dgFree(s)?dgSituation(r,s,reproPool,reproChildren):'')+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div>'+(ask.id&&untagged(r[8])?'':calfLine(j))+'</div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantReview" hidden>'+(ask.d0Blocked?reproReviewPanel():'')+'</div>':ask.d0Blocked?reproReviewPanel():'')+(ask.implantBlock?'<p class="gold">Implante bloqueado: '+esc(ask.implantBlock)+(dg?'. O DG pode ser registrado.':'')+'</p>':'')+
- (combo?'<div id="implantBody" hidden>'+protoCard('<p id="implantInterval"></p>'+parts.proto)+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+(dg?'<details><summary>Vínculo da IA / monta natural / idade diferente</summary>'+links+gestPanel(fill?.values)+'</details>':unsure?links:'')+(!combo&&parts.proto?protoCard(parts.proto):'')+(birth?'':snap)+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
+ (combo?'<div id="implantBody" hidden>'+protoCard('<p id="implantInterval"></p>'+parts.proto)+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+(dg?'<details class="dgLink"><summary>Vínculo da IA / monta natural / idade diferente</summary>'+links+gestPanel(fill?.values)+'</details>':unsure?links:'')+(!combo&&parts.proto?protoCard(parts.proto):'')+(birth?'':dg&&snap?'<div class="dgSnap">'+snap+'</div>':snap)+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||nameAt(r))+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
