@@ -335,7 +335,7 @@ function renderFarmBoard(only=farmBoard?.only){
    fact('Manejos recebidos',c.done===null?'Indisponível':num(c.done))+fact('Fila neste navegador',num(c.pending-c.receipt-c.refused)+' a enviar')+
    (c.receipt?fact('Recebidos sem confirmação local',num(c.receipt)):'')+
    (c.refused?fact('Recusados pela nuvem',num(c.refused)):'')+
-   btn('Abrir fazenda '+icon('go'),'inspectFarm('+c.i+')','item')+'</article>'
+   (loadedSessions?estacaoPanel(h.fazenda,String(c.i)):'')+btn('Abrir fazenda '+icon('go'),'inspectFarm('+c.i+')','item')+'</article>'
  }).join('')||'<p>'+(cards.length?'Nenhuma fazenda listada com fila local.':'Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.')+'</p>')+'</div>'
 }
 addEventListener('storage',e=>{
@@ -1053,7 +1053,7 @@ async function loadFichas(farm,owner,local){
 function herdSummary(r){
  const missing=r.a.filter(e=>!e.r)
  const m=inspected,coverage=m.animals.filter(x=>x[61]).length,dg=m.animals.filter(x=>x[65]).length
- return '<div class="farm113"><strong>'+esc(m.h.fazenda)+'</strong> · '+num(m.animals.length-(m.gone?.size||0))+' animais no rebanho · '+exitWords([...(m.gone?.values()||[])])+num(coverage)+' com data de cobertura · '+num(dg)+' com último DG<br><span>'+esc(m.iaStatus||'Fichas locais')+' · '+num(r.a.length)+' inseminações no recorte</span>'+(missing.length?btn(num(missing.length)+' lançamentos sem brinco correspondente · Conferir',choice('Sem vínculo no cadastro',missing),'legend gold'):'')+foraPanel(m,r.season)+'</div>'
+ return '<div class="farm113"><strong>'+esc(m.h.fazenda)+'</strong> · '+num(m.animals.length-(m.gone?.size||0))+' animais no rebanho · '+exitWords([...(m.gone?.values()||[])])+num(coverage)+' com data de cobertura · '+num(dg)+' com último DG<br><span>'+esc(m.iaStatus||'Fichas locais')+' · '+num(r.a.length)+' inseminações no recorte</span>'+(missing.length?btn(num(missing.length)+' lançamentos sem brinco correspondente · Conferir',choice('Sem vínculo no cadastro',missing),'legend gold'):'')+foraEstacao(r)+foraPanel(m,r.season)+estacaoPanel(m.h.fazenda,'V',r.season)+'</div>'
 }
 function roundView(r){
  const origin=new Set(r.a.filter(e=>e.round===1).map(e=>e.id))
@@ -1370,13 +1370,7 @@ function rpFmt(v,d=1){return v.toLocaleString('pt-BR',{minimumFractionDigits:d,m
 function rpPlain(v){return semAcento(v)}
 // A leitura do DG e da inseminação fica em concepcao.js, a mesma para o Curral e a Central.
 function dgClass(v){return dgLeitura(v)}
-function rpSeason(d){
- if(d==null||!Number.isFinite(d)||d<0)return ''
- const t=new Date(d),y=t.getUTCFullYear(),s=t.getUTCMonth()>=6?y:y-1
- return s+'/'+String(s+1).slice(2)
-}
 function rpLot(r){return r[59]||reproductiveLot(r)||'Sem lote'}
-function rpWindow(season){const y=+season.slice(0,4);return [Date.UTC(y,6,1),Date.UTC(y+1,6,1)-1]}
 function rpCurral(m){
  const byId=new Map()
  for(const s of packages){
@@ -1394,14 +1388,14 @@ const groupByKey=(items,fn)=>{
 }
 function validBull(v){return !unknownBull(v)}
 function rpEvents(m){
- const map=new Map(),diag=[],roster=new Map(m.animals.map(r=>[key(r[8]),r]))
+ const periodos=estacoesDe(m.h.fazenda),map=new Map(),diag=[],roster=new Map(m.animals.map(r=>[key(r[8]),r]))
  const add=e=>{
  const id=key(e.id),d=dayStamp(e.date),r=roster.get(id)
  if(!id||d==null||r?.[1]==='MACHO'&&e.source==='curral')return
  const k=id+'|'+d,old=map.get(k)||[]
  const time=Date.parse(e.updated)||0
  if(old.length&&old[0].source!==e.source&&old[0].time>time)return
- const a={...e,id,r,d,time,season:rpSeason(d),source:e.source||'excel',bull:key(e.bull),result:dgClass(e.dg),raw:e.raw||r?.[59]||'Sem lote'}
+ const a={...e,id,r,d,time,season:estacaoDe(d,periodos),source:e.source||'excel',bull:key(e.bull),result:dgClass(e.dg),raw:e.raw||r?.[59]||'Sem lote'}
  if(old.length&&a.source==='excel'&&old[0].source==='excel'&&a.time===old[0].time)old.push(a)
  else map.set(k,[a])
  }
@@ -1445,7 +1439,7 @@ function metrics(a){
  return {a,done,ok,rate:done.length?ok.length/done.length:null,display:done.length?pct(ok.length,done.length):a.some(e=>e.done)?'DG em andamento':a.length?'Aguardando DG em '+brDay(a[0].due).slice(0,5):'—'}
 }
 function rpModel(m,f=rpState){
- const events=classify(rpEvents(m),m),seasons=[...new Set(events.map(e=>e.season).concat(pregnancyList(m,'').map(e=>e.season).filter(Boolean)))].sort().reverse()
+ const events=classify(rpEvents(m),m),seasons=ordenaEstacoes(events.map(e=>e.season).concat(pregnancyList(m,'').map(e=>e.season),estacoesDe(m.h.fazenda).filter(p=>p.a<=dayStamp(f.today||localDay())).map(p=>p.nome)))
  const season=f.season??seasons[0]??'',base=events.filter(e=>!season||e.season===season)
  const a=base.filter(e=>['ret','cat','lot','bull','date','tech'].every(k=>!f[k]||e[k]===f[k]))
  const unique=groupByKey(a,e=>e.id).map(([,es])=>es.at(-1))
@@ -1466,7 +1460,8 @@ function cards(rows){
 function nextDG(a){const d=Math.min(...a.map(e=>e.due));return (d<=dayStamp(localDay())?'DG previsto desde ':'Próximo DG em ')+brDay(d)}
 // Linhas das fichas que não são inseminação: ficam à vista para conferir, fora da conta.
 function semInseminacao(m,season){
- return (m.sheets||[]).filter(e=>!e.annotation&&!inseminadaNaFicha(e)&&dayStamp(e.date)!=null&&(!season||rpSeason(dayStamp(e.date))===season)).map(e=>({id:key(e.id),d:dayStamp(e.date),motivo:touroVazio.test(bullCode(e.bull))?'Sem touro na ficha':key(e.bull),dg:key(e.dg)}))
+ const periodos=estacoesDe(m.h.fazenda)
+ return (m.sheets||[]).filter(e=>!e.annotation&&!inseminadaNaFicha(e)&&dayStamp(e.date)!=null&&(!season||estacaoDe(dayStamp(e.date),periodos)===season)).map(e=>({id:key(e.id),d:dayStamp(e.date),motivo:touroVazio.test(bullCode(e.bull))?'Sem touro na ficha':key(e.bull),dg:key(e.dg)}))
 }
 function foraPanel(m,season){
  const a=semInseminacao(m,season).sort((x,y)=>x.d-y.d);if(!a.length)return ''
@@ -1617,6 +1612,7 @@ function rowInfo(r){
 }
 // Controle de gestação separado da taxa de concepção de IATF.
 function pregnancyList(m,season='',today=localDay()){
+ const periodos=estacoesDe(m.h.fazenda)
  const pool=fieldCycles(m.h.fazenda,packages,m.sheets||[]),byId=new Map(),children=new Map()
  for(const t of pool){
   const groups=new Map()
@@ -1627,7 +1623,7 @@ function pregnancyList(m,season='',today=localDay()){
  for(const c of m.animals)if(c[28]){const k=key(c[28]);if(!children.has(k))children.set(k,[]);children.get(k).push(c[10])}
  return m.animals.filter(r=>r[0]===m.h.fazenda&&/^F/.test(key(r[1]))&&!goneOf(r)).map(r=>{
   const g=resumoMatriz(r,byId.get(key(r[8]))||[],today,false,children.get(key(r[8]))||[])
-  return {r,g,season:rpSeason(g.concepcao),origin:g.origem||'Origem desconhecida'}
+  return {r,g,season:estacaoDe(g.concepcao,periodos),origin:g.origem||'Origem desconhecida'}
  }).filter(({r,g,season:s})=>reproState(r,byId.get(key(r[8]))||[],today,children.get(key(r[8]))||[],g).status==='Prenha'&&(!season||!s||s===season))
 }
 function pregnancyPanel(m,season){

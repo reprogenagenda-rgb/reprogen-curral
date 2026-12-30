@@ -15,6 +15,19 @@ function criaAtual(id,time,s){
  return key(currentIdentity(p,id,null,inicio).id)
 }
 function frDia(d){return new Date(d).toISOString().slice(0,10).split('-').reverse().join('/')}
+// O mesmo DG lançado duas vezes no dia conta uma vez, e o SDG cede para o resultado do mesmo dia.
+// Resultados diferentes, ou ligados a coberturas diferentes, continuam para conferir.
+function umDGPorDia(eventos){
+ const porDia=new Map()
+ for(const e of eventos)if(e.tipo==='DG'){if(!porDia.has(e.d))porDia.set(e.d,[]);porDia.get(e.d).push(e)}
+ for(const lista of porDia.values()){
+  if(lista.length<2)continue
+  const certos=lista.filter(e=>e.dg!=='Sem DG'),a=certos.length?certos:lista,igual=e=>e.dg===a[0].dg&&(e.ref||'')===(a[0].ref||'')
+  if(!a.every(igual))continue
+  const fica=a.reduce((x,e)=>String(e.time||'')>=String(x.time||'')?e:x)
+  for(const e of lista)if(e!==fica)eventos.splice(eventos.indexOf(e),1)
+ }
+}
 // Somente leitura. A data da ficha é da IA. Nunca inventar uma data de DG.
 function resumoMatriz(r,pool,hoje,partial,crias=[]){
  const dia=86400000, limite=frStamp(hoje), eventos=[], avisos=new Set()
@@ -53,6 +66,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  if(temDG&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
  if(temDG&&cad==null)avisos.add('DG do cadastro sem data válida')
  if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
+ umDGPorDia(eventos)
  eventos.sort((a,b)=>b.d-a.d)
  const ias=eventos.filter(e=>e.tipo==='IATF')
  const ult=eventos[0],ia=ias[0],dg=eventos.find(e=>e.tipo==='DG')

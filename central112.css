@@ -177,3 +177,4 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
 .central .farmFilters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .central .farmFilters button{width:auto;min-height:44px}
 .central .farmFilters [aria-pressed=true]{background:#ffb638;color:#14191e}
+.central .estacao summary small{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--muted)}.central .estacao .columns{margin:12px 0}.central .estacao button{margin-top:8px}.central .estacao .primary,.central .estacao .primary:hover,.central .estacao .primary:focus{background:#ffb632;color:#14181c}

@@ -524,6 +524,7 @@ body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f
 .central .farmFilters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .central .farmFilters button{width:auto;min-height:44px}
 .central .farmFilters [aria-pressed=true]{background:#ffb638;color:#14191e}
+.central .estacao summary small{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--muted)}.central .estacao .columns{margin:12px 0}.central .estacao button{margin-top:8px}.central .estacao .primary,.central .estacao .primary:hover,.central .estacao .primary:focus{background:#ffb632;color:#14181c}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CENTRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -1591,6 +1592,80 @@ function avisosImportacao(d,salvas=[]){
   }
  }
  return out
+}
+
+// Estação reprodutiva de cada fazenda, com início (de) e fim (até). Só as inseminações dentro do período entram na conta dela.
+// Ano sem período gravado segue de julho a junho. A escolha vai para a nuvem como atualização de cadastro e vale em todos os aparelhos da conta.
+const foraDoPeriodo='Fora do período'
+function diaEstacao(iso){return /^\d{4}-\d\d-\d\d$/.test(iso)?frStamp(iso):null}
+function nomeEstacao(de,ate){const a=+de.slice(0,4),b=+ate.slice(0,4);return a===b?String(a):a+'/'+String(b).slice(-2)}
+function periodoValido(p){
+ const a=diaEstacao(p?.de),b=diaEstacao(p?.ate)
+ return a!=null&&b!=null&&b>a&&b-a<=366*864e5
+}
+// A última gravação de cada estação vale. Períodos de estações diferentes não se cruzam.
+function estacoesDe(farm){
+ const nomes=new Map()
+ // As recebidas vêm da mais nova para a mais velha.
+ for(const t of received.filter(t=>t.farm===farm&&t.end&&t.estacao).reverse().sort((a,b)=>a.end<b.end?-1:a.end>b.end?1:0)){
+  const p=t.estacao
+  if(p.remover)nomes.delete(p.nome)
+  else if(periodoValido(p))nomes.set(nomeEstacao(p.de,p.ate),{nome:nomeEstacao(p.de,p.ate),de:p.de,ate:p.ate,a:diaEstacao(p.de),b:diaEstacao(p.ate)})
+ }
+ return [...nomes.values()].sort((x,y)=>x.a-y.a)
+}
+function estacaoPadrao(d){const t=new Date(d),a=t.getUTCFullYear()-(t.getUTCMonth()<6?1:0);return a+'/'+String(a+1).slice(2)}
+function estacaoDe(d,periodos=[]){
+ if(d==null||!Number.isFinite(d)||d<0)return ''
+ const p=periodos.find(p=>d>=p.a&&d<=p.b);if(p)return p.nome
+ const nome=estacaoPadrao(d)
+ return periodos.some(p=>p.nome===nome)?foraDoPeriodo:nome
+}
+// A mais nova primeiro. O que ficou fora do período nunca abre sozinho.
+function ordenaEstacoes(nomes){return [...new Set(nomes.filter(Boolean))].sort((a,b)=>(a===foraDoPeriodo)-(b===foraDoPeriodo)||(a<b?1:-1))}
+function limitesEstacao(farm,nome){
+ const p=estacoesDe(farm).find(p=>p.nome===nome);if(p)return p
+ const ano=+String(nome||'').slice(0,4)||+estacaoPadrao(dayStamp(localDay())).slice(0,4)
+ return {nome:ano+'/'+String(ano+1).slice(2),de:ano+'-07-01',ate:ano+1+'-06-30',padrao:true}
+}
+function estacaoAtual(farm){const hoje=dayStamp(localDay()),a=estacoesDe(farm);return limitesEstacao(farm,(a.find(p=>hoje>=p.a&&hoje<=p.b)||a.filter(p=>p.a<=hoje).at(-1))?.nome||estacaoPadrao(hoje))}
+function brEstacao(iso){return iso.split('-').reverse().join('/')}
+// k separa os formulários da tela: um por fazenda na lista e um na Visão geral.
+function estacaoPanel(farm,k,nome){
+ const p=nome&&nome!==foraDoPeriodo?limitesEstacao(farm,nome):estacaoAtual(farm)
+ return '<details class="estacao" id="estacao'+k+'"><summary>Ajustar estação · '+esc(p.nome)+'<small> · '+brEstacao(p.de)+' a '+brEstacao(p.ate)+(p.padrao?' · padrão':'')+'</small></summary>'+
+ '<p>Só as inseminações deste período entram na conta. Para outra estação, mude as duas datas.</p><div class="columns"><label>De<input type="date" id="estacaoDe'+k+'" value="'+p.de+'"></label><label>Até<input type="date" id="estacaoAte'+k+'" value="'+p.ate+'"></label></div>'+
+ btn('Salvar período',"salvarEstacao('"+k+"')",'primary')+(p.padrao?'':btn('Voltar ao padrão',"salvarEstacao('"+k+"',true)"))+'<p id="estacaoMsg'+k+'" role="status"></p></details>'
+}
+// Inseminação em ano com período gravado, mas antes do início ou depois do fim: não some, fica à vista.
+function foraEstacao(r){
+ const a=(r.events||[]).filter(e=>e.season===foraDoPeriodo)
+ return a.length&&r.season!==foraDoPeriodo?btn(num(a.length)+(a.length===1?' inseminação':' inseminações')+' fora do período da estação · Conferir',choice(foraDoPeriodo,a),'legend gold'):''
+}
+let gravandoEstacao=false
+async function salvarEstacao(k,remover=false){
+ const aviso=t=>{if($('estacaoMsg'+k))$('estacaoMsg'+k).textContent=t},h=k==='V'?inspected?.h:herdOptions[+k]
+ if(!h||gravandoEstacao)return
+ const p={de:$('estacaoDe'+k).value,ate:$('estacaoAte'+k).value}
+ if(!periodoValido(p))return aviso('Confira as datas: o fim vem depois do início, e a estação tem até um ano.')
+ const nome=nomeEstacao(p.de,p.ate),salvas=estacoesDe(h.fazenda),antes=salvas.find(x=>x.nome===nome)
+ if(remover&&!antes)return aviso('Não há período gravado para '+nome+'.')
+ if(!remover){
+  if(antes&&antes.de===p.de&&antes.ate===p.ate)return aviso('Este período já está gravado.')
+  const cruza=salvas.find(x=>x.nome!==nome&&diaEstacao(p.de)<=x.b&&diaEstacao(p.ate)>=x.a)
+  if(cruza)return aviso('Este período cruza com a estação '+cruza.nome+', de '+brEstacao(cruza.de)+' a '+brEstacao(cruza.ate)+'.')
+ }
+ const t={...registryPack(h.fazenda,h.envio,[]),estacao:remover?{nome,remover:true}:p}
+ gravandoEstacao=true;aviso('Gravando…')
+ try{await cloud('',{envio:t.envio,tipo:'sessao',fazenda:t.farm,dados:t})}
+ catch{return aviso('Não foi gravado. A Central precisa de internet para ajustar a estação.')}
+ finally{gravandoEstacao=false}
+ received=[t,...received]
+ deskData('sessions',{result:received,stamp:new Date().toISOString()}).catch(()=>{})
+ if(inspected?.h.fazenda===h.fazenda){rpState.season=remover?null:nome;syncIdentity();reproPanel()}
+ if(k!=='V')renderFarmBoard()
+ if($('estacao'+k))$('estacao'+k).open=true
+ aviso(remover?'Voltou ao padrão, de julho a junho.':'Gravado. Estação '+nome+', de '+brEstacao(p.de)+' a '+brEstacao(p.ate)+'.')
 }
 
 // Parto · um evento da matriz, com uma ou duas crias. Cada cria tem identificação, sexo, peso e condição próprios.
@@ -3105,6 +3180,19 @@ function criaAtual(id,time,s){
  return key(currentIdentity(p,id,null,inicio).id)
 }
 function frDia(d){return new Date(d).toISOString().slice(0,10).split('-').reverse().join('/')}
+// O mesmo DG lançado duas vezes no dia conta uma vez, e o SDG cede para o resultado do mesmo dia.
+// Resultados diferentes, ou ligados a coberturas diferentes, continuam para conferir.
+function umDGPorDia(eventos){
+ const porDia=new Map()
+ for(const e of eventos)if(e.tipo==='DG'){if(!porDia.has(e.d))porDia.set(e.d,[]);porDia.get(e.d).push(e)}
+ for(const lista of porDia.values()){
+  if(lista.length<2)continue
+  const certos=lista.filter(e=>e.dg!=='Sem DG'),a=certos.length?certos:lista,igual=e=>e.dg===a[0].dg&&(e.ref||'')===(a[0].ref||'')
+  if(!a.every(igual))continue
+  const fica=a.reduce((x,e)=>String(e.time||'')>=String(x.time||'')?e:x)
+  for(const e of lista)if(e!==fica)eventos.splice(eventos.indexOf(e),1)
+ }
+}
 // Somente leitura. A data da ficha é da IA. Nunca inventar uma data de DG.
 function resumoMatriz(r,pool,hoje,partial,crias=[]){
  const dia=86400000, limite=frStamp(hoje), eventos=[], avisos=new Set()
@@ -3143,6 +3231,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
  if(temDG&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
  if(temDG&&cad==null)avisos.add('DG do cadastro sem data válida')
  if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
+ umDGPorDia(eventos)
  eventos.sort((a,b)=>b.d-a.d)
  const ias=eventos.filter(e=>e.tipo==='IATF')
  const ult=eventos[0],ia=ias[0],dg=eventos.find(e=>e.tipo==='DG')

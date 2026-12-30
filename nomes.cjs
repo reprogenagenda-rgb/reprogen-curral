@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),{Linter}=require('eslint'),globals=require('globals'),espree=require(require.resolve('espree',{paths:[require.resolve('eslint')]}))
 const base={...globals.browser,...globals.es2024}
 // A página de teste não leva a Central. Estes nomes só são usados depois de inDesk() ou de um typeof.
-const soCentral=['central','cloud','deskData','filterHerd','indexWeights','inspected','packages','profile','received','reproPanel','syncIdentity']
+const soCentral=['central','choice','cloud','deskData','filterHerd','herdOptions','indexWeights','inspected','packages','profile','received','renderFarmBoard','reproPanel','rpState','syncIdentity']
 let falhas=0
 for(const pagina of process.argv.slice(2)){
  const html=fs.readFileSync(pagina,'utf8'),dir=path.dirname(pagina),partes=[],conhecidos={...base}
