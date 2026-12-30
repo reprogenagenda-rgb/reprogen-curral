@@ -232,3 +232,20 @@ test('17 · Descarte sem DG e vazia para descarte ficam na mesma lista, sem inve
  // Trocar o resultado para vazia na correção não deixa o descarte marcado sozinho, e um DG novo encerra o destino.
  const b=aparelho();dg(b,'3087','Descarte');b.ler('3087');assert.equal(b.el('destV').value,'');b.run('notThis();finish()');dg(b,'3087','1 · Prenhe','','2027-02-20');b.run('finish()');assert.equal(b.rumo('3087','2027-02-21'),null)
 })
+
+test('Peso na ficha da mãe com troca de brinco no mesmo milissegundo do registro',()=>{
+ const a=aparelho()
+ a.abrir(['Parto'])
+ parto(a,'3087',{'Peso ao nascer (kg)':'32'},{kg:'27'})
+ a.run(`{
+  const s=sessions[0],z=s.records[0]
+  z.time=new Date(Date.parse(s.ident.at(-1).time)+1).toISOString()
+  s.ident.push({...newEvent('numero',{id:z.values['Brinco da cria'],rfid:null},{id:'18700',rfid:null},'Brinco colocado'),time:z.time})
+  put(sessions);rebuild();finish();rebuild()
+ }`)
+ const ficha=a.ficha('3087')
+ assert.match(ficha,/18700[^]*?Peso ao nascer\|32 kg/)
+ assert.match(ficha,/3087-2026-12-22-2[^]*?Peso ao nascer\|27 kg/)
+ assert.equal(a.acha('18700')[49],32)
+ assert.equal(a.rows().filter(r=>r[28]==='3087').length,2)
+})

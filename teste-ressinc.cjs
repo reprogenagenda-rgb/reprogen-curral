@@ -1,0 +1,20 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict')
+const html=fs.readFileSync('dist/index.html','utf8')
+const [json,code]=html.split('application/json">')[1].split('</script><script>')
+const el=()=>({value:'',textContent:'',innerHTML:'',focus(){},setAttribute(){}})
+const ctx=vm.createContext({crypto:require('node:crypto'),document:{getElementById:id=>id==='db'?{textContent:json}:el(),body:{classList:{toggle(){}}},querySelector:el},window:{scrollTo(){}},location:{pathname:'/'},navigator:{onLine:true},addEventListener(){},AbortSignal,localStorage:{getItem:()=>null,setItem(){}}})
+const run=s=>vm.runInContext(s,ctx)
+run(code.split('</script>')[0]);ctx.window=ctx;ctx.scrollTo=()=>{}
+for(const f of ['config','nuvem'])run(fs.readFileSync('dist/'+f+'.js','utf8'))
+for(const n of [14,22,23,30,40,50,120]){
+ assert.equal(run('ressincDays("R'+n+'")'),n)
+ assert.equal(run('ressincInterval({date:"2026-12-31"},new Date(Date.parse("2026-12-31")-'+n+'*86400000).toISOString().slice(0,10))'),n)
+ assert.equal(run('ressincClassification('+n+',true)'),[14,22,23,30].includes(n)?'R'+n:'')
+}
+assert.equal(run('ressincClassification(30,false)'),'')
+for(const v of ['','R0','-1','30.2','abc','R30x'])assert.equal(run('ressincDays('+JSON.stringify(v)+')'),null)
+assert.equal(run('dgCheck(Object.assign(Array(72).fill(null),{1:"MACHO"}),{date:"2026-12-31"})'),'Macho')
+assert.equal(run('dgCheck(Object.assign(Array(72).fill(null),{1:"FÊMEA",10:"30/12/2026",13:"BEZERRA"}),{date:"2026-12-31"})'),'Bezerra')
+assert.equal(run('dgCheck(Object.assign(Array(72).fill(null),{1:"FÊMEA",10:"01/01/2020",13:"Multípara"}),{date:"2026-12-31"})'),'')
+assert.equal(run(`(()=>{const a=Array(35).fill('');a[7]='A';a[13]='IATF2 R40';const b=a.slice();b[13]='IATF2 R30';const c=a.slice();c[13]='IATF3 R23';const d=b.slice();d.ressinc30Proof=true;const r=concept2027Rows([...Array(7).fill([]),a,b,c,d]);return JSON.stringify([r.pending.length,r.rows.length,r.rows[8].length,r.rows[9][13],r.rows[10][13],a[13]])})()`),'[2,11,33,"IATF3-R23","IATF2-R30","IATF2 R40"]')
+console.log('OK · dias reais 14/22/23/30/40/50/120, R30 com prova, segurança de cadastro e exportação 2027 conservadora')

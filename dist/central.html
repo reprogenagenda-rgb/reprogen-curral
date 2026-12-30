@@ -543,7 +543,7 @@ var fields=[
  ['Protocolo','Uso do dispositivo','Ciclicidade','Fabricante','Categoria','Indução','Protocolo de indução','Último parto','Ordem IATF','Ressincronização','ECC','Raça','Lote IATF'],
  ['Touro','Inseminador','Partida','Cio','GnRH'],
  ['Resultado','Ciclicidade DG'],['Resultado','Ciclicidade DG','Origem da prenhez'],['Peso (kg)'],['ECC'],['Peso (kg)','Destino'],['Brinco da cria','Sexo da cria','Peso ao nascer (kg)','Condição','Tipo de parto'],['Dia da ressinc','Uso do dispositivo'],['Fase estimada'],['Vacina','Dose da vacina'],['Vermífugo','Dose do vermífugo'],['Dispositivo retirado'],['Causa da morte'],['Destino da venda','Comprador','Peso (kg)']];
-var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ressincronização':['R14','R22','R23','R30'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG','Descarte'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Dia da ressinc':['R14','R22','R23','R30'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea'],'Causa da morte':['Doença','Acidente','Parto','Cobra','Raio','Intoxicação','Outra','Não sei'],'Destino da venda':['Abate','Engorda','Reprodução','Leilão']};
+var lists={'Uso do dispositivo':['Monodose','Novo','Usado1x','Usado2x','Usado3x'],'Categoria':['Nulípara Precoce','Nulípara','Primípara','Secundípara','Multípara','Solteira'],'Indução':['SIM','NÃO'],'Ordem IATF':['IATF1','IATF2','IATF3','IATF4','IATF5'],'Ciclicidade DG':['SIM','NÃO'],'Origem da prenhez':['IATF1','IATF2','IATF3','IATF4','IATF5','Repasse'],'Dispositivo retirado':['SIM','NÃO'],'Resultado':['1 · Prenhe','0 · Vazia','0D · Vazia para descarte','SDG','Descarte'],'Cio':['CIO','NÃO CIO','NA'],'GnRH':['SIM','NÃO'],'Ciclicidade':['Cíclica','Anestro','Não avaliada'],'Sexo da cria':['Fêmea','Macho'],'Condição':['Viva','Natimorta'],'Tipo de parto':['Normal','Assistido','Cesárea'],'Causa da morte':['Doença','Acidente','Parto','Cobra','Raio','Intoxicação','Outra','Não sei'],'Destino da venda':['Abate','Engorda','Reprodução','Leilão']};
 var catalog={42:'Lote reprodutivo',21:'Localidade atual',59:'Lote da estação de monta IA',1:'Sexo',65:'Último DG do cadastro'},counts={},legacy=[];
 try{sessions=JSON.parse(localStorage.getItem(storeKey)||'[]');legacy=JSON.parse(localStorage.getItem('rp-cp-20261218-local')||'[]')}catch(e){}
 function reproductiveLot(r){
@@ -748,13 +748,25 @@ function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
  ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte sem DG'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
- '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Iniciar D0','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
+ '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Ressinc · Novo protocolo','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
 function chooseDG(i){
  const s=sessions[0],e=fieldEl(s,'Resultado')
  e.value=['1 · Prenhe','0 · Vazia','SDG','Descarte'][i]
  e.dispatchEvent(new Event('change',{bubbles:true}))
+}
+// Dias corridos reais, sem aproximar para uma categoria Concept Plus.
+function ressincDays(value){
+ const m=String(value??'').trim().match(/^R?([0-9]+)$/i)
+ return m&&Number.isSafeInteger(+m[1])&&+m[1]>0?+m[1]:null
+}
+function ressincInterval(s,iaDate){
+ const d=iaDate?Math.round((Date.parse(s.date+'T00:00:00Z')-Date.parse(iaDate+'T00:00:00Z'))/86400000):0
+ return Number.isSafeInteger(d)&&d>0?d:null
+}
+function ressincClassification(n,immediateDG=false){
+ return [14,22,23].includes(n)||n===30&&immediateDG?'R'+n:''
 }
 function implantMode(on){
  $('withD0').value=on?'1':'0';dirty=true;refreshDG()
@@ -763,6 +775,8 @@ var examLine={ia:'',dg:'',due:''}
 function refreshDG(){
  const s=sessions[0],v=fieldEl(s,'Resultado').value,empty=v==='0 · Vazia',prior=$('dgPast').dataset.positive==='1'
  const show=s.ops.includes('D0')&&empty,implant=show&&$('withD0').value==='1'
+ if($('implantReview'))$('implantReview').hidden=!implant||!ask?.d0Blocked
+ if($('implantInterval'))$('implantInterval').textContent=ask?.ressincDays?'Intervalo real: '+ask.ressincDays+' dias (R'+ask.ressincDays+')':'Intervalo real: informe os dias se a IA anterior não estiver disponível.'
  $('dgAction').hidden=!show
  $('dgAction').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(implant===(j===0))))
  $('dgButtons').querySelectorAll('button').forEach((b,j)=>{
@@ -789,6 +803,8 @@ function updateExam(s,r,t,z){
  $('dgPast').dataset.positive=positive?'1':'0'
  const day=d=>d.split('-').reverse().join('/')
  const days=t?Math.round((Date.parse(s.date)-Date.parse(t.date))/86400000):0
+ if(ask){ask.ressincDays=t&&z?ressincInterval(s,t.date):null;ask.ressincDate=ask.ressincDays?t.date:''}
+ const interval=fieldEl(s,'Ressincronização');if(interval&&!r.values)interval.value=ask?.ressincDays?'R'+ask.ressincDays:''
  const said=positive?'prenhe':/^(0\b|vazia|negativo)/i.test(old)?'vazia':old
  // Gestação bovina de 290 dias, a mesma da Central. Búfala tem gestação mais longa: sem previsão aqui.
  const due=t&&!/B[UÚ]FAL|BUBAL|MURRAH|JAFARABADI|MEDITERR|CARABAO/.test(key(r[14]||r.matrizRaca||rowAt(ask?.j??-1)?.[14]||''))?day(new Date(Date.parse(t.date)+290*864e5).toISOString().slice(0,10)):''
@@ -801,7 +817,7 @@ function updateExam(s,r,t,z){
  if(order&&(!r.values||!hasD0(s,r)))order.value=n&&n<5?'IATF'+(n+1):s.defaults?.['Ordem IATF']||''
  if(order)order.dispatchEvent(new Event('change'))
  const result=fieldEl(s,'Resultado')
- result.onchange=()=>implantMode(result.value==='0 · Vazia'&&!positive)
+ result.onchange=()=>implantMode(result.value==='0 · Vazia'&&!positive&&!ask?.d0Blocked&&!ask?.implantBlock)
  if(!r.values)$('withD0').value='0'
  refreshDG()
 }
@@ -909,13 +925,13 @@ function conditionalD0(s){
  bind('Resultado','Origem da prenhez',v=>v.startsWith('1'))
 }
 function serviceFields(){
- const last=sessions.find(s=>s.service)?.service||{}
- return '<details hidden id="d0Service" open><summary>01 · Serviço e fazenda · D0</summary><div class="grid">'+['Estação','Estado','Município','Regional'].map((k,i)=>'<label>'+k+'<input id="svc'+i+'" value="'+esc(i===0?localDay().slice(0,4):i===4?'':last[k])+'"></label>').join('')+'</div></details>'
+ const farm=rows[0]?.[0],last=sessions.find(s=>s.service&&s.farm===farm)?.service||{}
+ return '<details hidden id="d0Service" open><summary>01 · Serviço e fazenda · D0</summary><div class="grid">'+['Estação','Estado','Município','Regional'].map((k,i)=>'<label>'+k+'<input id="svc'+i+'" value="'+esc(i===0?(last[k]||localDay().slice(0,4)):last[k]||'')+'"></label>').join('')+'</div></details>'
 }
 function setup(){
  if(sessions.length&&!sessions[0].end)return work();
  filters={};selection=[];
- show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +cadastroShortcut('batch')+btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+j+')"><span></span>'+(j===2?'Diagnóstico de gestação':x)+'</button>'}).join('')+'</div><details open id="groupBox"><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
+ show('setup',pageHeading('Novo manejo','' + rows[0][0] + ' · Escolha uma ou mais atividades.') +cadastroShortcut('batch')+btn('DG + Ressincronização','dgCombo()','primary')+'<p>'+esc(historyStatus)+'</p><div class="grid">'+op.map(function(x,j){if(x==='Ressinc')return '';return '<button class="choice" id="c'+j+'" aria-pressed="false" onclick="toggle('+ (x==='Ressinc'?0:j) +')"><span></span>'+(j===2?'Diagnóstico de gestação':x==='D0'?'Implante / Ressinc · Novo protocolo':x)+'</button>'}).join('')+'</div><details open id="groupBox"><summary>Grupo de animais</summary><div class="grid">'+filterFields([42,59,21,1])+'<div id="dgFilter" hidden></div></div></details><p id="expected" class="sp"></p><details open><summary>Data e equipe</summary><div class="grid"><label>Data<input type="date" id="date" value="'+localDay()+'"></label><label>Equipe ou responsável<input id="team" placeholder="Nome" value="'+esc(lastTeam())+'"></label></div></details>'+serviceFields()+'<div class="notice" id="warning"></div><div class="stick"><button id="start" class="primary" onclick="start()">Iniciar sessão</button></div>');preview()
 }
 function toggle(j){var idx=selection.indexOf(j);
  if(idx<0&&(j===2||j===3)&&selection.indexOf(5-j)>=0)toggle(5-j);
@@ -968,7 +984,7 @@ function summary(i){
  (s.end&&s.holdBull&&s.records.some(needsBull)?'<p class="gold">Sessão salva neste aparelho. Complete os touros pendentes.</p>':'')+(!s.end?btn('Continuar manejo','work()','primary'):'<span class="pill">Sessão encerrada</span>')+
  '<div class="grid sp">'+btn('Baixar malote JSON','backup('+i+')','smallbtn')+(!s.end?btn('Encerrar sessão','finish()','danger smallbtn'):btn('Ver sessões','historyPage()','smallbtn'))+'</div>'+
  (isDiagnosis(s.ops)&&typeof exportConcept==='function'?btn('Excel · IATFs vinculadas ao DG','exportConcept('+i+',false,true)'):'')+
- ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary'):'')+
+ ((s.ops.includes('IATF')||s.records.some(z=>hasD0(s,z)))&&typeof exportConcept==='function'?btn(isDiagnosis(s.ops)?'Excel · novos D0':'Exportar Concept Plus · Excel','exportConcept('+i+')','primary')+btn('Excel 2027 · conferir classificação','exportConcept2027('+i+')'):'')+
  (s.correction?'<h2>Correção registrada</h2>'+fact('Animal',s.correction.id)+fact('Pendência',s.correction.kind)+fact('Responsável',s.team):'')+pendingBox(s)+(typeof bullTasks==='function'?bullTasks(i):'')+identSummary(s)+missingList(s)+openTools(s)+'<details><summary>Registros · '+s.records.length+'</summary>'+s.records.map(function(z){return '<div class="recordIdentity">'+recordIdentity(z)+fact('Registro',Object.keys(z.values).filter(function(k){return z.values[k]}).map(function(k){return k+' '+z.values[k]}).join(' · '))+'</div>'}).join('')+'</details>')
 }
 // Quem ainda não passou no manejo aberto.
@@ -1500,6 +1516,52 @@ function readEnter(input){
 }
 rebuild()
 
+// Concepção · uma leitura só do DG e da inseminação, para o Curral e a Central.
+// Concepção = prenhas ÷ inseminadas, nas IATFs que já têm DG. Sem DG não vira vazia, e quem não foi inseminada não entra.
+function semAcento(v){return key(String(v??'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+// prenhe · vazia · descarte (0D, vazia para descarte) · pendente (SDG, reavaliar, faltou no DG) · '' (nada lançado).
+// 0B é vazia que foi para o touro. Traço e "SEM DG" são campo vazio.
+function dgLeitura(v){
+ const s=semAcento(v)
+ if(!s||/^-+$|^SEM DG$/.test(s))return ''
+ if(/^0\s*D\b|DESCART/.test(s))return 'descarte'
+ if(/^0\s*B?\b|^(DG )?(VAZI|NEGATIV)|^(NAO|N) (ESTA )?PRENH/.test(s))return 'vazia'
+ if(/^1\b|^(DG |PERMANECE )?(PRENH|POSITIV|GESTA)/.test(s))return 'prenhe'
+ return 'pendente'
+}
+// Situação para a ficha do animal. Descarte sem código de DG não dá diagnóstico, e SDG é sem diagnóstico.
+function dgSituacao(v){const s=semAcento(v);return /^DESCART/.test(s)?'A conferir':s==='SDG'?'Sem DG':{prenhe:'Prenha',vazia:'Vazia',descarte:'Vazia',pendente:'A conferir'}[dgLeitura(v)]||'Sem DG'}
+// Na ficha, fêmea sem touro não foi inseminada. A coluna do touro também recebe recado: faltou, pariu, não passou, prenha.
+const touroVazio=/^(0+|NI|ND|NA|SNT|SEMTOURO)?$/
+// Aqui houve inseminação e falta só o nome do touro: conta, como touro não informado.
+const touroSemNome=/^(NAOINFORMADO|TOURONAOINFORMADO|AIDENTIFICAR|PENDENTE|DESCONHECIDO|INDEFINIDO|SEMINFORMACAO)$/
+const touroRecado=/\b(FALTOU|FALTA|PARIU|PARIDA|PASSOU|VEIO|INSEMINOU|INSEMINADA|DESCART\w*|PRENH\w*|VAZIA|REAVALIAR|POSSIVEL|ABORT\w*|MORREU|MORTA|VENDIDA|APTA|SDG)\b/
+function foiInseminada(touro){const s=semAcento(touro);return /\?/.test(s)||!touroVazio.test(s.replace(/[^A-Z0-9]/g,''))&&!touroRecado.test(s)}
+function semNomeTouro(touro){const c=semAcento(touro).replace(/[^A-Z0-9]/g,'');return !c||touroSemNome.test(c)||!foiInseminada(touro)}
+// Linha da ficha com o touro ainda em revisão: vale o que estava escrito.
+function inseminadaNaFicha(row){return foiInseminada(row.bull||(row.bullReview==='pending'?row.originalBull:''))}
+// Uma leva é o lote inseminado no dia. O DG dela vale quando ao menos metade já tem resultado anotado:
+// um DG avulso não transforma o resto do lote em vazia.
+function fechaLevas(events){
+ const levas=new Map()
+ for(const e of events){const k=e.d+'|'+(e.leva??'');if(!levas.has(k))levas.set(k,[]);levas.get(k).push(e)}
+ for(const a of levas.values()){
+  const com=a.filter(e=>e.result).length,feita=com>0&&com*2>=a.length
+  for(const e of a){
+   e.feita=feita;e.done=['prenhe','vazia','descarte'].includes(e.result)
+   e.status=e.done?e.result:feita||e.result==='pendente'?'pendente':'aguarda'
+  }
+ }
+ return events
+}
+// O mesmo touro escrito com ponto, espaço ou sem eles é um touro só. Fica a grafia mais usada.
+function juntaTouros(events){
+ const nomes=new Map(),code=v=>semAcento(v).replace(/[^A-Z0-9]/g,'')
+ for(const e of events){const k=code(e.bull);if(!nomes.has(k))nomes.set(k,new Map());const n=nomes.get(k);n.set(e.bull,(n.get(e.bull)||0)+1)}
+ for(const e of events)e.bull=[...nomes.get(code(e.bull))].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))[0][0]
+ return events
+}
+
 // Parto · um evento da matriz, com uma ou duas crias. Cada cria tem identificação, sexo, peso e condição próprios.
 // A 2ª cria fica em campos próprios do mesmo registro: quem só conhece o formato antigo continua lendo a primeira.
 const criaKeys=[
@@ -1906,12 +1968,22 @@ function beginWork(){
  if(put(next))work()
 }
 const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
+const conceptProtocolCodes=[...Array.from({length:15},(_,i)=>String(i+1)),'5PGF2X','6PGF2X','15PGF2X',...Array.from({length:6},(_,i)=>(i+1)+'PGF0')]
+const conceptBrands=['Zoetis','Ourofino','MSD','GlobalGen','MISTO']
+function conceptSuggestions(k,id){
+ const options=k==='Protocolo'?[...conceptProtocolCodes,...conceptProtocolCodes.filter(x=>/^\d+$/.test(x)).flatMap(x=>['X','RB','FSH'].map(h=>x+h))]:k==='Fabricante'?conceptBrands:[]
+ return options.length?' list="'+id+'List"><datalist id="'+id+'List">'+options.map(x=>option(x,x)).join('')+'</datalist':''
+}
+function conceptInput(k,id,v){
+ const dl=conceptSuggestions(k,id)
+ return '<input id="'+id+'" value="'+esc(v)+'"'+(dl||'')+'>'
+}
 function lotControls(s){
  const near=s.filters[42]?rows.find(r=>reproductiveLot(r)===s.filters[42]&&r[59])?.[59]||s.filters[42]:''
  const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||near||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
  return '<section id="lotSettings"><h2>Lote e protocolo</h2><p>Valem para todos. No animal você troca só o que mudar.</p><div class="grid">'+d0Keys.map((k,i)=>{
  const v=data[k]||''
- return '<label>'+(k==='Uso do dispositivo'?'Implante':k)+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="lot'+i+'" value="'+esc(v)+'"'+(i?'':' list="lotList"')+'>')+'</label>'
+ return '<label>'+(k==='Uso do dispositivo'?'Implante':k)+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':i?conceptInput(k,'lot'+i,v):'<input id="lot'+i+'" value="'+esc(v)+'" list="lotList">')+'</label>'
  }).join('')+'</div><datalist id="lotList">'+lotNames(59).map(x=>option(x,x)).join('')+'</datalist></section>'
 }
 
@@ -2364,7 +2436,7 @@ function form(j){
  if(!ask||ask.j!==j){const w=activeLot(s)?.k??lotKey(s);ask={j,k:w,casa:homeLot(r,w),lot:homeLot(r,w),via:'',mudou:{}};active=j}
  const rec=j<0?null:previous(s,j),fill=ask.redo?ask.fill:rec||ask.fill,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),names=fieldNames(s),last=s.records.filter(z=>z!==rec).at(-1)
  ask.rec=!!rec;ask.alerts=[];ask.strip=carry(s,r,rec)
- const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!validReproReview(rec?.values)&&reproNeedsReview(s,r,reproPool,reproChildren)
+ const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!validReproReview(rec?.values)&&(reproNeedsReview(s,r,reproPool,reproChildren)||combo&&reproState(r,reproPool,s.date,reproChildren).status==='Prenha');ask.implantBlock=s.ops.some(k=>['D0','Ressinc'].includes(k))?dgCheck(r,s):''
  if(ask.d0Blocked&&!ask.reproAlerted){ask.reproAlerted=true;signalAlert('repro')}
  const rumo=s.ops.some(k=>k==='D0'||k==='IATF')&&!dg?destinoAtual(resumoMatriz(r,reproPool,s.date,false,reproChildren)):null
  if(rumo?.destino==='Descarte')ask.alerts.push('Marcada para descarte em '+frDia(rumo.d))
@@ -2380,8 +2452,9 @@ function form(j){
  let v=fresh?'':fill.values[k]
  if(k==='Brinco da cria'&&untagged(v))v=''
  if(fresh){
- if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
- if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
+ if(groupOf[k]||['Destino','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
+ if(s.ops.includes('D0')&&d0Keys.includes(k)&&!(combo&&k==='Ressincronização'))v=s.defaults?.[k]||''
+ // ECC e ciclicidade exigem avaliação individual.
  }
  // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.
  if(fresh&&s.ops.includes('IATF')&&(k==='Cio'||k==='GnRH')){
@@ -2411,7 +2484,8 @@ function form(j){
  return
  }
  if(mainAsks.includes(k)){const h=askField(s,n,k,v,r,solo);if(combo&&['ECC','Ciclicidade'].includes(k))parts.implant+=h;else parts.main+=h;return}
- parts.extra+='<label>'+(k==='Preço'?'Preço, R$ por '+(fill?.values['Preço por']||s.guia?.precoPor||'kg'):k)+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="v'+n+'" value="'+esc(v)+'">')+'</label>'
+ const extra='<label>'+(k==='Preço'?'Preço, R$ por '+(fill?.values['Preço por']||s.guia?.precoPor||'kg'):k)+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':conceptInput(k,'v'+n,v))+'</label>'
+ if(combo&&d0Keys.includes(k))parts.implant+=extra;else parts.extra+=extra
  })
  const z0={...(fill||{}),id:r[8],rfid:r[4]},links=cycleInputs(s,z0),unsure=/data-many="1"/.test(links)
  const cards=Object.entries(groups).map(([k,g])=>'<details class="brCard"'+(g.missing?' open':'')+'><summary><span><small>'+groupAsks[k]+'</small><b>'+esc(g.text.join(' · ')||'Preencher uma vez')+'</b></span><em>Trocar</em></summary><div class="grid">'+g.html+'</div></details>').join('')
@@ -2421,8 +2495,8 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||nameAt(r))+'>'+esc(ask.id||nameAt(r))+'</h1>'+chipLine(r[4])+(untagged(r[8])&&!ask.id?'<p class="brCalfTxt">'+esc(calfText(r,s.date))+'</p>':'')+(dgFree(s)?dgSituation(r,s,reproPool,reproChildren):'')+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div>'+(ask.id&&untagged(r[8])?'':calfLine(j))+'</div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dgFree(s)?dgPanel(s,fill)+parts.dg:'')+(birth?'':snap)+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
- (dg?(dgFree(s)?'':dgPanel(s,fill)+parts.dg)+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantReview" hidden>'+(ask.d0Blocked?reproReviewPanel():'')+'</div>':ask.d0Blocked?reproReviewPanel():'')+(ask.implantBlock?'<p class="gold">Implante bloqueado: '+esc(ask.implantBlock)+(dg?'. O DG pode ser registrado.':'')+'</p>':'')+
+ (dg?'<details><summary>Vínculo da IA / monta natural / idade diferente</summary>'+links+gestPanel(fill?.values)+'</details>':unsure?links:'')+(combo?'<div id="implantBody" hidden><p id="implantInterval"></p>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+(birth?'':snap)+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||nameAt(r))+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
@@ -2456,7 +2530,9 @@ function lacking(){
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
- b.disabled=!!ask.d0Blocked&&!reproReviewReady();if(b.disabled){b.textContent='Retifique a situação reprodutiva';return}
+ const wantsImplant=(!isDiagnosis(sessions[0].ops)||implantOn(sessions[0]))&&sessions[0].ops.some(k=>['D0','Ressinc'].includes(k));
+ b.disabled=!!(wantsImplant&&ask.implantBlock);if(b.disabled){b.textContent='Implante bloqueado: '+ask.implantBlock;return}
+ b.disabled=!!ask.d0Blocked&&(!isDiagnosis(sessions[0].ops)||wantsImplant)&&!reproReviewReady();if(b.disabled){b.textContent='Retifique a situação reprodutiva';return}
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  if(isDiagnosis(s.ops)&&!gestCanSave(s.date,res,$('iaRef')?.value)){b.disabled=true;b.textContent='Confira a idade e a origem da gestação';return}
  const kg=oddWeight(s)
@@ -2538,10 +2614,13 @@ function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
- const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
+ const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
+ const wantsImplant=(!dg||implant)&&s.ops.some(k=>['D0','Ressinc'].includes(k))
+ if(wantsImplant&&dgCheck(r,s)){signalAlert('repro');return}
+ const pool=cycles().filter(t=>t.envio!==s.envio),children=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])
+ const retifNeeded=!validReproReview(z?.values)&&(reproNeedsReview(s,r,pool,children)||implant&&reproState(r,pool,s.date,children).status==='Prenha')
  if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
  if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
- const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
  const sale=canSell(s),out=sale&&$('v'+fieldNames(s).indexOf('Venda')).value==='SIM'
  fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim();if(sale&&!out&&(k==='Venda'||saleKeys.includes(k)))return;var num=Number(v.replace(',','.'));values[k]=v
@@ -2556,11 +2635,21 @@ function saveRow(){
  if(s.ops.includes('D0')&&(!combo||implant)){
  if(values['Indução']!=='SIM')values['Protocolo de indução']=''
  else if(!values['Protocolo de indução'])issues.push('Protocolo de indução')
- if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
+ if(implant&&ask.ressincDays){
+ values['Ressincronização']='R'+ask.ressincDays
+ values['Dias reais da ressinc']=String(ask.ressincDays)
+ values['Data IA anterior ressinc']=ask.ressincDate
+ if(ask.ressincDays===30)values['DG imediato ressinc']='SIM'
+ if(!values['Ordem IATF']||values['Ordem IATF']==='IATF1'){values['Ordem IATF']='';issues.push('Conferir ordem da IATF')}
+ }else if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
  else if(!values['Ressincronização'])issues.push('Ressincronização')
+ const n=ressincDays(values['Ressincronização'])
+ if(n){values['Ressincronização']='R'+n;values['Dias reais da ressinc']=String(n);if(!ressincClassification(n,values['DG imediato ressinc']==='SIM'))issues.push('Ressinc fora da classificação Concept Plus')}
+ else if(values['Ressincronização'])issues.push('Conferir dias reais da ressinc')
  if(values.Categoria&&['Primípara','Secundípara','Multípara'].includes(values.Categoria)&&!values['Último parto'])issues.push('Último parto')
  if(s.service&&['Estado','Município','Estação','Regional'].some(k=>!s.service[k]))issues.push('Dados do serviço D0')
  }
+ if(s.ops.includes('Ressinc')){const n=ressincDays(values['Dia da ressinc']);if(n){values['Dia da ressinc']='R'+n;values['Dias reais da ressinc']=String(n);if(!ressincClassification(n))issues.push('Ressinc fora da classificação Concept Plus')}else issues.push('Conferir dias reais da ressinc')}
  if(s.ops.some(x=>x.startsWith('DG'))){
  if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
  if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
@@ -2951,7 +3040,15 @@ function frStamp(x){
  return Number.isFinite(d)&&new Date(d).toISOString().slice(0,10)===s?d:null
 }
 // A cria que recebeu brinco depois do parto é lida pelo número de hoje.
-function criaAtual(id,time){const p=inDesk()?inspected?.plan:plan;return p?key(currentIdentity(p,id,null,time).id):id}
+function criaAtual(id,time,s){
+ // O registro da matriz pode ter o mesmo horário da troca de brinco.
+ // A identificação da cria começa no evento de nascimento da própria sessão.
+ const p=inDesk()?inspected?.plan:plan
+ if(!p)return id
+ const origem=s?.ident?.filter(e=>e.tipo==='novo'&&e.motivo==='Nascimento'&&key(e.depois?.id)===key(id))
+ const inicio=origem?.length===1&&origem[0].time||time
+ return key(currentIdentity(p,id,null,inicio).id)
+}
 function frDia(d){return new Date(d).toISOString().slice(0,10).split('-').reverse().join('/')}
 // Somente leitura. A data da ficha é da IA. Nunca inventar uma data de DG.
 function resumoMatriz(r,pool,hoje,partial,crias=[]){
@@ -2960,12 +3057,7 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
   if(d==null||d>limite){avisos.add('Conferir data do manejo');return}
   eventos.push({d,tipo,...campos})
  }
- const resultado=x=>{
-  const v=key(String(x??''))
-  if(/^(1\b|PRENH[AE]\b|POSITIV[OA]\b|PERMANECE PRENH[AE]\b)/.test(v))return 'Prenha'
-  if(/^(0\s*B?\b|VAZIA\b|NEGATIV[OA]\b)/.test(v))return 'Vazia'
-  return v&&!/^(-|SEM DG|SDG)$/.test(v)?'A conferir':'Sem DG'
- }
+ const resultado=dgSituacao
  const data=x=>frStamp(String(x||'').slice(0,10))
  for(const t of pool){
   if(t.farm!==r[0])continue
@@ -2984,23 +3076,24 @@ function resumoMatriz(r,pool,hoje,partial,crias=[]){
    }
    if(isDiagnosis(t.ops))add(d,'DG',{time:z.time||'',ref:z.iaRef,dg:resultado(v.Resultado),natural:z.iaRef==='natural'||/REPASSE|MONTA NATURAL/.test(key(v['Origem da prenhez'])),snap:z.iaSnapshot,unknown:z.iaRef==='unknown',values:v})
    if(hasD0(t,z))add(d,'D0',{protocolo:v.Protocolo})
-   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{crias:criasDoParto(v).map(c=>({...c,id:c.id?criaAtual(c.id,z.time||t.end||''):''})),parto:v['Tipo de parto']}:{} )
+   for(const op of ['Parto','Aborto'])if(t.ops.includes(op))add(d,op,op==='Parto'?{crias:criasDoParto(v).map(c=>({...c,id:c.id?criaAtual(c.id,z.time||t.end||'',t):''})),parto:v['Tipo de parto']}:{} )
   }
  }
  // Gêmeos lançados em duas vezes são um parto só, com as duas crias.
  const partos=juntaPartos(eventos.filter(e=>e.tipo==='Parto'))
  eventos.splice(0,eventos.length,...eventos.filter(e=>e.tipo!=='Parto'),...partos)
  for(const x of [r[69],...crias].filter(x=>data(x)!=null||x).sort((a,b)=>(data(b)??0)-(data(a)??0)))if(x&&!eventos.some(e=>e.tipo==='Parto'&&data(x)!=null&&Math.abs(e.d-data(x))<=sameBirth))add(data(x),'Parto')
- const cobertura=data(r[61]),cad=data(r[67]),res=resultado(r[65])
- if(r[65]&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
- if(r[65]&&res!=='Sem DG'&&cad==null)avisos.add('DG do cadastro sem data válida')
+ // "SEM DG" no cadastro é campo vazio: não diverge de um diagnóstico lançado.
+ const cobertura=data(r[61]),res=resultado(r[65]),temDG=res!=='Sem DG',cad=temDG?data(r[67]):null
+ if(temDG&&cad!=null&&!eventos.some(e=>e.tipo==='DG'&&e.d===cad&&e.dg===res))add(cad,'DG do cadastro',{dg:res})
+ if(temDG&&cad==null)avisos.add('DG do cadastro sem data válida')
  if(partial)avisos.add('Histórico parcial. Atualize a fazenda com internet.')
  eventos.sort((a,b)=>b.d-a.d)
  const ias=eventos.filter(e=>e.tipo==='IATF')
  const ult=eventos[0],ia=ias[0],dg=eventos.find(e=>e.tipo==='DG')
  const fim=eventos.find(e=>['Parto','Aborto'].includes(e.tipo))
  const out={eventos,avisos,estado:'Sem vínculo confirmado',ia,fim}
- if(!ult){if(r[65])out.estado=res+' · cadastro';return out}
+ if(!ult){if(temDG)out.estado=res+' · cadastro';return out}
  if(fim&&fim.d===ult.d){out.estado=fim.tipo+' registrado';out.ia=null;return out}
  const corte=fim?.d??-Infinity
  const falha=msg=>{avisos.add(msg);out.estado='A conferir';out.ia=null;return out}
@@ -3135,7 +3228,7 @@ function reproState(r,pool,hoje,crias=[],summary=null){
   if(['Parto','Aborto'].includes(e.tipo))add(e.d,'Vazia',3,e.time)
  }
  const cov=frStamp(r[61]);add(cov,'Aguardando DG',1)
- const raw=key(String(r[65]??'')),undated=/^(1\b|PRENH|POSITIV)/.test(raw)?'Prenha':/^(0\b|VAZI|NEGATIV)/.test(raw)?'Vazia':'Sem informação'
+ const cadastro=dgSituacao(r[65]),undated=['Prenha','Vazia'].includes(cadastro)?cadastro:'Sem informação'
  let status=frStamp(r[67])==null?undated:'Sem informação',coverage,divergent=false
  // Data e hora do manejo; retificação e IA na mesma passagem respeitam a ordem.
  for(const e of events.sort((a,b)=>a.d-b.d||String(a.time).localeCompare(String(b.time))||a.rank-b.rank)){
@@ -3151,7 +3244,7 @@ function reproState(r,pool,hoje,crias=[],summary=null){
 const reproReviewIssue='Retificação reprodutiva a revisar',reproReviewKeys=['DG na retificação','Motivo da retificação','Responsável pela retificação','Data da retificação']
 const reproReviewReasons=['Novo DG confirmou vazia','Perda gestacional constatada; DG atual vazia','DG anterior incorreto; DG atual vazia']
 function validReproReview(v){return !!v&&v[reproReviewKeys[0]]==='Vazia'&&reproReviewReasons.includes(v[reproReviewKeys[1]])&&!!String(v[reproReviewKeys[2]]||'').trim()&&frStamp(v[reproReviewKeys[3]])!=null}
-function reproNeedsReview(s,r,pool,crias=[]){return (s.ops.includes('IATF')||s.ops.includes('D0')&&!isDiagnosis(s.ops))&&reproState(r,pool,s.date,crias).status==='Prenha'}
+function reproNeedsReview(s,r,pool,crias=[]){return (s.ops.includes('IATF')||(s.ops.includes('D0')||s.ops.includes('Ressinc'))&&!isDiagnosis(s.ops))&&reproState(r,pool,s.date,crias).status==='Prenha'}
 function reproReviewPanel(){return '<section class="panel notice gold" role="alert"><b>Atenção: matriz prenha.</b><p>Confirme a identificação e registre o DG atual antes de continuar. Se houve parto, registre o parto primeiro. Não é permitido apenas ignorar a prenhez.</p><label>Retificação<select id="reproReason" onchange="paintOk()"><option value="">Selecione após avaliar</option>'+reproReviewReasons.map(x=>option(x,x)).join('')+'</select></label><label>Responsável<input id="reproTeam" value="'+esc(sessions[0].team||'')+'" oninput="paintOk()"></label><label><input type="checkbox" id="reproConfirmed" onchange="paintOk()"> Confirmo a identificação e o DG atual negativo</label><p>A informação anterior será mantida. A Central receberá uma pendência de revisão.</p></section>'}
 function reproReviewReady(){return !!$('reproConfirmed')?.checked&&reproReviewReasons.includes($('reproReason')?.value)&&!!$('reproTeam')?.value.trim()}
 function reproReviewData(s){return Object.fromEntries(reproReviewKeys.map((k,i)=>[k,['Vazia',$('reproReason').value,$('reproTeam').value.trim(),s.date][i]]))}

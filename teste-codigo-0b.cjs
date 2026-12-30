@@ -14,11 +14,11 @@ assert.equal(run("destinoDe({Resultado:'0B'})"),'Monta natural')
 assert.equal(run("destinoDe({Resultado:'0D'})"),'Descarte')
 assert.equal(run("destinoDe({Resultado:'0 · Vazia'})"),'')
 assert.equal(run("destinoDe({Resultado:'0B','Destino da matriz':'Descarte'})"),'Descarte')
-// A conta da estação: 0B entra nas vazias e não infla a concepção.
+// A conta da estação: 0B entra nas vazias e não infla a concepção. A5 foi inseminada e ficou sem DG: continua na conta e vira pendência.
 ctx.s=[['A1','1'],['A2','0'],['A3','0B'],['A4','0B'],['A5','']].map(([id,dg])=>({id,dg,date:'2026-09-26',bull:'ALFA',sheet:'IATF 26.09.26',raw:'LOTE 1',updated:'2026-11-18T12:00:00Z'}))
 run("packages=[];globalThis.R=rpModel({animals:[],h:{fazenda:'Modelo'},sheets:s},{season:'2026/27',today:'2026-12-29'})")
-assert.equal(run('R.all.ok.length+"/"+R.all.done.length'),'1/4')
-assert.equal(run('R.wait.length'),1)
+assert.equal(run('R.all.ok.length+"/"+R.all.done.length'),'1/5')
+assert.equal(run('R.wait.length+"/"+R.pending.length'),'0/1')
 // Ficha da matriz: 0B é Vazia, e "SEM DG" no cadastro não vira aviso nem quebra o vínculo do DG novo.
 const linha=(o={})=>Object.assign(Array(72).fill(null),{0:'Modelo',1:'FÊMEA',8:'A3',14:'Nelore'},o)
 const t=(date,ops,z)=>({date,envio:date,end:date,base:'b',farm:'Modelo',ops,records:[{id:'A3',values:{},...z}]})

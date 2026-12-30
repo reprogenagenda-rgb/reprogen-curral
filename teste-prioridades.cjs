@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 const ctx=vm.createContext({key:x=>String(x||'').trim().toUpperCase(),chipKey:String,isDiagnosis:ops=>ops.some(k=>k.startsWith('DG')),hasD0:t=>t.ops.includes('D0')})
 // As regras do parto e do destino ficam em arquivos próprios e entram junto na página.
 vm.runInContext("var plan=null;function inDesk(){return false};function untagged(){return false}",ctx)
-for(const f of ['parto.js','destino.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
+for(const f of ['concepcao.js','parto.js','destino.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
 for(const file of ['ficha-reprodutiva.js','consulta.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx)
 const f={0:'MODELO',1:'FÊMEA',8:'A1',10:'01/01/2022',24:'ENGORDA'},m={0:'MODELO',1:'MACHO',8:'A2',10:'01/01/2022',24:'REPRODUÇÃO'}
 const today='2026-12-28',t=(date,op,values={},extra={})=>({farm:'MODELO',envio:date+op,end:date,date,ops:[op],records:[{id:'A1',values,...extra}]})

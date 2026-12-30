@@ -278,12 +278,22 @@ function beginWork(){
  if(put(next))work()
 }
 const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
+const conceptProtocolCodes=[...Array.from({length:15},(_,i)=>String(i+1)),'5PGF2X','6PGF2X','15PGF2X',...Array.from({length:6},(_,i)=>(i+1)+'PGF0')]
+const conceptBrands=['Zoetis','Ourofino','MSD','GlobalGen','MISTO']
+function conceptSuggestions(k,id){
+ const options=k==='Protocolo'?[...conceptProtocolCodes,...conceptProtocolCodes.filter(x=>/^\d+$/.test(x)).flatMap(x=>['X','RB','FSH'].map(h=>x+h))]:k==='Fabricante'?conceptBrands:[]
+ return options.length?' list="'+id+'List"><datalist id="'+id+'List">'+options.map(x=>option(x,x)).join('')+'</datalist':''
+}
+function conceptInput(k,id,v){
+ const dl=conceptSuggestions(k,id)
+ return '<input id="'+id+'" value="'+esc(v)+'"'+(dl||'')+'>'
+}
 function lotControls(s){
  const near=s.filters[42]?rows.find(r=>reproductiveLot(r)===s.filters[42]&&r[59])?.[59]||s.filters[42]:''
  const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||near||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
  return '<section id="lotSettings"><h2>Lote e protocolo</h2><p>Valem para todos. No animal você troca só o que mudar.</p><div class="grid">'+d0Keys.map((k,i)=>{
  const v=data[k]||''
- return '<label>'+(k==='Uso do dispositivo'?'Implante':k)+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="lot'+i+'" value="'+esc(v)+'"'+(i?'':' list="lotList"')+'>')+'</label>'
+ return '<label>'+(k==='Uso do dispositivo'?'Implante':k)+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':i?conceptInput(k,'lot'+i,v):'<input id="lot'+i+'" value="'+esc(v)+'" list="lotList">')+'</label>'
  }).join('')+'</div><datalist id="lotList">'+lotNames(59).map(x=>option(x,x)).join('')+'</datalist></section>'
 }
 
@@ -736,7 +746,7 @@ function form(j){
  if(!ask||ask.j!==j){const w=activeLot(s)?.k??lotKey(s);ask={j,k:w,casa:homeLot(r,w),lot:homeLot(r,w),via:'',mudou:{}};active=j}
  const rec=j<0?null:previous(s,j),fill=ask.redo?ask.fill:rec||ask.fill,dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0'),names=fieldNames(s),last=s.records.filter(z=>z!==rec).at(-1)
  ask.rec=!!rec;ask.alerts=[];ask.strip=carry(s,r,rec)
- const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!validReproReview(rec?.values)&&reproNeedsReview(s,r,reproPool,reproChildren)
+ const reproPool=cycles().filter(t=>t.envio!==s.envio),reproChildren=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]);ask.d0Blocked=!validReproReview(rec?.values)&&(reproNeedsReview(s,r,reproPool,reproChildren)||combo&&reproState(r,reproPool,s.date,reproChildren).status==='Prenha');ask.implantBlock=s.ops.some(k=>['D0','Ressinc'].includes(k))?dgCheck(r,s):''
  if(ask.d0Blocked&&!ask.reproAlerted){ask.reproAlerted=true;signalAlert('repro')}
  const rumo=s.ops.some(k=>k==='D0'||k==='IATF')&&!dg?destinoAtual(resumoMatriz(r,reproPool,s.date,false,reproChildren)):null
  if(rumo?.destino==='Descarte')ask.alerts.push('Marcada para descarte em '+frDia(rumo.d))
@@ -752,8 +762,9 @@ function form(j){
  let v=fresh?'':fill.values[k]
  if(k==='Brinco da cria'&&untagged(v))v=''
  if(fresh){
- if(groupOf[k]||['Destino','Dia da ressinc','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
- if(s.ops.includes('D0')&&d0Keys.includes(k))v=s.defaults?.[k]||''
+ if(groupOf[k]||['Destino','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
+ if(s.ops.includes('D0')&&d0Keys.includes(k)&&!(combo&&k==='Ressincronização'))v=s.defaults?.[k]||''
+ // ECC e ciclicidade exigem avaliação individual.
  }
  // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.
  if(fresh&&s.ops.includes('IATF')&&(k==='Cio'||k==='GnRH')){
@@ -783,7 +794,8 @@ function form(j){
  return
  }
  if(mainAsks.includes(k)){const h=askField(s,n,k,v,r,solo);if(combo&&['ECC','Ciclicidade'].includes(k))parts.implant+=h;else parts.main+=h;return}
- parts.extra+='<label>'+(k==='Preço'?'Preço, R$ por '+(fill?.values['Preço por']||s.guia?.precoPor||'kg'):k)+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':'<input id="v'+n+'" value="'+esc(v)+'">')+'</label>'
+ const extra='<label>'+(k==='Preço'?'Preço, R$ por '+(fill?.values['Preço por']||s.guia?.precoPor||'kg'):k)+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':conceptInput(k,'v'+n,v))+'</label>'
+ if(combo&&d0Keys.includes(k))parts.implant+=extra;else parts.extra+=extra
  })
  const z0={...(fill||{}),id:r[8],rfid:r[4]},links=cycleInputs(s,z0),unsure=/data-many="1"/.test(links)
  const cards=Object.entries(groups).map(([k,g])=>'<details class="brCard"'+(g.missing?' open':'')+'><summary><span><small>'+groupAsks[k]+'</small><b>'+esc(g.text.join(' · ')||'Preencher uma vez')+'</b></span><em>Trocar</em></summary><div class="grid">'+g.html+'</div></details>').join('')
@@ -793,8 +805,8 @@ function form(j){
  $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
  '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||nameAt(r))+'>'+esc(ask.id||nameAt(r))+'</h1>'+chipLine(r[4])+(untagged(r[8])&&!ask.id?'<p class="brCalfTxt">'+esc(calfText(r,s.date))+'</p>':'')+(dgFree(s)?dgSituation(r,s,reproPool,reproChildren):'')+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div>'+(ask.id&&untagged(r[8])?'':calfLine(j))+'</div>'+
- '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dgFree(s)?dgPanel(s,fill)+parts.dg:'')+(birth?'':snap)+(ask.d0Blocked?reproReviewPanel():'')+(unsure||dg?links:'')+
- (dg?(dgFree(s)?'':dgPanel(s,fill)+parts.dg)+gestPanel(fill?.values):'')+(combo?'<div id="implantBody" hidden>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
+ '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantReview" hidden>'+(ask.d0Blocked?reproReviewPanel():'')+'</div>':ask.d0Blocked?reproReviewPanel():'')+(ask.implantBlock?'<p class="gold">Implante bloqueado: '+esc(ask.implantBlock)+(dg?'. O DG pode ser registrado.':'')+'</p>':'')+
+ (dg?'<details><summary>Vínculo da IA / monta natural / idade diferente</summary>'+links+gestPanel(fill?.values)+'</details>':unsure?links:'')+(combo?'<div id="implantBody" hidden><p id="implantInterval"></p>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+(birth?'':snap)+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||nameAt(r))+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
@@ -828,7 +840,9 @@ function lacking(){
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
- b.disabled=!!ask.d0Blocked&&!reproReviewReady();if(b.disabled){b.textContent='Retifique a situação reprodutiva';return}
+ const wantsImplant=(!isDiagnosis(sessions[0].ops)||implantOn(sessions[0]))&&sessions[0].ops.some(k=>['D0','Ressinc'].includes(k));
+ b.disabled=!!(wantsImplant&&ask.implantBlock);if(b.disabled){b.textContent='Implante bloqueado: '+ask.implantBlock;return}
+ b.disabled=!!ask.d0Blocked&&(!isDiagnosis(sessions[0].ops)||wantsImplant)&&!reproReviewReady();if(b.disabled){b.textContent='Retifique a situação reprodutiva';return}
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  if(isDiagnosis(s.ops)&&!gestCanSave(s.date,res,$('iaRef')?.value)){b.disabled=true;b.textContent='Confira a idade e a origem da gestação';return}
  const kg=oddWeight(s)
@@ -910,10 +924,13 @@ function saveRow(){
  if(page!=='work'||active===null||!sessions[0]||sessions[0].end)return;
  var before=JSON.stringify(sessions[0]),next=JSON.parse(JSON.stringify(sessions)),s=next[0],r=rowAt(active),z=active<0?undefined:previous(s,active),values={},issues=[]
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
- const retifNeeded=!validReproReview(z?.values)&&reproNeedsReview(s,r,cycles().filter(t=>t.envio!==s.envio),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))
+ const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
+ const wantsImplant=(!dg||implant)&&s.ops.some(k=>['D0','Ressinc'].includes(k))
+ if(wantsImplant&&dgCheck(r,s)){signalAlert('repro');return}
+ const pool=cycles().filter(t=>t.envio!==s.envio),children=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])
+ const retifNeeded=!validReproReview(z?.values)&&(reproNeedsReview(s,r,pool,children)||implant&&reproState(r,pool,s.date,children).status==='Prenha')
  if(retifNeeded&&!reproReviewReady()){signalAlert('repro');return}
  if(dg&&!gestCanSave(s.date,fieldEl(s,'Resultado').value,$('iaRef')?.value)){signalAlert('repro');return}
- const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const stage=dg?($('dgStage')?.value||(s.ops.includes('DG final')?'final':'initial')):''
  const sale=canSell(s),out=sale&&$('v'+fieldNames(s).indexOf('Venda')).value==='SIM'
  fieldNames(s).forEach(function(k,n){if(combo&&!implant&&fields[0].includes(k))return;var v=$('v'+n).value.trim();if(sale&&!out&&(k==='Venda'||saleKeys.includes(k)))return;var num=Number(v.replace(',','.'));values[k]=v
@@ -928,11 +945,21 @@ function saveRow(){
  if(s.ops.includes('D0')&&(!combo||implant)){
  if(values['Indução']!=='SIM')values['Protocolo de indução']=''
  else if(!values['Protocolo de indução'])issues.push('Protocolo de indução')
- if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
+ if(implant&&ask.ressincDays){
+ values['Ressincronização']='R'+ask.ressincDays
+ values['Dias reais da ressinc']=String(ask.ressincDays)
+ values['Data IA anterior ressinc']=ask.ressincDate
+ if(ask.ressincDays===30)values['DG imediato ressinc']='SIM'
+ if(!values['Ordem IATF']||values['Ordem IATF']==='IATF1'){values['Ordem IATF']='';issues.push('Conferir ordem da IATF')}
+ }else if(values['Ordem IATF']==='IATF1')values['Ressincronização']=''
  else if(!values['Ressincronização'])issues.push('Ressincronização')
+ const n=ressincDays(values['Ressincronização'])
+ if(n){values['Ressincronização']='R'+n;values['Dias reais da ressinc']=String(n);if(!ressincClassification(n,values['DG imediato ressinc']==='SIM'))issues.push('Ressinc fora da classificação Concept Plus')}
+ else if(values['Ressincronização'])issues.push('Conferir dias reais da ressinc')
  if(values.Categoria&&['Primípara','Secundípara','Multípara'].includes(values.Categoria)&&!values['Último parto'])issues.push('Último parto')
  if(s.service&&['Estado','Município','Estação','Regional'].some(k=>!s.service[k]))issues.push('Dados do serviço D0')
  }
+ if(s.ops.includes('Ressinc')){const n=ressincDays(values['Dia da ressinc']);if(n){values['Dia da ressinc']='R'+n;values['Dias reais da ressinc']=String(n);if(!ressincClassification(n))issues.push('Ressinc fora da classificação Concept Plus')}else issues.push('Conferir dias reais da ressinc')}
  if(s.ops.some(x=>x.startsWith('DG'))){
  if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
  if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm')
 const ctx=vm.createContext({key:v=>String(v||'').toUpperCase(),chipKey:String,isDiagnosis:ops=>ops.includes('DG final'),hasD0:t=>t.ops.includes('D0')})
 // As regras do parto e do destino ficam em arquivos próprios e entram junto na página.
 vm.runInContext("var plan=null;function inDesk(){return false};function untagged(){return false}",ctx)
-for(const f of ['parto.js','destino.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
+for(const f of ['concepcao.js','parto.js','destino.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
 vm.runInContext(fs.readFileSync('ficha-reprodutiva.js','utf8'),ctx)
 const r={0:'Modelo',4:'111',8:'007',14:'Nelore'}
 const t=(date,op,z={})=>({date,envio:date,end:date,farm:'Modelo',ops:[op],records:[{id:'007',values:{},...z}]})
