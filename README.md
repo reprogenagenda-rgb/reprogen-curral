@@ -1,3 +1,15 @@
+## Versão 1.53 · em teste: a resposta segue para o próximo animal (Curral e Central Web)
+
+- **O que foi respondido em um animal já vem no próximo**, no D0 e no DG com ressincronização: protocolo, fabricante, indução, protocolo de indução e ordem da IATF. Trocou em um, a troca segue. Mudou no lote depois, vale o lote dali em diante.
+- **CL "Não avaliada" se repete.** Com CL, Sem CL e ECC continuam em branco em cada matriz, porque são o achado daquela vaca. O dia da ressincronização também se repete.
+- **Ordem da IATF sai do histórico da matriz**: a ordem gravada na última IATF mais uma ou, sem ela, a contagem de IATFs depois do último parto ou aborto, em até 200 dias. Sem histórico, segue a do animal anterior. A ordem que veio do histórico de uma vaca não passa para outra no D0 simples. A contagem nunca diminui a ordem escolhida no lote.
+- **Agener entre os fabricantes**, agora em botões, com *Outro* para digitar. Indução e ordem também viram botões.
+- **Protocolo em uma linha só.** Completo, fica resumido depois do CL e do ECC, com *Trocar*. Faltando algo, abre antes deles. O vínculo da IA desce para depois do ECC.
+- **O lote novo já abre com o protocolo do último D0 da fazenda**, de até 60 dias, com a data para conferir.
+- Sem mudança em banco, políticas, funções, WhatsApp, APK ou Windows (1.31). Para reverter, publique a base 1.52 (e5ecc02) com número e cache posteriores.
+
+Execute `node teste-repete-respostas.cjs`.
+
 ## Versão 1.52 · candidata integrada (Curral e Central Web)
 
 Integra os indicadores de concepção da 1.49, os intervalos reais de ressincronização da 1.50 e a correção de vínculo das crias estudada na 1.51. Na troca de brinco, a ficha usa o horário de nascimento da cria quando há uma origem única. Preserva os pesos individuais de gêmeos. ECC e ciclicidade começam em branco a cada nova matriz no D0.

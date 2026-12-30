@@ -281,11 +281,8 @@ function updateExam(s,r,t,z){
  const due=t&&!/B[UÚ]FAL|BUBAL|MURRAH|JAFARABADI|MEDITERR|CARABAO/.test(key(r[14]||r.matrizRaca||rowAt(ask?.j??-1)?.[14]||''))?day(new Date(Date.parse(t.date)+290*864e5).toISOString().slice(0,10)):''
  examLine={ia:t?days+' dias da IATF de '+day(t.date).slice(0,5)+(z?.values?.Touro?' · '+z.values.Touro:''):'',dg:old?'DG '+(previous?'de '+day(previous.date).slice(0,5):'do cadastro')+': '+said:'',due}
  $('dgStage').value=r.dgStage||(s.ops.includes('DG final')||previous||/^(1\b|0\b|prenhe|vazia|positivo|negativo)/i.test(old)?'final':'initial')
- const source=(z?.d0Ref||undefined)&&all.find(u=>u.envio===z.d0Ref&&u.farm===s.farm)
- const start=source&&source.records.find(x=>cycleMatch(s,r,source,x)&&hasD0(source,x))
- const n=Number(start?.values['Ordem IATF']?.match(/\d+/)?.[0])
  const order=fieldEl(s,'Ordem IATF')
- if(order&&(!r.values||!hasD0(s,r)))order.value=n&&n<5?'IATF'+(n+1):s.defaults?.['Ordem IATF']||''
+ if(order&&(!r.values||!hasD0(s,r)))order.value=suggestOrder(s,r,ownRecord(s),all.filter(u=>u.envio!==s.envio),ref)
  if(order)order.dispatchEvent(new Event('change'))
  const result=fieldEl(s,'Resultado')
  result.onchange=()=>implantMode(result.value==='0 · Vazia'&&!positive&&!ask?.d0Blocked&&!ask?.implantBlock)
