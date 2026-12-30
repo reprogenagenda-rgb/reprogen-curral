@@ -67,6 +67,7 @@ function quickEventInput(k,n){
 function quickEventChoose(j){
  if(page!=='quickEvent'||!quickAllowed()||!quickScopeOk()||quickDraft.animal)return
  const r=rows[j];if(!r||r[0]!==quickDraft.farm)return quickWarn('Confira a fazenda e o animal.')
+ if(isDiagnosis([quickDraft.kind])&&dgMale(r))return quickWarn('Macho não recebe diagnóstico de gestação. Confira o número. Se for fêmea, corrija o sexo em Editar cadastro.')
  const g=goneOf(r)
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
@@ -129,7 +130,7 @@ function quickEventSave(){
  }
  let gestFields={}
  if(isDiagnosis([kind])){
-  if(isMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
+  if(dgMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
   if(!values.Resultado)return quickWarn('Informe o resultado do diagnóstico.')
   const ref=$('iaRef').value
   if(/^1/.test(values.Resultado)&&!ref)issues.push('Conferir histórico da IATF')

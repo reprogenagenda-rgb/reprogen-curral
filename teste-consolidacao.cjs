@@ -207,11 +207,17 @@ for(const tipo of ['Morte','Venda'])test('15 · DG de vaca com '+tipo.toLowerCas
  }
 })
 test('16 · DG com cadastro que não combina: avisa, deixa registrar e fica para conferir',()=>{
- const casos=[['T1','Macho','Conferir sexo'],['3090','Bezerra','Conferir cadastro','r[10]="01/10/2026"'],['3089','Confira o sexo','Conferir cadastro','r[1]=null'],['3088','Animal vendido','Conferir cadastro','r[31]="01/12/2026"']]
+ const casos=[['3090','Bezerra','Conferir cadastro','r[10]="01/10/2026"'],['3089','Confira o sexo','Conferir cadastro','r[1]=null'],['3088','Animal vendido','Conferir cadastro','r[31]="01/12/2026"']]
  for(const [id,motivo,pendencia,muda] of casos){
   const a=aparelho();if(muda)a.run("(()=>{const r=rows[find('"+id+"')];"+muda+"})()")
   a.abrir(['DG 30–60']);a.ler(id);assert.match(tela(a),/confira o animal/);assert.match(tela(a),new RegExp(motivo));assert.equal(a.run('sessions[0].records.length'),0)
   toque(a,'Registrar assim mesmo');a.campo({Resultado:'0 · Vazia','Ciclicidade DG':'SIM'});a.salvar();assert.equal(a.run('sessions[0].records.length'),1,id);assert(a.ultimo().issues.includes(pendencia),id+' '+a.ultimo().issues)
+ }
+ // Macho não recebe diagnóstico em nenhum caminho: nem no manejo, nem junto do D0, nem no lançamento rápido, nem forçando a gravação.
+ for(const ops of [['DG 30–60'],['DG final'],['DG 30–60','D0'],['DG 30–60','Pesagem']]){
+  const m=aparelho();m.abrir(ops);m.ler('T1');assert.match(tela(m),/Macho não recebe diagnóstico/,ops.join());assert.doesNotMatch(tela(m),/Registrar assim mesmo/)
+  m.run("enter(find('T1'),{conferir:true,fora:true,volta:true})");assert.match(tela(m),/Macho não recebe diagnóstico/)
+  m.run("(()=>{const r=rows[find('T1')],s=r[1];r[1]='FÊMEA';enter(find('T1'),{conferir:true});r[1]=s})()");m.salvar();assert.equal(m.run('sessions[0].records.length'),0,ops.join())
  }
  // Quem está certo não vê aviso nenhum, e os outros manejos não mudam.
  const b=aparelho();b.abrir(['DG 30–60']);b.ler('3087');assert.match(b.el('result').innerHTML,/id="capture"/);b.run('notThis();finish()');b.abrir(['Pesagem']);b.ler('T1');assert.match(b.el('result').innerHTML,/id="capture"/)

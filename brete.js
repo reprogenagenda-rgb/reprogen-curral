@@ -578,6 +578,7 @@ function enter(j,opt={}){
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
+ if(isDiagnosis(s.ops)&&dgMale(r))return maleAlert(j,opt)
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
  if(g&&g.date<=s.date)return goneAlert(j,opt,g)
  // Na morte, vaca com cria ao pé sempre pergunta: o vaqueiro conhece o bezerro pelo número da mãe.
@@ -600,6 +601,15 @@ function goneAlert(j,opt,g){
  ...calfActions(opt.id||opt.chip?[]:calfList(j)),
  {label:'Está no rebanho',small:'A saída foi engano. O animal volta',run:()=>enter(j,{...opt,volta:true})},
  {label:'Registrar assim mesmo',small:'Continua fora e fica para conferir',run:()=>enter(j,{...opt,fora:true})}]})
+}
+// Macho não recebe diagnóstico de gestação. Regra de Tomaz, de 30/12/2026: não há como registrar assim mesmo.
+// Se a vaca está como macho por engano, o sexo se corrige no cadastro dela.
+function dgMale(r){return /^(M|MACHO)$/.test(key(r?.[1]))}
+function maleAlert(j,opt){
+ const r=rowAt(j)
+ if(ask)ask.fix={edit:j,j,opt}
+ alertBox({title:'Macho não recebe diagnóstico',big:nameAt(r),chip:r[4],head:'Macho no cadastro',sub:'Confira o número do animal.',back:'Corrigir o número',actions:j<0?[]:[
+ {label:'É fêmea',small:'Corrigir o sexo no cadastro dela',run:()=>openEditor(j,{go:1})}]})
 }
 // DG de animal que, pelo cadastro, não deveria passar por ele.
 function dgAlertBox(j,opt,why){
@@ -989,6 +999,7 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const wantsImplant=(!dg||implant)&&s.ops.some(k=>['D0','Ressinc'].includes(k))
+ if(dg&&dgMale(r)){maleAlert(active,{});return}
  if(wantsImplant&&dgCheck(r,s)){signalAlert('repro');return}
  const pool=cycles().filter(t=>t.envio!==s.envio),children=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])
  const retifNeeded=!validReproReview(z?.values)&&(reproNeedsReview(s,r,pool,children)||implant&&reproState(r,pool,s.date,children).status==='Prenha')
@@ -1123,6 +1134,7 @@ function dgExamined(s){return s.records.filter(z=>/^(0|1|SDG)/.test(z.values?.Re
 function dgDirect(ops){return ops.length===1&&isDiagnosis(ops)}
 function dgFree(s){return dgDirect(s.ops)&&!Object.values(s.filters||{}).some(Boolean)}
 // Cadastro que não combina com DG. Avisa e fica para conferir, mas não impede: o cadastro também pode estar errado.
+// A exceção é o macho, que nunca recebe diagnóstico: veja maleAlert.
 // Morte e venda lançadas têm aviso próprio, igual ao dos outros manejos.
 function dgCheck(r,s){
  if(frStamp(r[31])!=null&&frStamp(r[31])<=frStamp(s.date))return 'Animal vendido'
