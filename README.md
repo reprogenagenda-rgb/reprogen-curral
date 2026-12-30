@@ -1,4 +1,4 @@
-## Versão 1.53 · em teste: a resposta segue para o próximo animal (Curral e Central Web)
+## Versão 1.53 · a resposta segue para o próximo animal (Curral e Central Web)
 
 - **O que foi respondido em um animal já vem no próximo**, no D0 e no DG com ressincronização: protocolo, fabricante, indução, protocolo de indução e ordem da IATF. Trocou em um, a troca segue. Mudou no lote depois, vale o lote dali em diante.
 - **CL "Não avaliada" se repete.** Com CL, Sem CL e ECC continuam em branco em cada matriz, porque são o achado daquela vaca. O dia da ressincronização também se repete.
@@ -6,7 +6,8 @@
 - **Vazia abre uma segunda tela**, em todo diagnóstico, com uma decisão só: *Novo protocolo* (quando o manejo tem D0), *Vai para o touro*, *Descarte* ou *Fica no rebanho*. O protocolo só aparece para quem vai ser protocolada. Ciclicidade não é pedida para descarte. O botão de confirmar diz o destino. O que fica gravado é o mesmo da 1.46: `Destino da matriz`, com Monta natural, Descarte ou Permanece no rebanho. O número da vaca fica no alto, e *Voltar* não perde nada.
 - **Lógica biológica em um lugar só, `fisiologia.js`.** O que é impossível não grava. O que é estranho avisa com o número de dias, grava e fica para conferir.
   - **Impossível:** macho em DG, IATF, D0, ressincronização, retirada, parto ou aborto, no manejo, no lançamento rápido e na planilha importada. Não há *Registrar assim mesmo*. Se o cadastro estiver errado, *É fêmea* abre a correção do sexo e volta para o mesmo manejo. Muda o que a 1.47 permitia.
-  - **Estranho:** IATF com menos de 8 ou mais de 12 dias do D0; IATF com menos de 18 dias da anterior ou 30 do parto; D0 com menos de 20 dias do parto; IATF, retirada ou aborto em fêmea com menos de 12 meses; prenhez com menos de 25 dias da IATF ou do parto; parto de vaca que deu vazia há menos de 270 dias ou prenha de IATF com menos de 270; aborto de vaca vazia ou inseminada há menos de 25 dias.
+  - **Estranho:** IATF com menos de 8 ou mais de 12 dias do D0; IATF com menos de 18 dias da anterior ou 30 do parto; D0 com menos de 20 dias do parto; IATF, retirada ou aborto em fêmea com menos de 8 meses; prenhez com menos de 25 dias da IATF ou do parto; parto de vaca que deu vazia há menos de 270 dias ou prenha de IATF com menos de 270; aborto de vaca vazia ou inseminada há menos de 25 dias.
+  - **Novilha precoce:** D0, IATF e diagnóstico são normais a partir de 8 meses. Antes o implante só abria com um ano.
   - Parto sem tempo fisiológico e D0 em prenha continuam com as regras próprias.
 - **Agener entre os fabricantes**, agora em botões, com *Outro* para digitar. Indução e ordem também viram botões.
 - **Protocolo em uma linha só.** Completo, fica resumido depois do CL e do ECC, com *Trocar*. A indução só aparece no resumo quando há. Faltando algo, abre antes deles. O vínculo da IA e o histórico ficam na primeira tela.

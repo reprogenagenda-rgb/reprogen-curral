@@ -1133,7 +1133,7 @@ function dgCheck(r,s){
  if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
  const birth=frStamp(r[10]),at=frStamp(s.date)
  if(birth!=null&&birth>at)return 'Nascimento posterior à data do manejo'
- if(key(r[13])==='BEZERRA'||(birth!=null&&at-birth<365*864e5&&frStamp(r[19])==null))return 'Bezerra'
+ if(novaDemais(r,at)&&(birth==null||frStamp(r[19])==null))return 'Bezerra'
  return ''
 }
 function dgSituation(r,s,pool,children){

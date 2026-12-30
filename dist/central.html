@@ -1544,13 +1544,16 @@ function maleAlert(j,opt){
 }
 // Possível, mas estranho: avisa com o número de dias, salva e deixa para conferir. Nada disto trava o manejo.
 // Cada linha tem a pendência, que é fixa para agrupar no resumo, e o texto, que diz o caso desta vaca.
-const fisio={bezerra:365,d0Ia:[8,12],entreIas:18,posParto:30,dgCedo:25,gestacao:270}
+// Novilha entra na reprodução a partir de 8 meses: regra de Tomaz, de 30/12/2026, pela precocidade sexual.
+const fisio={bezerra:243,d0Ia:[8,12],entreIas:18,posParto:30,dgCedo:25,gestacao:270}
+// Com nascimento, vale a idade. Sem ele, vale o tipo do cadastro.
+function novaDemais(r,at){const nasc=frStamp(r[10]);return nasc==null?key(r[13])==='BEZERRA':at-nasc<fisio.bezerra*864e5}
 function sinaisFisiologicos(r,s,pool,crias=[],prenhe=false){
  const at=frStamp(s.date),out=[];if(at==null||!r||dgMale(r))return out
  const eventos=resumoMatriz(r,pool,s.date,false,crias).eventos.filter(e=>e.d<=at),n=e=>Math.round((at-e.d)/864e5),ult=(...t)=>eventos.find(e=>t.includes(e.tipo))
  const tem=op=>s.ops.includes(op),ha=q=>q===0?'hoje':'há '+q+(q===1?' dia':' dias'),sinal=(k,t)=>out.push({k:'Conferir '+k,t})
- const nasc=frStamp(r[10]),parto=ult('Parto'),ia=ult('IATF'),d0=ult('D0'),fim=ult('Parto','Aborto'),exame=eventos.find(e=>e.tipo.startsWith('DG')&&['Prenha','Vazia'].includes(e.dg)&&(!fim||e.d>fim.d))
- if((tem('IATF')||tem('Aborto')||tem('Retirada'))&&(key(r[13])==='BEZERRA'||nasc!=null&&at-nasc<fisio.bezerra*864e5&&!parto))sinal('idade da fêmea','Bezerra: ainda não tem idade para '+(tem('Aborto')?'abortar':tem('IATF')?'inseminar':'implante'))
+ const parto=ult('Parto'),ia=ult('IATF'),d0=ult('D0'),fim=ult('Parto','Aborto'),exame=eventos.find(e=>e.tipo.startsWith('DG')&&['Prenha','Vazia'].includes(e.dg)&&(!fim||e.d>fim.d))
+ if((tem('IATF')||tem('Aborto')||tem('Retirada'))&&!parto&&novaDemais(r,at))sinal('idade da fêmea','Bezerra: ainda não tem idade para '+(tem('Aborto')?'abortar':tem('IATF')?'inseminar':'implante'))
  if(tem('IATF')){
   if(d0&&(!ia||d0.d>ia.d)&&(n(d0)<fisio.d0Ia[0]||n(d0)>fisio.d0Ia[1]))sinal('intervalo entre D0 e IATF','D0 '+ha(n(d0))+': não combina com a IATF')
   if(ia&&n(ia)>0&&n(ia)<fisio.entreIas)sinal('inseminação repetida','Já inseminada '+ha(n(ia)))
@@ -2884,7 +2887,7 @@ function dgCheck(r,s){
  if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
  const birth=frStamp(r[10]),at=frStamp(s.date)
  if(birth!=null&&birth>at)return 'Nascimento posterior à data do manejo'
- if(key(r[13])==='BEZERRA'||(birth!=null&&at-birth<365*864e5&&frStamp(r[19])==null))return 'Bezerra'
+ if(novaDemais(r,at)&&(birth==null||frStamp(r[19])==null))return 'Bezerra'
  return ''
 }
 function dgSituation(r,s,pool,children){
