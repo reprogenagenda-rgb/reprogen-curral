@@ -189,7 +189,7 @@ body:has(.pesoFull[open]){overflow:hidden}
 .dgTotals span:nth-child(2) b{color:#65e1b0}.dgTotals span:nth-child(3) b{color:#ff8d87}.dgTotals span:last-child b{color:#ffba43}
 #dgButtons button:first-child{background:#102c24;color:#65e1b0;border-color:#277157}
 #dgButtons button:nth-child(2){background:#311e22;color:#ff8d87;border-color:#864346}
-#dgButtons button[aria-pressed=true],#dgAction button[aria-pressed=true]{background:#ffba43;color:#141518}
+#dgButtons button[aria-pressed=true]{background:#ffba43;color:#141518}
 #dgButtons button:first-child[aria-pressed=true]{background:#65e1b0;color:#102c24}
 #dgButtons button:nth-child(2)[aria-pressed=true]{background:#ff8d87;color:#311e22}
 #dgButtons button{min-height:60px;padding:8px;font-size:17px}
@@ -269,8 +269,8 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 .br button[aria-pressed=true]{background:#fff;border-color:#fff;color:#0f1215}
 [data-k=Ciclicidade] .brLab{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .brEcc{display:grid;grid-template-columns:52px 1fr;align-items:center}.brEcc .brLab{margin:0;font-size:21px;font-weight:700}.brEcc .brPicks{grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr)}.brEcc .brPicks button{min-height:56px;border-radius:14px;font-size:21px}.brEcc .others,.brEcc.rest .main{display:none}.brEcc.rest .others{display:grid}.brEcc .brPicks button:not([data-v]){font-size:18px}
-#dgButtons button{min-height:clamp(74px,calc(var(--v)*11),100px);font-size:27px;border-radius:18px}#dgButtons button.two{font-size:21px}#dgAlert{margin:8px 0 0;color:var(--g);font-weight:600}#dgAlert:empty{display:none}#dgAction{margin-top:10px}
-.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgButtons button.two{font-size:14px}.tight #dgAction .brPicks button{min-height:52px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
+#dgButtons button{min-height:clamp(74px,calc(var(--v)*11),100px);font-size:27px;border-radius:18px}#dgButtons button.two{font-size:21px}#dgAlert{margin:8px 0 0;color:var(--g);font-weight:600}#dgAlert:empty{display:none}
+.tight #dgButtons{grid-template-columns:repeat(4,1fr)}.tight #dgButtons button{min-height:56px;font-size:16px;padding:2px;border-radius:14px}.tight #dgButtons button.two{font-size:14px}.solo .brFoot .brMain{min-height:clamp(66px,calc(var(--v)*10),100px)}
 #implantBody{display:flex;flex-direction:column;gap:10px}
 .brKgBox{display:flex;align-items:baseline;gap:10px;border:2px solid #3b444e;border-radius:18px;background:#12161b;padding:2px 18px}.brKgBox:focus-within{border-color:var(--g)}.brKgBox input{border:0;background:none;padding:0;font-size:62px;line-height:1.1;min-height:74px;text-align:center;outline:0}.brKgBox span{font-size:22px;font-weight:600;color:var(--muted)}
 .brKg.solo{display:flex;flex-direction:column;gap:9px}.brKg.solo .brLab{margin:0 4px -3px}.brKg.solo .brKeys button{min-height:clamp(42px,calc(var(--v)*6.2),60px)}
@@ -345,6 +345,15 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 @media(max-height:720px){.brAnimal.parto .brAsks .brPicks button{min-height:42px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:46px;height:46px}.brAnimal.parto .brAsks{gap:6px}.brAnimal.parto .brAsks .brLab{margin-bottom:2px}}
 @media(max-height:660px){.brAnimal.parto .brStrip button{min-height:46px;padding:2px 10px}.brAnimal.parto .brAsks .brPicks button{min-height:38px}.brAnimal.parto .brAsks{gap:4px}.brAnimal.parto .brKgBox input,.brAnimal.parto .brAsks label.brAsk input{min-height:40px;height:40px}.brAnimal.parto #twBtn{min-height:32px;padding:2px 8px}.brAnimal.parto .brFoot .brMain{min-height:54px;font-size:21px}}
 .brAlert .brWho .idChip{color:var(--ink);opacity:.85}
+.protoBody{display:grid;gap:12px;padding:0 14px 14px}.protoBody .brAsk[hidden]{display:none}.brPicks.c5{grid-template-columns:repeat(5,1fr)}.protoBody .brPicks button{min-height:52px;font-size:18px;padding:2px 6px}.protoBody .brPicks+input{margin-top:8px}
+#protoCard.done{order:1}#protoCard summary b{font-size:19px}
+.dgHead{display:none;align-items:center;gap:12px}.dgHead .brBack{display:flex;align-items:center;gap:4px;width:auto;font-size:17px}.dgHead b{flex:1;text-align:center;font-size:44px;line-height:1;overflow-wrap:anywhere}.dgHead em{font-style:normal;font-size:19px;font-weight:700;padding:9px 16px;border-radius:14px;background:#ff8f87;color:#2a1210}
+.passos:not(.passo2) :is(#implantBody,#implantReview,#destBox,[data-k="Ciclicidade DG"]){display:none}
+.passo2:not(.more):not(.picking) .dgHead{display:flex}.passo2 :is(.brTop,.brWho,#dgButtons,.dgLink,.dgSnap){display:none}.passo2 .brMainCol,.passo2 .brBody{gap:14px}.passo2 .brStrip{grid-template-columns:1fr}.passo2 .brStrip button:nth-child(-n+2){display:none}.passo2 .brStrip.n2{display:none}.passo2 #implantBody{gap:14px}
+.passo2 .brBody{flex:1}.dgHead b.long{font-size:25px}@media(max-height:700px){.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:8px}}
+.passo2 #destBox .brPicks button{min-height:58px;font-size:19px}.passo2 #destBox [aria-pressed=true]{background:var(--g);border-color:var(--g);color:var(--ink)}
+.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:10px}.passo2 [data-k=Resultado]{order:-3}.passo2 [data-k=Resultado]:has(#dgAlert:empty){display:none}.passo2 #destBox{order:-2}.passo2 #destBox .brPicks button{min-height:54px}.passo2 .brStrip button{flex-direction:row;align-items:center;justify-content:space-between;min-height:50px;padding:4px 16px}.passo2 .brStrip small{gap:8px}
+@media(max-height:700px){.passo2 .brMainCol,.passo2 .brBody,.passo2 #implantBody{gap:7px}.passo2 #destBox .brPicks button{min-height:44px}.passo2 .brStrip button{min-height:42px}.passo2 #protoCard summary{min-height:52px;padding:4px 8px 4px 14px}.passo2 #protoCard b{font-size:17px}}
 </style><header><div class="bar"><div class="brand"><svg viewBox="0 0 48 48" fill="currentColor"><path d="M1 4Q4 16 17 13L24 18 31 13Q44 16 47 4Q49 20 34 20L30 39 24 44 18 39 14 20Q0 20 1 4M18 19L21 36H27L30 19 24 24Z" fill-rule="evenodd"/><path d="M2 21L12 23 14 29Q5 29 2 21M46 21L36 23 34 29Q43 29 46 21"/></svg><div>REPROGEN<small>CURRAL</small></div></div><div id="head"></div></div></header>
 <main id="app"><div class="panel"><h2>Abrindo o rebanho…</h2><p>Se esta tela permanecer, abra o arquivo no Chrome em vez de usar a prévia.</p><noscript>Este visualizador não executa o aplicativo. Baixe o arquivo e abra no navegador.</noscript></div></main>
 <dialog id="cadDialog" aria-label="Editar cadastro"></dialog>
@@ -569,13 +578,19 @@ function fieldEl(s,k){return $('v'+fieldNames(s).indexOf(k))}
 function dgPanel(s,z){
  return '<div class="brAsk" data-k="Resultado"><div class="brPicks c2" id="dgButtons">'+
  ['Prenha','Vazia',dgFree(s)?'SDG · Reavaliar':'Reavaliar','Descarte sem DG'].map((k,j)=>btn(k,'chooseDG('+j+')','dgPick')).join('')+
- '</div><p id="dgAlert"></p>'+'<div id="dgAction" hidden><div class="brPicks c2">'+btn('Ressinc · Novo protocolo','implantMode(true)')+btn('Só DG','implantMode(false)')+'</div></div></div>'+destinoPick(z?.values)+
+ '</div><p id="dgAlert"></p>'+'</div>'+destinoPick(z?.values,s.ops.includes('D0'))+
  '<input type="hidden" id="withD0" value="'+(z&&hasD0(s,z)?'1':'0')+'">'
 }
 function chooseDG(i){
  const s=sessions[0],e=fieldEl(s,'Resultado')
  e.value=['1 · Prenhe','0 · Vazia','SDG','Descarte'][i]
  e.dispatchEvent(new Event('change',{bubbles:true}))
+ dgStep(i===1?2:1)
+}
+// Vazia abre a segunda tela, só com a conduta. O número da vaca continua à vista, e Voltar não perde nada.
+function dgStep(n){
+ const c=$('capture');if(!c?.classList)return
+ c.classList.toggle('passo2',n===2);paintOk();window.scrollTo(0,0)
 }
 // Dias corridos reais, sem aproximar para uma categoria Concept Plus.
 function ressincDays(value){
@@ -590,7 +605,7 @@ function ressincClassification(n,immediateDG=false){
  return [14,22,23].includes(n)||n===30&&immediateDG?'R'+n:''
 }
 function implantMode(on){
- $('withD0').value=on?'1':'0';dirty=true;refreshDG()
+ $('withD0').value=on?'1':'0';dirty=true;if(on&&$('destV'))$('destV').value='';refreshDG()
 }
 var examLine={ia:'',dg:'',due:''}
 function refreshDG(){
@@ -598,22 +613,20 @@ function refreshDG(){
  const show=s.ops.includes('D0')&&empty,implant=show&&$('withD0').value==='1'
  if($('implantReview'))$('implantReview').hidden=!implant||!ask?.d0Blocked
  if($('implantInterval'))$('implantInterval').textContent=ask?.ressincDays?'Intervalo real: '+ask.ressincDays+' dias (R'+ask.ressincDays+')':'Intervalo real: informe os dias se a IA anterior não estiver disponível.'
- $('dgAction').hidden=!show
- $('dgAction').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(implant===(j===0))))
  $('dgButtons').querySelectorAll('button').forEach((b,j)=>{
  if(!j){b.textContent=prior?'Permanece prenha':'Prenha';b.classList?.toggle('two',prior)}
  b.setAttribute('aria-pressed',String(v===['1 · Prenhe','0 · Vazia','SDG','Descarte'][j]))
  })
- $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':''
+ $('dgAlert').textContent=prior&&empty?'DG anterior positivo. Confira a possível perda e a conduta.':v==='Descarte'?'Descarte sem atribuir diagnóstico.':v==='SDG'?'Reavaliação pendente.':v.startsWith('1')&&ask?.prenhezCedo?ask.prenhezCedo+'. Fica para conferir.':''
  const born=examLine.due&&(v?v.startsWith('1'):prior)?'Parto em '+examLine.due:''
  $('dgPast').innerHTML=[examLine.ia,[examLine.dg,born].filter(Boolean).join(' · ')].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join('')
  const final=$('dgStage').value==='final'
  const orig=fieldEl(s,'Origem da prenhez')
  if(orig){const order=linkedOrder(s,{id:rowAt(ask?.j??-1)?.[8],rfid:rowAt(ask?.j??-1)?.[4]},$('iaRef')?.value);if(final&&v.startsWith('1')&&order)orig.value=order;wrapOf(orig).hidden=true}
  gestRefresh(s.date,v.startsWith('1'),$('iaRef')?.value)
- wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')
+ wrapOf(fieldEl(s,'Ciclicidade DG')).hidden=implant||!v.startsWith('0')||$('destV')?.value==='Descarte'
  $('implantBody').hidden=!implant
- if($('destBox')){$('destBox').hidden=implant||!v.startsWith('0');$('capture').classList?.toggle('vazia',!$('destBox').hidden)}
+ if($('destBox')){$('destBox').hidden=!v.startsWith('0');$('capture').classList?.toggle('vazia',!implant&&v.startsWith('0'));paintDestino(implant)}
  syncPicks();paintStrip();paintOk()
 }
 function updateExam(s,r,t,z){
@@ -631,11 +644,8 @@ function updateExam(s,r,t,z){
  const due=t&&!/B[UÚ]FAL|BUBAL|MURRAH|JAFARABADI|MEDITERR|CARABAO/.test(key(r[14]||r.matrizRaca||rowAt(ask?.j??-1)?.[14]||''))?day(new Date(Date.parse(t.date)+290*864e5).toISOString().slice(0,10)):''
  examLine={ia:t?days+' dias da IATF de '+day(t.date).slice(0,5)+(z?.values?.Touro?' · '+z.values.Touro:''):'',dg:old?'DG '+(previous?'de '+day(previous.date).slice(0,5):'do cadastro')+': '+said:'',due}
  $('dgStage').value=r.dgStage||(s.ops.includes('DG final')||previous||/^(1\b|0\b|prenhe|vazia|positivo|negativo)/i.test(old)?'final':'initial')
- const source=(z?.d0Ref||undefined)&&all.find(u=>u.envio===z.d0Ref&&u.farm===s.farm)
- const start=source&&source.records.find(x=>cycleMatch(s,r,source,x)&&hasD0(source,x))
- const n=Number(start?.values['Ordem IATF']?.match(/\d+/)?.[0])
  const order=fieldEl(s,'Ordem IATF')
- if(order&&(!r.values||!hasD0(s,r)))order.value=n&&n<5?'IATF'+(n+1):s.defaults?.['Ordem IATF']||''
+ if(order&&(!r.values||!hasD0(s,r)))order.value=suggestOrder(s,r,ownRecord(s),all.filter(u=>u.envio!==s.envio),ref)
  if(order)order.dispatchEvent(new Event('change'))
  const result=fieldEl(s,'Resultado')
  result.onchange=()=>implantMode(result.value==='0 · Vazia'&&!positive&&!ask?.d0Blocked&&!ask?.implantBlock)
@@ -1337,6 +1347,54 @@ function readEnter(input){
 }
 rebuild()
 
+// Lógica biológica: o que o corpo do animal não permite, o sistema não grava.
+// Aqui ficam só as barreiras. O que é estranho, mas possível, continua sendo aviso e pendência.
+// Regra de Tomaz, de 30/12/2026: macho não entra em manejo de fêmea, e não há como registrar assim mesmo.
+var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
+function dgMale(r){return /^(M|MACHO)$/.test(key(r?.[1]))}
+// Motivo da recusa, ou vazio quando pode seguir. Todo caminho que grava passa por aqui.
+function foraDaFisiologia(r,ops){
+ const op=ops.find(k=>femaleOps.includes(k));if(!op||!dgMale(r))return ''
+ return 'Macho não '+(isDiagnosis([op])?'recebe diagnóstico':{IATF:'é inseminado',Parto:'pare',Aborto:'aborta',Retirada:'usa implante'}[op]||'recebe implante')
+}
+// Se a vaca está como macho por engano, o sexo se corrige no cadastro dela, e ela volta para o mesmo manejo.
+function maleAlert(j,opt){
+ const r=rowAt(j);if(ask)ask.fix={edit:j,j,opt}
+ alertBox({title:foraDaFisiologia(r,sessions[0].ops),big:nameAt(r),chip:r[4],head:'Macho no cadastro',sub:'Confira o número do animal.',back:'Corrigir o número',actions:j<0?[]:[
+ {label:'É fêmea',small:'Corrigir o sexo no cadastro dela',run:()=>openEditor(j,{go:1})}]})
+}
+// Possível, mas estranho: avisa com o número de dias, salva e deixa para conferir. Nada disto trava o manejo.
+// Cada linha tem a pendência, que é fixa para agrupar no resumo, e o texto, que diz o caso desta vaca.
+// Novilha entra na reprodução a partir de 8 meses: regra de Tomaz, de 30/12/2026, pela precocidade sexual.
+const fisio={bezerra:243,d0Ia:[8,12],entreIas:18,posParto:30,dgCedo:25,gestacao:270}
+// Com nascimento, vale a idade. Sem ele, vale o tipo do cadastro.
+function novaDemais(r,at){const nasc=frStamp(r[10]);return nasc==null?key(r[13])==='BEZERRA':at-nasc<fisio.bezerra*864e5}
+function sinaisFisiologicos(r,s,pool,crias=[],prenhe=false){
+ const at=frStamp(s.date),out=[];if(at==null||!r||dgMale(r))return out
+ const eventos=resumoMatriz(r,pool,s.date,false,crias).eventos.filter(e=>e.d<=at),n=e=>Math.round((at-e.d)/864e5),ult=(...t)=>eventos.find(e=>t.includes(e.tipo))
+ const tem=op=>s.ops.includes(op),ha=q=>q===0?'hoje':'há '+q+(q===1?' dia':' dias'),sinal=(k,t)=>out.push({k:'Conferir '+k,t})
+ const parto=ult('Parto'),ia=ult('IATF'),d0=ult('D0'),fim=ult('Parto','Aborto'),exame=eventos.find(e=>e.tipo.startsWith('DG')&&['Prenha','Vazia'].includes(e.dg)&&(!fim||e.d>fim.d))
+ if((tem('IATF')||tem('Aborto')||tem('Retirada'))&&!parto&&novaDemais(r,at))sinal('idade da fêmea','Bezerra: ainda não tem idade para '+(tem('Aborto')?'abortar':tem('IATF')?'inseminar':'implante'))
+ if(tem('IATF')){
+  if(d0&&(!ia||d0.d>ia.d)&&(n(d0)<fisio.d0Ia[0]||n(d0)>fisio.d0Ia[1]))sinal('intervalo entre D0 e IATF','D0 '+ha(n(d0))+': não combina com a IATF')
+  if(ia&&n(ia)>0&&n(ia)<fisio.entreIas)sinal('inseminação repetida','Já inseminada '+ha(n(ia)))
+ }
+ if((tem('IATF')||tem('D0')&&!isDiagnosis(s.ops))&&parto&&n(parto)<(tem('IATF')?fisio.posParto:fisio.posParto-10))sinal('manejo logo após o parto','Pariu '+ha(n(parto))+': útero ainda em recuperação')
+ if(isDiagnosis(s.ops)&&prenhe){
+  if(ia&&(!parto||ia.d>parto.d)&&n(ia)<fisio.dgCedo&&!(exame?.dg==='Prenha'&&exame.d<ia.d))sinal('prenhez cedo demais','Inseminada '+ha(n(ia))+': cedo para confirmar essa prenhez')
+  else if(parto&&n(parto)<fisio.dgCedo)sinal('prenhez cedo demais','Pariu '+ha(n(parto))+': cedo para nova prenhez')
+ }
+ if(tem('Parto')&&exame){
+  if(exame.dg==='Vazia'&&n(exame)<fisio.gestacao)sinal('parto de vaca vazia','Deu vazia '+ha(n(exame))+': não daria tempo de parir')
+  else if(exame.dg==='Prenha'&&!exame.natural&&!exame.unknown&&ia&&ia.d<=exame.d&&n(ia)<fisio.gestacao)sinal('parto antes do tempo','Prenha da IATF '+ha(n(ia)).replace('há','de')+': antes do tempo')
+ }
+ if(tem('Aborto')){
+  if(exame?.dg==='Vazia'&&(!ia||ia.d<=exame.d))sinal('aborto sem prenhez','Último diagnóstico foi vazia, '+ha(n(exame)))
+  else if(ia&&n(ia)<fisio.dgCedo&&exame?.dg!=='Prenha')sinal('aborto sem prenhez','Inseminada '+ha(n(ia))+': cedo para aborto')
+ }
+ return out
+}
+
 // Concepção · uma leitura só do DG e da inseminação, para o Curral e a Central.
 // Concepção = prenhas ÷ inseminadas, nas IATFs que já têm DG. Sem DG não vira vazia, e quem não foi inseminada não entra.
 function semAcento(v){return key(String(v??'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -1468,14 +1526,20 @@ function destinoAtual(m){
  return destino?{destino,d,semDG:semDG(day[0].values)}:null
 }
 function destinoTexto(x){return x.destino==='Permanece no rebanho'?'Permanece no rebanho':x.destino==='Descarte'?'Marcada para descarte'+(x.semDG?', sem DG':''):'Encaminhada para monta natural'}
-function destinoPick(v){
+// Vazia: uma decisão só. O novo protocolo aparece quando o manejo também tem D0.
+const destinoBotoes=[[1,'Vai para o touro'],[2,'Descarte'],[0,'Fica no rebanho']]
+function destinoPick(v,d0){
  const now=semDG(v)?'':destinoDe(v)
- return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Destino da matriz</span><div class="brPicks c3">'+destinos.map((x,i)=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(x===now)+'" onclick="setDestino('+i+')">'+['Fica no rebanho','Monta natural','Descarte'][i]+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
+ return '<div class="brAsk" id="destBox" data-k="'+destinoKey+'" hidden><span class="brLab">Para onde ela vai?</span><div class="brPicks '+(d0?'c2':'c3')+'">'+(d0?'<button type="button" id="destD0" aria-pressed="false" onclick="implantMode(true)">Novo protocolo</button>':'')+destinoBotoes.map(([i,t])=>'<button type="button" data-dest="'+i+'" aria-pressed="'+(destinos[i]===now)+'" onclick="setDestino('+i+')">'+t+'</button>').join('')+'</div><input type="hidden" id="destV" value="'+esc(now)+'"></div>'
 }
 function setDestino(i){
- const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i];dirty=true
- $('destBox').querySelectorAll('[data-dest]').forEach((b,j)=>b.setAttribute('aria-pressed',String(e.value===destinos[j])))
- paintOk()
+ const e=$('destV');e.value=e.value===destinos[i]?'':destinos[i]
+ implantMode(false)
+}
+function paintDestino(implant){
+ const v=$('destV').value
+ $('destD0')?.setAttribute('aria-pressed',String(implant))
+ $('destBox').querySelectorAll?.('[data-dest]').forEach(b=>b.setAttribute('aria-pressed',String(!implant&&v===destinos[b.dataset.dest])))
 }
 function destinoCapture(values,skip){
  delete values[destinoKey]
@@ -1513,7 +1577,6 @@ function destinoLista(animals,pool,hoje){
 // Número (usual ou eletrônico) → alerta, se houver → animal → Confirmar → próximo.
 var ask=null,draftRow=null,linking='',renaming='',calfTag=false,undoData=null,gateMsg='',alertAct={}
 var stripKeys={cat:13,raca:14},stripNames={lote:'Lote',cat:'Categoria',raca:'Raça',impl:'Implante'},stripFields={cat:'Categoria',raca:'Raça',impl:'Uso do dispositivo',lote:'Lote IATF'}
-var femaleOps=['IATF','D0','DG final','DG 30–60','Parto','Ressinc','Aborto','Retirada']
 var eccMain=['2.50','2.75','3.00','3.25','3.50','3.75','4.00'],eccRest=['1.00','1.25','1.50','1.75','2.00','2.25','4.25','4.50','4.75','5.00']
 function comma(v){return String(v).replace('.',',')}
 function tail(v){const d=chipKey(v).slice(-6);return d.slice(0,3)+' '+d.slice(3)}
@@ -1780,7 +1843,11 @@ function beginWork(){
  s.guia={regras:{},...s.guia,modo:prepare.modo||'usual'}
  if(s.ops.includes('IATF'))s.guia.gnrh=prepare.gnrh||''
  if(s.ops.includes('Venda')&&$('salePrice'))keepPrice(s)
- if(s.ops.includes('D0')&&$('lot0')){s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]));fillLot(s)}
+ if(s.ops.includes('D0')&&$('lot0')){
+  const before=s.defaults;s.defaults=Object.fromEntries(d0Keys.map((k,i)=>[k,$('lot'+i).value.trim()]))
+  if(before)for(const k of d0Keys)if(s.defaults[k]&&key(before[k])!==key(s.defaults[k]))s.loteDesde={...s.loteDesde,[k]:s.records.length}
+  fillLot(s)
+ }
  else if(!dgFree(s)&&!s.ops.includes('D0')&&!isExit(s.ops)&&lot!=null&&lot!==now){
   s.filters={...s.filters};for(const f of k===21?[21]:[59,42])delete s.filters[f]
   if(lot)s.filters[k]=lot
@@ -1790,7 +1857,61 @@ function beginWork(){
 }
 const d0Keys=['Lote IATF','Protocolo','Fabricante','Uso do dispositivo','Categoria','Raça','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
 const conceptProtocolCodes=[...Array.from({length:15},(_,i)=>String(i+1)),'5PGF2X','6PGF2X','15PGF2X',...Array.from({length:6},(_,i)=>(i+1)+'PGF0')]
-const conceptBrands=['Zoetis','Ourofino','MSD','GlobalGen','MISTO']
+const conceptBrands=['Agener','Zoetis','Ourofino','MSD','GlobalGen','MISTO']
+// O que se repete no D0. A resposta do animal anterior segue até alguém trocar. Trocou no lote, vale o lote dali em diante.
+function lastD0(s,rec,from=0){return s.records.slice(from).filter(z=>z!==rec&&hasD0(s,z)).at(-1)}
+function keepD0(s,rec,k){return lastD0(s,rec,s.loteDesde?.[k]||0)?.values[k]||s.defaults?.[k]||''}
+// O último D0 da fazenda, dos 60 dias anteriores, preenche a tela do lote para conferir.
+function farmD0(s){
+ const list=cycles().filter(t=>t.envio!==s.envio&&t.end&&t.farm===s.farm&&t.date<=s.date&&Date.parse(s.date)-Date.parse(t.date)<=60*864e5).sort((a,b)=>b.date.localeCompare(a.date)||String(b.end).localeCompare(String(a.end)))
+ for(const t of list){const z=t.records.filter(z=>hasD0(t,z)&&z.values.Protocolo).at(-1);if(z)return {date:t.date,values:Object.fromEntries(lotKeys.filter(k=>z.values[k]).map(k=>[k,z.values[k]]))}}
+ return null
+}
+// IATFs da matriz neste ciclo: depois do último parto ou aborto e nos últimos 200 dias. A mesma data conta uma vez.
+function cycleIas(s,r,pool){
+ const own=pool.filter(t=>t.envio!==s.envio&&t.end&&t.farm===s.farm&&t.date<s.date).flatMap(t=>(t.records||[]).filter(z=>cycleMatch(s,r,t,z)).map(z=>({t,z})))
+ const row=rows.find(x=>key(x[8])===key(r.id)),born=String(row?.[69]||'').split('/').reverse().join('-')
+ const cut=[born,...own.filter(e=>e.t.ops.some(k=>k==='Parto'||k==='Aborto')).map(e=>e.t.date)].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=s.date).sort().at(-1)||''
+ const seen=new Set()
+ return own.filter(e=>e.t.ops.includes('IATF')&&e.t.date>cut&&Date.parse(s.date)-Date.parse(e.t.date)<=200*864e5).sort((a,b)=>a.t.date.localeCompare(b.t.date)).filter(e=>!seen.has(e.t.date)&&seen.add(e.t.date))
+}
+// Próxima ordem pelo histórico. Ordem gravada na IATF anterior é certa; sem ela, vale a contagem.
+function nextOrder(s,r,pool,ref){
+ const list=cycleIas(s,r,pool),e=list.find(x=>x.t.envio===ref)||list.at(-1),known=Number(linkedOrder(s,r,ref,pool).slice(4)||e&&linkedOrder(s,r,e.t.envio,pool).slice(4))||0
+ return {n:known?known+1:list.length?list.length+1:0,known:!!known,date:e?.t.date||''}
+}
+function suggestOrder(s,r,rec,pool,ref){
+ const combo=isDiagnosis(s.ops),h=nextOrder(s,r,pool,ref),lot=s.defaults?.['Ordem IATF']||'',name=n=>n>0&&n<=5?'IATF'+n:''
+ if(h.n)return name(h.known?h.n:Math.max(h.n,Number(lot.slice(4))||0))
+ // Sem histórico, segue a anterior. No D0 simples, só a ordem que alguém escolheu, não a que veio do histórico dela.
+ const past=s.records.slice(s.loteDesde?.['Ordem IATF']||0).filter(z=>z!==rec&&hasD0(s,z)&&z.values['Ordem IATF']),last=past.at(-1)
+ if(last&&(combo||name(nextOrder(s,last,pool,'').n)!==last.values['Ordem IATF']))return last.values['Ordem IATF']
+ return lot||(combo?'':'IATF1')
+}
+// Protocolo em uma linha só. Abre quando falta algo e mostra o que vai ser gravado.
+const protoAsks=['Protocolo','Fabricante','Indução','Protocolo de indução','Ordem IATF','Ressincronização']
+function protoField(n,k,v){
+ if(k==='Fabricante'){
+  v=conceptBrands.find(x=>key(x)===key(v))||v
+  const list=v&&!conceptBrands.includes(v)?[...conceptBrands,v]:conceptBrands
+  return '<div class="brAsk" data-k="Fabricante"><span class="brLab">Fabricante</span><div class="brPicks c3">'+list.map(x=>'<button type="button" data-n="'+n+'" data-v="'+esc(x)+'" aria-pressed="'+(x===v)+'" onclick="pickV(this)">'+esc(x==='MISTO'?'Misto':x)+'</button>').join('')+btn('Outro','otherBrand('+n+')')+'</div><input type="hidden" id="v'+n+'" aria-label="Outro fabricante" placeholder="Nome do fabricante" autocomplete="off" value="'+esc(v)+'"></div>'
+ }
+ if(k==='Indução')return picks(n,k,[['NÃO','Sem indução'],['SIM','Com indução']],v,'c2')
+ if(k==='Ordem IATF')return picks(n,k,lists[k].map(x=>[x,x.slice(4)+'ª']),v,'c5','Ordem da IATF')
+ return '<label class="brAsk" data-k="'+esc(k)+'"><span class="brLab">'+esc(k)+'</span>'+conceptInput(k,'v'+n,v).replace('<input ','<input onfocus="this.select()" autocomplete="off" ')+'</label>'
+}
+function otherBrand(n){const e=$('v'+n);e.type='text';e.value='';syncPicks();paintOk();e.focus()}
+function protoCard(html){return '<details class="brCard" id="protoCard"><summary><span><small id="protoTop"></small><b id="protoTxt"></b></span><em>Trocar</em></summary><div class="protoBody">'+html+'</div></details>'}
+function paintProto(first){
+ const card=$('protoCard'),s=sessions[0];if(!card||!ask||!s.ops.includes('D0'))return
+ const v=k=>String(fieldEl(s,k)?.value||'').trim(),last=lastD0(s,ownRecord(s)),txt=[v('Protocolo')&&'Protocolo '+v('Protocolo'),v('Fabricante'),v('Indução')==='SIM'?'Com indução'+(v('Protocolo de indução')?' '+v('Protocolo de indução'):''):'',v('Ordem IATF'),v('Ordem IATF')&&v('Ordem IATF')!=='IATF1'&&v('Ressincronização')].filter(Boolean)
+ const miss=['Protocolo','Fabricante','Indução','Ordem IATF'].filter(k=>!v(k))
+ $('protoTop').textContent=miss.length?'Falta '+miss.map(k=>k==='Ordem IATF'?'ordem':k.toLowerCase()).join(', '):last&&lotKeys.every(k=>key(last.values[k])===key(k==='Protocolo de indução'&&v('Indução')!=='SIM'?'':v(k)))?'Igual ao anterior':'Protocolo do animal'
+ $('protoTxt').textContent=txt.join(' · ')||'Preencher uma vez'
+ // Faltando algo, abre antes do CL e do ECC. Completo, fica em uma linha depois deles.
+ if(first){card.open=miss.length>0;card.classList?.toggle('done',!miss.length)}
+}
+function ownRecord(s){return ask.j<0?null:previous(s,ask.j)}
 function conceptSuggestions(k,id){
  const options=k==='Protocolo'?[...conceptProtocolCodes,...conceptProtocolCodes.filter(x=>/^\d+$/.test(x)).flatMap(x=>['X','RB','FSH'].map(h=>x+h))]:k==='Fabricante'?conceptBrands:[]
  return options.length?' list="'+id+'List"><datalist id="'+id+'List">'+options.map(x=>option(x,x)).join('')+'</datalist':''
@@ -1801,8 +1922,8 @@ function conceptInput(k,id,v){
 }
 function lotControls(s){
  const near=s.filters[42]?rows.find(r=>reproductiveLot(r)===s.filters[42]&&r[59])?.[59]||s.filters[42]:''
- const data=s.defaults||{'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||near||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
- return '<section id="lotSettings"><h2>Lote e protocolo</h2><p>Valem para todos. No animal você troca só o que mudar.</p><div class="grid">'+d0Keys.map((k,i)=>{
+ const old=s.defaults?null:farmD0(s),data=s.defaults||{...old?.values,'Lote IATF':s.service?.['Lote IATF']||s.filters[59]||near||'','Ordem IATF':isDiagnosis(s.ops)?'':'IATF1'}
+ return '<section id="lotSettings"><h2>Lote e protocolo</h2><p>Valem para todos. O que mudar em um animal segue para os próximos.</p>'+(old?'<p class="gold">Protocolo igual ao D0 de '+frDia(old.date)+'. Confira.</p>':'')+'<div class="grid">'+d0Keys.map((k,i)=>{
  const v=data[k]||''
  return '<label>'+(k==='Uso do dispositivo'?'Implante':k)+(lists[k]?'<select id="lot'+i+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':i?conceptInput(k,'lot'+i,v):'<input id="lot'+i+'" value="'+esc(v)+'" list="lotList">')+'</label>'
  }).join('')+'</div><datalist id="lotList">'+lotNames(59).map(x=>option(x,x)).join('')+'</datalist></section>'
@@ -2031,6 +2152,7 @@ function enter(j,opt={}){
  active=j;dirty=false
  ask={j,k,casa,lot:casa,via:opt.via||'',chip:opt.chip||null,why:opt.why||'',id:opt.id||null,fill:opt.fill||null,mudou:{},sel:null,volta:!!opt.volta,fora:!!opt.fora}
  const calves=rec||opt.volta||opt.fora||opt.mae||opt.id||opt.chip?[]:calfList(j)
+ if(foraDaFisiologia(r,s.ops))return maleAlert(j,opt)
  const g=j>=0&&!rec&&!opt.volta&&!opt.fora&&goneOf(r)
  if(g&&g.date<=s.date)return goneAlert(j,opt,g)
  // Na morte, vaca com cria ao pé sempre pergunta: o vaqueiro conhece o bezerro pelo número da mãe.
@@ -2262,11 +2384,12 @@ function form(j){
  const rumo=s.ops.some(k=>k==='D0'||k==='IATF')&&!dg?destinoAtual(resumoMatriz(r,reproPool,s.date,false,reproChildren)):null
  if(rumo?.destino==='Descarte')ask.alerts.push('Marcada para descarte em '+frDia(rumo.d))
  if(s.ops.includes('D0')&&!dg){const state=reproState(r,reproPool,s.date,reproChildren);if(!ask.d0Blocked&&state.status==='Aguardando DG')ask.alerts.push('Aguardando DG: confira antes de iniciar D0');if(state.conflict)ask.alerts.push('Histórico reprodutivo divergente: confira o diagnóstico')}
+ ask.prenhezCedo=isDiagnosis(s.ops)?sinaisFisiologicos(r,s,reproPool,reproChildren,true).filter(x=>x.k.includes('prenhez')).map(x=>x.t).join('. '):''
+ for(const x of sinaisFisiologicos(r,s,reproPool,reproChildren))ask.alerts.push(x.t)
  if(rec)ask.alerts.push('Já passou neste manejo. Você está corrigindo.')
  if(j>=0&&!inGroup(r,s)&&!onlyLotDiffers(r,s))ask.alerts.push('Fora do grupo escolhido')
- if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))ask.alerts.push('Macho em manejo de fêmeas')
  if(r[6])ask.alerts.push('Aviso do cadastro: '+r[6])
- const parts={main:'',dg:'',implant:'',extra:'',hidden:''},groups={}
+ const parts={main:'',dg:'',implant:'',proto:'',extra:'',hidden:''},groups={}
  const sale=canSell(s),soldKeys=saleKeys,asks=names.filter(k=>mainAsks.includes(k)&&!(sale&&soldKeys.includes(k))),solo=!dg&&asks.length===1&&asks[0]==='Peso (kg)'
  names.forEach((k,n)=>{
  const fresh=fill?.values[k]===undefined
@@ -2274,8 +2397,12 @@ function form(j){
  if(k==='Brinco da cria'&&untagged(v))v=''
  if(fresh){
  if(groupOf[k]||['Destino','Destino da venda','Comprador'].includes(k))v=last?.values[k]||''
- if(s.ops.includes('D0')&&d0Keys.includes(k)&&!(combo&&k==='Ressincronização'))v=s.defaults?.[k]||''
- // ECC e ciclicidade exigem avaliação individual.
+ if(s.ops.includes('D0')&&d0Keys.includes(k)&&!(combo&&k==='Ressincronização'))v=lotKeys.includes(k)?keepD0(s,rec,k):s.defaults?.[k]||''
+ // ECC e CL encontrado são de cada matriz. Só o "Não avaliada" se repete.
+ if(k==='Ciclicidade'&&s.ops.includes('D0')&&lastD0(s,rec)?.values[k]==='Não avaliada')v='Não avaliada'
+ if(k==='Dia da ressinc')v=last?.values[k]||''
+ if(!combo&&k==='Ordem IATF')v=suggestOrder(s,{id:r[8],rfid:r[4]},rec,reproPool)
+ if(!combo&&k==='Ressincronização'&&!v){const h=nextOrder(s,{id:r[8],rfid:r[4]},reproPool);v=h.n&&ressincInterval(s,h.date)?'R'+ressincInterval(s,h.date):''}
  }
  // IATF: cio e GnRH já vêm como no animal anterior. A escolha do lote para o GnRH vale mais que uma exceção.
  if(fresh&&s.ops.includes('IATF')&&(k==='Cio'||k==='GnRH')){
@@ -2287,7 +2414,6 @@ function form(j){
  const latest=sessions.filter(x=>x.date<=s.date&&x.ops.includes('Parto')&&x.records.some(z=>key(nowOf(z).id)===key(r[8]))).map(x=>x.date).sort().at(-1)
  if(latest&&(!v||latest>String(v).split('/').reverse().join('-')))v=latest.split('-').reverse().join('/')
  }
- if(fresh&&k==='Ordem IATF'&&!v&&!combo)v='IATF1'
  if(k==='Venda'){parts.sale=saleAsk(n,fill?v||'NÃO':s.guia?.venda==='TODOS'?'SIM':'NÃO');return}
  // A escolha da sessão vale mais que a exceção do animal anterior.
  if(sale&&soldKeys.includes(k)&&(fresh||!v))v=(k==='Comprador'?s.guia?.comprador:k==='Preço'?s.guia?.preco:s.guia?.destino)||v
@@ -2305,6 +2431,7 @@ function form(j){
  return
  }
  if(mainAsks.includes(k)){const h=askField(s,n,k,v,r,solo);if(combo&&['ECC','Ciclicidade'].includes(k))parts.implant+=h;else parts.main+=h;return}
+ if(s.ops.includes('D0')&&protoAsks.includes(k)){parts.proto+=protoField(n,k,v);return}
  const extra='<label>'+(k==='Preço'?'Preço, R$ por '+(fill?.values['Preço por']||s.guia?.precoPor||'kg'):k)+(lists[k]?'<select id="v'+n+'">'+option('','Selecione',v)+lists[k].map(x=>option(x,x,v)).join('')+'</select>':conceptInput(k,'v'+n,v))+'</label>'
  if(combo&&d0Keys.includes(k))parts.implant+=extra;else parts.extra+=extra
  })
@@ -2313,17 +2440,17 @@ function form(j){
  // No parto, as perguntas da cria vêm antes do histórico da matriz.
  const birth=s.ops.includes('Parto'),snap=/^F/.test(key(r[1]))&&s.ops.some(k=>femaleOps.includes(k))?reproSnapshot(r,cycles().filter(t=>t.envio!==s.envio),s.date,/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])):''
  if($('gate'))$('gate').hidden=true
- $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
- '<div class="brMainCol"><div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
+ $('result').innerHTML='<form id="capture" class="br brAnimal'+(solo?' solo':'')+(sale?' sale':'')+(birth?' parto':'')+(dg?' passos':'')+'" oninput="dirty=true" onchange="dirty=true;paintOk()" onsubmit="event.preventDefault();confirmRow()">'+
+ '<div class="brMainCol">'+(dg?'<div class="dgHead">'+btn(icon('back')+'<span>Voltar</span>','dgStep(1)','brBack')+'<b class="num'+(String(ask.id||nameAt(r)).length>7?' long':'')+'">'+esc(ask.id||nameAt(r))+'</b><em>Vazia</em></div>':'')+'<div class="brTop"><div id="brLot"></div>'+btn('Não é este','notThis()','brNo')+'</div>'+
  '<div class="brWho"><h1 class="num" '+tagSize(ask.id||nameAt(r))+'>'+esc(ask.id||nameAt(r))+'</h1>'+chipLine(r[4])+(untagged(r[8])&&!ask.id?'<p class="brCalfTxt">'+esc(calfText(r,s.date))+'</p>':'')+(dgFree(s)?dgSituation(r,s,reproPool,reproChildren):'')+(dg?'<p id="dgPast" class="ok"></p>':'')+'<div id="brNotes"></div>'+(ask.id&&untagged(r[8])?'':calfLine(j))+'</div>'+
  '<div id="brPick" class="brPickBox"></div><div class="brBody"><div id="brStrip" class="brStrip"></div>'+(dg?dgPanel(s,fill)+parts.dg:'')+(combo?'<div id="implantReview" hidden>'+(ask.d0Blocked?reproReviewPanel():'')+'</div>':ask.d0Blocked?reproReviewPanel():'')+(ask.implantBlock?'<p class="gold">Implante bloqueado: '+esc(ask.implantBlock)+(dg?'. O DG pode ser registrado.':'')+'</p>':'')+
- (dg?'<details><summary>Vínculo da IA / monta natural / idade diferente</summary>'+links+gestPanel(fill?.values)+'</details>':unsure?links:'')+(combo?'<div id="implantBody" hidden><p id="implantInterval"></p>'+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+(birth?'':snap)+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
+ (combo?'<div id="implantBody" hidden>'+protoCard('<p id="implantInterval"></p>'+parts.proto)+parts.implant+'</div>':dg?'<div id="implantBody" hidden></div>':'')+(dg?'<details class="dgLink"><summary>Vínculo da IA / monta natural / idade diferente</summary>'+links+gestPanel(fill?.values)+'</details>':unsure?links:'')+(!combo&&parts.proto?protoCard(parts.proto):'')+(birth?'':dg&&snap?'<div class="dgSnap">'+snap+'</div>':snap)+cards+(parts.main?'<div class="brAsks">'+parts.main+'</div>':'')+(birth?twinPanel(fill?.values)+snap:'')+'</div>'+
  '<div class="brFoot">'+(parts.sale||'')+'<button type="button" id="dgSave" class="brMain" onclick="confirmRow(true)">Confirmar</button>'+btn('Ver ficha completa','toggleMore(true)','brMore')+'</div></div>'+
  '<div class="brExtra" id="brExtra"><div class="brExTop"><div><h2 class="num idVisual">'+esc(ask.id||nameAt(r))+'</h2>'+chipLine(r[4])+'</div>'+(j<0?'':editButton(j))+'</div>'+animalFacts(s,r,j)+
  '<h3>Deste manejo</h3>'+(unsure||dg?'':links)+(dg?'<label>Etapa do DG no Concept Plus<select id="dgStage" onchange="refreshDG()">'+option('initial','DG inicial','')+option('final','DG final','')+'</select></label>':'')+'<div class="grid">'+parts.extra+'</div>'+btn('Voltar ao animal','toggleMore(false)','brMain ready brBackTo')+'</div>'+parts.hidden+'</form>'
  conditionalD0(s);cycleInfo(s,z0)
  if(dg&&$('gestBox'))$('gestBox').oninput=()=>{gestRefresh(s.date,fieldEl(s,'Resultado').value.startsWith('1'),$('iaRef').value);paintOk()}
- syncPicks();paintStrip();scaleToForm();paintScale();paintOk()
+ syncPicks();paintStrip();scaleToForm();paintScale();paintOk();paintProto(true)
  if(solo&&$('v'+names.indexOf('Peso (kg)'))?.focus)$('v'+names.indexOf('Peso (kg)')).focus({preventScroll:true})
  dirty=false;window.scrollTo(0,0)
 }
@@ -2338,7 +2465,7 @@ function lacking(){
  const s=sessions[0],names=fieldNames(s),v=k=>names.includes(k)?String($('v'+names.indexOf(k))?.value||'').trim():null,dg=isDiagnosis(s.ops),implant=implantOn(s)
  const miss=[],need=(k,t)=>{if(v(k)==='')miss.push(t)}
  if(dg)need('Resultado','resultado')
- if(dg&&!implant&&/^0/.test(v('Resultado')))need('Ciclicidade DG','ciclicidade')
+ if(dg&&!implant&&/^0/.test(v('Resultado'))&&$('destV')?.value!=='Descarte')need('Ciclicidade DG','ciclicidade')
  if(dg&&/^1/.test(v('Resultado'))&&['natural','unknown'].includes($('iaRef')?.value)){
  const a=gestRead();if(a[gestKeys[0]]&&!gestEstimate(s.date,a[gestKeys[0]],a[gestKeys[1]],a[gestKeys[2]]))miss.push('idade gestacional inválida')
  }
@@ -2351,14 +2478,15 @@ function lacking(){
 }
 function paintOk(){
  const b=$('dgSave');if(!b||!ask)return
+ paintProto()
  const wantsImplant=(!isDiagnosis(sessions[0].ops)||implantOn(sessions[0]))&&sessions[0].ops.some(k=>['D0','Ressinc'].includes(k));
  b.disabled=!!(wantsImplant&&ask.implantBlock);if(b.disabled){b.textContent='Implante bloqueado: '+ask.implantBlock;return}
  b.disabled=!!ask.d0Blocked&&(!isDiagnosis(sessions[0].ops)||wantsImplant)&&!reproReviewReady();if(b.disabled){b.textContent='Retifique a situação reprodutiva';return}
  const s=sessions[0],miss=lacking(),names=fieldNames(s),res=names.includes('Resultado')?$('v'+names.indexOf('Resultado')).value:'',implant=implantOn(s)
  if(isDiagnosis(s.ops)&&!gestCanSave(s.date,res,$('iaRef')?.value)){b.disabled=true;b.textContent='Confira a idade e a origem da gestação';return}
  const kg=oddWeight(s)
- b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg?' long':'')
- b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':res==='Descarte'?'Confirmar descarte':'Confirmar'
+ b.className='brMain'+(miss.length||kg?' pend':' ready')+(ask.j<0||implant||miss.length||kg||/^0/.test(res)&&$('destV')?.value?' long':'')
+ b.textContent=miss.length?(ask.j<0?'Cadastrar':'Confirmar')+' sem '+(miss.length>2?miss.slice(0,2).join(', ')+' e mais '+(miss.length-2):miss.join(' e ')):kg?'Confirmar com '+kg:ask.j<0?'Cadastrar e confirmar':isExit(s.ops)?'Confirmar '+s.ops[0].toLowerCase():names.includes('Venda')&&$('v'+names.indexOf('Venda')).value==='SIM'?'Confirmar venda':implant?'Confirmar DG e novo D0':/^0/.test(res)&&$('destV')?.value?'Confirmar '+({Descarte:'descarte','Monta natural':'para o touro'}[$('destV').value]||'no rebanho'):res==='Descarte'?'Confirmar descarte':'Confirmar'
  $('capture')?.classList?.toggle('tight',implant)
  paintSale()
  fitAnimal()
@@ -2437,6 +2565,7 @@ function saveRow(){
  const dg=isDiagnosis(s.ops),combo=dg&&s.ops.includes('D0')
  const implant=combo&&fieldEl(s,'Resultado').value==='0 · Vazia'&&$('withD0')?.value==='1'
  const wantsImplant=(!dg||implant)&&s.ops.some(k=>['D0','Ressinc'].includes(k))
+ if(foraDaFisiologia(r,s.ops)){maleAlert(active,{});return}
  if(wantsImplant&&dgCheck(r,s)){signalAlert('repro');return}
  const pool=cycles().filter(t=>t.envio!==s.envio),children=rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10])
  const retifNeeded=!validReproReview(z?.values)&&(reproNeedsReview(s,r,pool,children)||implant&&reproState(r,pool,s.date,children).status==='Prenha')
@@ -2474,7 +2603,7 @@ function saveRow(){
  if(s.ops.some(x=>x.startsWith('DG'))){
  if(implant)values['Ciclicidade DG']=({'Cíclica':'SIM','Anestro':'NÃO'})[values.Ciclicidade]||''
  if(!values.Resultado.startsWith('0'))values['Ciclicidade DG']=''
- else if(!values['Ciclicidade DG'])issues.push('Ciclicidade DG')
+ else if(!values['Ciclicidade DG']&&(implant||$('destV')?.value!=='Descarte'))issues.push('Ciclicidade DG')
  if(stage!=='final')values['Origem da prenhez']=''
  else{
  if(!values.Resultado.startsWith('1'))values['Origem da prenhez']=''
@@ -2485,13 +2614,13 @@ function saveRow(){
  if(!meta.bullReg||!meta.bullCode)issues.push('Conferir registro e código do touro')
  Object.assign(values,meta)
  }
+ for(const x of sinaisFisiologicos(r,s,pool,children,/^1/.test(values.Resultado||'')))issues.push(x.k)
  const events=askEvents(s,r,values),r2=rowAfter(r,events),was=active>=0&&inGroup(r,s)&&(!!z||alive(r)),is=inGroup(r2,s),lotOnly=!is&&onlyLotDiffers(r2,s)
  if(events.length)s.ident=(s.ident||[]).concat(events)
  if(!dgFree(s))s.expected+=(is?1:0)-(was?1:0)
  if(!is&&!lotOnly)issues.push('Fora do grupo')
  if(ask.fora||z&&z.issues.includes('Conferir saída do rebanho')&&goneOf(r))issues.push('Conferir saída do rebanho')
- if(r[1]==='MACHO'&&s.ops.some(x=>femaleOps.includes(x)))issues.push('Conferir sexo')
- else if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
+ if(dgDirect(s.ops)&&dgCheck(r,s))issues.push('Conferir cadastro')
  if(!z){z={};s.records.push(z)}
  // O parto entrou depois da correção: o pedido de edição sai.
  if(s.pedidos)s.pedidos=s.pedidos.filter(p=>key(p.id)!==key(r2[8]))
@@ -2571,6 +2700,7 @@ function dgExamined(s){return s.records.filter(z=>/^(0|1|SDG)/.test(z.values?.Re
 function dgDirect(ops){return ops.length===1&&isDiagnosis(ops)}
 function dgFree(s){return dgDirect(s.ops)&&!Object.values(s.filters||{}).some(Boolean)}
 // Cadastro que não combina com DG. Avisa e fica para conferir, mas não impede: o cadastro também pode estar errado.
+// A exceção é o macho, que nunca recebe diagnóstico: veja maleAlert.
 // Morte e venda lançadas têm aviso próprio, igual ao dos outros manejos.
 function dgCheck(r,s){
  if(frStamp(r[31])!=null&&frStamp(r[31])<=frStamp(s.date))return 'Animal vendido'
@@ -2578,7 +2708,7 @@ function dgCheck(r,s){
  if(!/^(F|FÊMEA|FEMEA)$/.test(key(r[1])))return 'Confira o sexo do animal'
  const birth=frStamp(r[10]),at=frStamp(s.date)
  if(birth!=null&&birth>at)return 'Nascimento posterior à data do manejo'
- if(key(r[13])==='BEZERRA'||(birth!=null&&at-birth<365*864e5&&frStamp(r[19])==null))return 'Bezerra'
+ if(novaDemais(r,at)&&(birth==null||frStamp(r[19])==null))return 'Bezerra'
  return ''
 }
 function dgSituation(r,s,pool,children){
@@ -3260,6 +3390,7 @@ function quickEventInput(k,n){
 function quickEventChoose(j){
  if(page!=='quickEvent'||!quickAllowed()||!quickScopeOk()||quickDraft.animal)return
  const r=rows[j];if(!r||r[0]!==quickDraft.farm)return quickWarn('Confira a fazenda e o animal.')
+ const recusa=foraDaFisiologia(r,[quickDraft.kind]);if(recusa)return quickWarn(recusa+'. Confira o número. Se for fêmea, corrija o sexo em Editar cadastro.')
  const g=goneOf(r)
  if(g)return quickWarn(goneText(g)+'. Consulte o histórico antes de registrar outra ocorrência.')
  quickDraft.animal={id:r[8],chip:chipKey(r[4]),farm:r[0]}
@@ -3272,7 +3403,7 @@ function quickEventChoose(j){
  (dg?reproSnapshot(r,cycles(),localDay(),/parcial/i.test(historyStatus),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]))+cyclePick({farm:r[0],base:quickDraft.base,date:localDay(),ops:[k]}, {id:r[8],rfid:r[4]},'IATF','iaRef')+gestPanel({},'qgest'):'')+
  '<details><summary>Complementos</summary><label>Responsável<input id="qeTeam" maxlength="120" value="'+esc(lastTeam())+'"></label><label>Observação<input id="qeNote" maxlength="500"></label></details>'+
  (exit?'<p class="gold">Ao confirmar, o animal sai da contagem do rebanho. O histórico é preservado.</p>':'')+
- (k==='Aborto'&&isMale(r)?'<p class="gold">Confira o sexo do animal.</p>':'')+'</div>'+
+ '</div>'+
  '<div id="qeChipAlert" role="alert" class="notice"></div><div class="stick"><button type="button" class="primary" id="qeSave" onclick="quickEventSave()">Confirmar '+esc(k.toLowerCase())+'</button></div>'
  const refresh=()=>{dirty=true;if(dg)$('qeDestBox').hidden=!$('qeV0').value.startsWith('0');if(dg)gestRefresh($('qeDate').value,$('qeV0').value.startsWith('1'),$('iaRef').value,'qgest')}
  $('qeForm').oninput=refresh
@@ -3320,9 +3451,9 @@ function quickEventSave(){
   if(!v&&!(isDiagnosis([kind])&&k==='Ciclicidade DG'&&!/^0/.test(values.Resultado))&&k!=='Comprador'&&!(kind==='Venda'&&k==='Peso (kg)'))issues.push(k)
   values[k]=v
  }
+ const recusa=foraDaFisiologia(r,[kind]);if(recusa)return quickWarn(recusa+'. Confira o animal.')
  let gestFields={}
  if(isDiagnosis([kind])){
-  if(isMale(r))return quickWarn('Diagnóstico gestacional exige uma fêmea.')
   if(!values.Resultado)return quickWarn('Informe o resultado do diagnóstico.')
   const ref=$('iaRef').value
   if(/^1/.test(values.Resultado)&&!ref)issues.push('Conferir histórico da IATF')
@@ -3350,7 +3481,7 @@ function quickEventSave(){
   if(values['Preço']&&(!brNum(values['Preço'])||!saleUnits.includes(u)||u==='@'&&(!brNum(y)||brNum(y)>100)))return quickWarn('Confira o preço, a unidade e o rendimento.')
   priceTag(values,{precoPor:u,rendimento:y})
  }
- if(kind==='Aborto'&&isMale(r))issues.push('Conferir sexo')
+ for(const x of sinaisFisiologicos(r,{date,ops:[kind],farm:q.farm},cycles(),rows.filter(x=>x[0]===r[0]&&key(x[28])===key(r[8])).map(x=>x[10]),/^1/.test(values.Resultado||'')))issues.push(x.k)
  const duplicate=cycles().some(s=>s.end&&s.farm===q.farm&&s.date===date&&s.ops.includes(kind)&&s.records.some(z=>key(z.id)===key(r[8])&&fields[op.indexOf(kind)].every(k=>String(z.values?.[k]||'')===values[k])))
  const exit=kind==='Morte'||kind==='Venda'
  if((exit||duplicate||issues.length)&&!confirm('Registrar '+kind.toLowerCase()+' do animal '+nameAt(r)+' em '+date.split('-').reverse().join('/')+'?'+(exit?' Ele sairá da contagem do rebanho.':'')+(duplicate?' Já há uma ocorrência semelhante nesta data.':'')+(issues.length?' Pendências: '+issues.join(', ')+'.':'')))return
