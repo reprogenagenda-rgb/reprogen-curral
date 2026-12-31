@@ -981,7 +981,7 @@ function askEvents(s,r,values){
 }
 function rowAfter(r,events){
  const x=r.slice()
- for(const e of events){if(e.ficha)return e.ficha.slice();x[8]=e.depois.id;x[4]=e.depois.rfid;for(const [k,[,v]] of Object.entries(e.campos||{}))x[k]=v}
+ for(const e of events){if(e.ficha)return loteNoManejo(e.ficha);x[8]=e.depois.id;x[4]=e.depois.rfid;for(const [k,[,v]] of Object.entries(e.campos||{}))x[k]=v}
  return x
 }
 function saveRow(){

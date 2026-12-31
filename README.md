@@ -1,3 +1,10 @@
+## Versão 1.55 · Nova fazenda pelo próprio sistema (Curral e Central Web)
+
+- **Nova fazenda**, em Minhas fazendas: nome, município, estado e proprietário. Precisa de internet e da conta principal. Nome que já existe na conta não entra de novo, com ou sem a palavra Fazenda na frente. Criada, a tela já abre o cadastro do primeiro animal.
+- **O lote digitado no cadastro vale no manejo.** Antes ficava só em Lote de Entrada, e o grupo aparecia como Sem lote reprodutivo. Vale também para o animal cadastrado antes desta versão. Na base importada, Lote de Entrada continua como está.
+- **A lista de fazendas mostra o rebanho de hoje**: base, mais os cadastrados, menos mortes e vendas. Se a fazenda ainda não foi aberta no aparelho, a lista diz "na base".
+- Antes de publicar, aplicar na nuvem `supabase/migrations/20261231200000_curral_nova_fazenda.sql`.
+
 ## Versão 1.54 · Primeiro animal no Curral e na Central Web
 
 Em Minhas fazendas, abra Fazendas sem animais com internet. Para propriedades vinculadas ao gestor, o primeiro brinco inicia a base sem alterar os manejos anteriores. A atualização de rebanho vinculado exige conferir a base vigente.

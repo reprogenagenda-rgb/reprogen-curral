@@ -93,7 +93,7 @@ function identityPlan(base,events){
    const r=out[c.row],keep=e.tipo==='numero'&&!e.antes.rfid,to=keep&&r?{id:e.depois.id,rfid:r[4]}:e.depois
    const same=e.tipo==='novo'?c.row<0:r&&key(r[8])===key(e.antes.id)&&(keep||chipKey(r[4])===chipKey(e.antes.rfid))
    if(c.broken||!same||!free(to,c.row)){c.broken=true;status.set(e.uid,'conflito');continue}
-   if(e.tipo==='novo'){c.row=out.length;out.push(e.ficha.slice());ids.set(key(e.depois.id),c.row);if(e.depois.rfid)chips.set(chipKey(e.depois.rfid),c.row)}
+   if(e.tipo==='novo'){c.row=out.length;out.push(loteNoManejo(e.ficha));ids.set(key(e.depois.id),c.row);if(e.depois.rfid)chips.set(chipKey(e.depois.rfid),c.row)}
    else setRow(c.row,to)
    status.set(e.uid,'novo')
   }

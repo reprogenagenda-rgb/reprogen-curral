@@ -928,7 +928,7 @@ function identityPlan(base,events){
    const r=out[c.row],keep=e.tipo==='numero'&&!e.antes.rfid,to=keep&&r?{id:e.depois.id,rfid:r[4]}:e.depois
    const same=e.tipo==='novo'?c.row<0:r&&key(r[8])===key(e.antes.id)&&(keep||chipKey(r[4])===chipKey(e.antes.rfid))
    if(c.broken||!same||!free(to,c.row)){c.broken=true;status.set(e.uid,'conflito');continue}
-   if(e.tipo==='novo'){c.row=out.length;out.push(e.ficha.slice());ids.set(key(e.depois.id),c.row);if(e.depois.rfid)chips.set(chipKey(e.depois.rfid),c.row)}
+   if(e.tipo==='novo'){c.row=out.length;out.push(loteNoManejo(e.ficha));ids.set(key(e.depois.id),c.row);if(e.depois.rfid)chips.set(chipKey(e.depois.rfid),c.row)}
    else setRow(c.row,to)
    status.set(e.uid,'novo')
   }
@@ -2556,7 +2556,7 @@ function askEvents(s,r,values){
 }
 function rowAfter(r,events){
  const x=r.slice()
- for(const e of events){if(e.ficha)return e.ficha.slice();x[8]=e.depois.id;x[4]=e.depois.rfid;for(const [k,[,v]] of Object.entries(e.campos||{}))x[k]=v}
+ for(const e of events){if(e.ficha)return loteNoManejo(e.ficha);x[8]=e.depois.id;x[4]=e.depois.rfid;for(const [k,[,v]] of Object.entries(e.campos||{}))x[k]=v}
  return x
 }
 function saveRow(){
@@ -3499,6 +3499,13 @@ function quickEventSave(){
 // Entrada de animal já nascido. Usa a identidade e o pacote Cadastro existentes.
 // Uma ficha avulsa nunca altera a sessão coletiva aberta nem cria estação.
 var cadastroRoute='',cadastroRepeat=null,cadastroLast=null
+// O lote digitado no cadastro também separa o grupo no manejo. Vale para o que foi cadastrado antes da 1.55.
+// Só para animal cadastrado aqui: na base importada, Lote de Entrada é outra informação e não vira lote de manejo.
+function loteNoManejo(ficha){
+ const r=ficha.slice()
+ if(r[44]&&!r[42]&&!r[59])r[42]=r[44]
+ return r
+}
 function cadastroAllowed(){
  return rows.length>0&&quickAllowed()&&!(typeof central!=='undefined'&&central)&&!window.somenteConsulta?.()
 }
@@ -3525,7 +3532,7 @@ function cadastroOpen(mode,again=false){
  '<div id="caForm" class="panel">'+input('caTag','Brinco visual','', 'placeholder="Digite o número" autocapitalize="characters" maxlength="20"')+
  input('caChip','Chip eletrônico (opcional)','','placeholder="Ler bastão ou digitar" inputmode="numeric" maxlength="25"')+
  '<div class="grid">'+select('caSex','Sexo',sex,values.sex,'onchange="cadastroSex()"')+select('caPurpose','Finalidade',purpose,values.purpose)+
- input('caLot','Lote de entrada',values.lot,'maxlength="80"')+input('caRace','Raça',values.race,'maxlength="80"')+'</div>'+
+ input('caLot','Lote',values.lot,'maxlength="80"')+input('caRace','Raça',values.race,'maxlength="80"')+'</div>'+
  input('caLocal','Localidade atual',values.local,'maxlength="80"')+
  select('caOrigin','Origem',origin,values.origin,'onchange="cadastroOrigin()"')+
  '<div id="caSourceBox">'+input('caSource','Propriedade de origem (se conhecida)',values.source,'maxlength="120"')+'</div>'+
@@ -3576,7 +3583,7 @@ function cadastroSave(){
  if([lot,local,race].some(x=>x.length>80)||[source,sire].some(x=>x.length>120)||dam.length>20)return warn('Confira o tamanho dos dados.')
  // Não herdar lote, sexo, raça ou data do manejo aberto. Campos seguem as 72 colunas.
  const row=Array(cols.length).fill(null),br=d=>d.split('-').reverse().join('/')
- Object.assign(row,{0:quickDraft.farm,1:sex==='?'?null:sex,4:chip||null,8:id,10:birth?br(birth):null,11:origin==='Compra'?br(date):null,12:br(localDay()),14:race||null,21:local||null,24:purpose||null,27:sire||null,28:dam||null,44:lot||null,46:origin==='Compra'?source||null:null,47:origin==='Movimentação'?source||null:null,48:weight?br(date):null,49:weight?+weight.replace(',','.'):null})
+ Object.assign(row,{0:quickDraft.farm,1:sex==='?'?null:sex,4:chip||null,8:id,10:birth?br(birth):null,11:origin==='Compra'?br(date):null,12:br(localDay()),14:race||null,21:local||null,24:purpose||null,27:sire||null,28:dam||null,42:lot||null,44:lot||null,46:origin==='Compra'?source||null:null,47:origin==='Movimentação'?source||null:null,48:weight?br(date):null,49:weight?+weight.replace(',','.'):null})
  const event=newEvent('novo',null,{id,rfid:chip||null},'Animal cadastrado'+(origin?' · '+origin:''),{ficha:row,date})
  const p=registryPack(quickDraft.farm,quickDraft.base,[event]);p.date=date;p.lacre=true
  const mode=cadastroRoute,context=cadastroContext(),repeat=mode==='batch'&&$('caRepeat')?.checked
@@ -3586,7 +3593,7 @@ function cadastroSave(){
  cadastroRepeat=repeat?{context,mode,values:{sex,purpose,lot,local,race,origin,source}}:null
  cadastroLast={mode,context};dirty=false;rebuild()
  show('cadastroDone',pageHeading('Animal cadastrado','Registro individual')+animalIdentity(id,row[4])+
- '<div class="panel"><p>Salvo no aparelho. Confira o envio em Sessões e pendências.</p>'+fact('Sexo',row[1])+fact('Finalidade',row[24])+fact('Lote de entrada',row[44])+fact('Origem',origin||null)+'</div>'+
+ '<div class="panel"><p>Salvo no aparelho. Confira o envio em Sessões e pendências.</p>'+fact('Sexo',row[1])+fact('Finalidade',row[24])+fact('Lote',row[44])+fact('Origem',origin||null)+'</div>'+
  btn('Cadastrar próximo','cadastroNext()','primary')+btn('Consultar animal','readOnly()','item')+
  (sessions[0]&&!sessions[0].end?btn('Continuar manejo','work()','item gold'):btn('Voltar','cadastroBack()','item'))+btn('Sessões e pendências','historyPage()','item'))
  if(typeof sendPending==='function')sendPending()
