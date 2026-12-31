@@ -33,3 +33,26 @@ test('contagem: total só da mesma base, singular e aviso de base',()=>{
  assert.equal(run("animaisTexto({fazenda:'Fazenda Fictícia',envio:'e9',animais:5})"),'5 animais na base')
  run("localStorage.setItem(storeKey+'.totais','{quebrado')");assert.equal(run("animaisTexto({fazenda:'F',envio:'x',animais:3})"),'3 animais na base')
 })
+test('idade: carimbo vira 1º de janeiro, meses viram o primeiro dia do mês e em branco passa',()=>{
+ const {run}=app(),ano=+run('localDay()').slice(0,4)
+ const le=(modo,v)=>{run("$('tAgeMode').value='"+modo+"';for(const k of ['Year','Months','Birth'])$('t'+k).value='"+v+"'");return JSON.parse(run("JSON.stringify(lerIdade('t'))"))}
+ assert.deepEqual(le('ano',''),{birth:'',estimado:false})
+ assert.deepEqual(le('ano',String(ano-3)),{birth:ano-3+'-01-01',estimado:true})
+ assert.deepEqual(le('ano',String(ano-3).slice(2)),{birth:ano-3+'-01-01',estimado:true})
+ for(const v of [String(ano+1),'1890','3','abcd'])assert.ok(le('ano',v).erro,v)
+ const m=le('meses','18');assert.match(m.birth,/-01$/);assert.equal(m.estimado,true);assert.equal(run("ageText('"+m.birth+"')"),'18 meses')
+ assert.ok(le('meses','999').erro)
+ assert.deepEqual(le('data',ano-1+'-05-20'),{birth:ano-1+'-05-20',estimado:false});assert.ok(le('data',ano+1+'-05-20').erro)
+})
+test('lote que já existe mantém a grafia do rebanho, e o novo entra em caixa alta',()=>{
+ const {run}=app();run(linha)
+ run("activate({envio:'e1',dados:[cols,[nova('1',{42:'Vazias Pasto 2'}),nova('2')]]})")
+ assert.equal(run("loteEscrito('VAZIAS pasto 2')"),'Vazias Pasto 2');assert.equal(run("loteEscrito('novilhas')"),'NOVILHAS')
+})
+test('município: sem acento, pelo começo e só do estado escolhido',()=>{
+ const {run}=app();run('municipios='+fs.readFileSync('dist/municipios.json','utf8'))
+ const acha=(u,t)=>JSON.parse(run("JSON.stringify(acharMunicipios('"+u+"','"+t+"'))"))
+ assert.equal(acha('PA','igarape acu')[0],'Igarapé-Açu');assert.deepEqual(acha('SP','igarape-acu'),[]);assert.deepEqual(acha('PA','i'),[])
+ assert.equal(acha('PA','para').length,5);assert.equal(acha('SP','sao paulo')[0],'São Paulo')
+ const l=JSON.parse(run('JSON.stringify(municipios)'));assert.equal(Object.keys(l).length,27);assert.equal(Object.values(l).flat().length,5571);assert.equal(l.PA.length,144)
+})

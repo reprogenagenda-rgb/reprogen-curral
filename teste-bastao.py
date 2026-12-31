@@ -53,23 +53,23 @@ with sync_playwright() as pw:
  o=J(p,"'v'+fieldNames(sessions[0]).indexOf('Observação')");p.locator('#'+o).evaluate("e=>{for(let d=e.closest('details');d;d=d.parentElement.closest('details'))d.open=true}");p.locator('#'+o).click();p.keyboard.type('vaca 12',delay=60);p.wait_for_timeout(450);le(p,C(1));assert J(p,"$('%s').value"%o)=='vaca 12';assert J(p,'ask.alerts')==[];p.context.close()
  # 6. Testar bastão, no início do manejo.
  p=manejo(4,None);assert p.locator('#rdBtn').is_hidden() and p.locator('#rdBox').is_hidden()
- p.locator('#way-chip').click();p.locator('#rdBtn').click();assert 'Passe o bastão em um brinco' in p.locator('#rdBox').inner_text()
+ p.locator('#way-chip').click();p.locator('#rdBtn').click();assert 'Passe o bastão em um brinco' in p.locator('#rdBox').text_content()
  if foto:p.locator('#rdBox').scroll_into_view_if_needed();p.screenshot(path=foto+'/1 esperando.png')
- le(p,'8000F58000000001');assert 'não como chip' in p.locator('#rdBox').inner_text() and '8000F58000000001' in p.locator('#rdBox').inner_text()
+ le(p,'8000F58000000001');assert 'não como chip' in p.locator('#rdBox').text_content() and '8000F58000000001' in p.locator('#rdBox').text_content()
  if foto:p.screenshot(path=foto+'/2 formato errado.png')
- le(p,'982 000123456781');t=p.locator('#rdBox').inner_text();assert 'está funcionando' in t and '982 000 123 456 781' in t and 'É o A002' in t,t
+ le(p,'982 000123456781');t=p.locator('#rdBox').text_content();assert 'está funcionando' in t and '982 000 123 456 781' in t and 'É o A002' in t,t
  if foto:p.screenshot(path=foto+'/3 funcionando.png')
- le(p,'982000999999999',());assert 'Ainda sem animal' in p.locator('#rdBox').inner_text();assert J(p,"$('prLot').value")=='';assert p.locator('#gate.brStart').count()
+ le(p,'982000999999999',());assert 'Ainda sem animal' in p.locator('#rdBox').text_content();assert J(p,"$('prLot').value")=='';assert p.locator('#gate.brStart').count()
  p.get_by_text('Começar',exact=True).click();assert J(p,"guide(sessions[0]).modo")=='chip';le(p,C(1));assert aberto(p)=='A002'
  if foto:p.wait_for_timeout(450);p.keyboard.type('450',delay=60);p.wait_for_timeout(500);le(p,'982 000123456782');p.screenshot(path=foto+'/4 outro chip.png')
  p.context.close()
  # Passar o bastão sem tocar em nada já marca o ID eletrônico e mostra o resultado.
- p=manejo(4,None);le(p,C(1));assert p.locator('#way-chip').get_attribute('aria-pressed')=='true' and 'está funcionando' in p.locator('#rdBox').inner_text();p.context.close()
+ p=manejo(4,None);le(p,C(1));assert p.locator('#way-chip').get_attribute('aria-pressed')=='true' and 'está funcionando' in p.locator('#rdBox').text_content();p.context.close()
  # 7. Consultar animal lê sem tocar na caixa, um atrás do outro, e chip sem animal pede o brinco.
  p=abre();p.get_by_text('Consultar animal').first.click();p.wait_for_timeout(200)
  for i,n in [(1,'A002'),(2,'0023'),(0,'A001')]:
-  le(p,'982 00012345678%d'%i);assert p.locator('#cardBox h2').inner_text()==n;p.wait_for_timeout(420)
- le(p,'982000999999999');assert 'Chip sem animal' in p.locator('#result').inner_text() and J(p,'document.activeElement.id')=='linkId';p.wait_for_timeout(420)
+  le(p,'982 00012345678%d'%i);assert p.locator('#cardBox h2').text_content()==n;p.wait_for_timeout(420)
+ le(p,'982000999999999');assert 'Chip sem animal' in p.locator('#result').text_content() and J(p,'document.activeElement.id')=='linkId';p.wait_for_timeout(420)
  # 8. No cadastro aberto, o chip vai para o campo do chip, mesmo com o cursor em outro.
  le(p,C(1));J(p,"openEditor(1)");p.locator('#ed8').click();p.wait_for_timeout(450);le(p,'LA 982 000999999999');assert (J(p,"$('ed4').value"),J(p,"$('ed8').value"))==('982000999999999','A002');p.context.close()
  # 9. Aviso na tela: Enter do bastão não escolhe nenhuma opção.

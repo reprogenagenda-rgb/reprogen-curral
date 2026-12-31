@@ -28,7 +28,7 @@ test('dois atalhos, ficha explícita e cadastro fechado local preservando a iden
   const a=application();const n=a.run('rows.length');enter(a,mode);a.el('caChip').value='000000000000099'
   a.run('cadastroSave()')
   const [pack]=JSON.parse(a.storage.get(slot));assert.equal(pack.ops[0],'Cadastro');assert.ok(pack.end);assert.equal(pack.records.length,0);assert.equal(pack.ident.length,1);assert.equal(pack.ident[0].tipo,'novo');assert.equal(pack.ident[0].depois.id,'0007-A')
-  const r=pack.ident[0].ficha;assert.equal(r.length,72);assert.equal(r[4],'000000000000099');assert.equal(r[24],'REPRODUÇÃO');assert.equal(r[44],'LOTE NOVO');assert.equal(r[46],'Fazenda Fictícia');assert.equal(r[21],'PASTO 1');assert.equal(r[10],null);assert.equal(r[49],null)
+  const r=pack.ident[0].ficha;assert.equal(r.length,72);assert.equal(r[4],'000000000000099');assert.equal(r[24],'REPRODUÇÃO');assert.equal(r[44],'LOTE NOVO');assert.equal(r[46],'FAZENDA FICTÍCIA');assert.equal(r[21],'PASTO 1');assert.equal(r[10],null);assert.equal(r[49],null)
   assert.equal(a.run('rows.length'),n+1);assert.equal(a.run('queue().length'),1)
   a.run('cadastroSave()');assert.equal(a.run('sessions.length'),1)
   const b=application(a.storage);assert.equal(b.run('find("0007-A")'),n)
@@ -50,7 +50,7 @@ test('manejo aberto de Morte e fila anterior exatamente preservados, cadastro in
  // O mesmo contrato de ident já aplicado nas Centrais: novo animal, peso, origem e reenvio.
  b.run('var pCadastro=identityPlan(baseRows,sentCadastro.concat(sentCadastro).flatMap(t=>t.ident||[]))')
  assert.equal(b.run('pCadastro.rows.filter(r=>r[8]==="0007-A").length'),1)
- assert.equal(b.run('pCadastro.rows.find(r=>r[8]==="0007-A")[46]'),'Fazenda Fictícia')
+ assert.equal(b.run('pCadastro.rows.find(r=>r[8]==="0007-A")[46]'),'FAZENDA FICTÍCIA')
 })
 test('recusa cadastro duplicado, chip repetido, futuro, sexo ausente e perfil somente consulta',()=>{
  for(const [k,v] of [['caTag','0023'],['caChip','000000000000003'],['caDate','9999-12-31'],['caSex',''],['caWeight','000000000000003']]){
@@ -67,5 +67,5 @@ test('troca de titular, conta ou base, concorrência, falha de armazenamento e r
 test('cancelar não grava, mantém zeros e registra motivo correto sem declarar nascimento',()=>{
  const a=application();enter(a);a.run('cadastroBack()');assert.equal(a.run('sessions.length'),0)
  enter(a);a.el('caTag').value='0008';a.el('caOrigin').value='Movimentação';a.el('caSex').value='MACHO';a.el('caPurpose').value='ENGORDA';a.el('caWeight').value='450,5';a.run('cadastroSave()')
- const r=a.run('rows[find("0008")]');assert.equal(r[47],'Fazenda Fictícia');assert.equal(r[46],null);assert.equal(r[10],null);assert.equal(r[49],450.5);assert.equal(r[59],null)
+ const r=a.run('rows[find("0008")]');assert.equal(r[47],'FAZENDA FICTÍCIA');assert.equal(r[46],null);assert.equal(r[10],null);assert.equal(r[49],450.5);assert.equal(r[59],null)
 })

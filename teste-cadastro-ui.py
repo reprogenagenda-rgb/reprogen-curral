@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         # Cadastro rápido enquanto offline. Chip via leitor (roteamento simulado).
         c.set_offline(True);p.reload();p.click('#quickOpen')
         p.get_by_role('button',name='Cadastrar animal',exact=True).click()
-        assert p.locator('h1').inner_text()=='Cadastrar animal'
+        assert p.locator('h1').text_content()=='Cadastrar animal'
         p.fill('#caTag','0098-Z');p.select_option('#caSex','FÊMEA');assert p.locator('#caPurpose').input_value()=='REPRODUÇÃO'
         p.fill('#caLot','Lote novo');p.fill('#caRace','Nelore');p.select_option('#caOrigin','Compra');p.fill('#caSource','Origem fictícia')
         assert p.evaluate("deliverChip('000000000000099',()=>{},'')===true")
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         p.fill('#caTag','0099-Z');p.select_option('#caSex','MACHO');assert p.locator('#caPurpose').input_value()=='ENGORDA'
         p.fill('#caLot','Recria');p.fill('#caRace','Angus');p.click('#caSave')
         p.get_by_role('button',name='Cadastrar próximo').click()
-        assert p.locator('#caTag').input_value()=='' and p.locator('#caChip').input_value()=='' and p.locator('#caLot').input_value()=='Recria'
+        assert p.locator('#caTag').input_value()=='' and p.locator('#caChip').input_value()=='' and p.locator('#caLot').input_value()=='RECRIA'
         p.fill('#caTag','0099-Z');p.click('#caSave');assert p.get_by_text('já é de outro animal',exact=False).is_visible()
         p.fill('#caTag','0100-Z');p.click('#caSave');assert p.evaluate("sessions.length===3 && find('0100-Z')!==undefined")
         # Um manejo de Morte aberto, com registro, permanece idêntico durante cadastro rápido.

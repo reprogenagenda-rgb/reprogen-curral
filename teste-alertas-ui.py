@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  c=b.new_context(viewport={'width':800,'height':900},has_touch=True,is_mobile=True);p=c.new_page();p.on('dialog',lambda d:d.accept());p.goto('http://127.0.0.1:'+str(sv.server_port)+'/');p.get_by_text('Pronto para uso offline').wait_for();c.set_offline(True)
  p.evaluate("""()=>{const r=rows[find('A001')],date=new Date(Date.now()-84*864e5).toISOString().slice(0,10),now=new Date().toISOString();put([{envio:'teste-ia',farm:r[0],date,start:date,end:date,team:'Teste',ops:['IATF'],filters:{},expected:1,records:[{id:r[8],rfid:r[4],values:{Touro:'TESTE'},time:date}]}]);home()}""")
  p.click('#quickOpen');p.get_by_role('button',name='Diagnóstico de gestação',exact=True).click();p.fill('#qeAnimal','A001');p.press('#qeAnimal','Enter');p.select_option('#qeV0','1 · Prenhe');assert p.locator('#iaRef').input_value()=='teste-ia'
- p.fill('#qgestAge','50');assert '34 dias depois' in p.locator('#qgestPreview').inner_text();p.click('#qeSave');assert p.evaluate('sessions.length')==1
+ p.fill('#qgestAge','50');assert '34 dias depois' in p.locator('#qgestPreview').text_content();p.click('#qeSave');assert p.evaluate('sessions.length')==1
  p.select_option('#iaRef','natural');p.click('#qeSave');assert p.evaluate('sessions.length')==2;assert p.evaluate("sessions[0].records[0].iaRef")=='natural'
  print('OK DG idade incompatível, bloqueio de vínculo direto, origem natural')
  b.close()

@@ -22,12 +22,12 @@ with sync_playwright() as pw:
         p.on('dialog',lambda d:d.accept())
         p.goto(url)
         p.get_by_text('Pronto para uso offline').wait_for()
-        assert [x.strip() for x in p.locator('#app button:visible').all_inner_texts()] == ['Iniciar manejo','Consultar animal','Lançamentos rápidos','Sessões e pendências']
+        assert [x.strip() for x in p.locator('#app button:visible').all_text_contents()] == ['Iniciar manejo','Consultar animal','Lançamentos rápidos','Sessões e pendências']
         assert p.locator('#app button:visible').last.evaluate('(b)=>b.getBoundingClientRect().bottom<=innerHeight')
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         settings=p.locator('#app details').filter(has_text='Som e vibração')
         settings.locator('summary').click()
-        assert [x.strip() for x in settings.locator('button:visible').all_inner_texts()]==['Salvo','Pendência','Identificação','Divergência reprodutiva','Erro']
+        assert [x.strip() for x in settings.locator('button:visible').all_text_contents()]==['Salvo','Pendência','Identificação','Divergência reprodutiva','Erro']
         assert settings.locator('input[type=checkbox]').count()==2
         settings.locator('summary').click()
         for label in ['Consultar animal','Sessões e pendências','Iniciar manejo']:
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         for kind in ['Morte','Venda','Pesagem','Desmama','Vacina','Vermífugo','Aborto','ECC']:
             p.get_by_role('button',name=kind,exact=True).click()
             assert p.evaluate("page==='quickEvent' && sessions.length===0"),kind
-            assert p.locator('h1').inner_text()==kind
+            assert p.locator('h1').text_content()==kind
             assert p.locator('#start').count()==0
             p.fill('#qeAnimal','0023')
             p.press('#qeAnimal','Enter')

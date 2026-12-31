@@ -880,7 +880,7 @@ function form(j){
  dirty=false;window.scrollTo(0,0)
 }
 function animalFacts(s,r,j){
- const dg=isDiagnosis(s.ops),a=[['Sexo',nice(r[1])],['Tipo',isMale(r)||lists.Categoria.includes(r[13])?'':nice(r[13])],['Idade',ageText(r[10])],['Chip',r[4]||'Sem chip'],['Mãe',r[28]],['Local',r[21]],['Lote reprodutivo',reproductiveLot(r)!==r[59]?reproductiveLot(r):''],['Último peso',r[51]?r[51]+' kg'+(r[50]?' em '+r[50]:''):''],['Último parto',r[69]],['Última IATF',r[61]],dg&&r[65]?['DG do cadastro',[r[65],r[67]].filter(Boolean).join(' · ')]:null]
+ const dg=isDiagnosis(s.ops),a=[['Sexo',nice(r[1])],['Tipo',isMale(r)||lists.Categoria.includes(r[13])?'':nice(r[13])],['Idade',idadeDe(r)],['Chip',r[4]||'Sem chip'],['Mãe',r[28]],['Local',r[21]],['Lote reprodutivo',reproductiveLot(r)!==r[59]?reproductiveLot(r):''],['Último peso',r[51]?r[51]+' kg'+(r[50]?' em '+r[50]:''):''],['Último parto',r[69]],['Última IATF',r[61]],dg&&r[65]?['DG do cadastro',[r[65],r[67]].filter(Boolean).join(' · ')]:null]
  return '<h3>Deste animal</h3>'+a.filter(x=>x&&x[1]).map(x=>fact(x[0],x[1])).join('')+(j<0?'':pastBox(j))
 }
 function toggleMore(on){$('capture').classList?.toggle('more',on);window.scrollTo(0,0)}

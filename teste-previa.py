@@ -75,7 +75,7 @@ with sync_playwright() as pw:
   p.locator('#v0').fill(q)
   p.get_by_text('Guardar offline',exact=True).first.click()
   p.get_by_text('✓ Disponível offline').first.wait_for()
- assert p.locator('#savedBullCount').inner_text()=='2'
+ assert p.locator('#savedBullCount').text_content()=='2'
  c.set_offline(True)
  p.reload()
  p.evaluate(iniciar_iatf)
@@ -143,7 +143,7 @@ with sync_playwright() as pw:
  assert p.locator('#q').input_value()=='' and p.evaluate("document.activeElement.id==='q'")
  p.keyboard.type('A002')
  p.keyboard.press('Enter')
- assert 'Implante segue Usado 1x' in p.locator('#brNotes').inner_text()
+ assert 'Implante segue Usado 1x' in p.locator('#brNotes').text_content()
  for i,v in [(0,'5P'),(1,'Usado1x'),(2,''),(10,''),(12,'Grupo 1')]:assert p.locator('#v'+str(i)).input_value()==v,i
  assert not errors,errors
  print('OK · D0 offline, brinco limpo e em foco, lote preservado e implante repetido do anterior')
@@ -158,7 +158,7 @@ with sync_playwright() as pw:
  p.locator('#q').fill('A001')
  p.locator('#brGo').click()
  p.get_by_text('Ver ficha completa').click()
- assert 'Positivo · 12/01/2026' in p.locator('#result').inner_text()
+ assert 'Positivo · 12/01/2026' in p.locator('#result').text_content()
  p.get_by_text('Voltar ao animal').click()
  assert p.locator('#v0').input_value()==''
  assert not errors,errors
@@ -187,7 +187,7 @@ with sync_playwright() as pw:
  assert p.locator('#implantBody').is_visible()
  p.get_by_text('Fica no rebanho',exact=True).click()
  assert not p.locator('#implantBody').is_visible()
- assert p.locator('#dgSave').inner_text()=='Confirmar sem ciclicidade'
+ assert p.locator('#dgSave').text_content()=='Confirmar sem ciclicidade'
  p.get_by_text('Sem ciclar',exact=True).click()
  p.locator('#dgSave').click()
  p.locator('#q').fill('0023')

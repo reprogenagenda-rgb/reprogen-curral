@@ -23,13 +23,13 @@ with sync_playwright() as pw:
   ctx=b.new_context(is_mobile=True,viewport=dict(width=360,height=800),has_touch=True)
   p=ctx.new_page();p.set_default_timeout(20000);p.on('pageerror',lambda e: print('error',e));p.on("console",lambda m:print(m.text[:120]));p.goto(base+'index.html')
   def check(ver):
-   try:p.wait_for_function('document.querySelector("#appUpdate")?.innerText.includes("Versão '+ver+' · Atualizado")')
+   try:p.wait_for_function('document.querySelector("#appUpdate")?.textContent.includes("Versão '+ver+' · Atualizado")')
    except:print(p.locator('body').inner_text()[-250:]);raise
   check(version if method=='resume' else '1.14')
   p.evaluate("localStorage.setItem('teste','ok')")
   deploy()
   if method=='repair':
-   p.goto(base+'atualizar.html');p.locator('#start').click();p.wait_for_function('!document.querySelector("#start").disabled',timeout=50000);print(p.locator('output').inner_text());assert p.locator('#links').is_visible();p.locator('a').first.click()
+   p.goto(base+'atualizar.html');p.locator('#start').click();p.wait_for_function('!document.querySelector("#start").disabled',timeout=50000);print(p.locator('output').text_content());assert p.locator('#links').is_visible();p.locator('a').first.click()
   elif method=='normal':
    p.locator('#email').fill('teste@exemplo.com');p.locator('#appUpdate button').click()
    p.get_by_text('Atualizar agora').wait_for()
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
   check(version)
   ctx.set_offline(True)
   for file in ['central.html','index.html']:
-   p.goto(base+file);assert ('Versão '+(web if file=='central.html' else version)) in p.locator('#appUpdate').inner_text();assert p.evaluate("localStorage.teste")=='ok'
+   p.goto(base+file);assert ('Versão '+(web if file=='central.html' else version)) in p.locator('#appUpdate').text_content();assert p.evaluate("localStorage.teste")=='ok'
   if method=='resume':
    p.evaluate("""()=>{
      sessions=[{ops:['IATF'],filters:{},date:'2026-12-01',farm:'Teste',records:[],team:'Teste',expected:2}]

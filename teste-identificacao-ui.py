@@ -11,9 +11,9 @@ def identity(p,container,tag,chip):
  box=p.locator(container).first
  label=box.locator('.idChip').first
  assert label.count(),f'{container}: chip não imediatamente visível para {tag}'
- assert label.inner_text()==chip,(container,label.inner_text(),chip)
+ assert label.text_content()==chip,(container,label.text_content(),chip)
  vis=box.locator('.idVisual, h1.num').first
- assert tag in vis.inner_text()
+ assert tag in vis.text_content()
  assert vis.bounding_box()['y']<label.bounding_box()['y'],container
  assert float(label.evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)'))<float(vis.evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')),container
  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),container

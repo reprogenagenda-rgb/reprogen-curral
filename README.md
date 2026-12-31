@@ -3,6 +3,9 @@
 - **Nova fazenda**, em Minhas fazendas: nome, município, estado e proprietário. Precisa de internet e da conta principal. Nome que já existe na conta não entra de novo, com ou sem a palavra Fazenda na frente. Criada, a tela já abre o cadastro do primeiro animal.
 - **O lote digitado no cadastro vale no manejo.** Antes ficava só em Lote de Entrada, e o grupo aparecia como Sem lote reprodutivo. Vale também para o animal cadastrado antes desta versão. Na base importada, Lote de Entrada continua como está.
 - **A lista de fazendas mostra o rebanho de hoje**: base, mais os cadastrados, menos mortes e vendas. Se a fazenda ainda não foi aberta no aparelho, a lista diz "na base".
+- **Idade no cadastro**, opcional: ano do carimbo, idade em meses ou data de nascimento. Do carimbo se assume 1º de janeiro, e da idade em meses, o primeiro dia do mês. A data assumida fica marcada como estimada.
+- **Município pela lista do IBGE**: escolhe o estado, digita o começo e toca no nome (`dist/municipios.json`, 5.571 municípios).
+- **Tudo em caixa alta** na tela, menos e-mail e senha. O que é novo no cadastro também é gravado em caixa alta. Lote que já existe mantém a grafia do rebanho.
 - Antes de publicar, aplicar na nuvem `supabase/migrations/20261231200000_curral_nova_fazenda.sql`.
 
 ## Versão 1.54 · Primeiro animal no Curral e na Central Web

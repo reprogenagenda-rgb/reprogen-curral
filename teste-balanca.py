@@ -37,7 +37,7 @@ with sync_playwright() as pw:
  peso=lambda p:J(p,"$('v0')?.value");txt=lambda p:J(p,"$('scNow').textContent");regs=lambda p:J(p,"sessions[0].records.map(z=>[z.id,z.values['Peso (kg)'],z.pesoDe||''])")
  # 1. Cada formato: o animal sobe mexendo, o peso só entra parado, e o próximo só vale depois que a balança esvazia.
  for nome,q in MARCAS.items():
-  p=abre();liga(p);envia(p,[q(0)]*3);assert '✓ Balança: 0 kg' in p.locator('#scBox').inner_text(),(nome,p.locator('#scBox').inner_text());comeca(p);le(p,1)
+  p=abre();liga(p);envia(p,[q(0)]*3);assert '✓ Balança: 0 kg' in p.locator('#scBox').text_content(),(nome,p.locator('#scBox').text_content());comeca(p);le(p,1)
   envia(p,[q(k,True) for k in (120,300,470,430,460,445)]);assert peso(p)=='',(nome,peso(p));assert txt(p).startswith('balança: 445'),(nome,txt(p))
   envia(p,[q(452)]*12);assert (peso(p),txt(p))==('452','✓ da balança'),(nome,peso(p),txt(p));assert regs(p)==[]
   if foto and nome=='Toledo P03':p.screenshot(path=foto+'/b2 peso.png')
@@ -59,15 +59,15 @@ with sync_playwright() as pw:
  # 6. Desligou no meio: avisa, o peso que já estava fica, e dá para digitar.
  p=abre();liga(p);envia(p,[q(0)]*2);comeca(p);le(p,1);envia(p,[q(452)]*12);J(p,'desliga()');p.wait_for_timeout(200);assert (peso(p),txt(p))==('452','balança desligou');p.locator('#dgSave').click();assert regs(p)==[['A002','452','Balança']];p.context.close()
  # 7. Formato novo aparece na tela para o print. Cancelar a escolha não trava. Sem suporte, explica.
- p=abre();liga(p);J(p,"manda('KM3|P12|W4|52|X\\r\\n')");p.wait_for_timeout(100);t=p.locator('#scBox').inner_text();assert 'formato novo' in t and 'KM3|P12' in t,t
+ p=abre();liga(p);J(p,"manda('KM3|P12|W4|52|X\\r\\n')");p.wait_for_timeout(100);t=p.locator('#scBox').text_content();assert 'formato novo' in t and 'KM3|P12' in t,t
  if foto:p.screenshot(path=foto+'/b3 formato novo.png')
- envia(p,[q(452)]*3);assert '✓ Balança: 452 kg' in p.locator('#scBox').inner_text()
+ envia(p,[q(452)]*3);assert '✓ Balança: 452 kg' in p.locator('#scBox').text_content()
  if foto:p.locator('#scBox').scroll_into_view_if_needed();p.screenshot(path=foto+'/b1 ligada.png')
  p.context.close()
  p=abre();J(p,'()=>{window.nega=1}');p.locator('#scBtn').click()
  if foto:p.screenshot(path=foto+'/b0 procurar.png')
  p.get_by_text('Procurar balança',exact=True).click();p.get_by_text('Nenhuma balança escolhida').wait_for();p.get_by_text('Começar',exact=True).click();p.locator('#q').wait_for(state='attached');p.context.close()
- p=abre('sem');p.locator('#scBtn').click();assert 'Este aparelho não liga direto' in p.locator('#scBox').inner_text();p.context.close()
+ p=abre('sem');p.locator('#scBtn').click();assert 'Este aparelho não liga direto' in p.locator('#scBox').text_content();p.context.close()
  # 8. Bluetooth LE, que chega em pedaços de 20 letras. Balança já autorizada volta sozinha.
  p=abre();p.locator('#scBtn').click();p.get_by_text('Procurar em Bluetooth LE').click();p.get_by_text('sem peso ainda').wait_for();comeca(p);le(p,1);J(p,"async()=>{for(let i=0;i<14;i++){ble('ST,GS,+   452.0kg\\r\\n');await new Promise(r=>setTimeout(r,110))}}");assert peso(p)=='452';J(p,'bleCai()');assert txt(p)=='balança desligou';p.context.close()
  p=abre('volta');p.get_by_text('sem peso ainda').wait_for();p.context.close()

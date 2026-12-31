@@ -30,7 +30,7 @@ jobs:
           git worktree add --detach site FETCH_HEAD
           cd site
           git rm -rq --ignore-unmatch .
-          for f in catalogo.json atualizar.html index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png; do cp "../dist/$f" .; done
+          for f in catalogo.json municipios.json atualizar.html index.html central.html config.js nuvem.js manifest.webmanifest central.webmanifest sw.js icon192.png icon512.png; do cp "../dist/$f" .; done
           mkdir -p teste-curral
           cp ../previa/{index.html,sw.js,manifest.webmanifest,icon192.png,icon512.png,catalogo.json} teste-curral/
           cp ../previa/index.html teste-curral/inicio.html

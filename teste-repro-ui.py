@@ -38,20 +38,20 @@ with sync_playwright() as pw:
             p.select_option('#qeV0',label='Prenha') if p.locator('#qeV0 option').filter(has_text='Prenha').count() else p.select_option('#qeV0',value='1 · Prenhe')
             p.select_option('#iaRef','natural')
             if age:p.fill('#qgestAge',age)
-            else:assert 'idade opcional' in p.locator('#qgestPreview').inner_text()
+            else:assert 'idade opcional' in p.locator('#qgestPreview').text_content()
             p.click('#qeSave')
             assert p.evaluate("sessions[0].records[0].issues.includes('Conferir idade gestacional')") is False
         p.reload();p.locator('#quickOpen').wait_for()
         p.evaluate('readOnly()');p.get_by_text('Filtrar rebanho',exact=True).click()
         p.select_option('#readRepro','Prenha')
         assert p.evaluate("matches.map(j=>rows[j][8]).sort()") == ['0023','A001','A002']
-        p.fill('#q','A001');assert p.locator('.frState').inner_text().startswith('Prenha')
-        assert '84 dias' in p.locator('.reproSnapshot').inner_text()
-        p.fill('#q','A002');assert 'Sem previsão' in p.locator('.reproSnapshot').inner_text()
+        p.fill('#q','A001');assert p.locator('.frState').text_content().startswith('Prenha')
+        assert '84 dias' in p.locator('.reproSnapshot').text_content()
+        p.fill('#q','A002');assert 'Sem previsão' in p.locator('.reproSnapshot').text_content()
         p.fill('#q','');p.select_option('#readRepro','');p.select_option('#f1','MACHO')
         assert p.evaluate("matches.map(j=>rows[j][8]).sort()") == ['C008','T01']
         p.select_option('#readRepro','Prenha');assert p.evaluate('matches.length')==0
-        p.fill('#q','A001');assert 'fora dos filtros' in p.locator('#result').inner_text()
+        p.fill('#q','A001');assert 'fora dos filtros' in p.locator('#result').text_content()
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         print(f'OK · {width}px, monta natural com e sem idade, filtros combinados e consulta offline')

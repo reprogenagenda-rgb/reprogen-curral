@@ -25,7 +25,7 @@ def nuvem(route):
     if 'rp_inicio_primeiro' in u:
         n=next(v['nome'] for v in vazias if v['id']==b['p_id']);l=[None]*72;e=str(uuid.uuid4())
         # Como a 1.54 gravava: só Lote de Entrada. A tela tem de fazer valer assim mesmo.
-        for k,x in {0:n,1:b['p_sexo'],4:b['p_chip'],8:b['p_brinco'],14:b['p_raca'],44:b['p_lote']}.items():l[k]=x or None
+        for k,x in {0:n,1:b['p_sexo'],4:b['p_chip'],8:b['p_brinco'],10:b['p_nascimento'],14:b['p_raca'],44:b['p_lote'],45:'NASCIMENTO ESTIMADO' if b['p_estimado'] else ''}.items():l[k]=x or None
         pacotes.append({'titular':UID,'envio':e,'tipo':'rebanho','fazenda':n,'dados':[b['p_colunas'],[l]]});return ok(e)
     if 'rp_curral_fazendas' in u:return ok([{'envio':p['envio'],'fazenda':p['fazenda'],'criado':'2026-12-31T12:00:00Z','animais':len(p['dados'][1])} for p in pacotes if p['tipo']=='rebanho'])
     if 'rp_curral_pacotes' in u:
@@ -39,6 +39,7 @@ def nuvem(route):
     return ok([])
 def abre(b,w,h,pagina='index.html'):
     c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1000,is_mobile=w<1000,locale='pt-BR',timezone_id='America/Belem',service_workers='block')
+    c.route('**/municipios.json',lambda r:(time.sleep(.8),r.continue_()))
     c.route('**/*supabase.co/**',nuvem);p=c.new_page();p.set_default_timeout(9000);p.erros=[]
     p.on('pageerror',lambda e:p.erros.append(str(e)));p.on('dialog',lambda d:d.accept())
     p.goto(url+pagina);p.fill('#email','teste@exemplo.com');p.fill('#pass','simulado');p.locator('#access button').first.click()
@@ -48,28 +49,36 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'),args=['--no-sandbox'])
     for w,h in [(360,780),(390,844),(1180,820)]:
         pacotes.clear();vazias.clear();criadas.clear();rede[0]=gestor[0]=True
-        c,p=abre(b,w,h);caixa=p.locator('#inicioFazenda');nome='Fazenda Fictícia Nova'
+        c,p=abre(b,w,h);caixa=p.locator('#inicioFazenda');nome='FAZENDA FICTÍCIA NOVA'
         # Conta comum não vê o formulário.
         gestor[0]=False;p.get_by_role('button',name='Nova fazenda',exact=True).click();caixa.get_by_text('Esta conta não cria fazendas').wait_for();gestor[0]=True
         p.get_by_role('button',name='Nova fazenda',exact=True).click();caixa.locator('[name=nome]').wait_for()
         assert caixa.locator('[name=estado]').input_value()=='PA' and largura(p)
         criar=caixa.get_by_role('button',name='Criar fazenda');criar.click();caixa.get_by_text('Informe o nome e o município').wait_for();assert not criadas
-        caixa.locator('[name=nome]').fill('  Fazenda   Fictícia Nova ');caixa.locator('[name=municipio]').fill('Igarapé-Açu')
+        caixa.locator('[name=nome]').fill('  Fazenda   Fictícia Nova ');caixa.locator('[name=municipio]').press_sequentially('igarape a')
+        caixa.locator('#nfCidades button').first.wait_for();assert caixa.locator('#nfCidades button').all_text_contents()==['Igarapé-Açu'];assert largura(p)
+        caixa.locator('#nfCidades button').click();assert caixa.locator('[name=municipio]').input_value()=='Igarapé-Açu' and caixa.locator('#nfCidades button').count()==0
+        # Município que não é do estado não passa.
+        caixa.locator('[name=municipio]').fill('Campinas');criar.click();caixa.get_by_text('Escolha o município na lista de PA').wait_for();assert not criadas
+        caixa.locator('[name=municipio]').fill('igarape-acu')
         # Queda da rede no meio: não perde o digitado nem afirma que criou.
-        rede[0]=False;criar.click();caixa.get_by_text('Criação não confirmada').wait_for();assert not criadas and caixa.locator('[name=municipio]').input_value()=='Igarapé-Açu';rede[0]=True
-        criar.click();caixa.get_by_text(nome+' foi criada').wait_for();assert criadas[0]['p_nome']==nome and largura(p)
+        rede[0]=False;criar.click();caixa.get_by_text('Criação não confirmada').wait_for();assert not criadas and caixa.locator('[name=municipio]').input_value()=='igarape-acu';rede[0]=True
+        criar.click();caixa.get_by_text(nome+' foi criada').wait_for();assert criadas[0]['p_nome']==nome and criadas[0]['p_municipio']=='Igarapé-Açu' and largura(p)
         form=caixa.locator('form');assert form.count()==1 and form.locator('[name=brinco]').is_visible()
-        form.locator('[name=brinco]').fill('001');form.locator('[name=sexo]').select_option('FÊMEA');form.locator('[name=lote]').fill('Matrizes');form.get_by_role('button').click()
-        caixa.get_by_text('Primeiro animal salvo').wait_for();p.locator('#herds').get_by_text('1 animal na base').wait_for()
+        form.locator('[name=brinco]').fill('001');form.locator('[name=sexo]').select_option('FÊMEA');form.locator('[name=lote]').fill('Matrizes')
+        form.locator('#ini0Year').fill('1890');form.get_by_role('button').click();caixa.get_by_text('Confira o ano do carimbo').wait_for();assert not pacotes
+        form.locator('#ini0Year').fill('2023');form.get_by_role('button').click()
+        caixa.get_by_text('Primeiro animal salvo').wait_for();p.locator('#herds').get_by_text('1 animal na base').wait_for();assert pacotes[0]['dados'][1][0][10]=='01/01/2023'
         # O mesmo nome é recusado com o motivo.
-        p.get_by_role('button',name='Nova fazenda',exact=True).click();caixa.locator('[name=nome]').fill(nome);caixa.locator('[name=municipio]').fill('Outro');caixa.get_by_role('button',name='Criar fazenda').click();caixa.get_by_text('Já existe uma fazenda').wait_for()
+        p.get_by_role('button',name='Nova fazenda',exact=True).click();caixa.locator('[name=nome]').fill(nome);caixa.locator('[name=municipio]').fill('Castanhal');caixa.get_by_role('button',name='Criar fazenda').click();caixa.get_by_text('Já existe uma fazenda').wait_for()
         p.locator('#herds').get_by_text(nome).click();p.get_by_role('button',name='Iniciar manejo').wait_for()
         # Sem sinal: cadastra, reabre a lista e encontra o total certo.
         rede[0]=False;c.set_offline(True);p.get_by_role('button',name='Iniciar manejo').click();p.get_by_role('button',name='Cadastro de animais',exact=True).click()
         for tag,sexo in [('002','FÊMEA'),('003','MACHO')]:
-            p.fill('#caTag',tag);p.select_option('#caSex',sexo);p.fill('#caLot','Matrizes' if sexo=='FÊMEA' else 'Recria');p.click('#caSave');p.get_by_role('button',name='Cadastrar próximo').click()
+            p.fill('#caTag',tag);p.select_option('#caSex',sexo);p.fill('#caLot','matrizes' if sexo=='FÊMEA' else 'Recria');p.fill('#caYear','2024' if sexo=='FÊMEA' else '');p.click('#caSave');p.get_by_role('button',name='Cadastrar próximo').click()
         assert p.evaluate("rows.length===3&&queue().length===2")
-        assert p.evaluate("rows.map(reproductiveLot).join()")=='Matrizes,Matrizes,Recria'
+        assert p.evaluate("rows.map(r=>r[10]).join()")=='01/01/2023,01/01/2024,'
+        assert p.evaluate("rows.map(reproductiveLot).join()")=='MATRIZES,MATRIZES,RECRIA'
         p.evaluate('dirty=false;setup()');assert p.get_by_text('Sem lote reprodutivo').count()==0
         p.evaluate('chooseFarm()');p.locator('#herds').get_by_text('3 animais · No aparelho').wait_for()
         p.get_by_role('button',name='Nova fazenda',exact=True).click();caixa.get_by_text('Conecte-se para criar uma fazenda').wait_for()
@@ -83,7 +92,7 @@ with sync_playwright() as pw:
         assert len(pacotes)==4,len(pacotes)
         # Outro aparelho: antes de abrir diz que é a base, depois mostra o total.
         c2,q=abre(b,w,h);q.locator('#herds').get_by_text('1 animal na base').wait_for();q.locator('#herds').get_by_text(nome).click();q.get_by_role('button',name='Iniciar manejo').wait_for()
-        assert q.evaluate("rows.length===3&&rows.map(reproductiveLot).join()==='Matrizes,Matrizes,Recria'")
+        assert q.evaluate("rows.length===3&&rows.map(reproductiveLot).join()==='MATRIZES,MATRIZES,RECRIA'")
         q.evaluate('chooseFarm()');q.locator('#herds').get_by_text('2 animais · No aparelho').wait_for()
         c3,k=abre(b,1180,820,'central.html');k.locator('#herds').get_by_text('2 animais · Disponível offline').wait_for();assert largura(k)
         for x in(p,q,k):assert not x.erros,x.erros

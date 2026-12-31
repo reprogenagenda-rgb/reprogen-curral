@@ -51,7 +51,7 @@ def confere_privado():
  achados,antigos=[],[]
  for f in git('ls-files','-co','--exclude-standard').split('\n'):
   p=base/f
-  if not f or not p.is_file() or p.suffix in('.png','.ico','.woff2') or f in('conferir.py','dist/catalogo.json','previa/catalogo.json','dist/touros.js'):continue
+  if not f or not p.is_file() or p.suffix in('.png','.ico','.woff2') or f in('conferir.py','dist/catalogo.json','previa/catalogo.json','dist/municipios.json','dist/touros.js'):continue
   texto=p.read_text(encoding='utf-8',errors='ignore');publicado=None
   for n,l in enumerate(texto.split('\n'),1):
    for nome,rx in SUSPEITOS:
@@ -96,7 +96,7 @@ def confere_navegador():
   if criou:shutil.rmtree(velho,ignore_errors=True)
 def no_ar(espera=0):
  import urllib.request
- arquivos=['index.html','central.html','nuvem.js','sw.js','config.js','catalogo.json','manifest.webmanifest','central.webmanifest','atualizar.html'];limite=time.time()+espera
+ arquivos=['index.html','central.html','nuvem.js','sw.js','config.js','catalogo.json','municipios.json','manifest.webmanifest','central.webmanifest','atualizar.html'];limite=time.time()+espera
  while True:
   ruins=[]
   for f in arquivos:

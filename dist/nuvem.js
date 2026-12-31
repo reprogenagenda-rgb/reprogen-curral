@@ -2268,6 +2268,18 @@ function baseDoZero(linhas){return linhas.length===1?linhas.map(loteNoManejo):li
 // Fazenda sem rebanho. Nunca substituir a seleção atual ao iniciar uma base.
 let vazioSeq=0
 function inicioBotoes(){return '<div class="sync">'+btn('Nova fazenda','novaFazenda()','primary')+btn('Fazendas sem animais','abrirInicio()')+'</div>'}
+// Municípios do IBGE, por estado. Só são buscados ao criar fazenda, que já precisa de internet.
+let municipios=null
+async function buscarMunicipios(){
+ if(!municipios)municipios=await fetch('./municipios.json').then(r=>r.ok?r.json():null).catch(()=>null)
+ return municipios
+}
+function acharMunicipios(uf,texto){
+ const t=semAcento(texto).replace(/[^A-Z0-9]+/g,' ').trim(),lista=municipios?.[uf]||[]
+ if(t.length<2)return []
+ const nota=n=>{const x=semAcento(n).replace(/[^A-Z0-9]+/g,' ');return x===t?0:x.startsWith(t)?1:(' '+x).includes(' '+t)?2:9}
+ return lista.map(n=>[nota(n),n]).filter(([k])=>k<9).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1])
+}
 async function novaFazenda(){
  const box=$('inicioFazenda'),owner=userId(),seq=++vazioSeq
  if(!box||!owner)return
@@ -2280,17 +2292,33 @@ async function novaFazenda(){
  if(!vigente())return
  if(!Array.isArray(lista)){box.textContent='Esta conta não cria fazendas. Entre com a conta principal da REPROGEN.';return}
  const ufs='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
- box.innerHTML='<form class="panel"><h3>Nova fazenda</h3><p role="status"></p><label>Nome da fazenda<input name="nome" maxlength="80" autocomplete="off"></label><div class="grid"><label>Município<input name="municipio" maxlength="80" autocomplete="off"></label><label>Estado<select name="estado">'+ufs.map(u=>option(u,u,'PA')).join('')+'</select></label></div><label>Proprietário (opcional)<input name="proprietario" maxlength="120" autocomplete="off"></label><button type="submit" class="primary">Criar fazenda</button></form>'
+ box.innerHTML='<form class="panel"><h3>Nova fazenda</h3><p role="status"></p><label>Nome da fazenda<input id="nfNome" name="nome" maxlength="80" autocomplete="off"></label><label>Estado<select name="estado">'+ufs.map(u=>option(u,u,'PA')).join('')+'</select></label><label>Município<input name="municipio" maxlength="80" autocomplete="off" placeholder="Digite o começo do nome"></label><div id="nfCidades"></div><label>Proprietário (opcional)<input name="proprietario" maxlength="120" autocomplete="off"></label><button type="submit" class="primary">Criar fazenda</button></form>'
  const form=box.querySelector('form'),aviso=box.querySelector('[role=status]')
  let busy=false
  form.elements.namedItem('nome').focus()
+ const cidade=form.elements.namedItem('municipio'),uf=form.elements.namedItem('estado'),sugestoes=box.querySelector('#nfCidades')
+ const sugerir=()=>{
+  const a=acharMunicipios(uf.value,cidade.value)
+  sugestoes.innerHTML=a.length===1&&a[0]===cidade.value?'':a.map(n=>'<button type="button" class="item sp">'+esc(n)+'</button>').join('')
+  sugestoes.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{cidade.value=a[i];sugestoes.innerHTML='';form.elements.namedItem('proprietario').focus()})
+ }
+ // Com sinal fraco a lista chega depois do que já foi digitado.
+ buscarMunicipios().then(()=>{if(vigente()&&cidade.value)sugerir()})
+ cidade.oninput=sugerir;uf.onchange=()=>{cidade.value='';sugestoes.innerHTML=''}
  form.onsubmit=async ev=>{
   ev.preventDefault()
   if(!vigente()||busy)return
   const informar=t=>{aviso.textContent=t;aviso.scrollIntoView({block:'nearest'})}
   const ler=n=>form.elements.namedItem(n).value.trim().replace(/\s+/g,' ')
-  const p={p_nome:ler('nome'),p_municipio:ler('municipio'),p_estado:ler('estado'),p_proprietario:ler('proprietario')}
+  const p={p_nome:key(ler('nome')),p_municipio:ler('municipio'),p_estado:ler('estado'),p_proprietario:key(ler('proprietario'))}
   if(!p.p_nome||!p.p_municipio)return informar('Informe o nome e o município.')
+  // Com a lista carregada, só vale município que existe. Sem ela, vale o digitado.
+  if(await buscarMunicipios()){
+   const certo=acharMunicipios(p.p_estado,p.p_municipio)[0]
+   if(!certo||semAcento(certo).replace(/[^A-Z0-9]+/g,' ')!==semAcento(p.p_municipio).replace(/[^A-Z0-9]+/g,' '))return informar('Escolha o município na lista de '+p.p_estado+'.')
+   p.p_municipio=certo
+  }
+  if(!vigente()||busy)return
   if(!navigator.onLine)return informar('Conecte-se para criar a fazenda. O que foi digitado continua aqui.')
   busy=true;informar('Criando…')
   try{
@@ -2315,7 +2343,7 @@ async function abrirInicio(foco='',recado=''){
  if(!vigente())return
  if(!Array.isArray(lista)||!lista.length){box.textContent='Nenhuma fazenda sem animais disponível nesta conta.';return}
  const campo=(nome,titulo,max)=>'<label>'+titulo+'<input maxlength="'+max+'" name="'+nome+'" autocomplete="off"></label>'
- const primeiro=f=>'<details class="panel"'+(lista.length===1||f.id===foco?' open':'')+'><summary>'+esc(f.nome)+'</summary><form><p>'+esc(f.municipio)+' · '+esc(f.estado)+' · 0 animais</p>'+campo('brinco','Primeiro brinco',20)+'<label>Sexo<select name="sexo"><option value="">Selecione</option><option>FÊMEA</option><option>MACHO</option></select></label>'+campo('chip','Chip opcional',15)+campo('raca','Raça opcional',80)+campo('lote','Lote opcional',80)+'<button type="submit">Cadastrar primeiro animal</button></form></details>'
+ const primeiro=(f,k)=>'<details class="panel"'+(lista.length===1||f.id===foco?' open':'')+'><summary>'+esc(f.nome)+'</summary><form><p>'+esc(f.municipio)+' · '+esc(f.estado)+' · 0 animais</p>'+campo('brinco','Primeiro brinco',20)+'<label>Sexo<select name="sexo"><option value="">Selecione</option><option>FÊMEA</option><option>MACHO</option></select></label>'+campo('chip','Chip opcional',15)+campo('raca','Raça opcional',80)+idadeCampos('ini'+k)+campo('lote','Lote opcional',80)+'<button type="submit">Cadastrar primeiro animal</button></form></details>'
  if(foco)lista.sort((a,b)=>(b.id===foco)-(a.id===foco))
  box.innerHTML='<p role="status">'+esc(recado||'Escolha a fazenda e cadastre o primeiro animal.')+'</p>'+lista.map(primeiro).join('')
  const aviso=box.querySelector('[role=status]')
@@ -2334,7 +2362,9 @@ async function abrirInicio(foco='',recado=''){
    const tag=ler('brinco').toUpperCase(),sexo=ler('sexo'),chip=ler('chip')
    if(!/^[A-Z0-9][A-Z0-9 ._-]{0,19}$/.test(tag)||!['MACHO','FÊMEA'].includes(sexo))return informar('Confira brinco e sexo.')
    if(chip&&(!/^\d{15}$/.test(chip)||chip===tag))return informar('Confira o chip de 15 dígitos.')
-   args={p_id:f.id,p_brinco:tag,p_sexo:sexo,p_chip:chip,p_raca:ler('raca'),p_lote:ler('lote'),p_colunas:cols}
+   const idade=lerIdade('ini'+i)
+   if(idade.erro)return informar(idade.erro)
+   args={p_id:f.id,p_brinco:tag,p_sexo:sexo,p_chip:chip,p_raca:key(ler('raca')),p_lote:key(ler('lote')),p_colunas:cols,p_nascimento:idade.birth.split('-').reverse().join('/'),p_estimado:idade.estimado}
   }
   if(!confirm('Iniciar '+f.nome+' com o animal '+args.p_brinco+'?'))return
   busy=true

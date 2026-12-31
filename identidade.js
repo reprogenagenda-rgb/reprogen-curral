@@ -279,11 +279,13 @@ function ageText(v){
  const m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth()-(n.getDate()<d.getDate()?1:0)
  return m<0?'':m<24?m+(m===1?' mês':' meses'):Math.floor(m/12)+' anos'+(m%12?' e '+m%12+(m%12===1?' mês':' meses'):'')
 }
+// Se alguém corrigir a data assumida, a marca de estimada deixa de valer.
+function idadeDe(r){const t=ageText(r[10]);return t&&r[45]===estimado&&/^(\d{4}-\d\d-01|01\/)/.test(r[10])?t+' (estimada)':t}
 // Resumo da ficha na consulta. A mãe abre com um toque.
 function glance(j){
  const p=tagPlan(),r=p.rows[j],dam=r[28]?p.ids.get(key(r[28])):undefined,calves=p.rows.filter(x=>x[28]&&key(x[28])===key(r[8])&&alive(x)).length
  const tile=(a,b,cls)=>'<div class="tile '+(cls||'')+'"><small>'+a+'</small><b>'+b+'</b></div>'
- return '<div class="glance">'+tile('Chip eletrônico',esc(r[4]||'Sem chip'),'wide'+(r[4]?' on':''))+tile('Idade',esc(ageText(r[10])||'Não informada'))+tile('Último peso',r[51]?esc(r[51])+' kg':'—')+
+ return '<div class="glance">'+tile('Chip eletrônico',esc(r[4]||'Sem chip'),'wide'+(r[4]?' on':''))+tile('Idade',esc(idadeDe(r)||'Não informada'))+tile('Último peso',r[51]?esc(r[51])+' kg':'—')+
  (dam===undefined?tile('Mãe',esc(r[28]||'Não informada')):btn('<small>Mãe</small><b>'+esc(r[28])+' ›</b>','openRow('+dam+')','tile'))+tile('Crias no rebanho',String(calves))+'</div>'
 }
 // Editar cadastro · uma tela só para número, chip e demais dados.

@@ -96,7 +96,7 @@ body #capture details{margin:9px 0}
 .central .pesoMetrics b{display:block;font-size:clamp(21px,3.5cqw,35px);line-height:1.35;letter-spacing:-.6px;color:var(--trace)}
 .central .pesoMetrics div:first-child b{color:var(--focus)}
 .central .pesoMetrics span{font-size:14px;color:#c5cfd9}
-.central .pesoMetrics small{font-size:14px;letter-spacing:0;text-transform:none;color:inherit}
+.central .pesoMetrics small{font-size:14px;letter-spacing:0;color:inherit}
 .central .pesoCanvas{padding:34px 24px 48px 72px;background:#10171c;border:1px solid var(--line);border-radius:16px}
 .central .pesoArea{position:relative;height:clamp(310px,43vh,520px);isolation:isolate;cursor:crosshair;touch-action:pan-y}
 .central .pesoArea svg.pesoLine{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;overflow:visible;pointer-events:none;color:var(--trace)}
@@ -158,8 +158,8 @@ body:has(.pesoFull[open]){overflow:hidden}
 .rpKpi span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .rpKpi.hl span{color:var(--g)}
 .rpKpi b{display:block;margin:6px 0 2px;font-size:clamp(24px,2.6vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
-.rp small.rpKicker{text-transform:none}
-.rpKpi small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;text-transform:none;letter-spacing:0;font-weight:400}
+.rp small.rpKicker{text-transform:uppercase}
+.rpKpi small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;letter-spacing:0;font-weight:400}
 .rpRow{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
 .rpCard{background:#12171c;border:1px solid var(--line);border-radius:14px;padding:18px 20px;min-width:0;flex:1 1 440px}
 .rpCard.narrow{flex:1 1 380px}.rpCard.wide{flex:1.4 1 480px}
