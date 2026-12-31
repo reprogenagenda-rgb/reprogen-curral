@@ -20,8 +20,8 @@ addEventListener('hashchange',()=>{
  updateMode();boot()
 })
 // appVersion identifica a entrega offline, inclusive para aparelhos anteriores à 1.32.
-const appVersion='1.54', windowsBuild=0
-const curralVersion='1.54',centralVersion='1.54',windowsVersion='1.31'
+const appVersion='1.55', windowsBuild=0
+const curralVersion='1.55',centralVersion='1.55',windowsVersion='1.31'
 function displayedVersion(){return nativeCentral?windowsVersion:central?centralVersion:curralVersion}
 function newerVersion(candidate,installed=nativeCentral?windowsVersion:appVersion){
  const parts=s=>String(s).split('.').map(Number)
@@ -331,7 +331,7 @@ function renderFarmBoard(only=farmBoard?.only){
  '<p class="farmScope">Fila desta conta neste navegador. A situação de outros aparelhos é desconhecida.</p>'+
  '<div class="farmFilters">'+buttons+'</div><div class="farmGrid">'+(shown.map(c=>{
   const h=c.h
-  return '<article class="panel farmCard"><h2>'+esc(h.fazenda)+'</h2><p>'+num(h.animais)+' animais na base · '+(farmBoard.cached.has(h.envio)?'Disponível offline':'Abrir e baixar')+'</p>'+
+  return '<article class="panel farmCard"><h2>'+esc(h.fazenda)+'</h2><p>'+animaisTexto(h)+' · '+(farmBoard.cached.has(h.envio)?'Disponível offline':'Abrir e baixar')+'</p>'+
    fact('Manejos recebidos',c.done===null?'Indisponível':num(c.done))+fact('Fila neste navegador',num(c.pending-c.receipt-c.refused)+' a enviar')+
    (c.receipt?fact('Recebidos sem confirmação local',num(c.receipt)):'')+
    (c.refused?fact('Recusados pela nuvem',num(c.refused)):'')+
@@ -372,7 +372,7 @@ async function dashboard(){
  packages=[];received=[];loadedSessions=false;inspected=null;reviewVersion++
  const ordered=nativeCentral?areas:[...areas.filter(a=>a[0]==='farms'),...areas.filter(a=>a[0]!=='farms')]
  const nav=ordered.map(([k,label,g])=>'<button id="nav-'+k+'" onclick="deskNav(&quot;'+k+'&quot;)">'+icon(g)+label+(k==='team'?'<b class="waBadge" id="waBadge" hidden></b>':'')+'</button>').join('')
- show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div id="waAlert" aria-live="polite"></div><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar dados','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><div class="updates">'+updatePanel()+'</div><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p><button onclick="abrirInicio()">Fazendas sem animais</button><div id="inicioFazenda"></div><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-team" hidden></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
+ show('home','<div class="desk"><aside><small>ÁREA TÉCNICA</small><nav>'+nav+'</nav><div class="asideFoot">'+installButton()+alternate+'</div></aside><div class="deskMain"><div id="waAlert" aria-live="polite"></div><div class="deskTop"><div><small id="deskFarm" class="gold">REPROGEN CENTRAL</small><h1 id="deskTitle">Visão geral</h1></div><div id="farmPick"></div>'+btn('Atualizar dados','dashboard()','back')+'</div><div class="deskStatus"><span id="deskSaved">Carregando rebanho…</span><span id="deskTime" role="status">Buscando sessões…</span></div><div class="updates">'+updatePanel()+'</div><section id="desk-overview"><div id="repro"></div><div id="study"><p>Consultando fazendas…</p></div></section><section id="desk-farms" hidden><p>Abra uma fazenda para salvar a base e consultar sem internet neste dispositivo.</p>'+inicioBotoes()+'<div id="inicioFazenda"></div><div id="herds">Buscando fazendas…</div><button onclick="deskNav(&quot;import&quot;)">＋ Adicionar outra fazenda</button></section><section id="desk-team" hidden></section><section id="desk-import" hidden class="panel"><div class="columns"><button onclick="importMode(false)" class="gold">Fichas de IATF · Excel</button><button onclick="importMode(true)">Cadastro MultBovinos · 72 colunas</button></div><section id="iatfBox"></section><details id="herdImport"><summary>Cadastro MultBovinos · 72 colunas</summary><div id="waiting"></div><p>Escolha o JSON Reprogen de 72 colunas. Cada arquivo deve conter uma única fazenda. A importação requer internet.</p><input id="herdFile" type="file" accept=".json"><button class="primary" onclick="uploadHerd()">Revisar arquivo</button><div id="cloudMessage" class="notice"></div><div id="review"></div></details></section><section id="desk-sessions" hidden><p>Resultados das sessões enviadas pela equipe. Os filtros desta tela são independentes do cadastro.</p><div id="report" class="panel">Buscando sessões…</div></section></div></div>')
  deskNav(nativeCentral?'overview':'farms');startWa()
  showQueue();if(herdReview&&herdReview.owner===owner)drawReview()
  listHerds().catch(()=>{if(id===deskVersion&&$('study'))$('study').textContent='Não foi possível carregar as fazendas.'})
@@ -565,9 +565,10 @@ function activate(packet){
  filters={};selection=[];matches=[];active=null;draft={};dirty=false
  farmHistory=packet.envio?(packet.history||[]).filter(t=>t.farm===packet.dados[1][0][0]):[]
  historyStatus=!packet.envio?'':packet.historyStamp?'Histórico baixado em '+new Date(packet.historyStamp).toLocaleString('pt-BR'):'Histórico parcial. Abra a fazenda com internet para atualizar.'
- activeBase=packet.envio;baseRows=rows=packet.dados[1]
+ activeBase=packet.envio;baseRows=rows=baseDoZero(packet.dados[1])
  sessions=allSessions().filter(inFarm)
  rebuild()
+ guardarTotal(packet.dados[1][0][0],activeBase,rows.filter(alive).length)
  refreshHerdOwner()
 }
 // WhatsApp · quem pode lançar, em qual fazenda e o quê. O servidor confere este cadastro a cada mensagem.
@@ -948,8 +949,9 @@ put=function(data){
 let herdOptions=[],loadNumber=0
 function chooseFarm(){
  if(!leave())return
+ if(!central&&activeBase)guardarTotal(rows[0][0],activeBase,rows.filter(alive).length)
  show('farms',pageHeading('Minhas fazendas','Escolha o rebanho para consultar ou iniciar o manejo.')+updatePanel()+
- '<section class="panel"><button onclick="abrirInicio()">Fazendas sem animais</button><div id="inicioFazenda"></div><div id="herds">Buscando fazendas…</div><div id="cloudMessage" class="notice" role="status"></div></section>'+
+ '<section class="panel">'+inicioBotoes()+'<div id="inicioFazenda"></div><div id="herds">Buscando fazendas…</div><div id="cloudMessage" class="notice" role="status"></div></section>'+
  '<div class="sync">'+btn('Atualizar','chooseFarm()')+alternate+'</div>'+btn('Usar demonstração · 8 animais','selectHerd(-1)')+btn('Minha conta','account()'))
  listHerds()
 }
@@ -970,7 +972,7 @@ async function listHerds(){
  }else $('herds').innerHTML=(online?'':'<p>Sem conexão com a Central. Mostrando cópias locais.</p>')+
  (herdOptions.map((h,i)=>{
  const cached=local.find(x=>x.envio===h.envio)
- const label='<span><b>'+esc(h.fazenda)+'</b><p>'+num(h.animais)+' animais · '+(central?(cached?'Disponível offline':'Abrir e baixar'):cached?'No aparelho':'Baixar e abrir')+'</p></span>'+icon('go')
+ const label='<span><b>'+esc(h.fazenda)+'</b><p>'+animaisTexto(h)+' · '+(central?(cached?'Disponível offline':'Abrir e baixar'):cached?'No aparelho':'Baixar e abrir')+'</p></span>'+icon('go')
  return btn(label,(central?'inspectFarm(':'selectHerd(')+i+')','item')
  }).join('')||'<p>Nenhuma fazenda disponível. Importe um rebanho na Central ou atualize com internet.</p>')
  if(central){
@@ -1108,7 +1110,7 @@ async function inspectFarm(i,background=false){
  const extra=await loadFichas(h.fazenda,owner,cachedIA)
  if(owner!==userId()||version!==reviewVersion||!central)return
  for(const k of Object.keys(rpState))rpState[k]=null
- inspected={h,base:packet.dados[1],animals:packet.dados[1],focus:null,...extra};syncIdentity();draftIA=null;if(deskPage==="import")renderImport()
+ inspected={h,base:baseDoZero(packet.dados[1]),animals:baseDoZero(packet.dados[1]),focus:null,...extra};syncIdentity();draftIA=null;if(deskPage==="import")renderImport()
  herdDashboard()
  if($('deskFarm'))$('deskFarm').textContent='REPROGEN CENTRAL · '+displayedVersion()
  if($('deskSaved'))$('deskSaved').textContent=stored?'Rebanho salvo neste dispositivo':'Rebanho sem cópia offline'
@@ -1130,6 +1132,7 @@ function syncIdentity(){
  m.animals=m.plan.rows;m.hist=null
  packages=applyCorrections(received.map(t=>mine(t)?followAnimals(t,m.plan):t))
  m.gone=exitsOf(m.plan,packages.filter(mine))
+ if(loadedSessions){guardarTotal(m.h.fazenda,m.h.envio,m.animals.length-m.gone.size);if(deskPage==='farms')renderFarmBoard()}
  drawIdentity()
 }
 const identKept=()=>JSON.parse(localStorage.getItem(storeKey+'.identKept')||'[]')
@@ -2248,9 +2251,87 @@ async function saveIATF(apply){
  }catch{alert('Falha na cópia local. Atualize a fazenda para recuperar as fichas da nuvem.')}
 }
 
+// Quantos animais a fazenda tem hoje: base, mais os cadastrados, menos mortes e vendas.
+// A nuvem só conta a base. O total aparece depois que a fazenda é aberta neste aparelho, e sem ele a lista diz que é a base.
+function lerTotais(){try{return JSON.parse(localStorage.getItem(storeKey+'.totais')||'{}')||{}}catch{return {}}}
+function guardarTotal(fazenda,envio,n){
+ if(!profile||!envio)return
+ try{localStorage.setItem(storeKey+'.totais',JSON.stringify({...lerTotais(),[fazenda]:{envio,n}}))}catch{}
+}
+function animaisTexto(h){
+ const t=lerTotais()[h.fazenda],sabe=t?.envio===h.envio&&Number.isInteger(t.n),n=sabe?t.n:h.animais
+ return num(n)+(n===1?' animal':' animais')+(sabe?'':' na base')
+}
+// Fazenda iniciada no sistema começa com uma linha só, e o lote dela também vale no manejo.
+function baseDoZero(linhas){return linhas.length===1?linhas.map(loteNoManejo):linhas}
+
 // Fazenda sem rebanho. Nunca substituir a seleção atual ao iniciar uma base.
 let vazioSeq=0
-async function abrirInicio(){
+function inicioBotoes(){return '<div class="sync">'+btn('Nova fazenda','novaFazenda()','primary')+btn('Fazendas sem animais','abrirInicio()')+'</div>'}
+// Municípios do IBGE, por estado. Só são buscados ao criar fazenda, que já precisa de internet.
+let municipios=null
+async function buscarMunicipios(){
+ if(!municipios)municipios=await fetch('./municipios.json').then(r=>r.ok?r.json():null).catch(()=>null)
+ return municipios
+}
+function acharMunicipios(uf,texto){
+ const t=semAcento(texto).replace(/[^A-Z0-9]+/g,' ').trim(),lista=municipios?.[uf]||[]
+ if(t.length<2)return []
+ const nota=n=>{const x=semAcento(n).replace(/[^A-Z0-9]+/g,' ');return x===t?0:x.startsWith(t)?1:(' '+x).includes(' '+t)?2:9}
+ return lista.map(n=>[nota(n),n]).filter(([k])=>k<9).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1])
+}
+async function novaFazenda(){
+ const box=$('inicioFazenda'),owner=userId(),seq=++vazioSeq
+ if(!box||!owner)return
+ const vigente=()=>box===$('inicioFazenda')&&owner===userId()&&seq===vazioSeq
+ if(navigator.onLine===false){box.textContent='Conecte-se para criar uma fazenda. Seus manejos locais continuam disponíveis.';return}
+ box.textContent='Conferindo a conta…'
+ let lista
+ try{lista=await teamCloud('rpc/rp_inicio_listar','POST',{})}
+ catch{if(vigente())box.textContent='Não foi possível conferir a conta. Tente novamente com internet.';return}
+ if(!vigente())return
+ if(!Array.isArray(lista)){box.textContent='Esta conta não cria fazendas. Entre com a conta principal da REPROGEN.';return}
+ const ufs='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ')
+ box.innerHTML='<form class="panel"><h3>Nova fazenda</h3><p role="status"></p><label>Nome da fazenda<input id="nfNome" name="nome" maxlength="80" autocomplete="off"></label><label>Estado<select name="estado">'+ufs.map(u=>option(u,u,'PA')).join('')+'</select></label><label>Município<input name="municipio" maxlength="80" autocomplete="off" placeholder="Digite o começo do nome"></label><div id="nfCidades"></div><label>Proprietário (opcional)<input name="proprietario" maxlength="120" autocomplete="off"></label><button type="submit" class="primary">Criar fazenda</button></form>'
+ const form=box.querySelector('form'),aviso=box.querySelector('[role=status]')
+ let busy=false
+ form.elements.namedItem('nome').focus()
+ const cidade=form.elements.namedItem('municipio'),uf=form.elements.namedItem('estado'),sugestoes=box.querySelector('#nfCidades')
+ const sugerir=()=>{
+  const a=acharMunicipios(uf.value,cidade.value)
+  sugestoes.innerHTML=a.length===1&&a[0]===cidade.value?'':a.map(n=>'<button type="button" class="item sp">'+esc(n)+'</button>').join('')
+  sugestoes.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{cidade.value=a[i];sugestoes.innerHTML='';form.elements.namedItem('proprietario').focus()})
+ }
+ // Com sinal fraco a lista chega depois do que já foi digitado.
+ buscarMunicipios().then(()=>{if(vigente()&&cidade.value)sugerir()})
+ cidade.oninput=sugerir;uf.onchange=()=>{cidade.value='';sugestoes.innerHTML=''}
+ form.onsubmit=async ev=>{
+  ev.preventDefault()
+  if(!vigente()||busy)return
+  const informar=t=>{aviso.textContent=t;aviso.scrollIntoView({block:'nearest'})}
+  const ler=n=>form.elements.namedItem(n).value.trim().replace(/\s+/g,' ')
+  const p={p_nome:key(ler('nome')),p_municipio:ler('municipio'),p_estado:ler('estado'),p_proprietario:key(ler('proprietario'))}
+  if(!p.p_nome||!p.p_municipio)return informar('Informe o nome e o município.')
+  // Com a lista carregada, só vale município que existe. Sem ela, vale o digitado.
+  if(await buscarMunicipios()){
+   const certo=acharMunicipios(p.p_estado,p.p_municipio)[0]
+   if(!certo||semAcento(certo).replace(/[^A-Z0-9]+/g,' ')!==semAcento(p.p_municipio).replace(/[^A-Z0-9]+/g,' '))return informar('Escolha o município na lista de '+p.p_estado+'.')
+   p.p_municipio=certo
+  }
+  if(!vigente()||busy)return
+  if(!navigator.onLine)return informar('Conecte-se para criar a fazenda. O que foi digitado continua aqui.')
+  busy=true;informar('Criando…')
+  try{
+   const r=await teamCloud('rpc/rp_inicio_criar','POST',p)
+   if(!vigente())return
+   if(r?.erro)return informar(r.erro)
+   if(!r?.id)throw Error()
+   await abrirInicio(r.id,r.nome+' foi criada. Cadastre o primeiro animal.')
+  }catch{if(vigente())informar('Criação não confirmada. Toque em Fazendas sem animais e confira antes de tentar de novo.')}
+  finally{busy=false}
+ }
+}
+async function abrirInicio(foco='',recado=''){
  const box=$('inicioFazenda'),owner=userId(),seq=++vazioSeq
  if(!box||!owner)return
  const vigente=()=>box===$('inicioFazenda')&&owner===userId()&&seq===vazioSeq
@@ -2262,8 +2343,9 @@ async function abrirInicio(){
  if(!vigente())return
  if(!Array.isArray(lista)||!lista.length){box.textContent='Nenhuma fazenda sem animais disponível nesta conta.';return}
  const campo=(nome,titulo,max)=>'<label>'+titulo+'<input maxlength="'+max+'" name="'+nome+'" autocomplete="off"></label>'
- const primeiro=f=>'<form><h3>'+esc(f.nome)+'</h3><p>'+esc(f.municipio)+' · '+esc(f.estado)+' · 0 animais</p>'+campo('brinco','Primeiro brinco',20)+'<label>Sexo<select name="sexo"><option value="">Selecione</option><option>FÊMEA</option><option>MACHO</option></select></label>'+campo('chip','Chip opcional',15)+campo('raca','Raça opcional',80)+campo('lote','Lote opcional',80)+'<button type="submit">Cadastrar primeiro animal</button></form>'
- box.innerHTML='<div class="panel"><p role="status"></p>'+lista.map(primeiro).join('') + '</div>'
+ const primeiro=(f,k)=>'<details class="panel"'+(lista.length===1||f.id===foco?' open':'')+'><summary>'+esc(f.nome)+'</summary><form><p>'+esc(f.municipio)+' · '+esc(f.estado)+' · 0 animais</p>'+campo('brinco','Primeiro brinco',20)+'<label>Sexo<select name="sexo"><option value="">Selecione</option><option>FÊMEA</option><option>MACHO</option></select></label>'+campo('chip','Chip opcional',15)+campo('raca','Raça opcional',80)+idadeCampos('ini'+k)+campo('lote','Lote opcional',80)+'<button type="submit">Cadastrar primeiro animal</button></form></details>'
+ if(foco)lista.sort((a,b)=>(b.id===foco)-(a.id===foco))
+ box.innerHTML='<p role="status">'+esc(recado||'Escolha a fazenda e cadastre o primeiro animal.')+'</p>'+lista.map(primeiro).join('')
  const aviso=box.querySelector('[role=status]')
  let busy=false
  box.querySelectorAll('form').forEach((form,i)=>form.onsubmit=async ev=>{
@@ -2280,7 +2362,9 @@ async function abrirInicio(){
    const tag=ler('brinco').toUpperCase(),sexo=ler('sexo'),chip=ler('chip')
    if(!/^[A-Z0-9][A-Z0-9 ._-]{0,19}$/.test(tag)||!['MACHO','FÊMEA'].includes(sexo))return informar('Confira brinco e sexo.')
    if(chip&&(!/^\d{15}$/.test(chip)||chip===tag))return informar('Confira o chip de 15 dígitos.')
-   args={p_id:f.id,p_brinco:tag,p_sexo:sexo,p_chip:chip,p_raca:ler('raca'),p_lote:ler('lote'),p_colunas:cols}
+   const idade=lerIdade('ini'+i)
+   if(idade.erro)return informar(idade.erro)
+   args={p_id:f.id,p_brinco:tag,p_sexo:sexo,p_chip:chip,p_raca:key(ler('raca')),p_lote:key(ler('lote')),p_colunas:cols,p_nascimento:idade.birth.split('-').reverse().join('/'),p_estimado:idade.estimado}
   }
   if(!confirm('Iniciar '+f.nome+' com o animal '+args.p_brinco+'?'))return
   busy=true
