@@ -1,3 +1,7 @@
+## Versão 1.54 · Primeiro animal no Curral e na Central Web
+
+Em Minhas fazendas, abra Fazendas sem animais com internet. Para propriedades vinculadas ao gestor, o primeiro brinco inicia a base sem alterar os manejos anteriores. A atualização de rebanho vinculado exige conferir a base vigente.
+
 ## Versão 1.53 · a resposta segue para o próximo animal (Curral e Central Web)
 
 - **O que foi respondido em um animal já vem no próximo**, no D0 e no DG com ressincronização: protocolo, fabricante, indução, protocolo de indução e ordem da IATF. Trocou em um, a troca segue. Mudou no lote depois, vale o lote dali em diante.
