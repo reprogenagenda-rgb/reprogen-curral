@@ -4,6 +4,7 @@ privado/
 *.csv
 *.json
 !exemplo.json
+!dist/municipios.json
 *.tar
 *.zip
 .env*

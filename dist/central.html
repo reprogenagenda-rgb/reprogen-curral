@@ -357,6 +357,10 @@ body.brete header{display:none}body.brete main{max-width:none;padding:0;margin:0
 /* Tudo em caixa alta, por decisão de Tomaz em 31/12/2026. É só a letra na tela: e-mail e senha ficam como foram digitados. */
 body,input,select,textarea,button{text-transform:uppercase}
 input[type=email],input[type=password],#email,#pass{text-transform:none}
+/* Caixa alta ocupa mais espaço. No parto em tela baixa, a pergunta dos gêmeos não pode ir para trás do Confirmar. */
+.brLotBtn span{white-space:nowrap}
+@media(max-width:480px){.brAnimal.parto .brAsks .brLab{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brAnimal.parto .brAsks .brPicks button{font-size:clamp(13px,4.1vw,18px);padding-inline:3px}.brAnimal.parto #twBtn{font-size:15px;white-space:nowrap}}
+@media(max-width:480px) and (max-height:660px){.brAnimal.parto .brFoot .brMain{font-size:17px}}
 body.central{background:#101316;font:16px/1.42 system-ui,sans-serif;color:#f5f6f7}
 .central #app{max-width:none;padding:22px 3%}
 .central .desk *{min-width:0;overflow-wrap:anywhere}

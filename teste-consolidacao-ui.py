@@ -54,6 +54,10 @@ def percurso(b,url,w,h):
     # Parto de gêmeos com brincos, no manejo.
     manejo('Parto');animal('3088');
     if w<1000:assert p.evaluate("document.querySelector('#twBtn').getBoundingClientRect().bottom<=document.querySelector('#dgSave').getBoundingClientRect().top+1"),'a pergunta dos gêmeos fica à vista'
+    if w<1000:
+        larga=p.add_style_tag(content='*{font-family:Verdana,"DejaVu Sans",sans-serif!important}');p.wait_for_timeout(150)
+        assert p.evaluate("document.querySelector('#twBtn').getBoundingClientRect().bottom<=document.querySelector('#dgSave').getBoundingClientRect().top+1"),'gêmeos à vista com letra larga'
+        larga.evaluate('e=>e.remove()')
     olha('parto');q=lambda k:p.locator(f'#capture .brAsks:not(.brTwin) [data-k="{k}"]')
     q('Brinco da cria').locator('input').fill('9201');q('Peso ao nascer (kg)').locator('input').fill('30');q('Sexo da cria').get_by_role('button',name='Fêmea').click();q('Condição').get_by_role('button',name='Viva').click()
     p.click('#twBtn');assert 'sexo da 2ª cria' in p.locator('#dgSave').text_content();p.fill('#tw-id','9202');p.fill('#tw-kg','27');p.locator('[data-tw=sexo]').nth(1).click();p.locator('[data-tw=estado]').nth(0).click();olha('parto-gemeos+');assert p.locator('#dgSave').text_content()=='Confirmar'
